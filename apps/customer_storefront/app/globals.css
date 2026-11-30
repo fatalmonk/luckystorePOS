@@ -53,7 +53,7 @@
   /* Soft elevation without a heavy enclosing panel, shared by both themes. */
   .store-elevated-pill {
     border: 1px solid color-mix(in srgb, var(--color-border) 76%, transparent);
-    background: linear-gradient(160deg, var(--color-surface), color-mix(in srgb, var(--color-surface) 91%, var(--color-paper)));
+    background-color: var(--store-pill-background, var(--color-surface));
     box-shadow:
       0 2px 3px rgba(11, 11, 13, 0.035),
       0 7px 17px rgba(11, 11, 13, 0.075),
@@ -76,7 +76,8 @@
   [data-theme='dark'] .store-elevated-pill,
   html.dark .store-elevated-pill {
     border-color: rgba(255, 255, 255, 0.085);
-    background: linear-gradient(155deg, #222328, #17181c);
+    /* Keep the night elevation tone without overriding utility hover fills. */
+    --store-pill-background: #1c1d21;
     box-shadow: 0 3px 7px rgba(0, 0, 0, 0.19),
       0 10px 22px rgba(0, 0, 0, 0.23),
       inset 0 1px 0 rgba(255, 255, 255, 0.065);
