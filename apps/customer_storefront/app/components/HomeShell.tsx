@@ -143,7 +143,7 @@ export function HomeShell({
             {/* Compact mobile hero — Shop Easy. Stay Stocked. */}
             <section
               id="mobile-hero"
-              className="md:hidden mb-6 min-h-[14rem] relative overflow-hidden rounded-xl bg-warm-image-well"
+              className="md:hidden mb-6 min-h-[18rem] relative overflow-hidden rounded-xl bg-warm-image-well"
               aria-labelledby="mobile-hero-title"
             >
               <Image
@@ -167,13 +167,23 @@ export function HomeShell({
                     ? 'নিত্যপ্রয়োজনীয় পণ্য এবং সুবিধাজনক পাড়ার বাজারের কেনাকাটা।'
                     : 'Everyday essentials and convenient neighborhood shopping.'}
                 </p>
-                <Link
-                  href={withLocale('/category', locale)}
-                  className="mt-4 inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-warm-control bg-warm-accent px-5 py-2.5 text-sm font-black text-warm-accent-text hover:bg-warm-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
-                >
-                  {locale === 'bn' ? 'এখন কিনুন' : 'Shop Now'}
-                  <ArrowRight className="hidden sm:inline" size={16} aria-hidden="true" />
-                </Link>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <Link
+                    href={withLocale('/category', locale)}
+                    data-cro="mobile-hero-primary-cta"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-warm-control bg-warm-accent px-4 py-2.5 text-sm font-black text-warm-accent-text hover:bg-warm-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                  >
+                    {locale === 'bn' ? 'এখন কিনুন' : 'Shop Now'}
+                    <ArrowRight className="hidden sm:inline" size={16} aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href={withLocale('/delivery', locale)}
+                    data-cro="mobile-hero-delivery-eligibility"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-warm-control border border-warm-border bg-warm-surface px-3 py-2.5 text-sm font-semibold text-warm-fg transition-colors hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                  >
+                    {locale === 'bn' ? 'ডেলিভারি তথ্য' : 'Delivery info'}
+                  </Link>
+                </div>
               </div>
             </section>
 
