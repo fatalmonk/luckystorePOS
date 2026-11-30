@@ -32,8 +32,8 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
       await rejectBtn.click();
     }
 
-    const primaryCta = page.locator('[data-cro="hero-primary-cta"]');
-    const deliveryCta = page.locator('[data-cro="hero-delivery-eligibility"]');
+    const primaryCta = page.locator('#mobile-hero [data-cro="mobile-hero-primary-cta"]');
+    const deliveryCta = page.locator('#mobile-hero [data-cro="mobile-hero-delivery-eligibility"]');
 
     await expect(primaryCta).toBeVisible();
     await expect(deliveryCta).toBeVisible();
@@ -105,8 +105,8 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
       await rejectBtn.click();
     }
 
-    const primaryCta = page.locator('[data-cro="hero-primary-cta"]');
-    const deliveryCta = page.locator('[data-cro="hero-delivery-eligibility"]');
+    const primaryCta = page.locator('#mobile-hero [data-cro="mobile-hero-primary-cta"]');
+    const deliveryCta = page.locator('#mobile-hero [data-cro="mobile-hero-delivery-eligibility"]');
 
     await expect(primaryCta).toBeVisible();
     await expect(deliveryCta).toBeVisible();

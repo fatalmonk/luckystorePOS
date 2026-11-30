@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'apps/customer_storefront/**'
+      - 'landing/*.html'
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
