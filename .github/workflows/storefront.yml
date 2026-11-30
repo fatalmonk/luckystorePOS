@@ -5,6 +5,7 @@ on:
     branches: [main, develop]
     paths:
       - 'apps/customer_storefront/**'
+      - 'landing/**'
       - '!apps/customer_storefront/**/*.md'
       - '!apps/customer_storefront/**/*.mdx'
       - 'supabase/migrations/**'
@@ -19,6 +20,7 @@ on:
     branches: [main, develop]
     paths:
       - 'apps/customer_storefront/**'
+      - 'landing/**'
       - '!apps/customer_storefront/**/*.md'
       - '!apps/customer_storefront/**/*.mdx'
       - 'supabase/migrations/**'
