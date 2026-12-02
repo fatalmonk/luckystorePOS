@@ -54,6 +54,10 @@ function providerReply(content) {
   return Response.json({ choices: [{ message: { content: JSON.stringify(content) } }] });
 }
 
+function providerReplyText(content) {
+  return Response.json({ choices: [{ message: { content } }] });
+}
+
 test('default previews the tracked net patch and counts excluded untracked files', async (t) => {
   const { cwd } = fixture(t);
   const { patch, untrackedCount } = collectScope(cwd, { scope: 'working' });
@@ -141,6 +145,14 @@ test('send uses the explicit endpoint and prints only validated fields', async (
   assert.equal(calls, 1);
   assert.match(output.join('\n'), /medium \| patch line 1/);
   assert.doesNotMatch(output.join('\n'), /mock-extra|staged-content/);
+});
+
+test('accepts provider JSON wrapped in an optional json code fence', async (t) => {
+  const { cwd } = fixture(t);
+  const output = [];
+  await run(['--send'], { cwd, env: settings, write: (line) => output.push(line),
+    fetchImpl: async () => providerReplyText('```json\n{"findings":[{"category":"correctness","severity":"low","patchLine":1}]}\n```') });
+  assert.match(output.join('\n'), /low \| patch line 1/);
 });
 
 test('provider errors and invalid findings are rejected without printing their contents', async (t) => {

@@ -170,7 +170,8 @@ async function requestReview({ url, key, model }, patch, focus, fetchImpl) {
   }
   let findings;
   try {
-    findings = JSON.parse(review)?.findings;
+    const content = review.trim().replace(/^```(?:json)?\s*\r?\n([\s\S]*?)\r?\n```$/i, '$1');
+    findings = JSON.parse(content)?.findings;
   } catch {
     throw new InspectorError('Provider review did not match the expected findings format.');
   }
