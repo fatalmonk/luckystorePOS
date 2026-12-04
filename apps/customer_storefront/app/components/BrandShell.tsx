@@ -16,6 +16,48 @@ import type { Product, Category } from '../lib/types';
 
 const BASE_URL = 'https://www.luckystore1947.com';
 
+const RADHUNI_SPICE_NAMES: Record<string, string> = {
+  Holud: 'Turmeric',
+  Morich: 'Chili',
+  Jira: 'Cumin',
+  Dhoniya: 'Coriander',
+  'Gorom Masala': 'Garam masala',
+};
+
+function RadhuniSpicePriceGuide({ products }: { products: Product[] }) {
+  const rows = products.flatMap((product) => {
+    const catalogName = (product as Product & { originalName?: string }).originalName || product.name;
+    const match = /^Radhuni (Holud|Morich|Jira|Dhoniya|Gorom Masala)(?: Gura)? (\d+)\s*(?:g|gm)$/i.exec(catalogName);
+    if (!match || !Number.isFinite(product.price) || product.price <= 0) return [];
+    const spice = Object.keys(RADHUNI_SPICE_NAMES).find((name) => name.toLowerCase() === match[1].toLowerCase());
+    if (!spice) return [];
+    return [{ product, catalogName, spice, grams: Number(match[2]) }];
+  }).sort((a, b) => Object.keys(RADHUNI_SPICE_NAMES).indexOf(a.spice) - Object.keys(RADHUNI_SPICE_NAMES).indexOf(b.spice) || a.grams - b.grams);
+
+  if (rows.length === 0) return null;
+
+  return (
+    <section aria-labelledby="radhuni-price-guide" className="rounded-3xl border border-warm-border bg-warm-surface p-5 sm:p-8">
+      <h2 id="radhuni-price-guide" className="text-2xl font-black text-warm-fg">Radhuni spice powder prices by pack size</h2>
+      <p className="mt-2 text-sm text-warm-muted">Compare the current Lucky Store catalog prices for turmeric (holud), chili (morich), cumin (jira), coriander (dhoniya), and garam masala (gorom masala). Select a pack to check its availability before ordering.</p>
+      <div className="mt-5 overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead><tr className="border-b border-warm-border"><th scope="col" className="py-2 pr-4">Spice</th><th scope="col" className="py-2 pr-4">Pack</th><th scope="col" className="py-2">Catalog price</th></tr></thead>
+          <tbody>
+            {rows.map(({ product, catalogName, spice, grams }) => (
+              <tr key={product.id} className="border-b border-warm-border last:border-0">
+                <th scope="row" className="py-3 pr-4 font-medium"><Link href={`/product/${toProductSlug(catalogName, product.id)}`} className="text-warm-accent underline">{RADHUNI_SPICE_NAMES[spice]} ({spice})</Link></th>
+                <td className="py-3 pr-4">{grams} g</td>
+                <td className="py-3">৳{product.price}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 interface BrandShellProps {
   brand: BrandDefinition;
   products: Product[];
@@ -145,6 +187,8 @@ export function BrandShell({
               </div>
             </div>
           </div>
+
+          {!isBn && brand.slug === 'radhuni' && <RadhuniSpicePriceGuide products={products} />}
 
           {/* Product Catalog */}
           <CatalogLayout
