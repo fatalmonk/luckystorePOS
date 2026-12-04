@@ -12,6 +12,7 @@ import { formatBdt } from '../../../../lib/formatPrice';
 import { buildProductAlternateLanguages } from '../../../../lib/seo/productAlternates';
 import { getEnrichedProductData } from '../../../../lib/products/productEnrichment';
 import { getProductGalleryImages } from '../../../../lib/products/productGalleryRegistry';
+import { buildProductImageAlt } from '../../../../lib/seo/productImageAlt';
 import type { ProductEnrichment } from '../../../../lib/products/productEnrichmentTypes';
 import type { Product } from '../../../../lib/products/types';
 import ProductClient from '../../../../(english)/product/[slug]/ProductClient';
@@ -46,7 +47,21 @@ function getLocalizedGalleryImages(
     ? enrichment.galleryImages
     : getProductGalleryImages(sourceProduct.id);
 
-  return galleryImages?.map((image) => ({ url: image.url, alt: translatedName }));
+  // Precedence (locale-aware): on Bengali pages the publication boundary
+  // requires only reviewed Bengali copy to render, so curated English image
+  // alts are NOT reused here. The alt is derived from the reviewed Bengali
+  // name plus verified attributes. English surfaces keep curated alts
+  // verbatim (see ProductImageGallery / GridProductCard).
+  return galleryImages?.map((image, index) => ({
+    url: image.url,
+    alt: buildProductImageAlt({
+      name: translatedName,
+      brand: enrichment?.brand || sourceProduct.brand,
+      netQuantity: enrichment?.netQuantity,
+      locale: 'bn',
+      index,
+    }),
+  }));
 }
 
 function buildBengaliTitle(name: string, price: number, unit?: string): string {

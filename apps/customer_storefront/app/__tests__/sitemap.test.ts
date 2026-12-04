@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import sitemap, { isProductSitemapEligible } from '../sitemap';
+import sitemap, { buildProductSitemapImages, isProductSitemapEligible } from '../sitemap';
 import { getSeoPosts } from '../../lib/notfair-client';
 
 vi.mock('../../lib/notfair-client', () => ({ getSeoPosts: vi.fn().mockResolvedValue([]) }));
@@ -50,6 +50,7 @@ vi.mock('../lib/supabase', () => ({
           brand: 'Fresh',
           price: 90,
           is_active: true,
+          image_url: 'https://images.luckystore1947.com/products/FR-MLK-1L.webp',
           updated_at: '2026-09-20T10:00:00Z',
         },
         {
@@ -148,6 +149,41 @@ describe('sitemap', () => {
     expect(isProductSitemapEligible({ id: '3', name: 'Milk', price: 0, is_active: true })).toBe(false);
     expect(isProductSitemapEligible({ id: '', name: 'Milk', price: 90 })).toBe(false);
     expect(isProductSitemapEligible({ id: '4', name: '', price: 90 })).toBe(false);
+  });
+
+  it('emits only canonical R2 image URLs under the verified /products/ path', () => {
+    expect(buildProductSitemapImages({
+      id: '00000000-0000-0000-0000-000000000001',
+      imageUrl: 'https://images.luckystore1947.com/products/FR-MLK-1L.webp?t=123',
+    })).toEqual(['https://images.luckystore1947.com/products/FR-MLK-1L.webp']);
+    expect(buildProductSitemapImages({
+      id: '00000000-0000-0000-0000-000000000001',
+      imageUrl: 'https://polarbd.com/wp-content/uploads/2020/01/4.png',
+    })).toEqual([]);
+    expect(buildProductSitemapImages({
+      id: '00000000-0000-0000-0000-000000000001',
+      imageUrl: 'https://hvmyxyccfnkrbxqbhlnm.supabase.co/storage/v1/object/public/item-images/PC-LUX-GEN-75G-2.webp',
+    })).toEqual([]);
+    expect(buildProductSitemapImages({
+      id: '00000000-0000-0000-0000-000000000001',
+      imageUrl: 'https://images.luckystore1947.com/images/products/default.svg',
+    })).toEqual([]);
+    expect(buildProductSitemapImages({
+      id: '00000000-0000-0000-0000-000000000001',
+      imageUrl: 'https://images.luckystore1947.com/logo-main-inverse.png',
+    })).toEqual([]);
+    expect(buildProductSitemapImages({
+      id: '00000000-0000-0000-0000-000000000001',
+      imageUrl: 'https://images.luckystore1947.com/products/FR-MLK-1L.webp',
+    })).toEqual(['https://images.luckystore1947.com/products/FR-MLK-1L.webp']);
+  });
+
+  it('prefers a curated gallery image and removes duplicate URLs', () => {
+    const images = buildProductSitemapImages({
+      id: '79e0ece1-0000-0000-0000-000000000000',
+      imageUrl: 'https://images.luckystore1947.com/products/polar/kheer-500ml-1-2l.webp',
+    });
+    expect(images).toEqual(['https://images.luckystore1947.com/products/polar/kheer-500ml-1-2l.webp']);
   });
 
   it('generates both EN and BN URLs with reciprocal language alternates and accurate timestamps', async () => {
@@ -288,6 +324,8 @@ describe('sitemap', () => {
     const productBn = entries.find((e) => e.url === `https://www.luckystore1947.com/bn/product/${expectedProductSlug}`);
     expect(productEn?.lastModified).toBe('2026-09-20T10:00:00Z');
     expect(productBn?.lastModified).toBe('2026-09-20T10:00:00Z');
+    expect(productEn?.images).toEqual(['https://images.luckystore1947.com/products/FR-MLK-1L.webp']);
+    expect(productBn?.images).toEqual(['https://images.luckystore1947.com/products/FR-MLK-1L.webp']);
     expect(productEn?.alternates?.languages?.['bn-BD']).toBe(`https://www.luckystore1947.com/bn/product/${expectedProductSlug}`);
     expect(productEn?.alternates?.languages?.['en-BD']).toBe(`https://www.luckystore1947.com/product/${expectedProductSlug}`);
     expect(productBn?.alternates?.languages?.['en-BD']).toBe(`https://www.luckystore1947.com/product/${expectedProductSlug}`);

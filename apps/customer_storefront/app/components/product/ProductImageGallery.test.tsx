@@ -145,7 +145,7 @@ describe('ProductImageGallery', () => {
       />,
     );
 
-    const firstAlt = `${name}, \u099b\u09ac\u09bf \u09e7`;
+    const firstAlt = name;
     expect(screen.getByRole('img', { name: firstAlt })).toHaveAttribute('data-locale', 'bn');
     expect(screen.getByRole('button', { name: `\u099b\u09ac\u09bf \u09e7 / \u09e8: ${firstAlt}` })).toBeInTheDocument();
   });

@@ -23,6 +23,7 @@ import { trackViewItem } from '../../../lib/analytics';
 import { getBrandHref } from '../../../lib/brandsData';
 import { getDictionary } from '../../../lib/i18n/dictionaries';
 import { getDisplayProductUnit } from '../../../lib/products/displayProductUnit';
+import { buildProductImageAlt } from '../../../lib/seo/productImageAlt';
 import type { LocalizedProductDetails, PublishedItemTranslation } from '../../../lib/products/productTranslations';
 
 interface ProductClientProps {
@@ -123,7 +124,15 @@ function ProductContent({
     : displayEnrichment?.galleryImages !== undefined
       ? displayEnrichment.galleryImages
       : product.image_url
-        ? [{ url: product.image_url, alt: displayName }]
+        ? [{
+            url: product.image_url,
+            alt: buildProductImageAlt({
+              name: displayName,
+              brand: productBrand,
+              netQuantity: displayEnrichment?.netQuantity,
+              locale: isBn ? 'bn' : 'en',
+            }),
+          }]
         : [];
 
   // Canonical identifiers and package units remain unchanged in both locales.
