@@ -8,6 +8,7 @@ import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { MapPin } from '@phosphor-icons/react/dist/csr/MapPin';
 import { MarketPanel } from './ui/MarketSurface';
+import { CampaignHeroCarousel } from './CampaignHeroCarousel';
 import { HeroDiscoveryRail } from './ui/HeroFloatingCard';
 import type { Product } from '../lib/types';
 import type { Locale } from '../lib/i18n/config';
@@ -52,6 +53,7 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
   return (
     <MarketPanel aria-labelledby="campaign-hero-title" tone="paper" className="campaign-hero relative w-full border-0 bg-transparent shadow-none">
       <div className="flex w-full flex-col gap-4 sm:gap-6">
+        <CampaignHeroCarousel locale={locale} enabled={process.env.NEXT_PUBLIC_HOME_HERO_CAROUSEL === '1'}>
         <div className="campaign-feature relative isolate min-h-[17rem] overflow-hidden rounded-2xl bg-[var(--color-campaign-surface-feature)] text-[var(--color-campaign-ink)] sm:min-h-[20rem] lg:min-h-[24rem] xl:min-h-[26rem]">
           <div role="img" aria-label={dict.campaign.basketAlt} className="absolute inset-0 -z-20">
             {/* eslint-disable-next-line @next/next/no-img-element -- Cloudflare variants keep the priority hero right-sized at each viewport. */}
@@ -139,6 +141,8 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
             </div>
           </div>
         </div>
+
+        </CampaignHeroCarousel>
 
         <HeroDiscoveryRail
           products={isOrganic ? organicMatches : products}
