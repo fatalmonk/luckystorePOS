@@ -9,16 +9,13 @@
   display: grid; grid-template-rows: auto auto; align-content: center; gap: 12px;
   padding: 16px;
 }
-.day { background: var(--color-campaign-surface); color: var(--color-campaign-on-image); }
+.day { background: radial-gradient(ellipse 55% 75% at 78% 58%, var(--color-campaign-orbit), transparent 78%), var(--color-campaign-surface); color: var(--color-campaign-on-image); }
 .night {
-  background: var(--color-campaign-night-surface);
+  background: radial-gradient(ellipse 55% 75% at 78% 58%, var(--color-campaign-orbit), transparent 78%), var(--color-campaign-night-surface);
   color: var(--color-campaign-night-ink);
 }
-.night::before {
-  position: absolute; inset: 0; z-index: -1; content: "";
-  background-image: radial-gradient(circle, var(--color-campaign-night-ink) 1px, transparent 1.5px), radial-gradient(circle, var(--color-accent) 1px, transparent 1.5px);
-  background-position: 7px 12px, 31px 28px; background-size: 97px 91px, 139px 131px; opacity: .22;
-}
+.heroImage, .heroImagePlaceholder { width: 100%; aspect-ratio: 1.65 / 1; }
+.heroImage { display: block; object-fit: contain; object-position: right center; }
 .copy { min-width: 0; z-index: 1; align-self: end; }
 .copy h1, .copy h2 { color: inherit; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.625rem, 6vw, 2.25rem); line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; margin: 0; }
 .copy h1:lang(bn), .copy h2:lang(bn) { letter-spacing: 0; line-height: 1.4; font-size: clamp(1.5rem, 5.5vw, 2rem); }
@@ -31,36 +28,6 @@
 .secondary { color: inherit; text-underline-offset: 3px; font-size: 0.875rem; }
 .secondary:hover { text-decoration: underline; }
 .cta:focus-visible, .secondary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.artwork { position: relative; aspect-ratio: 1.65 / 1; align-self: center; grid-row: 1; width: 100%; max-width: 330px; margin-inline: auto; pointer-events: none; }
-.layer { position: absolute; display: block; filter: drop-shadow(0 14px 14px rgb(0 0 0 / .13)); transform-origin: center; }
-.rice { width: 25%; height: auto; left: 6%; top: 12%; rotate: -15deg; }
-.bag { width: 36%; height: auto; left: 27%; top: 10%; rotate: 8deg; }
-.bottle { width: 17%; height: auto; right: 5%; top: 8%; rotate: 14deg; }
-.phone { z-index: 2; width: 24%; aspect-ratio: 9 / 17; left: 45%; top: 3%; rotate: -7deg; padding: 4px; border-radius: 13% / 7%; background: linear-gradient(140deg,#777,#151519 24%,#0B0B0D 85%,#666); box-shadow: 0 12px 24px rgb(0 0 0 / .17); }
-.phoneScreen { position: relative; height: 100%; overflow: hidden; border-radius: 10% / 5%; background: #FDFBF7; padding: 14% 7% 7%; display: flex; flex-direction: column; gap: 5%; }
-.phoneScreen img { object-fit: contain; width: 90%; height: 13%; margin-inline: auto; }
-.phoneNotch { position: absolute; top: 3%; left: 35%; width: 30%; height: 4%; background: #0b0b0d; border-radius: 999px; }
-.phoneSearch { display: flex; align-items: center; height: 8%; background: #eeece8; border-radius: 999px; gap: 7%; padding: 0 8%; }
-.phoneSearch span { width: 8px; aspect-ratio: 1; border: 1px solid #777; border-radius: 100%; }
-.phoneSearch i { width: 65%; height: 2px; background: #b6b1a6; }
-.phoneBanner { height: 22%; padding: 8%; border-radius: 7px; background: #f0c444; display: flex; flex-direction: column; justify-content: center; gap: 12%; }
-.phoneBanner span { width: 74%; height: 3px; background: #333; border-radius: 3px; }
-.phoneBanner span:last-child { width: 36%; background: #fff; }
-.phoneGrid { flex: 1; display: grid; grid-template-columns: repeat(2,1fr); gap: 5%; }
-.phoneGrid div { background: #f1efeb; border-radius: 5px; display: grid; place-items: center; padding: 12%; }
-.phoneGrid b { width: 48%; height: 75%; background: #c88851; border-radius: 3px; }
-.phoneGrid div:nth-child(2) b { background: #dbb33f; }.phoneGrid div:nth-child(3) b { background: #4c7964; }.phoneGrid div:nth-child(4) b { background: #d9c5a1; }
-.phoneGrid i { height: 2px; width: 80%; background: #a6a096; }
-.phoneNav { display: flex; justify-content: space-around; height: 5%; }
-.phoneNav i { width: 8%; background: #aaa; border-radius: 3px; }.phoneNav i:first-child { background: #0B0B0D; }
-.eveningArt { aspect-ratio: 1.65 / 1; }
-.moon { width: 17%; right: 8%; top: 5%; }
-.ribbon { width: 82%; left: 1%; top: 16%; rotate: -9deg; }
-.parcel { width: 34%; right: 14%; top: 38%; rotate: 8deg; }
-.spark { width: 14%; left: 17%; top: 62%; }
-.layer:nth-child(1) { --delay: 0ms; }.layer:nth-child(2) { --delay: 40ms; }.layer:nth-child(3) { --delay: 80ms; }.layer:nth-child(4) { --delay: 120ms; }
-.track[data-rotated="true"] .slide[aria-hidden="false"] .layer { animation: enter 400ms cubic-bezier(.2,.8,0,1) var(--delay) both; }
-@keyframes enter { from { transform: scale(1.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .controls { display: flex; align-items: center; justify-content: center; gap: 0; min-height: 44px; margin-top: 4px; order: 2; }
 .carousel { display: flex; flex-direction: column; }
 .control { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; border: 0; border-radius: 999px; color: inherit; background: transparent; }
@@ -76,11 +43,11 @@
   .copy h1:lang(bn), .copy h2:lang(bn) { font-size: clamp(1.625rem, 2.6vw, 2.5rem); }
   .copy > p:not(.eyebrow) { font-size: 1rem; }
   .actions { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
-  .artwork { grid-column: 2; grid-row: 1; align-self: center; max-width: 520px; margin: 0 auto; }
+  .heroImage, .heroImagePlaceholder { position: absolute; top: 0; right: 0; width: 68%; height: 100%; aspect-ratio: auto; }
 }
 @media (min-width: 1024px) {
   .scene { min-height: 320px; padding: 32px 40px 56px; }
   .controls { position: absolute; right: 12px; bottom: 8px; margin: 0; z-index: 3; background: var(--color-campaign-surface-raised); color: var(--color-foreground); border-radius: 999px; padding-inline: 4px; box-shadow: 0 4px 16px rgb(0 0 0 / .08); }
 }
 @media (max-width: 374px) { .scene { padding: 14px; } }
-@media (prefers-reduced-motion: reduce) { .track, .slide, .dot, .layer { transition: none; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .track, .slide, .dot { transition: none; } }

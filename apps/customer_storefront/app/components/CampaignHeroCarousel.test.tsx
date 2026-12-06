@@ -46,7 +46,8 @@ describe('CampaignHeroCarousel', () => {
   it('defers evening artwork and rotates only after seven seconds in view', () => {
     mount();
     expect(document.querySelector('[data-active]')?.getAttribute('data-rotated')).toBe('false');
-    expect(document.querySelectorAll('[data-active] > div:nth-child(2) svg')).toHaveLength(0);
+    expect(document.querySelector('[data-active] > div:first-child img')).toHaveAttribute('src', '/images/hero-everyday-800.webp');
+    expect(document.querySelector('[data-active] > div:nth-child(2) img')).toBeNull();
     enterViewport(0.1);
     act(() => vi.advanceTimersByTime(7000));
     expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
@@ -55,7 +56,7 @@ describe('CampaignHeroCarousel', () => {
     expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1));
     expect(screen.getByRole('heading', { name: 'Your evening. Delivered.' })).toBeInTheDocument();
-    expect(document.querySelectorAll('[data-active] > div:nth-child(2) svg')).toHaveLength(4);
+    expect(document.querySelector('[data-active] > div:nth-child(2) img')).toHaveAttribute('src', '/images/hero-evening-800.webp');
     expect(screen.queryByRole('heading', { name: 'A well-stocked home starts here.' })).not.toBeInTheDocument();
     const eveningCta = screen.getByRole('link', { name: 'Explore groceries' });
     expect(eveningCta).toHaveAttribute('href', '/category');

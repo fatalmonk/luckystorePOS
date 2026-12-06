@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState, useSyncExternalStore, type ReactNod
 import Link from 'next/link';
 import { withLocale, type Locale } from '../lib/i18n/config';
 import { getDictionary } from '../lib/i18n/dictionaries';
-import { EverydayArtwork, EveningArtwork } from './CampaignHeroArtwork';
 import styles from './CampaignHeroCarousel.module.css';
 
 const AUTOPLAY_QUERY = '(prefers-reduced-motion: no-preference)';
@@ -131,7 +130,8 @@ function InteractiveHero({ locale, searchFocused }: { locale: Locale; searchFocu
         <div className={styles.track} data-active={active} data-rotated={hasRotated}>
           <div className={styles.slide} role="group" aria-label={names[0]} aria-hidden={active !== 0} inert={active !== 0}>
             <div className={styles.day + ' ' + styles.scene + ' campaign-feature'}>
-              <EverydayArtwork/>
+              {/* eslint-disable-next-line @next/next/no-img-element -- Local responsive hero art preserves alpha and bypasses Next image optimization. */}
+              <img className={styles.heroImage} src="/images/hero-everyday-800.webp" srcSet="/images/hero-everyday-400.webp 400w, /images/hero-everyday-600.webp 600w, /images/hero-everyday-800.webp 800w, /images/hero-everyday-1200.webp 1200w" sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 800px" width={1672} height={941} alt="" loading="eager" fetchPriority="high" decoding="async"/>
               <div className={styles.copy}>
                 <h2>{dict.campaign.headline}</h2>
                 <p>{dict.campaign.subtitleShort}</p>
@@ -144,7 +144,10 @@ function InteractiveHero({ locale, searchFocused }: { locale: Locale; searchFocu
           </div>
           <div className={styles.slide} role="group" aria-label={names[1]} aria-hidden={active !== 1} inert={active !== 1}>
             <div className={styles.night + ' ' + styles.scene}>
-              {hasRotated ? <EveningArtwork/> : <div className={styles.artwork} aria-hidden="true"/>}
+              {hasRotated ? (
+                // eslint-disable-next-line @next/next/no-img-element -- Local responsive hero art is deferred until the evening slide is first selected.
+                <img className={styles.heroImage} src="/images/hero-evening-800.webp" srcSet="/images/hero-evening-400.webp 400w, /images/hero-evening-600.webp 600w, /images/hero-evening-800.webp 800w, /images/hero-evening-1200.webp 1200w" sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 800px" width={1672} height={941} alt="" loading="eager" decoding="async"/>
+              ) : <div className={styles.heroImagePlaceholder} aria-hidden="true"/>}
               <div className={styles.copy}>
                 <h2>{copy.eveningHeadline}</h2>
                 <p>{copy.eveningSubtitle}</p>

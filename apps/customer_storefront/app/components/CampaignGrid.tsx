@@ -62,7 +62,7 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
       onFocus={() => setSearchFocused(true)}
       onBlur={() => setSearchFocused(false)}
       aria-label={dict.campaign.searchLabel}
-      className={carouselEnabled ? "relative w-full max-w-[30rem]" : "relative mt-4 w-full max-w-[30rem]"}
+      className={carouselEnabled ? "relative w-full max-w-[30rem] md:hidden" : "relative mt-4 w-full max-w-[30rem]"}
     >
       <MagnifyingGlass
         size={20}
