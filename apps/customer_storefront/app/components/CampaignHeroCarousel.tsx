@@ -23,18 +23,22 @@ function subscribeVisibility(callback: () => void) {
 
 const serverFalse = () => false;
 
-export function CampaignHeroCarousel({ children, locale, enabled }: {
+export function CampaignHeroCarousel({ children, locale, enabled, searchFocused = false }: {
   children: ReactNode;
   locale: Locale;
   enabled: boolean;
+  searchFocused?: boolean;
 }) {
   if (!enabled) return <>{children}</>;
-  return <InteractiveHero locale={locale}/>;
+  return <InteractiveHero locale={locale} searchFocused={searchFocused}/>;
 }
 
-function InteractiveHero({ locale }: { locale: Locale }) {
-  const bn = locale === 'bn';
+function InteractiveHero({ locale, searchFocused }: { locale: Locale; searchFocused: boolean }) {
+  const dict = getDictionary(locale);
+  const copy = dict.campaign.carousel;
+  const names = [copy.everyday, copy.evening];
   const [active, setActive] = useState(0);
+  const [announcement, setAnnouncement] = useState('');
   const [hasRotated, setHasRotated] = useState(false);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -46,7 +50,7 @@ function InteractiveHero({ locale }: { locale: Locale }) {
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const canAuto = useSyncExternalStore(subscribeMedia, () => window.matchMedia(AUTOPLAY_QUERY).matches, serverFalse);
   const pageVisible = useSyncExternalStore(subscribeVisibility, () => !document.hidden, serverFalse);
-  const playing = canAuto && pageVisible && visible && !paused && !hovered;
+  const playing = canAuto && pageVisible && visible && !paused && !hovered && !searchFocused;
 
   useEffect(() => {
     if (!viewport.current || typeof IntersectionObserver === 'undefined') return;
@@ -59,6 +63,7 @@ function InteractiveHero({ locale }: { locale: Locale }) {
     if (!playing) return;
     const timeout = window.setTimeout(() => {
       setHasRotated(true);
+      setAnnouncement('');
       setActive(1 - active);
     }, DWELL_MS);
     return () => window.clearTimeout(timeout);
@@ -68,17 +73,16 @@ function InteractiveHero({ locale }: { locale: Locale }) {
     setPaused(true);
     if (index !== active) setHasRotated(true);
     setActive(index);
+    setAnnouncement(copy.selected.replace('{name}', names[index]));
   }
 
-  const dict = getDictionary(locale);
-  const names = bn ? ['নিত্যদিনের বাজার', 'সন্ধ্যার বাজার'] : ['Everyday essentials', 'Evening delivery'];
 
   return (
     <div
       className={styles.carousel}
       role="group"
-      aria-label={bn ? 'বিশেষ আয়োজন' : 'Featured campaigns'}
-      aria-roledescription={bn ? 'ক্যারোসেল' : 'carousel'}
+      aria-label={copy.label}
+      aria-roledescription={copy.role}
       onFocusCapture={() => setPaused(true)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -93,20 +97,22 @@ function InteractiveHero({ locale }: { locale: Locale }) {
             setPaused(pointerPauseIntent.current ?? !paused);
             pointerPauseIntent.current = null;
           }}>
-          <span className={styles.srOnly}>{paused || !canAuto ? (bn ? 'চালু করুন' : 'Play') : (bn ? 'বিরতি' : 'Pause')}</span>
+          <span className={styles.srOnly}>{paused || !canAuto ? copy.play : copy.pause}</span>
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
             {paused || !canAuto ? <path d="M4 2L14 8 4 14Z"/> : <path d="M3 2H6V14H3ZM10 2H13V14H10Z"/>}
           </svg>
         </button>
         {names.map((name, index) => (
-          <button key={name} type="button" className={styles.control} aria-pressed={active === index} aria-label={bn ? `দেখুন: ${name}` : `Show ${name}`}
+          <button key={name} type="button" className={styles.control} aria-pressed={active === index} aria-label={copy.show.replace('{name}', name)}
             onClick={() => select(index)}><span className={styles.dot}/></button>
         ))}
       </div>
+      <span className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
       <div
         ref={viewport}
         className={styles.viewport}
         onTouchStart={(event) => {
+          touchStart.current = null;
           if ((event.target as HTMLElement).closest('input, textarea, select, button, a')) return;
           const touch = event.touches[0];
           if (touch) touchStart.current = { x: touch.clientX, y: touch.clientY };
@@ -127,8 +133,7 @@ function InteractiveHero({ locale }: { locale: Locale }) {
             <div className={styles.day + ' ' + styles.scene + ' campaign-feature'}>
               <EverydayArtwork/>
               <div className={styles.copy}>
-                <p className={styles.eyebrow}>{bn ? 'লাকি স্টোর · ১৯৪৭' : 'Your neighborhood grocer · Est. 1947'}</p>
-                <h1 id="campaign-hero-title">{dict.campaign.headline}</h1>
+                <h2>{dict.campaign.headline}</h2>
                 <p>{dict.campaign.subtitleShort}</p>
                 <div className={styles.actions}>
                   <Link className={styles.cta} href={withLocale('/category', locale)} data-cro="hero-primary-cta" data-cro-slide="everyday">{dict.campaign.primaryCta}</Link>
@@ -139,13 +144,12 @@ function InteractiveHero({ locale }: { locale: Locale }) {
           </div>
           <div className={styles.slide} role="group" aria-label={names[1]} aria-hidden={active !== 1} inert={active !== 1}>
             <div className={styles.night + ' ' + styles.scene}>
-              {hasRotated && <EveningArtwork/>}
+              {hasRotated ? <EveningArtwork/> : <div className={styles.artwork} aria-hidden="true"/>}
               <div className={styles.copy}>
-                <p className={styles.eyebrow}>{bn ? 'লাকি স্টোর · ১৯৪৭' : 'Lucky Store · Since 1947'}</p>
-                <h2>{bn ? 'সন্ধ্যার বাজার, আপনার দরজায়।' : 'Your evening. Delivered.'}</h2>
-                <p>{bn ? 'ঘরের প্রয়োজনীয় পণ্য, আপনার কাছেই।' : 'Everyday essentials, closer to home.'}</p>
+                <h2>{copy.eveningHeadline}</h2>
+                <p>{copy.eveningSubtitle}</p>
                 <div className={styles.actions}>
-                  <Link className={styles.cta} href={withLocale('/category', locale)} data-cro="hero-primary-cta" data-cro-slide="evening">{bn ? 'বাজার করুন' : 'Explore groceries'}</Link>
+                  <Link className={styles.cta} href={withLocale('/category', locale)} data-cro="hero-primary-cta" data-cro-slide="evening">{copy.eveningCta}</Link>
                   <Link className={styles.secondary} href={withLocale('/delivery', locale)} data-cro="hero-delivery-eligibility" data-cro-slide="evening">{dict.campaign.deliveryCta} <span aria-hidden="true">↗</span></Link>
                 </div>
               </div>

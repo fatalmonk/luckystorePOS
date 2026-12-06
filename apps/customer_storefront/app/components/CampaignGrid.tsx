@@ -47,6 +47,7 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
   });
   const dict = getDictionary(locale);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const organicMatches = products.filter(
     (p) => p.name.toLowerCase().includes('organic') ||
       p.description?.toLowerCase().includes('organic') ||
@@ -58,6 +59,8 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
     <form
       action={withLocale('/category', locale)}
       role="search"
+      onFocus={() => setSearchFocused(true)}
+      onBlur={() => setSearchFocused(false)}
       aria-label={dict.campaign.searchLabel}
       className={carouselEnabled ? "relative w-full max-w-[30rem]" : "relative mt-4 w-full max-w-[30rem]"}
     >
@@ -80,12 +83,13 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
   );
 
   return (
-    <MarketPanel aria-labelledby={carouselEnabled ? undefined : "campaign-hero-title"} aria-label={carouselEnabled ? dict.campaign.headline : undefined} tone="paper" className="campaign-hero relative w-full border-0 bg-transparent shadow-none">
+    <MarketPanel aria-labelledby="campaign-hero-title" tone="paper" className="campaign-hero relative w-full border-0 bg-transparent shadow-none">
       <div className="flex w-full flex-col gap-4 sm:gap-6">
         {carouselEnabled ? (
           <>
-            <CampaignHeroCarousel locale={locale} enabled={true}>{null}</CampaignHeroCarousel>
+            <h1 id="campaign-hero-title" className="sr-only">{dict.campaign.carousel.pageTitle}</h1>
             {heroSearch}
+            <CampaignHeroCarousel locale={locale} enabled={true} searchFocused={searchFocused}>{null}</CampaignHeroCarousel>
           </>
         ) : (
         <div className="campaign-feature relative isolate min-h-[17rem] overflow-hidden rounded-2xl bg-[var(--color-campaign-surface-feature)] text-[var(--color-campaign-ink)] sm:min-h-[20rem] lg:min-h-[24rem] xl:min-h-[26rem]">

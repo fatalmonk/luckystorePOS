@@ -129,7 +129,7 @@ describe('CampaignGrid', () => {
     vi.stubEnv('NEXT_PUBLIC_HOME_HERO_CAROUSEL', '1');
     renderWithProviders(<CampaignGrid products={mockProducts} locale={locale} />);
     const carousel = await screen.findByRole('group', { name: locale === 'en' ? 'Featured campaigns' : 'বিশেষ আয়োজন' });
-    const title = within(carousel).getByRole('heading', { level: 1 });
+    const title = screen.getByRole('heading', { level: 1 });
     const hero = title.closest('section')!;
     const search = within(hero).getByRole('search');
     const input = within(search).getByRole('searchbox');
@@ -140,6 +140,9 @@ describe('CampaignGrid', () => {
     expect(within(search).getByRole('searchbox')).toBe(input);
     expect(input).toHaveValue('tea');
     expect(input).toHaveAttribute('name', 'q');
+    expect(screen.getByRole('heading', { level: 1 })).toBe(title);
+    expect(search.compareDocumentPosition(carousel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(carousel).getByRole('status')).toHaveTextContent(locale === 'en' ? 'Showing Evening delivery' : 'দেখানো হচ্ছে: সন্ধ্যার বাজার');
   });
 
   it('does not render the old themed rail controls inside the hero', () => {

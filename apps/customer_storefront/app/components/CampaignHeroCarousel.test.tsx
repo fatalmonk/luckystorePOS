@@ -5,9 +5,9 @@ import { CampaignHeroCarousel } from './CampaignHeroCarousel';
 
 let auto = true;
 let intersection: IntersectionObserverCallback;
-function mount(enabled = true, locale: 'en' | 'bn' = 'en') {
+function mount(enabled = true, locale: 'en' | 'bn' = 'en', searchFocused = false) {
   return render(
-    <CampaignHeroCarousel enabled={enabled} locale={locale}>
+    <CampaignHeroCarousel enabled={enabled} locale={locale} searchFocused={searchFocused}>
       <div><h1>Groceries</h1><input aria-label="Search groceries" /></div>
     </CampaignHeroCarousel>
   );
@@ -62,6 +62,17 @@ describe('CampaignHeroCarousel', () => {
     expect(eveningCta).toHaveAttribute('data-cro', 'hero-primary-cta');
     expect(eveningCta).toHaveAttribute('data-cro-slide', 'evening');
     expect(screen.getByRole('link', { name: 'Check delivery area' })).toHaveAttribute('data-cro-slide', 'evening');
+  });
+
+  it('suspends rotation while the stationary search is focused', () => {
+    const view = mount(true, 'en', true);
+    enterViewport();
+    act(() => vi.advanceTimersByTime(14000));
+    expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
+    view.rerender(<CampaignHeroCarousel enabled locale="en" searchFocused={false}>{null}</CampaignHeroCarousel>);
+    act(() => vi.advanceTimersByTime(7000));
+    expect(screen.getByRole('heading', { name: 'Your evening. Delivered.' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
   it('stops on manual selection and explicitly resumes', () => {
