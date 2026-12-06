@@ -15,7 +15,7 @@ async function request(path: string, method = 'GET'): Promise<Record<string, unk
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new Error('Sign in to manage your Canva connection.');
   const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/canva-connect/oauth${path}`, {
-    method, headers: { Authorization: `Bearer ${data.session.access_token}`, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY },
+    method, headers: { Authorization: `Bearer ${data.session.access_token}`, apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
     cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer',
   });
   const body = await response.clone().json().catch(() => ({})) as { code?: unknown };

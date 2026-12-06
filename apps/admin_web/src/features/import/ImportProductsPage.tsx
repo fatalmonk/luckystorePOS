@@ -82,7 +82,7 @@ export const ImportProductsPage: React.FC = () => {
   const { notify } = useNotify();
   const { t } = useTranslation();
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+  const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const pendingApply = useRef<{ fingerprint: string; batch: Record<string, unknown>; idempotencyKey: string; preview: ImportPreviewResult; checksums: Record<number, string> } | null>(null);
 
@@ -149,7 +149,7 @@ export const ImportProductsPage: React.FC = () => {
     if (sessionError || !sessionData.session?.access_token) throw new Error('Sign in before previewing or applying a product import');
     const response = await fetch(`${supabaseUrl}/functions/v1/import-inventory`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${sessionData.session.access_token}`, apikey: supabaseAnonKey },
+      headers: { Authorization: `Bearer ${sessionData.session.access_token}`, apikey: supabasePublishableKey },
       body: form,
     });
     const result = await response.json();

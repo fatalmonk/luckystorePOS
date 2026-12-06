@@ -6,7 +6,7 @@ import type { Database } from '../../database.types';
 // Create a single temporary client for signups to prevent GoTrue warning
 const tempSupabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY,
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
   {
     auth: {
       persistSession: false,

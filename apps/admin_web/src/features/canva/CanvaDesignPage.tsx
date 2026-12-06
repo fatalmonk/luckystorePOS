@@ -10,7 +10,7 @@ async function request(path: string, body?: unknown) {
   if (!data.session) throw new Error('Sign in to create a Canva design.');
   const r = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/canva-connect${path}`, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: { Authorization: `Bearer ${data.session.access_token}`, apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+    headers: { Authorization: `Bearer ${data.session.access_token}`, apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
       'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store', credentials: 'omit',
   });
