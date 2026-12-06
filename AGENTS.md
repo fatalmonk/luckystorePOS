@@ -36,6 +36,12 @@
 - Verify archive inventory/hashes and open the archived viewer before retiring redundant working copies. Preserve existing viewer access with a link/redirect to the archived viewer where applicable. Never overwrite an archive, follow unverified links, remove active/referenced files, or delete the sole recoverable copy. Keep the workspace disk reserve and protected storage policies; if verification, access, ownership or capacity is uncertain, leave originals intact and report BLOCKED. Closed-unmerged, failed, or unresolved PRs are not successful completions.
 - The closing agent records the archive path, verification and remaining exceptions in the project journal. CI artifacts may expire (the existing storefront diagnostic retention is seven days); retain the local evidence independently. No unattended cleanup, cloud sync, or permanent deletion is authorized by this rule.
 
+## Task Closure
+
+At the conclusion of every Lucky Store development task, invoke `luckystore-branch-cleanup` in `TASK_CLOSE` mode. Reconcile the task branch, worktree, PR status, unpublished changes and remaining ownership. `TASK_CLOSE` does not independently authorize destructive operations. Remove worktrees and branches only when the current user authorization and all safety conditions permit; otherwise produce a read-only closure report.
+
+The canonical skill is `~/.agents/skills/luckystore-branch-cleanup/SKILL.md` (source tracked at `system-docs/skills/luckystore/skills/luckystore-branch-cleanup/`). If the skill cannot be loaded, report that blocker and preserve the branch and worktree.
+
 ## Project Context Maintenance
 - **Canonical project memory:** `~/Desktop/Projects/Project-Memory/projects/luckystore/context.md` is the cross-agent project handoff. Its task journal is `~/Desktop/Projects/Project-Memory/projects/luckystore/journal/YYYY-MM.md`. Read `~/Desktop/Projects/Project-Memory/AGENTS.md` and `docs/PROJECT-CONTEXT-AND-JOURNAL-POLICY.md` in that repository before writing memory. Root `context.md` in this repository is a compatibility pointer, **not a competing copy** of project state.
 - **After substantive completed tasks:** Write one dated entry to the appropriate monthly Project-Memory journal recording scope, real outcome, changed files/commit/PR, tests actually run, limitations, and next step. Explicitly label partial, blocked, and unverified outcomes; never claim that a journal was written unless its write was verified.
