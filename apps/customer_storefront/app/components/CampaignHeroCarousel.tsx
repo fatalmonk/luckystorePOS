@@ -8,7 +8,7 @@ import { EverydayArtwork, EveningArtwork } from './CampaignHeroArtwork';
 import styles from './CampaignHeroCarousel.module.css';
 
 const AUTOPLAY_QUERY = '(prefers-reduced-motion: no-preference)';
-const DWELL_MS = 2000;
+const DWELL_MS = 7000;
 
 function subscribeMedia(callback: () => void) {
   const media = window.matchMedia(AUTOPLAY_QUERY);
@@ -39,6 +39,9 @@ function InteractiveHero({ locale }: { locale: Locale }) {
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(false);
+  // Pointer intent is captured before focus pauses rotation; keyboard activation
+  // uses the current paused state and can explicitly resume.
+  const pointerPauseIntent = useRef<boolean | null>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const canAuto = useSyncExternalStore(subscribeMedia, () => window.matchMedia(AUTOPLAY_QUERY).matches, serverFalse);
@@ -76,17 +79,20 @@ function InteractiveHero({ locale }: { locale: Locale }) {
       role="group"
       aria-label={bn ? 'বিশেষ আয়োজন' : 'Featured campaigns'}
       aria-roledescription={bn ? 'ক্যারোসেল' : 'carousel'}
-      onFocusCapture={(event) => {
-        // Stop rotation when focus enters the carousel. The rotation control
-        // is exempt so its click can explicitly resume without a focus race.
-        if (!(event.target as HTMLElement).closest('[data-rotation-control]')) setPaused(true);
-      }}
+      onFocusCapture={() => setPaused(true)}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
       <div className={styles.controls}>
         <button type="button" data-rotation-control className={styles.control}
-          disabled={!canAuto} onClick={() => setPaused((value) => !value)}>
+          disabled={!canAuto}
+          onPointerDown={() => { pointerPauseIntent.current = !paused; }}
+          onPointerCancel={() => { pointerPauseIntent.current = null; }}
+          onKeyDown={() => { pointerPauseIntent.current = null; }}
+          onClick={() => {
+            setPaused(pointerPauseIntent.current ?? !paused);
+            pointerPauseIntent.current = null;
+          }}>
           <span className={styles.srOnly}>{paused || !canAuto ? (bn ? 'চালু করুন' : 'Play') : (bn ? 'বিরতি' : 'Pause')}</span>
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
             {paused || !canAuto ? <path d="M4 2L14 8 4 14Z"/> : <path d="M3 2H6V14H3ZM10 2H13V14H10Z"/>}
@@ -125,8 +131,8 @@ function InteractiveHero({ locale }: { locale: Locale }) {
                 <h1 id="campaign-hero-title">{dict.campaign.headline}</h1>
                 <p>{dict.campaign.subtitleShort}</p>
                 <div className={styles.actions}>
-                  <Link className={styles.cta} href={withLocale('/category', locale)} data-cro="hero-primary-cta">{dict.campaign.primaryCta}</Link>
-                  <Link className={styles.secondary} href={withLocale('/delivery', locale)} data-cro="hero-delivery-eligibility">{dict.campaign.deliveryCta} <span aria-hidden="true">↗</span></Link>
+                  <Link className={styles.cta} href={withLocale('/category', locale)} data-cro="hero-primary-cta" data-cro-slide="everyday">{dict.campaign.primaryCta}</Link>
+                  <Link className={styles.secondary} href={withLocale('/delivery', locale)} data-cro="hero-delivery-eligibility" data-cro-slide="everyday">{dict.campaign.deliveryCta} <span aria-hidden="true">↗</span></Link>
                 </div>
               </div>
             </div>
@@ -139,8 +145,8 @@ function InteractiveHero({ locale }: { locale: Locale }) {
                 <h2>{bn ? 'সন্ধ্যার বাজার, আপনার দরজায়।' : 'Your evening. Delivered.'}</h2>
                 <p>{bn ? 'ঘরের প্রয়োজনীয় পণ্য, আপনার কাছেই।' : 'Everyday essentials, closer to home.'}</p>
                 <div className={styles.actions}>
-                  <Link className={styles.cta} href={withLocale('/category', locale)}>{bn ? 'বাজার করুন' : 'Explore groceries'}</Link>
-                  <Link className={styles.secondary} href={withLocale('/delivery', locale)}>{dict.campaign.deliveryCta} <span aria-hidden="true">↗</span></Link>
+                  <Link className={styles.cta} href={withLocale('/category', locale)} data-cro="hero-primary-cta" data-cro-slide="evening">{bn ? 'বাজার করুন' : 'Explore groceries'}</Link>
+                  <Link className={styles.secondary} href={withLocale('/delivery', locale)} data-cro="hero-delivery-eligibility" data-cro-slide="evening">{dict.campaign.deliveryCta} <span aria-hidden="true">↗</span></Link>
                 </div>
               </div>
             </div>

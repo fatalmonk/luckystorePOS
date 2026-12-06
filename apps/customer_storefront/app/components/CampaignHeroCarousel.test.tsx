@@ -43,31 +43,35 @@ describe('CampaignHeroCarousel', () => {
     expect(document.querySelector('img')).toBeNull();
   });
 
-  it('defers evening artwork and rotates only after two seconds in view', () => {
+  it('defers evening artwork and rotates only after seven seconds in view', () => {
     mount();
     expect(document.querySelector('[data-active]')?.getAttribute('data-rotated')).toBe('false');
     expect(document.querySelectorAll('[data-active] > div:nth-child(2) svg')).toHaveLength(0);
     enterViewport(0.1);
-    act(() => vi.advanceTimersByTime(2000));
+    act(() => vi.advanceTimersByTime(7000));
     expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
     enterViewport();
-    act(() => vi.advanceTimersByTime(1999));
+    act(() => vi.advanceTimersByTime(6999));
     expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1));
     expect(screen.getByRole('heading', { name: 'Your evening. Delivered.' })).toBeInTheDocument();
     expect(document.querySelectorAll('[data-active] > div:nth-child(2) svg')).toHaveLength(4);
     expect(screen.queryByRole('heading', { name: 'A well-stocked home starts here.' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Explore groceries' })).toHaveAttribute('href', '/category');
+    const eveningCta = screen.getByRole('link', { name: 'Explore groceries' });
+    expect(eveningCta).toHaveAttribute('href', '/category');
+    expect(eveningCta).toHaveAttribute('data-cro', 'hero-primary-cta');
+    expect(eveningCta).toHaveAttribute('data-cro-slide', 'evening');
+    expect(screen.getByRole('link', { name: 'Check delivery area' })).toHaveAttribute('data-cro-slide', 'evening');
   });
 
   it('stops on manual selection and explicitly resumes', () => {
     mount();
     enterViewport();
     fireEvent.click(screen.getByRole('button', { name: 'Show Evening delivery' }));
-    act(() => vi.advanceTimersByTime(12000));
+    act(() => vi.advanceTimersByTime(17000));
     expect(screen.getByRole('heading', { name: 'Your evening. Delivered.' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
-    act(() => vi.advanceTimersByTime(2000));
+    act(() => vi.advanceTimersByTime(7000));
     expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
   });
 
@@ -75,16 +79,51 @@ describe('CampaignHeroCarousel', () => {
     mount();
     enterViewport();
     fireEvent.focus(screen.getByRole('link', { name: 'Shop groceries' }));
-    act(() => vi.advanceTimersByTime(12000));
+    act(() => vi.advanceTimersByTime(17000));
     expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+  });
+
+  it('pauses on rotation-control keyboard focus and resumes only after activation', () => {
+    mount();
+    enterViewport();
+    fireEvent.focus(screen.getByRole('button', { name: 'Pause' }));
+    act(() => vi.advanceTimersByTime(14000));
+    expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    act(() => vi.advanceTimersByTime(7000));
+    expect(screen.getByRole('heading', { name: 'Your evening. Delivered.' })).toBeInTheDocument();
+  });
+
+  it('does not accidentally resume when pointer focus precedes a pause click', () => {
+    mount();
+    enterViewport();
+    const rotation = screen.getByRole('button', { name: 'Pause' });
+    fireEvent.pointerDown(rotation);
+    fireEvent.focus(rotation);
+    fireEvent.click(rotation);
+    act(() => vi.advanceTimersByTime(14000));
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
+  });
+
+  it('supports horizontal swipe without advancing on vertical scrolling', () => {
+    mount();
+    const track = document.querySelector('[data-active]')!;
+    const viewport = track.parentElement!;
+    fireEvent.touchStart(viewport, { touches: [{ clientX: 100, clientY: 100 }] });
+    fireEvent.touchEnd(viewport, { changedTouches: [{ clientX: 90, clientY: 20 }] });
+    expect(track).toHaveAttribute('data-active', '0');
+    fireEvent.touchStart(viewport, { touches: [{ clientX: 150, clientY: 100 }] });
+    fireEvent.touchEnd(viewport, { changedTouches: [{ clientX: 40, clientY: 105 }] });
+    expect(track).toHaveAttribute('data-active', '1');
   });
 
   it('supports manual navigation without autoplay and localizes Bengali routes', () => {
     auto = false;
     mount(true, 'bn');
     enterViewport();
-    act(() => vi.advanceTimersByTime(12000));
+    act(() => vi.advanceTimersByTime(17000));
     expect(screen.getByRole('heading', { name: 'ঘরের নিত্যদিনের বাজার শুরু হোক এখানেই।' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'চালু করুন' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'দেখুন: সন্ধ্যার বাজার' }));
@@ -96,11 +135,11 @@ describe('CampaignHeroCarousel', () => {
     enterViewport();
     const carousel = screen.getByRole('group', { name: 'Featured campaigns' });
     fireEvent.mouseEnter(carousel);
-    act(() => vi.advanceTimersByTime(12000));
+    act(() => vi.advanceTimersByTime(17000));
     expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
     fireEvent.mouseLeave(carousel);
     enterViewport(0);
-    act(() => vi.advanceTimersByTime(12000));
+    act(() => vi.advanceTimersByTime(17000));
     expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
   });
 });
