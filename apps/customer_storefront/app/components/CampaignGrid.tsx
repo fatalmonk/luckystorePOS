@@ -35,7 +35,9 @@ interface CampaignGridProps {
 
 /** Renders the localized campaign hero, delivery details, and discovery rail for the supplied products. */
 export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
-  preload(CAMPAIGN_HERO_SRC, {
+  const flag = process.env.NEXT_PUBLIC_HOME_HERO_CAROUSEL;
+  const carouselEnabled = flag === '1' || (flag !== '0' && process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview');
+  if (!carouselEnabled) preload(CAMPAIGN_HERO_SRC, {
     as: 'image',
     imageSrcSet: CAMPAIGN_HERO_SRC_SET,
     imageSizes: CAMPAIGN_HERO_SIZES,
@@ -53,7 +55,7 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
   return (
     <MarketPanel aria-labelledby="campaign-hero-title" tone="paper" className="campaign-hero relative w-full border-0 bg-transparent shadow-none">
       <div className="flex w-full flex-col gap-4 sm:gap-6">
-        <CampaignHeroCarousel locale={locale} enabled={process.env.NEXT_PUBLIC_HOME_HERO_CAROUSEL === '1'}>
+        <CampaignHeroCarousel locale={locale} enabled={carouselEnabled}>
         <div className="campaign-feature relative isolate min-h-[17rem] overflow-hidden rounded-2xl bg-[var(--color-campaign-surface-feature)] text-[var(--color-campaign-ink)] sm:min-h-[20rem] lg:min-h-[24rem] xl:min-h-[26rem]">
           <div role="img" aria-label={dict.campaign.basketAlt} className="absolute inset-0 -z-20">
             {/* eslint-disable-next-line @next/next/no-img-element -- Cloudflare variants keep the priority hero right-sized at each viewport. */}

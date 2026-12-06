@@ -43,39 +43,40 @@ describe('CampaignHeroCarousel', () => {
     expect(document.querySelector('img')).toBeNull();
   });
 
-  it('defers tea artwork and rotates only after six seconds in view', () => {
+  it('defers evening artwork and rotates only after two seconds in view', () => {
     mount();
-    expect(document.querySelector('img')).toBeNull();
+    expect(document.querySelector('[data-active]')?.getAttribute('data-rotated')).toBe('false');
+    expect(document.querySelectorAll('[data-active] > div:nth-child(2) svg')).toHaveLength(0);
     enterViewport(0.1);
-    act(() => vi.advanceTimersByTime(6000));
-    expect(screen.getByRole('heading', { name: 'Groceries' })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
     enterViewport();
-    act(() => vi.advanceTimersByTime(5999));
-    expect(screen.getByRole('heading', { name: 'Groceries' })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1999));
+    expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1));
-    expect(screen.getByRole('heading', { name: 'Tea time favourites' })).toBeInTheDocument();
-    expect(document.querySelector('img')).toHaveAttribute('fetchpriority', 'low');
-    expect(screen.queryByRole('heading', { name: 'Groceries' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Shop tea & coffee' })).toHaveAttribute('href', '/category/tea-and-coffee');
+    expect(screen.getByRole('heading', { name: 'Your evening. Delivered.' })).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-active] > div:nth-child(2) svg')).toHaveLength(4);
+    expect(screen.queryByRole('heading', { name: 'A well-stocked home starts here.' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Explore groceries' })).toHaveAttribute('href', '/category');
   });
 
   it('stops on manual selection and explicitly resumes', () => {
     mount();
     enterViewport();
-    fireEvent.click(screen.getByRole('button', { name: 'Show Tea time favourites' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show Evening delivery' }));
     act(() => vi.advanceTimersByTime(12000));
-    expect(screen.getByRole('heading', { name: 'Tea time favourites' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your evening. Delivered.' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Play' }));
-    act(() => vi.advanceTimersByTime(6000));
-    expect(screen.getByRole('heading', { name: 'Groceries' })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(2000));
+    expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
   });
 
-  it('stops rotation when search receives focus', () => {
+  it('stops rotation when shopping action receives focus', () => {
     mount();
     enterViewport();
-    fireEvent.focus(screen.getByRole('textbox', { name: 'Search groceries' }));
+    fireEvent.focus(screen.getByRole('link', { name: 'Shop groceries' }));
     act(() => vi.advanceTimersByTime(12000));
-    expect(screen.getByRole('heading', { name: 'Groceries' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
   });
 
@@ -84,10 +85,10 @@ describe('CampaignHeroCarousel', () => {
     mount(true, 'bn');
     enterViewport();
     act(() => vi.advanceTimersByTime(12000));
-    expect(screen.getByRole('heading', { name: 'Groceries' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'ঘরের নিত্যদিনের বাজার শুরু হোক এখানেই।' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'চালু করুন' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'দেখুন: চায়ের সময়' }));
-    expect(screen.getByRole('link', { name: 'বাজার করুন' })).toHaveAttribute('href', '/bn/category/tea-and-coffee');
+    fireEvent.click(screen.getByRole('button', { name: 'দেখুন: সন্ধ্যার বাজার' }));
+    expect(screen.getByRole('link', { name: 'বাজার করুন' })).toHaveAttribute('href', '/bn/category');
   });
 
   it('pauses while hovered or outside the viewport', () => {
@@ -96,10 +97,10 @@ describe('CampaignHeroCarousel', () => {
     const carousel = screen.getByRole('group', { name: 'Featured campaigns' });
     fireEvent.mouseEnter(carousel);
     act(() => vi.advanceTimersByTime(12000));
-    expect(screen.getByRole('heading', { name: 'Groceries' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
     fireEvent.mouseLeave(carousel);
     enterViewport(0);
     act(() => vi.advanceTimersByTime(12000));
-    expect(screen.getByRole('heading', { name: 'Groceries' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'A well-stocked home starts here.' })).toBeInTheDocument();
   });
 });

@@ -3,11 +3,12 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
 import { withLocale, type Locale } from '../lib/i18n/config';
-import { cloudflareImageSources } from '../lib/image-loader';
+import { getDictionary } from '../lib/i18n/dictionaries';
+import { EverydayArtwork, EveningArtwork } from './CampaignHeroArtwork';
 import styles from './CampaignHeroCarousel.module.css';
 
-const AUTOPLAY_QUERY = '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
-const DWELL_MS = 6000;
+const AUTOPLAY_QUERY = '(prefers-reduced-motion: no-preference)';
+const DWELL_MS = 2000;
 
 function subscribeMedia(callback: () => void) {
   const media = window.matchMedia(AUTOPLAY_QUERY);
@@ -28,13 +29,13 @@ export function CampaignHeroCarousel({ children, locale, enabled }: {
   enabled: boolean;
 }) {
   if (!enabled) return <>{children}</>;
-  return <InteractiveHero locale={locale}>{children}</InteractiveHero>;
+  return <InteractiveHero locale={locale}/>;
 }
 
-function InteractiveHero({ children, locale }: { children: ReactNode; locale: Locale }) {
+function InteractiveHero({ locale }: { locale: Locale }) {
   const bn = locale === 'bn';
   const [active, setActive] = useState(0);
-  const [visitedTea, setVisitedTea] = useState(false);
+  const [hasRotated, setHasRotated] = useState(false);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -54,7 +55,7 @@ function InteractiveHero({ children, locale }: { children: ReactNode; locale: Lo
   useEffect(() => {
     if (!playing) return;
     const timeout = window.setTimeout(() => {
-      if (active === 0) setVisitedTea(true);
+      setHasRotated(true);
       setActive(1 - active);
     }, DWELL_MS);
     return () => window.clearTimeout(timeout);
@@ -62,15 +63,16 @@ function InteractiveHero({ children, locale }: { children: ReactNode; locale: Lo
 
   function select(index: number) {
     setPaused(true);
-    if (index === 1) setVisitedTea(true);
+    if (index !== active) setHasRotated(true);
     setActive(index);
   }
 
-  const teaImage = cloudflareImageSources('/images/tea-time.webp', [480, 800], 75);
-  const names = bn ? ['নিত্যদিনের বাজার', 'চায়ের সময়'] : ['Everyday essentials', 'Tea time favourites'];
+  const dict = getDictionary(locale);
+  const names = bn ? ['নিত্যদিনের বাজার', 'সন্ধ্যার বাজার'] : ['Everyday essentials', 'Evening delivery'];
 
   return (
     <div
+      className={styles.carousel}
       role="group"
       aria-label={bn ? 'বিশেষ আয়োজন' : 'Featured campaigns'}
       aria-roledescription={bn ? 'ক্যারোসেল' : 'carousel'}
@@ -85,11 +87,14 @@ function InteractiveHero({ children, locale }: { children: ReactNode; locale: Lo
       <div className={styles.controls}>
         <button type="button" data-rotation-control className={styles.control}
           disabled={!canAuto} onClick={() => setPaused((value) => !value)}>
-          {paused || !canAuto ? (bn ? 'চালু করুন' : 'Play') : (bn ? 'বিরতি' : 'Pause')}
+          <span className={styles.srOnly}>{paused || !canAuto ? (bn ? 'চালু করুন' : 'Play') : (bn ? 'বিরতি' : 'Pause')}</span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+            {paused || !canAuto ? <path d="M4 2L14 8 4 14Z"/> : <path d="M3 2H6V14H3ZM10 2H13V14H10Z"/>}
+          </svg>
         </button>
         {names.map((name, index) => (
           <button key={name} type="button" className={styles.control} aria-pressed={active === index} aria-label={bn ? `দেখুন: ${name}` : `Show ${name}`}
-            onClick={() => select(index)}>{name}</button>
+            onClick={() => select(index)}><span className={styles.dot}/></button>
         ))}
       </div>
       <div
@@ -111,27 +116,32 @@ function InteractiveHero({ children, locale }: { children: ReactNode; locale: Lo
           if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) select(dx < 0 ? 1 : 0);
         }}
       >
-        <div className={styles.track} data-active={active}>
+        <div className={styles.track} data-active={active} data-rotated={hasRotated}>
           <div className={styles.slide} role="group" aria-label={names[0]} aria-hidden={active !== 0} inert={active !== 0}>
-            {children}
+            <div className={styles.day + ' ' + styles.scene + ' campaign-feature'}>
+              <EverydayArtwork/>
+              <div className={styles.copy}>
+                <p className={styles.eyebrow}>{bn ? 'লাকি স্টোর · ১৯৪৭' : 'Your neighborhood grocer · Est. 1947'}</p>
+                <h1 id="campaign-hero-title">{dict.campaign.headline}</h1>
+                <p>{dict.campaign.subtitleShort}</p>
+                <div className={styles.actions}>
+                  <Link className={styles.cta} href={withLocale('/category', locale)} data-cro="hero-primary-cta">{dict.campaign.primaryCta}</Link>
+                  <Link className={styles.secondary} href={withLocale('/delivery', locale)} data-cro="hero-delivery-eligibility">{dict.campaign.deliveryCta} <span aria-hidden="true">↗</span></Link>
+                </div>
+              </div>
+            </div>
           </div>
           <div className={styles.slide} role="group" aria-label={names[1]} aria-hidden={active !== 1} inert={active !== 1}>
-            <div className={styles.tea}>
-              {visitedTea && (
-                // eslint-disable-next-line @next/next/no-img-element -- Reuse existing responsive CDN variants without preloading.
-                <img src={teaImage.src} srcSet={teaImage.srcSet}
-                  sizes="(max-width: 639px) 100vw, 65vw" width={1600} height={538}
-                  alt="" loading="lazy" decoding="async" fetchPriority="low" className={styles.art} />
-              )}
-              <div className={styles.shade} aria-hidden="true" />
+            <div className={styles.night + ' ' + styles.scene}>
+              {hasRotated && <EveningArtwork/>}
               <div className={styles.copy}>
                 <p className={styles.eyebrow}>{bn ? 'লাকি স্টোর · ১৯৪৭' : 'Lucky Store · Since 1947'}</p>
-                <h2>{names[1]}</h2>
-                <p>{bn ? 'বিস্কুট, চা, দুধ ও আরও অনেক কিছু' : 'Biscuits, tea, milk and more.'}</p>
-                <Link className={styles.cta} href={withLocale('/category/tea-and-coffee', locale)}
-                  tabIndex={active === 1 ? undefined : -1}>
-                  {bn ? 'বাজার করুন' : 'Shop tea & coffee'}
-                </Link>
+                <h2>{bn ? 'সন্ধ্যার বাজার, আপনার দরজায়।' : 'Your evening. Delivered.'}</h2>
+                <p>{bn ? 'ঘরের প্রয়োজনীয় পণ্য, আপনার কাছেই।' : 'Everyday essentials, closer to home.'}</p>
+                <div className={styles.actions}>
+                  <Link className={styles.cta} href={withLocale('/category', locale)}>{bn ? 'বাজার করুন' : 'Explore groceries'}</Link>
+                  <Link className={styles.secondary} href={withLocale('/delivery', locale)}>{dict.campaign.deliveryCta} <span aria-hidden="true">↗</span></Link>
+                </div>
               </div>
             </div>
           </div>
