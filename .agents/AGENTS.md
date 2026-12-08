@@ -10,9 +10,9 @@ Whenever working on the Lucky Store interface or assets, always use the followin
 Do not use the older `#1A1A1A` or `#F5C518` colors.
 
 ## RTK Token Saver Enforcement
-- Always invoke commands using `rtk` wrappers (`rtk npm run build`, `rtk vitest`, `rtk git diff`, `rtk read`).
-- Read files using line-bounded `rtk read` or targeted `view_file` snippets instead of full-file reads.
-- Apply differential edits using `replace_file_content` rather than full file overwrites.
+- Prefer `rtk` wrappers for commands when the checkout provides a working `rtk` executable (`rtk npm run build`, `rtk vitest`, `rtk git diff`, `rtk read`). If `rtk` is unavailable or a wrapper fails, use the equivalent direct command so reading, editing, and validation are not blocked.
+- When available, use line-bounded `rtk read` or targeted `view_file` snippets to read only relevant file sections.
+- Prefer differential edits with `replace_file_content` when that tool is available; otherwise make a targeted edit that preserves unrelated content.
 
 ## Workspace & IDE Memory Guardrails
 When configuring or auditing workspace development settings:
