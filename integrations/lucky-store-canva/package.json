@@ -13,7 +13,7 @@
     "lint:types": "tsc",
     "start": "npx @canva/cli apps start",
     "start:preview": "npx @canva/cli apps start --preview",
-    "test": "node --test scripts/validate-backend.test.mjs && jest --no-cache --passWithNoTests",
+    "test": "node --test scripts/validate-backend.test.mjs scripts/svg-dependency.test.mjs && jest --no-cache --passWithNoTests",
     "test:watch": "jest --watchAll",
     "test:update": "npm run test -- -u"
   },
@@ -82,7 +82,7 @@
       "@rspack/core": "$@rspack/core",
       "glob": "^14.0.6"
     },
-    "cross-spawn": "^7.1.1",
+    "cross-spawn": "^7.1.2",
     "@jest/reporters": {
       "glob": "^14.0.6"
     },
