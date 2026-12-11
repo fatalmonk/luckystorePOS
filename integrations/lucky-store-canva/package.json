@@ -51,7 +51,7 @@
     "debug": "4.4.1",
     "express": "^4.22.3",
     "express-basic-auth": "1.2.1",
-    "jest": "30.2.0",
+    "jest": "30.5.2",
     "jest-css-modules-transform": "4.4.2",
     "jest-environment-jsdom": "^30.5.2",
     "jsonwebtoken": "9.0.3",
@@ -97,11 +97,6 @@
     "terser": "^5.51.3",
     "http-proxy-middleware": "^2.0.11",
     "css-what": "^8.1.0",
-    "test-exclude": {
-      ".": "^8.0.0",
-      "glob": "^14.0.6",
-      "minimatch": "^11.0.8"
-    },
     "ws": "^8.23.2",
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11.0.8"
@@ -110,6 +105,12 @@
       "minimatch": "^11.0.8",
       ".": "^4.19.1"
     },
-    "body-parser@1": "^1.20.9"
+    "body-parser@1": "^1.20.9",
+    "babel-plugin-istanbul@8": {
+      "test-exclude": {
+        "glob": "^14.0.6",
+        "minimatch": "^11.0.8"
+      }
+    }
   }
 }
