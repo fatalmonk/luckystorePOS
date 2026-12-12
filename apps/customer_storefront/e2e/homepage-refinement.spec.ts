@@ -59,6 +59,8 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
         await rejectBtn.click();
       }
 
+      // Start each theme away from the previous shortcut's hover target.
+      await page.mouse.move(0, 0);
       await page.evaluate((t) => {
         if (t === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
@@ -73,6 +75,7 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
       const iconWell = shortcutLink.locator('span.rounded-full').first();
       await expect(iconWell).toBeVisible();
 
+      expect(await shortcutLink.evaluate((el) => el.matches(':hover'))).toBe(false);
       // Check resting contrast
       const restingColors = await iconWell.evaluate((el) => {
         const style = window.getComputedStyle(el);
@@ -132,3 +135,119 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
     expect(deliveryContrast, 'Delivery link normal text contrast should be >= 4.5:1').toBeGreaterThanOrEqual(4.5);
   });
 });
+
+for (const path of ['/', '/bn']) {
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 720], [1280, 768], [1024, 600]]) {
+    test(`first visit keeps search clear of privacy choices at ${width}x${height} on ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      const banner = page.locator('.home-consent-slot #lucky-consent-banner');
+      const toggle = page.locator('.home-privacy-toggle');
+      const search = page.locator('.campaign-hero input[type="search"]');
+      const shortcuts = page.getByRole('group', {
+        name: path === '/' ? 'Suggested grocery searches' : 'কেনাকাটার জন্য জনপ্রিয় অনুসন্ধান',
+      }).getByRole('link');
+      await expect(shortcuts.first()).toBeVisible();
+      const desktop = width >= 768 && height >= 700;
+      if (desktop) {
+        await expect(toggle).toBeVisible();
+        await expect(banner).toBeHidden();
+        expect((await toggle.boundingBox())!.x + (await toggle.boundingBox())!.width).toBeLessThanOrEqual(72);
+        // Check the actual first-paint targets before Playwright can scroll them away from an overlay.
+        if (width === 1280) {
+          expect(await shortcuts.count()).toBeGreaterThanOrEqual(4);
+          for (const link of (await shortcuts.all()).slice(0, 4)) {
+            await expect.poll(() => link.evaluate((el) => {
+              const box = el.getBoundingClientRect();
+              return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+            })).toBe(true);
+          }
+        }
+        await toggle.click();
+        await expect(banner).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(banner).toBeHidden();
+        await expect(toggle).toBeVisible();
+        await toggle.click();
+      } else {
+        await expect(toggle).toBeHidden();
+      }
+      await expect(banner).toBeVisible();
+      const notice = await banner.boundingBox();
+      const field = await search.boundingBox();
+      expect(field!.y + field!.height).toBeLessThanOrEqual(notice!.y);
+      if (desktop) {
+        await expect(banner).toHaveCSS('position', 'fixed');
+        expect(notice!.x).toBeLessThan(100);
+        expect(height - notice!.y - notice!.height).toBeCloseTo(16, 0);
+      } else {
+        await expect(banner).toHaveCSS('position', 'static');
+        const hero = await page.locator('.campaign-hero').boundingBox();
+        expect(notice!.y).toBeGreaterThanOrEqual(hero!.y + hero!.height);
+      }
+      expect(field!.y + field!.height).toBeLessThanOrEqual(height - (width < 768 ? 60 : 0));
+      for (const choice of ['reject', 'accept']) {
+        const button = banner.locator(`#lucky-consent-${choice}`);
+        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        await button.click({ trial: true });
+      }
+      await banner.locator('#lucky-consent-reject').click();
+      await expect(banner).toBeHidden();
+      await expect(toggle).toBeHidden();
+      await search.click({ trial: true });
+    });
+  }
+}
+
+for (const path of ['/', '/bn']) {
+  test(`homepage FAQ supports keyboard navigation and collapse on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const faq = page.locator('section[aria-labelledby="home-faq"]');
+    const questions = faq.getByRole('button');
+    await expect(questions).toHaveCount(6);
+    await expect(faq.locator('[data-slot="accordion-content"] p')).toHaveCount(6);
+    await expect(faq.getByRole('region')).toHaveCount(0);
+    await questions.first().press('Enter');
+    await expect(questions.first()).toHaveAttribute('aria-expanded', 'true');
+    await questions.first().press('ArrowDown');
+    await expect(questions.nth(1)).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(questions.first()).toHaveAttribute('aria-expanded', 'false');
+    await expect(faq.getByRole('region')).toHaveCount(1);
+    await expect(faq.getByRole('region')).toContainText(path === '/' ? '৳500' : '৳৫০০');
+    await questions.nth(1).press('Enter');
+    await expect(faq.getByRole('region')).toHaveCount(0);
+  });
+}
+
+for (const path of ['/', '/bn']) {
+  for (const [width, height] of [[320, 568], [390, 844]]) {
+    test(`FAQ arrow receives the tap instead of chat at ${width}px on ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      const chat = page.locator('a.fixed[href^="https://wa.me/"]');
+      await expect(chat).toBeVisible();
+      const chatBox = await chat.boundingBox();
+      const questions = page.locator('section[aria-labelledby="home-faq"]').getByRole('button');
+      await questions.nth(1).click();
+      await expect(questions.nth(1)).toHaveAttribute('aria-expanded', 'true');
+      const fourth = questions.nth(3);
+      const arrow = fourth.locator('svg');
+      await arrow.evaluate((el, y) => {
+        const box = el.getBoundingClientRect();
+        window.scrollBy(0, box.y + box.height / 2 - y);
+      }, chatBox!.y + chatBox!.height / 2);
+      await expect(chat).toBeHidden();
+      const box = await arrow.boundingBox();
+      const x = box!.x + box!.width / 2;
+      const y = box!.y + box!.height / 2;
+      expect(Math.abs(y - chatBox!.y - chatBox!.height / 2)).toBeLessThan(2);
+      expect(await fourth.evaluate((el, point) =>
+        el.contains(document.elementFromPoint(point.x, point.y)), { x, y })).toBe(true);
+      await page.mouse.click(x, y);
+      await expect(fourth).toHaveAttribute('aria-expanded', 'true');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(chat).toBeVisible();
+    });
+  }
+}

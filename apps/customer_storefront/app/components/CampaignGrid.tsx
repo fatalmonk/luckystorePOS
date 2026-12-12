@@ -91,8 +91,7 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
                 {dict.campaign.headline}
               </h1>
               <p className="mt-3 max-w-[46ch] text-pretty text-sm leading-relaxed text-[var(--color-campaign-ink-muted)] lg:text-base">
-                <span className="sm:hidden">{dict.campaign.subtitleShort}</span>
-                <span className="hidden sm:inline">{dict.campaign.subtitleLong}</span>
+                {dict.campaign.subtitle}
               </p>
             </div>
 
@@ -100,7 +99,7 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
               action={withLocale('/category', locale)}
               role="search"
               aria-label={dict.campaign.searchLabel}
-              className="relative mt-4 w-full max-w-[30rem]"
+              className="relative mt-4 w-full max-w-[30rem] max-[375px]:order-first max-[375px]:mb-4 max-[375px]:mt-0"
             >
               <MagnifyingGlass
                 size={20}
@@ -115,7 +114,7 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
                 onChange={(event) => setSearchQuery(event.target.value)}
                 aria-label={dict.campaign.searchPlaceholder}
                 placeholder={dict.campaign.searchPlaceholder}
-                className="h-12 w-full rounded-full border border-[var(--color-campaign-delivery-control-border)] bg-[var(--color-campaign-delivery-control)] pl-12 pr-4 text-sm font-semibold text-[var(--color-campaign-ink)] shadow-warm-card placeholder:text-[var(--color-campaign-ink-muted)] transition-colors hover:border-warm-accent/70 focus-visible:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent/40"
+                className="h-12 w-full rounded-full border border-[var(--color-campaign-delivery-control-border)] bg-[var(--color-campaign-delivery-control)] pl-12 pr-4 text-base font-semibold sm:text-sm text-[var(--color-campaign-ink)] shadow-warm-card placeholder:text-[var(--color-campaign-ink-muted)] transition-colors hover:border-warm-accent/70 focus-visible:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent/40"
               />
             </form>
 

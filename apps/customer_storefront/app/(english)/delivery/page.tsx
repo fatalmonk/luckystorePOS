@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { DeliveryTable } from '../../components/DeliveryFacts';
 import { Header } from '../../components/updated/Header';
 import { Footer } from '../../components/updated/Footer';
 import { BottomNav } from '../../components/BottomNav';
@@ -42,7 +43,7 @@ export default function DeliveryHubPage() {
       <JsonLd data={getDeliveryFaqSchema()} />
       <Header />
 
-      <main className="flex-1 overflow-x-hidden pb-16">
+      <main id="main-content" tabIndex={-1} className="delivery-page scroll-mt-28 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-warm-fg flex-1 overflow-x-hidden pb-16">
         <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10 space-y-10">
           <Breadcrumbs items={[{ label: 'Delivery Information', href: '/delivery' }]} />
 
@@ -75,32 +76,7 @@ export default function DeliveryHubPage() {
             ))}
           </nav>
 
-          {/* Quick Stats Trust Strip */}
-          <section
-            aria-label="Delivery snapshot"
-            className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
-          >
-            <div className="rounded-2xl border border-warm-border bg-warm-surface p-4 text-center">
-              <p className="text-xs font-bold uppercase tracking-wider text-warm-muted">Where do we deliver?</p>
-              <p className="mt-1 text-lg sm:text-xl font-black text-warm-fg">Within {DELIVERY_POLICY.radiusKm} km of our store</p>
-              <p className="text-xs text-warm-muted mt-0.5">{DELIVERY_POLICY.hubAddress}</p>
-            </div>
-            <div className="rounded-2xl border border-warm-border bg-warm-surface p-4 text-center">
-              <p className="text-xs font-bold uppercase tracking-wider text-warm-muted">How much is delivery?</p>
-              <p className="mt-1 text-lg sm:text-xl font-black text-warm-fg">Free on orders ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt}+</p>
-              <p className="text-xs text-warm-muted mt-0.5">৳{DELIVERY_POLICY.standardDeliveryFeeBdt} below ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt}</p>
-            </div>
-            <div className="rounded-2xl border border-warm-border bg-warm-surface p-4 text-center">
-              <p className="text-xs font-bold uppercase tracking-wider text-warm-muted">When do we deliver?</p>
-              <p className="mt-1 text-lg sm:text-xl font-black text-warm-fg">{DELIVERY_POLICY.deliveryHours.display}</p>
-              <p className="text-xs text-warm-muted mt-0.5">{DELIVERY_POLICY.deliveryHours.daysDisplay}</p>
-            </div>
-            <div className="rounded-2xl border border-warm-border bg-warm-surface p-4 text-center">
-              <p className="text-xs font-bold uppercase tracking-wider text-warm-muted">How can I pay?</p>
-              <p className="mt-1 text-sm sm:text-base font-black text-warm-fg">{DELIVERY_POLICY.paymentMethods.cod}</p>
-              <p className="text-xs text-warm-muted mt-0.5">{DELIVERY_POLICY.paymentMethods.bkash}</p>
-            </div>
-          </section>
+          <DeliveryTable locale="en" />
 
           {/* Section 1: Coverage & Neighborhood Boundaries */}
           <section aria-labelledby="coverage-heading" className="space-y-4">
@@ -172,24 +148,21 @@ export default function DeliveryHubPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-2xl border-2 border-warm-accent bg-warm-surface p-6 space-y-3 relative overflow-hidden">
-                <div className="absolute top-3 right-3 rounded-full bg-warm-accent px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-warm-accent-text">
-                  Most Popular
-                </div>
+              <div className="rounded-2xl border-2 border-warm-accent bg-warm-surface p-4 sm:p-6 space-y-3">
                 <p className="text-xs font-bold uppercase tracking-wider text-warm-muted">Standard Order</p>
-                <div className="flex items-baseline gap-2">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className="text-3xl font-black text-warm-fg">FREE</span>
-                  <span className="text-sm text-warm-muted font-semibold">on orders ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt} and above</span>
+                  <span className="text-sm text-warm-muted font-semibold">on orders of ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt} and above</span>
                 </div>
                 <p className="text-sm text-warm-muted leading-relaxed">
                   Ideal for your weekly bazaar, rice sacks, cooking oil cans, and household pantry staples. Enjoy
-                  completely free doorstep delivery anywhere within our 1 km delivery radius.
+                  completely free doorstep delivery anywhere within our {DELIVERY_POLICY.radiusKm} km delivery radius.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-warm-border bg-warm-surface p-6 space-y-3">
+              <div className="rounded-2xl border border-warm-border bg-warm-surface p-4 sm:p-6 space-y-3">
                 <p className="text-xs font-bold uppercase tracking-wider text-warm-muted">Small Basket</p>
-                <div className="flex items-baseline gap-2">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className="text-3xl font-black text-warm-fg">৳{DELIVERY_POLICY.standardDeliveryFeeBdt}</span>
                   <span className="text-sm text-warm-muted font-semibold">for orders under ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt}</span>
                 </div>

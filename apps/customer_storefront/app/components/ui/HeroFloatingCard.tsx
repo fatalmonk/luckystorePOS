@@ -199,14 +199,14 @@ export function HeroDiscoveryRail({
         )}
       </div>
 
-      <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide sm:gap-4" aria-label="Suggested grocery searches">
+      <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide sm:gap-4" role="group" aria-label={dict.campaign.suggestedSearches}>
         {chips.map(({ label, href }) => (
           <Link
             key={label}
             href={href}
             className="group inline-flex min-w-[3.75rem] shrink-0 flex-col items-center gap-1 rounded-full px-1 py-1 text-xs font-semibold text-warm-fg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent sm:min-h-11 sm:min-w-0 sm:flex-row sm:gap-2 sm:rounded-warm-control sm:border sm:border-warm-image-well-border sm:bg-warm-image-well sm:px-4 sm:py-0 sm:text-sm sm:font-extrabold sm:hover:border-warm-accent sm:hover:bg-warm-bg"
           >
-            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-warm-border bg-warm-image-well text-warm-fg transition-colors group-hover:bg-warm-accent group-hover:text-warm-accent-text sm:hidden">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-warm-border bg-warm-image-well text-warm-fg group-hover:bg-warm-accent group-hover:text-warm-accent-text sm:hidden">
               {getCategoryIcon(label, 24)}
             </span>
             <span className="hidden sm:inline-flex">{getCategoryIcon(label, 18)}</span>
@@ -228,7 +228,8 @@ export function HeroDiscoveryRail({
           <div className="relative min-w-0">
             <div
               className="hero-product-strip flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 pr-8 scrollbar-hide"
-              aria-label={`${discoveryTitle} products`}
+              role="group"
+              aria-label={locale === 'bn' ? discoveryTitle : `${discoveryTitle} products`}
             >
               {picks.map((product, index) => (
               <Link
