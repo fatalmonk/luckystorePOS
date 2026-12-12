@@ -52,6 +52,8 @@ export const dictionaries = {
       basketAlt: 'A tote of everyday Lucky Store groceries',
       discoveryTitle: 'A few essentials to get you started',
       organicTitle: 'Search organic staples',
+      privacy: 'Privacy',
+      suggestedSearches: 'Suggested grocery searches',
       searchLabel: 'Search groceries',
       searchPlaceholder: 'Quick search: rice, milk, oil...',
       searchChips: [
@@ -454,6 +456,8 @@ export const dictionaries = {
       basketAlt: 'লাকি স্টোরের নিত্যপ্রয়োজনীয় গ্রোসারির কাপড়ের ব্যাগ',
       discoveryTitle: 'বাজার শুরু করুন এই পণ্যগুলো দিয়ে',
       organicTitle: 'অর্গানিক নিত্যপণ্য',
+      privacy: 'গোপনীয়তা',
+      suggestedSearches: 'কেনাকাটার জন্য জনপ্রিয় অনুসন্ধান',
       searchLabel: 'পণ্য খুঁজুন',
       searchPlaceholder: 'দ্রুত খুঁজুন: চাল, দুধ, তেল...',
       searchChips: [

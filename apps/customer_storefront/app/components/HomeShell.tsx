@@ -111,7 +111,7 @@ export function HomeShell({
           <div className="flex flex-col gap-4 sm:gap-5">
             <CampaignGrid products={campaignProducts} locale={locale} />
 
-            <HomeConsentSlot />
+            <HomeConsentSlot label={dict.campaign.privacy} />
             <HomeTeaBanner locale={locale} />
 
             <nav aria-label={dict.popularBazaar.label} className="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold text-warm-muted scrollbar-hide">

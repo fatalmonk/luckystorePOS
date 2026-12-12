@@ -49,35 +49,36 @@
   }
 }
 
-/* Keep the notice in the shopping flow on phones and short screens. */
-.home-consent-slot #lucky-consent-banner {
+/* A pending choice is inline unless the desktop rail can host the trigger. */
+.home-consent-slot #lucky-consent-banner:not([popover]) {
   position: static;
   width: 100%;
   scroll-margin-block: 7rem 5rem;
 }
 
-@media (min-width: 768px) and (min-height: 700px) {
-  .home-consent-slot #lucky-consent-banner:not([hidden]) {
-    position: fixed;
-    inset: auto auto 1rem 1rem;
-    margin: 0;
-    width: 30rem;
-    display: grid;
-    grid-template-columns: 1fr 9.5rem;
-    column-gap: 1rem;
-    align-items: center;
-    padding: 0.75rem;
-    box-shadow: 0 4px 24px rgb(0 0 0 / 12%);
-  }
+.home-consent-slot:has(> [popover]:not([hidden])) .home-privacy-toggle {
+  display: flex;
+}
 
-  .home-consent-slot #lucky-consent-banner > div:last-child {
-    grid-area: 1 / 2 / 3 / 3;
-    grid-template-columns: 1fr;
-  }
+.home-consent-slot #lucky-consent-banner:popover-open:not([hidden]) {
+  position: fixed;
+  inset: auto auto 1rem calc(72px + 1rem);
+  margin: 0;
+  width: min(30rem, 100vw - 72px - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9.5rem;
+  column-gap: 1rem;
+  align-items: center;
+  padding: 0.75rem;
+  border: 0;
+  box-shadow: var(--shadow-elevated);
+}
 
-  .app-container:has(header[data-desktop-shell='true']) #lucky-consent-banner:not([hidden]) {
-    left: calc(72px + 1rem);
-  }
+.home-consent-slot #lucky-consent-banner[popover] > div:last-child {
+  grid-area: 1 / 2 / 3 / 3;
+  grid-template-columns: 1fr;
 }
 
 /* On delivery pages, use the header spacer for the notice offset.

@@ -20,6 +20,28 @@ export function WhatsAppFloat() {
           : 'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]'
       } md:bottom-6 md:right-6`;
 
+  const chat = React.useRef<HTMLAnchorElement>(null);
+  React.useEffect(() => {
+    const link = chat.current;
+    if (!link || normalizedPath !== '/' || typeof IntersectionObserver === 'undefined') return;
+
+    // Reserve every FAQ chevron and both inline privacy buttons for their own actions.
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      link.toggleAttribute('data-obscures-controls', visible.size > 0);
+    });
+    document.querySelectorAll('section[aria-labelledby="home-faq"], #lucky-consent-banner')
+      .forEach((target) => observer.observe(target));
+    return () => {
+      observer.disconnect();
+      link.removeAttribute('data-obscures-controls');
+    };
+  }, [normalizedPath]);
+
   if (shouldHide) return null;
 
   const locale = getLocaleFromPathname(pathname);
@@ -27,11 +49,12 @@ export function WhatsAppFloat() {
 
   return (
     <Link
+      ref={chat}
       href={`https://wa.me/8801731944544?text=${message}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={locale === 'bn' ? 'হোয়াটসঅ্যাপে যোগাযোগ করুন (নতুন ট্যাবে খুলবে)' : 'Chat on WhatsApp (opens in a new tab)'}
-      className={`fixed z-40 ${isAuthPage ? 'hidden md:flex' : 'flex'} h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_4px_12px_rgba(0,0,0,0.16),0_1px_3px_rgba(0,0,0,0.12)] transition-[transform,box-shadow] duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_6px_14px_rgba(0,0,0,0.2),0_2px_4px_rgba(0,0,0,0.12)] active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 md:h-13 md:w-13 ${position}`}
+      className={`fixed z-40 data-[obscures-controls]:hidden ${isAuthPage ? 'hidden md:flex' : 'flex'} h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_4px_12px_rgba(0,0,0,0.16),0_1px_3px_rgba(0,0,0,0.12)] transition-[transform,box-shadow] duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_6px_14px_rgba(0,0,0,0.2),0_2px_4px_rgba(0,0,0,0.12)] active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 md:h-13 md:w-13 ${position}`}
     >
       <WhatsAppMark size={26} className="text-white" />
     </Link>

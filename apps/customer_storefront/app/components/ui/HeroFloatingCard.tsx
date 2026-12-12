@@ -199,7 +199,7 @@ export function HeroDiscoveryRail({
         )}
       </div>
 
-      <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide sm:gap-4" aria-label="Suggested grocery searches">
+      <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide sm:gap-4" role="group" aria-label={dict.campaign.suggestedSearches}>
         {chips.map(({ label, href }) => (
           <Link
             key={label}
@@ -228,7 +228,8 @@ export function HeroDiscoveryRail({
           <div className="relative min-w-0">
             <div
               className="hero-product-strip flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 pr-8 scrollbar-hide"
-              aria-label={`${discoveryTitle} products`}
+              role="group"
+              aria-labelledby="hero-discovery-title"
             >
               {picks.map((product, index) => (
               <Link
