@@ -229,7 +229,7 @@ export function HeroDiscoveryRail({
             <div
               className="hero-product-strip flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 pr-8 scrollbar-hide"
               role="group"
-              aria-labelledby="hero-discovery-title"
+              aria-label={locale === 'bn' ? discoveryTitle : `${discoveryTitle} products`}
             >
               {picks.map((product, index) => (
               <Link

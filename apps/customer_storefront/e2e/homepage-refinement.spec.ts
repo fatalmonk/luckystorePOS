@@ -135,7 +135,7 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
 
 for (const path of ['/', '/bn']) {
   for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 720], [1280, 768], [1024, 600]]) {
-    test(`first visit keeps search clear of privacy choices at ${width}px on ${path}`, async ({ page }) => {
+    test(`first visit keeps search clear of privacy choices at ${width}x${height} on ${path}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto(path);
       const banner = page.locator('.home-consent-slot #lucky-consent-banner');
