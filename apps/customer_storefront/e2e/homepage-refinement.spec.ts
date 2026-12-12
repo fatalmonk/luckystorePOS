@@ -59,6 +59,8 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
         await rejectBtn.click();
       }
 
+      // Start each theme away from the previous shortcut's hover target.
+      await page.mouse.move(0, 0);
       await page.evaluate((t) => {
         if (t === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
@@ -73,6 +75,7 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
       const iconWell = shortcutLink.locator('span.rounded-full').first();
       await expect(iconWell).toBeVisible();
 
+      expect(await shortcutLink.evaluate((el) => el.matches(':hover'))).toBe(false);
       // Check resting contrast
       const restingColors = await iconWell.evaluate((el) => {
         const style = window.getComputedStyle(el);
