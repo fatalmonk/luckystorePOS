@@ -1,4 +1,6 @@
 # Explicit permissions for AI search crawlers
+Content-Signal: search=yes, ai-train=no
+
 User-agent: GPTBot
 User-agent: PerplexityBot
 User-agent: ClaudeBot
