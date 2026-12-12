@@ -226,7 +226,7 @@ export default function RootLayoutDocument({
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-warm-control focus:bg-warm-accent focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-black focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-warm-fg"
         >
-          Skip to main content
+          {lang === 'bn' ? 'মূল বিষয়বস্তুতে যান' : 'Skip to main content'}
         </a>
         <Script id="google-consent-default" strategy="beforeInteractive" data-cfasync="false">
           {`

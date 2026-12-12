@@ -45,7 +45,7 @@ export default function BengaliDeliveryPage() {
     <>
       <JsonLd data={getBengaliDeliveryFaqSchema()} />
       <Header locale="bn" />
-      <main className="mx-auto max-w-5xl px-6 py-24 text-warm-fg">
+      <main id="main-content" tabIndex={-1} className="scroll-mt-28 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-warm-fg mx-auto max-w-5xl px-6 py-24 text-warm-fg">
         <Breadcrumbs
           homeHref="/bn"
           homeLabel="হোম"
