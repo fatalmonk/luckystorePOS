@@ -45,7 +45,7 @@ export default function BengaliDeliveryPage() {
     <>
       <JsonLd data={getBengaliDeliveryFaqSchema()} />
       <Header locale="bn" />
-      <main id="main-content" tabIndex={-1} className="scroll-mt-28 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-warm-fg mx-auto max-w-5xl px-6 py-24 text-warm-fg">
+      <main id="main-content" tabIndex={-1} className="delivery-page scroll-mt-28 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-warm-fg mx-auto max-w-5xl px-6 py-24 text-warm-fg">
         <Breadcrumbs
           homeHref="/bn"
           homeLabel="হোম"
@@ -58,7 +58,7 @@ export default function BengaliDeliveryPage() {
         </header>
         <div className="mt-10"><DeliveryTable locale="bn" /></div>
         <section className="mt-12" aria-labelledby="areas-heading">
-          <h2 id="areas-heading" className="text-2xl font-black">যেসব এলাকার কাছাকাছি অংশে ডেলিভারি</h2>
+          <h2 id="areas-heading" className="scroll-mt-32 text-2xl font-black">যেসব এলাকার কাছাকাছি অংশে ডেলিভারি</h2>
           <p className="mt-2 text-warm-muted">শুধু ১ কিমি GeoCircle-এর ভেতরের রাস্তা ও ঠিকানা কভার করা হয়।</p>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {COVERED_AREAS.map((area) => <li key={area.name} className="rounded-xl border border-warm-border bg-warm-surface p-4 font-semibold">{area.name}</li>)}
@@ -86,7 +86,7 @@ export default function BengaliDeliveryPage() {
                     {linkIndex === -1 ? faq.answer : (
                       <>
                         {faq.answer.slice(0, linkIndex)}
-                        <Link href="/bn/delivery" className="underline underline-offset-2">{linkedAreaText}</Link>
+                        <Link href="#areas-heading" className="inline-flex min-h-11 items-center font-semibold text-warm-fg underline underline-offset-2">{linkedAreaText}</Link>
                         {faq.answer.slice(linkIndex + linkedAreaText.length)}
                       </>
                     )}

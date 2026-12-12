@@ -327,7 +327,7 @@ export default function RootLayoutDocument({
             <button
               id="lucky-consent-accept"
               type="button"
-              className="min-h-11 rounded-full bg-warm-accent px-2 py-2 text-sm font-semibold text-black hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-fg"
+              className="min-h-11 rounded-full border border-warm-muted px-2 py-2 text-sm font-semibold hover:bg-warm-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-fg"
             >
               {lang === 'bn' ? 'অনুমতি দিন' : 'Accept analytics'}
             </button>

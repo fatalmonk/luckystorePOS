@@ -43,7 +43,7 @@ export default function DeliveryHubPage() {
       <JsonLd data={getDeliveryFaqSchema()} />
       <Header />
 
-      <main id="main-content" tabIndex={-1} className="scroll-mt-28 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-warm-fg flex-1 overflow-x-hidden pb-16">
+      <main id="main-content" tabIndex={-1} className="delivery-page scroll-mt-28 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-warm-fg flex-1 overflow-x-hidden pb-16">
         <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10 space-y-10">
           <Breadcrumbs items={[{ label: 'Delivery Information', href: '/delivery' }]} />
 

@@ -49,9 +49,9 @@
   }
 }
 
-/* On the storefront home, use the header spacer for the notice offset.
+/* On the homepage and delivery pages, use the header spacer for the notice offset.
    Keep the notice in flow so taller translations never cover shopping controls. */
-body:has(.campaign-hero) #lucky-consent-banner {
+body:has(.campaign-hero, .delivery-page) #lucky-consent-banner {
   position: relative;
   inset: 108px auto auto;
   z-index: 1;
@@ -59,9 +59,21 @@ body:has(.campaign-hero) #lucky-consent-banner {
 }
 
 @media (min-width: 768px) {
-  body:has(.campaign-hero) #lucky-consent-banner {
+  body:has(.campaign-hero, .delivery-page) #lucky-consent-banner {
     top: 112px;
   }
+}
+
+/* Keep the breadcrumb compact while making its home link easy to tap. */
+.delivery-page nav[aria-label="Breadcrumb"] {
+  padding-block: 0;
+}
+
+.delivery-page nav[aria-label="Breadcrumb"] a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 @layer components {
