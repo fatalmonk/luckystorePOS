@@ -1,0 +1,53 @@
+.carousel { position: relative; min-width: 0; }
+.viewport { overflow: hidden; border-radius: var(--radius-xl); touch-action: pan-y pinch-zoom; box-shadow: 0 12px 35px rgb(15 15 17 / .09); }
+.track { display: grid; grid-template-columns: repeat(2, 100%); align-items: stretch; transition: transform 250ms ease; }
+.track[data-active="1"] { transform: translate3d(-100%, 0, 0); }
+.slide { min-width: 0; display: grid; opacity: 0; transition: opacity 125ms cubic-bezier(.4,0,.2,1); }
+.slide[aria-hidden="false"] { opacity: 1; }
+.scene {
+  position: relative; isolation: isolate; overflow: hidden; min-width: 0;
+  display: grid; grid-template-rows: auto auto; align-content: center; gap: 12px;
+  padding: 16px;
+}
+.day { background: radial-gradient(ellipse 55% 75% at 78% 58%, var(--color-campaign-orbit), transparent 78%), var(--color-campaign-surface); color: var(--color-campaign-on-image); }
+.night {
+  background: radial-gradient(ellipse 55% 75% at 78% 58%, var(--color-campaign-orbit), transparent 78%), var(--color-campaign-night-surface);
+  color: var(--color-campaign-night-ink);
+}
+.heroImage, .heroImagePlaceholder { width: 100%; aspect-ratio: 1.65 / 1; }
+.heroImage { display: block; object-fit: contain; object-position: right center; }
+.copy { min-width: 0; z-index: 1; align-self: end; }
+.copy h1, .copy h2 { color: inherit; font-family: var(--font-display); font-weight: 600; font-size: clamp(1.625rem, 6vw, 2.25rem); line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; margin: 0; }
+.copy h1:lang(bn), .copy h2:lang(bn) { letter-spacing: 0; line-height: 1.4; font-size: clamp(1.5rem, 5.5vw, 2rem); }
+.copy > p:not(.eyebrow) { color: var(--color-campaign-on-image-muted); font-size: 0.9375rem; line-height: 1.5; max-width: 42ch; margin: 12px 0 0; }
+.night .copy > p:not(.eyebrow) { color: var(--color-campaign-night-muted); }
+.actions { display: flex; flex-direction: column; align-items: stretch; gap: 5px; margin-top: 16px; }
+.cta, .secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; gap: 5px; border-radius: 999px; font-size: 0.9375rem; font-weight: 700; padding: 0 16px; text-align: center; }
+.cta { background: var(--color-accent); color: var(--color-accent-text); }
+.cta:hover { background: var(--color-accent-hover); }
+.secondary { color: inherit; text-underline-offset: 3px; font-size: 0.875rem; }
+.secondary:hover { text-decoration: underline; }
+.cta:focus-visible, .secondary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.controls { display: flex; align-items: center; justify-content: center; gap: 0; min-height: 44px; margin-top: 4px; order: 2; }
+.carousel { display: flex; flex-direction: column; }
+.control { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; border: 0; border-radius: 999px; color: inherit; background: transparent; }
+.control:disabled { display: none; }
+.control:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; opacity: .7; transition: opacity 125ms ease; }
+.control[aria-pressed="true"] .dot { width: 23px; opacity: 1; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (min-width: 640px) {
+  .scene { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding: clamp(20px, 3vw, 40px); gap: 20px; min-height: 280px; }
+  .copy { grid-column: 1; grid-row: 1; padding-bottom: 3px; }
+  .copy h1, .copy h2 { font-size: clamp(1.75rem, 3vw, 2.75rem); }
+  .copy h1:lang(bn), .copy h2:lang(bn) { font-size: clamp(1.625rem, 2.6vw, 2.5rem); }
+  .copy > p:not(.eyebrow) { font-size: 1rem; }
+  .actions { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+  .heroImage, .heroImagePlaceholder { position: absolute; top: 0; right: 0; width: 68%; height: 100%; aspect-ratio: auto; }
+}
+@media (min-width: 1024px) {
+  .scene { min-height: 320px; padding: 32px 40px 56px; }
+  .controls { position: absolute; right: 12px; bottom: 8px; margin: 0; z-index: 3; background: var(--color-campaign-surface-raised); color: var(--color-foreground); border-radius: 999px; padding-inline: 4px; box-shadow: 0 4px 16px rgb(0 0 0 / .08); }
+}
+@media (max-width: 374px) { .scene { padding: 14px; } }
+@media (prefers-reduced-motion: reduce) { .track, .slide, .dot { transition: none; } }

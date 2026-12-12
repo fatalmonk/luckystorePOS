@@ -44,6 +44,12 @@ export const dictionaries = {
     },
     campaign: {
       spine: 'Everyday',
+      carousel: {
+        label: 'Featured campaigns', role: 'carousel', everyday: 'Everyday essentials', evening: 'Evening delivery',
+        eveningHeadline: 'Your evening. Delivered.', eveningSubtitle: 'Everyday essentials, closer to home.',
+        eveningCta: 'Explore groceries', play: 'Play', pause: 'Pause', show: 'Show {name}', selected: 'Showing {name}',
+        pageTitle: 'Lucky Store groceries',
+      },
       headline: 'A well-stocked home starts here.',
       subtitleShort: 'Rice for tonight. Tea for tomorrow. Groceries and home essentials, delivered to your door.',
       subtitleLong: 'Rice for tonight. Tea for tomorrow. Shop groceries and home essentials from Lucky Store, delivered to your door. Check your order, then pay.',
@@ -447,6 +453,12 @@ export const dictionaries = {
     },
     campaign: {
       spine: 'প্রতিদিন',
+      carousel: {
+        label: 'বিশেষ আয়োজন', role: 'ক্যারোসেল', everyday: 'নিত্যদিনের বাজার', evening: 'সন্ধ্যার বাজার',
+        eveningHeadline: 'সন্ধ্যার বাজার, আপনার দরজায়।', eveningSubtitle: 'ঘরের প্রয়োজনীয় পণ্য, আপনার কাছেই।',
+        eveningCta: 'বাজার করুন', play: 'চালু করুন', pause: 'বিরতি', show: 'দেখুন: {name}', selected: 'দেখানো হচ্ছে: {name}',
+        pageTitle: 'লাকি স্টোরের বাজার',
+      },
       headline: 'ঘরের নিত্যদিনের বাজার শুরু হোক এখানেই।',
       subtitleShort: 'আজ রাতের চাল, কাল সকালের চা। বাজার আর ঘরের প্রয়োজনীয় পণ্য পৌঁছে যাবে আপনার দরজায়।',
       subtitleLong: 'আজ রাতের চাল, কাল সকালের চা। লাকি স্টোর থেকে বেছে নিন বাজার আর ঘরের প্রয়োজনীয় পণ্য। দরজায় অর্ডার বুঝে নিন, তারপর পেমেন্ট করুন।',
