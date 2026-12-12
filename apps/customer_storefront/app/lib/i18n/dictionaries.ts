@@ -45,8 +45,7 @@ export const dictionaries = {
     campaign: {
       spine: 'Everyday',
       headline: 'A well-stocked home starts here.',
-      subtitleShort: 'Rice for tonight. Tea for tomorrow. Groceries and home essentials, delivered to your door.',
-      subtitleLong: 'Rice for tonight. Tea for tomorrow. Shop groceries and home essentials from Lucky Store, delivered to your door. Check your order, then pay.',
+      subtitle: `Lucky Store delivers groceries and household essentials within ${DELIVERY_POLICY.radiusKm} km of our shop in Chawkbazar, Chattogram. Delivery is free on orders of ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} or more and costs ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} on smaller orders. Check your items at the door before you pay.`,
       primaryCta: 'Shop groceries',
       deliveryCta: 'Check delivery area',
       reassurance: `Within ${DELIVERY_POLICY.radiusKm} km of Chawkbazar · Free delivery on ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}+ · Pay after inspection`,
@@ -448,8 +447,7 @@ export const dictionaries = {
     campaign: {
       spine: 'প্রতিদিন',
       headline: 'ঘরের নিত্যদিনের বাজার শুরু হোক এখানেই।',
-      subtitleShort: 'আজ রাতের চাল, কাল সকালের চা। বাজার আর ঘরের প্রয়োজনীয় পণ্য পৌঁছে যাবে আপনার দরজায়।',
-      subtitleLong: 'আজ রাতের চাল, কাল সকালের চা। লাকি স্টোর থেকে বেছে নিন বাজার আর ঘরের প্রয়োজনীয় পণ্য। দরজায় অর্ডার বুঝে নিন, তারপর পেমেন্ট করুন।',
+      subtitle: `চট্টগ্রামের চকবাজারে লাকি স্টোর থেকে ${DELIVERY_POLICY.radiusKm.toLocaleString('bn-BD')} কিমির মধ্যে বাজার ও গৃহস্থালির পণ্য পৌঁছে দিই। ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt.toLocaleString('bn-BD')} বা তার বেশি অর্ডারে ডেলিভারি ফ্রি, এর কমে ৳${DELIVERY_POLICY.standardDeliveryFeeBdt.toLocaleString('bn-BD')}। পণ্য দেখে তারপর দাম দিন।`,
       primaryCta: 'বাজার করুন',
       deliveryCta: 'ডেলিভারি এলাকা দেখুন',
       reassurance: `চকবাজার থেকে ${DELIVERY_POLICY.radiusKm.toLocaleString('bn-BD')} কিমির মধ্যে · ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt.toLocaleString('bn-BD')}+ অর্ডারে ফ্রি · পণ্য দেখে পেমেন্ট`,

@@ -91,8 +91,7 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
                 {dict.campaign.headline}
               </h1>
               <p className="mt-3 max-w-[46ch] text-pretty text-sm leading-relaxed text-[var(--color-campaign-ink-muted)] lg:text-base">
-                <span className="sm:hidden">{dict.campaign.subtitleShort}</span>
-                <span className="hidden sm:inline">{dict.campaign.subtitleLong}</span>
+                {dict.campaign.subtitle}
               </p>
             </div>
 

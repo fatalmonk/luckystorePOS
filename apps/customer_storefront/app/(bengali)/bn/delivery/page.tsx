@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { DeliveryTable } from '../../../components/DeliveryFacts';
 import { Header } from '../../../components/updated/Header';
 import { Footer } from '../../../components/updated/Footer';
 import { BottomNav } from '../../../components/BottomNav';
@@ -55,12 +56,7 @@ export default function BengaliDeliveryPage() {
           <h1 className="mt-3 text-3xl font-black sm:text-5xl">চট্টগ্রামে অনলাইন grocery delivery</h1>
           <p className="mt-5 text-lg leading-8 text-warm-muted">চকবাজারের Lucky Store থেকে আমাদের যাচাইকৃত ১ কিমি ডেলিভারি জোনের মধ্যে দৈনন্দিন বাজার পৌঁছে দিই।</p>
         </header>
-        <section className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4" aria-label="দ্রুত ডেলিভারি তথ্য">
-          <div className="rounded-2xl border border-warm-border bg-warm-surface p-4 sm:p-5"><p className="text-xs text-warm-muted">কোথায় ডেলিভারি দেন?</p><p className="mt-2 text-lg sm:text-2xl font-black">{DELIVERY_POLICY.radiusKm} কিমির মধ্যে</p><p className="mt-1 text-xs text-warm-muted">চকবাজারের স্টোর থেকে</p></div>
-          <div className="rounded-2xl border border-warm-border bg-warm-surface p-4 sm:p-5"><p className="text-xs text-warm-muted">ডেলিভারি চার্জ কত?</p><p className="mt-2 text-lg sm:text-2xl font-black">৳{DELIVERY_POLICY.freeDeliveryThresholdBdt}+ অর্ডারে ফ্রি</p><p className="mt-1 text-xs text-warm-muted">এর কমে ৳{DELIVERY_POLICY.standardDeliveryFeeBdt}</p></div>
-          <div className="rounded-2xl border border-warm-border bg-warm-surface p-4 sm:p-5"><p className="text-xs text-warm-muted">কখন ডেলিভারি দেন?</p><p className="mt-2 text-lg sm:text-2xl font-black">{bengaliDeliveryHours}</p></div>
-          <div className="rounded-2xl border border-warm-border bg-warm-surface p-4 sm:p-5"><p className="text-xs text-warm-muted">কীভাবে পেমেন্ট করব?</p><p className="mt-2 text-sm sm:text-base font-black">ক্যাশ অন ডেলিভারি (COD)</p><p className="mt-1 text-xs text-warm-muted">bKash ({DELIVERY_POLICY.paymentMethods.bkashNumber})</p></div>
-        </section>
+        <div className="mt-10"><DeliveryTable locale="bn" /></div>
         <section className="mt-12" aria-labelledby="areas-heading">
           <h2 id="areas-heading" className="text-2xl font-black">যেসব এলাকার কাছাকাছি অংশে ডেলিভারি</h2>
           <p className="mt-2 text-warm-muted">শুধু ১ কিমি GeoCircle-এর ভেতরের রাস্তা ও ঠিকানা কভার করা হয়।</p>

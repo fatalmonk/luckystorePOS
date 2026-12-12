@@ -1,3 +1,4 @@
+import { HomeDeliveryFaq } from './DeliveryFacts';
 import Link from 'next/link';
 import { Header } from './updated/Header';
 import { Footer } from './updated/Footer';
@@ -176,6 +177,7 @@ export function HomeShell({
                 </Link>
               </div>
             </section>
+            <HomeDeliveryFaq locale={locale} />
           </div>
         </div>
       </main>
