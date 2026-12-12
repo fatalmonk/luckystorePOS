@@ -10,7 +10,7 @@ describe('Storefront delivery answers', () => {
     ['bn', '৳৫০০', '৳৪০', 'ফ্রি ডেলিভারি', '১২টা ৩০ মিনিট', '১৯৪৭', 'বিকাশ'],
   ] as const)('keeps the %s introduction, FAQ and delivery table consistent', (locale, threshold, fee, free, closing, year, payment) => {
     render(<><HomeDeliveryFaq locale={locale} /><DeliveryTable locale={locale} /></>);
-    const faq = screen.getByRole('region');
+    const faq = screen.getByRole('region', { name: locale === 'bn' ? 'সাধারণ প্রশ্ন ও উত্তর' : 'Frequently asked questions' });
     expect(within(faq).getAllByRole('heading', { level: 3 })).toHaveLength(6);
     expect(faq).toHaveTextContent(year);
     const table = screen.getByRole('table');

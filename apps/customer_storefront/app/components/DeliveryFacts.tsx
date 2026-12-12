@@ -1,3 +1,4 @@
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/FaqAccordion';
 import { DELIVERY_POLICY as policy } from '../lib/deliveryData';
 import type { Locale } from '../lib/i18n/config';
 
@@ -37,14 +38,14 @@ export function HomeDeliveryFaq({ locale }: { locale: Locale }) {
       <h2 id="home-faq" className="mb-3 text-xl font-black">
         {bn ? 'সাধারণ প্রশ্ন ও উত্তর' : 'Frequently asked questions'}
       </h2>
-      <div className="grid gap-x-8 sm:grid-cols-2">
+      <Accordion type="single" collapsible>
         {questions.map(([question, answer]) => (
-          <div key={question} className="border-t border-warm-border py-4">
-            <h3 className="font-bold">{question}</h3>
-            <p className="mt-1 text-sm leading-relaxed text-warm-muted">{answer}</p>
-          </div>
+          <AccordionItem key={question} value={question}>
+            <AccordionTrigger>{question}</AccordionTrigger>
+            <AccordionContent><p>{answer}</p></AccordionContent>
+          </AccordionItem>
         ))}
-      </div>
+      </Accordion>
     </section>
   );
 }

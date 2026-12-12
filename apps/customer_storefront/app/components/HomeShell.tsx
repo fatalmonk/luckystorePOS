@@ -1,3 +1,4 @@
+import { HomeConsentSlot } from './HomeConsentSlot';
 import { HomeDeliveryFaq } from './DeliveryFacts';
 import Link from 'next/link';
 import { Header } from './updated/Header';
@@ -110,6 +111,7 @@ export function HomeShell({
           <div className="flex flex-col gap-4 sm:gap-5">
             <CampaignGrid products={campaignProducts} locale={locale} />
 
+            <HomeConsentSlot />
             <HomeTeaBanner locale={locale} />
 
             <nav aria-label={dict.popularBazaar.label} className="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold text-warm-muted scrollbar-hide">

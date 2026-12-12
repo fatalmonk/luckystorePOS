@@ -134,16 +134,26 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
 });
 
 for (const path of ['/', '/bn']) {
-  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 720]]) {
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 720], [1024, 600]]) {
     test(`first visit keeps search clear of privacy choices at ${width}px on ${path}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto(path);
-      const banner = page.locator('#lucky-consent-banner');
+      const banner = page.locator('.home-consent-slot #lucky-consent-banner');
       await expect(banner).toBeVisible();
       const search = page.locator('.campaign-hero input[type="search"]');
       const notice = await banner.boundingBox();
       const field = await search.boundingBox();
-      expect(field!.y).toBeGreaterThanOrEqual(notice!.y + notice!.height);
+      expect(field!.y + field!.height).toBeLessThanOrEqual(notice!.y);
+      if (width >= 768 && height >= 700) {
+        await expect(banner).toHaveCSS('position', 'fixed');
+        expect(notice!.x).toBeLessThan(100);
+        expect(height - notice!.y - notice!.height).toBeCloseTo(16, 0);
+      } else {
+        await expect(banner).toHaveCSS('position', 'static');
+        const hero = await page.locator('.campaign-hero').boundingBox();
+        expect(notice!.y).toBeGreaterThanOrEqual(hero!.y + hero!.height);
+      }
+      await search.click({ trial: true });
       expect(field!.y + field!.height).toBeLessThanOrEqual(height - (width < 768 ? 60 : 0));
       for (const choice of ['reject', 'accept']) {
         const button = banner.locator(`#lucky-consent-${choice}`);
@@ -155,4 +165,26 @@ for (const path of ['/', '/bn']) {
       await search.click({ trial: true });
     });
   }
+}
+
+
+for (const path of ['/', '/bn']) {
+  test(`homepage FAQ supports keyboard navigation and collapse on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const faq = page.locator('section[aria-labelledby="home-faq"]');
+    const questions = faq.getByRole('button');
+    await expect(questions).toHaveCount(6);
+    await expect(faq.locator('[data-slot="accordion-content"] p')).toHaveCount(6);
+    await expect(faq.getByRole('region')).toHaveCount(0);
+    await questions.first().press('Enter');
+    await expect(questions.first()).toHaveAttribute('aria-expanded', 'true');
+    await questions.first().press('ArrowDown');
+    await expect(questions.nth(1)).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(questions.first()).toHaveAttribute('aria-expanded', 'false');
+    await expect(faq.getByRole('region')).toHaveCount(1);
+    await expect(faq.getByRole('region')).toContainText(path === '/' ? '৳500' : '৳৫০০');
+    await questions.nth(1).press('Enter');
+    await expect(faq.getByRole('region')).toHaveCount(0);
+  });
 }
