@@ -49,6 +49,21 @@
   }
 }
 
+/* On the storefront home, use the header spacer for the notice offset.
+   Keep the notice in flow so taller translations never cover shopping controls. */
+body:has(.campaign-hero) #lucky-consent-banner {
+  position: relative;
+  inset: 108px auto auto;
+  z-index: 1;
+  width: calc(100% - 2rem);
+}
+
+@media (min-width: 768px) {
+  body:has(.campaign-hero) #lucky-consent-banner {
+    top: 112px;
+  }
+}
+
 @layer components {
   .market-panel {
     --market-panel-edge: var(--color-market-edge);

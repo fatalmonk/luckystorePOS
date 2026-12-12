@@ -132,3 +132,27 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
     expect(deliveryContrast, 'Delivery link normal text contrast should be >= 4.5:1').toBeGreaterThanOrEqual(4.5);
   });
 });
+
+for (const path of ['/', '/bn']) {
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 720]]) {
+    test(`first visit keeps search clear of privacy choices at ${width}px on ${path}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      const banner = page.locator('#lucky-consent-banner');
+      await expect(banner).toBeVisible();
+      const search = page.locator('.campaign-hero input[type="search"]');
+      const notice = await banner.boundingBox();
+      const field = await search.boundingBox();
+      expect(field!.y).toBeGreaterThanOrEqual(notice!.y + notice!.height);
+      expect(field!.y + field!.height).toBeLessThanOrEqual(height - (width < 768 ? 60 : 0));
+      for (const choice of ['reject', 'accept']) {
+        const button = banner.locator(`#lucky-consent-${choice}`);
+        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        await button.click({ trial: true });
+      }
+      await banner.locator('#lucky-consent-reject').click();
+      await expect(banner).toBeHidden();
+      await search.click({ trial: true });
+    });
+  }
+}
