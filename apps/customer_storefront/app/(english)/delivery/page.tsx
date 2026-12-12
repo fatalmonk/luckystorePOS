@@ -148,24 +148,21 @@ export default function DeliveryHubPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-2xl border-2 border-warm-accent bg-warm-surface p-6 space-y-3 relative overflow-hidden">
-                <div className="absolute top-3 right-3 rounded-full bg-warm-accent px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-warm-accent-text">
-                  Most Popular
-                </div>
+              <div className="rounded-2xl border-2 border-warm-accent bg-warm-surface p-4 sm:p-6 space-y-3">
                 <p className="text-xs font-bold uppercase tracking-wider text-warm-muted">Standard Order</p>
-                <div className="flex items-baseline gap-2">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className="text-3xl font-black text-warm-fg">FREE</span>
-                  <span className="text-sm text-warm-muted font-semibold">on orders ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt} and above</span>
+                  <span className="text-sm text-warm-muted font-semibold">on orders of ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt} and above</span>
                 </div>
                 <p className="text-sm text-warm-muted leading-relaxed">
                   Ideal for your weekly bazaar, rice sacks, cooking oil cans, and household pantry staples. Enjoy
-                  completely free doorstep delivery anywhere within our 1 km delivery radius.
+                  completely free doorstep delivery anywhere within our {DELIVERY_POLICY.radiusKm} km delivery radius.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-warm-border bg-warm-surface p-6 space-y-3">
+              <div className="rounded-2xl border border-warm-border bg-warm-surface p-4 sm:p-6 space-y-3">
                 <p className="text-xs font-bold uppercase tracking-wider text-warm-muted">Small Basket</p>
-                <div className="flex items-baseline gap-2">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className="text-3xl font-black text-warm-fg">৳{DELIVERY_POLICY.standardDeliveryFeeBdt}</span>
                   <span className="text-sm text-warm-muted font-semibold">for orders under ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt}</span>
                 </div>
