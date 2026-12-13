@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { SidebarNew } from './SidebarNew';
 import { BottomNav } from './BottomNav';
@@ -32,11 +32,10 @@ export function Layout() {
     });
   };
   
-  // Always default to collapsed (single column) on desktop, expand on hover
+  // Desktop rail width is an explicit, persistent preference.
   const [sidebarCollapsed, setSidebarCollapsedState] = useState(() => {
     if (typeof window === 'undefined') return true;
-    const isMobileView = window.innerWidth < 768;
-    return !isMobileView;
+    return localStorage.getItem('sidebar-collapsed') !== 'false';
   });
 
   const setSidebarCollapsed = (value: boolean | ((prev: boolean) => boolean)) => {
@@ -132,31 +131,14 @@ export function Layout() {
 
 
   useEffect(() => {
-    const handleResize = () => {
-      const width = window.innerWidth;
-      const mobile = width < 768;
-      setIsMobile(mobile);
-      if (mobile) {
-        setSidebarHiddenState(true);
-        setSidebarCollapsedState(false);
-      } else {
-        setSidebarCollapsedState(true);
-        const savedHidden = localStorage.getItem('sidebar-hidden');
-        if (savedHidden !== null) {
-          setSidebarHiddenState(savedHidden === 'true');
-        }
-      }
+    const viewport = window.matchMedia('(max-width: 767.98px)');
+    const handleBreakpoint = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches);
+      setSidebarHiddenState(event.matches || localStorage.getItem('sidebar-hidden') === 'true');
     };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    viewport.addEventListener('change', handleBreakpoint);
+    return () => viewport.removeEventListener('change', handleBreakpoint);
   }, []);
-
-  // Ensure desktop is always in collapsed single-column mode with hover-to-expand
-  useLayoutEffect(() => {
-    if (!isMobile) {
-      setTimeout(() => setSidebarCollapsedState(true), 0);
-    }
-  }, [isPosPage, isMobile]);
 
   return (
     <div className={`app-container overflow-x-hidden w-full max-w-full app-warm ${sidebarHidden ? 'sidebar-hidden' : ''} ${isMobile ? 'mobile-layout' : ''} ${isMobile && !sidebarHidden ? 'mobile-drawer-open' : ''} ${!isMobile && sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>

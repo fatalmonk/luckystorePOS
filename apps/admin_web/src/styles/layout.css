@@ -2,7 +2,7 @@
   display: grid;
   /*
    * The first track follows the sidebar's real rendered width (72px collapsed,
-   * 260px hover-expanded) so the header and content always use the remaining column.
+   * 260px expanded) so the header and content always use the remaining column.
    */
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
@@ -32,7 +32,7 @@
   z-index: 20;
   width: 72px;
   min-width: 0;
-  transition: transform var(--transition-fast), width var(--transition-fast);
+  transition: transform var(--transition-fast);
   overflow: hidden;
 }
 
@@ -40,16 +40,10 @@
   width: 72px;
 }
 
-/* Expanded desktop drawer stays in the grid so it pushes the header/content. */
-.sidebar.sidebar-hover-expanded,
-.sidebar.sidebar-collapsed.sidebar-hover-expanded {
-  width: var(--sidebar-width, 260px);
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--warm-border);
-}
-
-@media (max-width: 1280px) {
-  .sidebar {
-    width: 72px;
+/* An explicit desktop toggle changes the grid rail, never an overlay. */
+@media (min-width: 768px) {
+  .sidebar:not(.sidebar-collapsed):not(.sidebar--hidden) {
+    width: var(--sidebar-width, 260px);
   }
 }
 
@@ -68,7 +62,7 @@
   }
 }
 
-@media (min-width: 769px) {
+@media (min-width: 768px) {
   .sidebar.sidebar--hidden {
     width: 0;
     min-width: 0;

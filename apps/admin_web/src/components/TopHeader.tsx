@@ -1,4 +1,4 @@
-import { Search, Bell, Moon, Sun, Menu, PanelLeftClose, User, Eye, EyeOff, HelpCircle, MoreHorizontal, Languages } from 'lucide-react';
+import { Search, Bell, Moon, Sun, Menu, PanelLeftClose, PanelLeftOpen, User, Eye, EyeOff, HelpCircle, MoreHorizontal, Languages } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +30,10 @@ export function TopHeader({
   const navigate = useNavigate();
   const { user } = useAuth();
   const userName = user?.name?.trim() || 'User';
+  const togglesDrawerVisibility = isMobile || sidebarHidden || !onToggleCollapse;
+  const sidebarToggleLabel = togglesDrawerVisibility
+    ? (sidebarHidden ? 'Show sidebar' : 'Hide sidebar')
+    : (collapsed ? 'Expand sidebar' : 'Collapse sidebar');
   const [searchQuery, setSearchQuery] = useState('');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [activeCommandIndex, setActiveCommandIndex] = useState(0);
@@ -246,19 +250,18 @@ export function TopHeader({
   return (
     <header className={`top-header ${hidden ? 'header--hidden' : ''}`} aria-hidden={hidden ? 'true' : undefined}>
       <div className="header-left">
-        {(isMobile || sidebarHidden) && (
-          <button 
-            id="sidebar-toggle"
-            className="header-button" 
-            onClick={onToggleSidebar} 
-            title={sidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
-            aria-label={sidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
-            aria-expanded={!sidebarHidden}
-            aria-controls="primary-navigation-drawer"
-          >
-            {sidebarHidden ? <Menu size={20} /> : <PanelLeftClose size={20} />}
-          </button>
-        )}
+        <button
+          id="sidebar-toggle"
+          type="button"
+          className="header-button"
+          onClick={togglesDrawerVisibility ? onToggleSidebar : onToggleCollapse}
+          title={sidebarToggleLabel}
+          aria-label={sidebarToggleLabel}
+          aria-expanded={togglesDrawerVisibility ? !sidebarHidden : !collapsed}
+          aria-controls="primary-navigation-drawer"
+        >
+          {togglesDrawerVisibility && sidebarHidden ? <Menu size={20} /> : !togglesDrawerVisibility && collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+        </button>
       </div>
 
       {!isMobile && (

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BottomNav } from './BottomNav';
@@ -11,7 +11,7 @@ const mobileHeaderProps = {
   isMobile: true,
 };
 
-describe('admin shell mobile navigation', () => {
+describe('admin shell navigation', () => {
   beforeEach(() => {
     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
   });
@@ -51,6 +51,26 @@ describe('admin shell mobile navigation', () => {
     links.forEach((link) => {
       expect(link).toHaveClass('mobile-bottom-nav__link');
     });
+  });
+
+  it('offers a desktop toggle and never expands the drawer on pointer hover', async () => {
+    const toggle = vi.fn();
+    render(
+      <MemoryRouter>
+        <TopHeader {...mobileHeaderProps} isMobile={false} sidebarHidden={false} collapsed onToggleCollapse={toggle} />
+        <SidebarNew isMobile={false} collapsed onToggleCollapse={toggle} hidden={false} />
+      </MemoryRouter>,
+    );
+    const drawer = screen.getByLabelText('Primary navigation');
+    fireEvent.mouseEnter(drawer);
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 85)); });
+    expect(drawer).not.toHaveClass('sidebar-hover-expanded');
+    const trigger = screen.getByRole('button', { name: 'Expand sidebar' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(trigger);
+    expect(toggle).toHaveBeenCalledTimes(1);
+    fireEvent.mouseLeave(drawer);
+    expect(toggle).toHaveBeenCalledTimes(1);
   });
 
   it('shows the mobile drawer and backdrop only while it is open', () => {
