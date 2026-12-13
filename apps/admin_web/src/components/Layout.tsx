@@ -11,6 +11,7 @@ import '../styles/components.css';
 export function Layout() {
   const location = useLocation();
   const isPosPage = location.pathname.includes('/pos');
+  const isDashboardHome = location.pathname === '/';
   
   // Persist sidebar hidden preference across page refresh
   const [sidebarHidden, setSidebarHiddenState] = useState(() => {
@@ -69,7 +70,7 @@ export function Layout() {
   useEffect(() => {
     const mainEl = mainContentRef.current || document.querySelector('.main-content');
     const keepTranslationToolbarVisible = isMobile && location.pathname.includes('/translations');
-    if (keepTranslationToolbarVisible) {
+    if (isDashboardHome || keepTranslationToolbarVisible) {
       return;
     }
     const SCROLL_THRESHOLD = 8;
@@ -127,7 +128,7 @@ export function Layout() {
       }
       window.removeEventListener('scroll', handleScroll, { capture: true });
     };
-  }, [isMobile, location.pathname]);
+  }, [isDashboardHome, isMobile, location.pathname]);
 
 
   useEffect(() => {
@@ -141,7 +142,7 @@ export function Layout() {
   }, []);
 
   return (
-    <div className={`app-container overflow-x-hidden w-full max-w-full app-warm ${sidebarHidden ? 'sidebar-hidden' : ''} ${isMobile ? 'mobile-layout' : ''} ${isMobile && !sidebarHidden ? 'mobile-drawer-open' : ''} ${!isMobile && sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+    <div className={`app-container overflow-x-hidden w-full max-w-full app-warm ${isDashboardHome ? 'dashboard-scroll' : ''} ${sidebarHidden ? 'sidebar-hidden' : ''} ${isMobile ? 'mobile-layout' : ''} ${isMobile && !sidebarHidden ? 'mobile-drawer-open' : ''} ${!isMobile && sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       <SidebarNew 
         isMobile={isMobile} 
         collapsed={sidebarCollapsed} 
@@ -155,7 +156,7 @@ export function Layout() {
         onToggleCollapse={() => setSidebarCollapsed(c => !c)}
         collapsed={sidebarCollapsed}
         isMobile={isMobile}
-        hidden={!(headerVisible || (isMobile && (!sidebarHidden || location.pathname.includes('/translations'))))}
+        hidden={!(isDashboardHome || headerVisible || (isMobile && (!sidebarHidden || location.pathname.includes('/translations'))))}
       />
       <main ref={mainContentRef} className={`main-content ${isPosPage ? 'pos-main-content' : ''}`}>
         <Outlet />
