@@ -37,6 +37,22 @@ describe('admin shell navigation', () => {
     await waitFor(() => expect(trigger).toHaveFocus());
   });
 
+  it('keeps secondary header actions in a keyboard-operable mobile menu', async () => {
+    render(<MemoryRouter><TopHeader {...mobileHeaderProps} /></MemoryRouter>);
+
+    const trigger = screen.getByRole('button', { name: 'More actions' });
+    fireEvent.click(trigger);
+
+    const menu = await screen.findByRole('menu', { name: 'More actions' });
+    expect(menu).toBeInTheDocument();
+    expect(screen.getAllByRole('menuitem')).toHaveLength(4);
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: /Language/ })).toHaveFocus());
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
   it('renders six flexible bottom-navigation destinations with the active one marked', () => {
     render(
       <MemoryRouter initialEntries={['/inventory']}>
