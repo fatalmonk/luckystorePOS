@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { SidebarNew } from './SidebarNew';
 import { BottomNav } from './BottomNav';
@@ -51,6 +51,16 @@ export function Layout() {
 
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
 
+  // Close the mobile drawer and return keyboard focus to the header toggle.
+  const handleCloseSidebar = useCallback(() => {
+    setSidebarHidden(true);
+    if (isMobile && typeof window !== 'undefined') {
+      window.requestAnimationFrame(() => {
+        document.getElementById('sidebar-toggle')?.focus();
+      });
+    }
+  }, [isMobile]);
+
   // Hide header on scroll down, show on scroll up
   const [headerVisible, setHeaderVisible] = useState(true);
   const lastScrollYRef = useRef(0);
@@ -75,6 +85,12 @@ export function Layout() {
       window.requestAnimationFrame(() => {
         const target = e.target as HTMLElement | Document | Window | null;
         let currentScrollY = 0;
+
+        // Scroll events from the drawer or other nested panels must not hide the header.
+        if (target instanceof HTMLElement && target !== mainEl && target !== document.documentElement) {
+          tickingRef.current = false;
+          return;
+        }
 
         if (target && target instanceof HTMLElement && target.scrollTop !== undefined) {
           currentScrollY = target.scrollTop;
@@ -143,13 +159,13 @@ export function Layout() {
   }, [isPosPage, isMobile]);
 
   return (
-    <div className={`app-container overflow-x-hidden w-full max-w-full app-warm ${sidebarHidden ? 'sidebar-hidden' : ''} ${isMobile ? 'mobile-layout' : ''} ${!isMobile && sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+    <div className={`app-container overflow-x-hidden w-full max-w-full app-warm ${sidebarHidden ? 'sidebar-hidden' : ''} ${isMobile ? 'mobile-layout' : ''} ${isMobile && !sidebarHidden ? 'mobile-drawer-open' : ''} ${!isMobile && sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       <SidebarNew 
         isMobile={isMobile} 
         collapsed={sidebarCollapsed} 
         onToggleCollapse={() => setSidebarCollapsed(c => !c)} 
         hidden={sidebarHidden}
-        onClose={() => setSidebarHidden(true)}
+        onClose={handleCloseSidebar}
       />
       <TopHeader 
         onToggleSidebar={() => setSidebarHidden(h => !h)} 
@@ -157,7 +173,7 @@ export function Layout() {
         onToggleCollapse={() => setSidebarCollapsed(c => !c)}
         collapsed={sidebarCollapsed}
         isMobile={isMobile}
-        hidden={!(headerVisible || (isMobile && location.pathname.includes('/translations')))}
+        hidden={!(headerVisible || (isMobile && (!sidebarHidden || location.pathname.includes('/translations'))))}
       />
       <main ref={mainContentRef} className={`main-content ${isPosPage ? 'pos-main-content' : ''}`}>
         <Outlet />

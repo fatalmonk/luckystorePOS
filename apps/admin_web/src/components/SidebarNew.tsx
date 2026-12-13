@@ -1,4 +1,4 @@
-import { useState, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import { clsx } from "clsx";
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -167,6 +167,13 @@ export const SidebarNew: React.FC<SidebarNewProps> = ({
     }
   }, [hidden, isMobile]);
 
+  // Move keyboard focus into the drawer when it opens on mobile.
+  useEffect(() => {
+    if (!isMobile || hidden) return;
+    const frame = window.requestAnimationFrame(() => sidebarRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [hidden, isMobile]);
+
   // Helper to check if a route is active or if any child sub-route is active
   const isRouteActive = useCallback((path: string, hasChildren = false) => {
     if (hasChildren) {
@@ -221,16 +228,13 @@ export const SidebarNew: React.FC<SidebarNewProps> = ({
           className="sidebar-backdrop"
           aria-hidden="true"
           onClick={onClose}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.4)',
-            zIndex: 44,
-          }}
         />
       )}
       <aside
         ref={sidebarRef}
+        id="primary-navigation-drawer"
+        tabIndex={-1}
+        data-state={hidden ? 'closed' : 'open'}
         aria-label="Primary navigation"
         aria-hidden={isMobile && hidden ? true : undefined}
         inert={isMobile && hidden ? true : undefined}
@@ -241,7 +245,7 @@ export const SidebarNew: React.FC<SidebarNewProps> = ({
           hidden ? 'sidebar--hidden' : '',
           !isMobile && collapsed ? 'sidebar-collapsed' : '',
           !isMobile && collapsed && isHovered ? 'sidebar-hover-expanded' : '',
-          '!bg-warm-surface !border-warm-border-warm flex flex-col h-full transition-all duration-200 ease-smooth'
+          '!bg-warm-surface !border-warm-border-warm flex flex-col transition-all duration-200 ease-smooth'
         )}
       >
         {/* Sidebar Header */}
