@@ -1,0 +1,25 @@
+{
+  "name": "lucky-store-storefront",
+  "version": "1.0.0",
+  "endpoint": "https://luckystore1947.com",
+  "capabilities": {
+    "tools": [
+      "search_products",
+      "list_categories",
+      "get_product",
+      "add_to_cart",
+      "get_cart",
+      "clear_cart",
+      "submit_order",
+      "check_health"
+    ],
+    "resources": [],
+    "prompts": [],
+    "transports": [
+      "browser"
+    ],
+    "auth_types_supported": [
+      "anonymous"
+    ]
+  }
+}
