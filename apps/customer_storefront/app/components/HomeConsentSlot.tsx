@@ -27,7 +27,12 @@ export function HomeConsentSlot({ label }: { label: string }) {
       }
     };
     const closeAfterChoice = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest('button') && banner.hasAttribute('popover')) {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('button') &&
+        typeof banner.hidePopover === 'function' &&
+        banner.matches(':popover-open')
+      ) {
         banner.hidePopover();
       }
     };

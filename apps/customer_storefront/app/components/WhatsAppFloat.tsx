@@ -23,7 +23,7 @@ export function WhatsAppFloat() {
   const chat = React.useRef<HTMLAnchorElement>(null);
   React.useEffect(() => {
     const link = chat.current;
-    if (!link || normalizedPath !== '/' || typeof IntersectionObserver === 'undefined') return;
+    if (!link || !pathname || stripLocalePrefix(pathname) !== '/' || typeof IntersectionObserver === 'undefined') return;
 
     // Reserve every FAQ chevron and both inline privacy buttons for their own actions.
     const visible = new Set<Element>();
@@ -40,7 +40,7 @@ export function WhatsAppFloat() {
       observer.disconnect();
       link.removeAttribute('data-obscures-controls');
     };
-  }, [normalizedPath]);
+  }, [pathname]);
 
   if (shouldHide) return null;
 

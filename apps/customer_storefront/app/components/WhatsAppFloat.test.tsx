@@ -13,6 +13,33 @@ describe('WhatsAppFloat', () => {
     currentPath = '/';
   });
 
+  it('observes the replacement FAQ after switching homepage language', () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal('IntersectionObserver', class {
+      observe = observe;
+      disconnect = disconnect;
+    });
+    const home = (locale: string) => (
+      <>
+        <section key={locale} aria-labelledby="home-faq">{locale}</section>
+        <div id="lucky-consent-banner" />
+        <WhatsAppFloat />
+      </>
+    );
+    try {
+      const { rerender } = render(home('en'));
+      expect(observe).toHaveBeenCalledWith(screen.getByText('en'));
+      expect(observe).toHaveBeenCalledWith(document.getElementById('lucky-consent-banner'));
+      currentPath = '/bn';
+      rerender(home('bn'));
+      expect(observe).toHaveBeenCalledWith(screen.getByText('bn'));
+      expect(disconnect).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('renders floating WhatsApp button in bottom-right corner', () => {
     render(<WhatsAppFloat />);
 
