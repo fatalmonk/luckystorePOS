@@ -11,11 +11,12 @@ test.describe('Storefront campaign hero audit', () => {
     });
     await expect(title).toBeVisible();
     const hero = title.locator('xpath=ancestor::section[1]');
+    await page.setViewportSize({ width: 390, height: 844 });
     const search = hero.getByRole('search', { name: 'Search groceries' });
     await expect(search).toBeVisible();
     await expect(search.getByRole('searchbox')).toHaveAttribute('name', 'q');
 
-    const reel = hero.locator('section[aria-labelledby="hero-discovery-title"] .hero-product-strip');
+    const reel = page.locator('section[aria-labelledby="hero-discovery-title"] .hero-product-strip');
     await expect(reel).toBeVisible();
 
     const destinations = [
@@ -25,7 +26,7 @@ test.describe('Storefront campaign hero audit', () => {
     ] as const;
 
     for (const [name, href] of destinations) {
-      const link = hero.getByRole('link', { name, exact: true });
+      const link = page.locator('.hero-discovery').getByRole('link', { name, exact: true });
       await expect(link).toHaveAttribute('href', href);
 
       const box = await link.boundingBox();
@@ -49,7 +50,7 @@ test.describe('Storefront campaign hero audit', () => {
     expect(layout.heroRight).toBeLessThanOrEqual(layout.viewportWidth);
 
     const functionalTextSizes = await hero
-      .locator('input, a')
+      .locator('input:visible, a:visible')
       .evaluateAll((elements) =>
         elements.map((element) => Number.parseFloat(getComputedStyle(element).fontSize)),
       );
@@ -94,7 +95,7 @@ test.describe('Storefront campaign hero audit', () => {
     });
     await expect(title).toBeVisible();
     const hero = title.locator('xpath=ancestor::section[1]');
-    const reel = hero.locator('section[aria-labelledby="hero-discovery-title"] .hero-product-strip');
+    const reel = page.locator('section[aria-labelledby="hero-discovery-title"] .hero-product-strip');
     const slideCount = await reel.locator('a[href^="/product/"]').count();
     expect(slideCount).toBeGreaterThan(0);
 

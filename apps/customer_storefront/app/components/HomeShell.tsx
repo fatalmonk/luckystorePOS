@@ -1,12 +1,15 @@
+import { HomeTeaBanner } from './HomePromoBanners';
+import { selectBundles } from '../lib/bundles';
+import { QuickBundles } from './QuickBundles';
 import { HomeConsentSlot } from './HomeConsentSlot';
 import { HomeDeliveryFaq } from './DeliveryFacts';
 import Link from 'next/link';
 import { Header } from './updated/Header';
 import { Footer } from './updated/Footer';
 import { CampaignGrid } from './CampaignGrid';
+import { HeroDiscoveryRail } from './ui/HeroFloatingCard';
 import { BottomNav } from './BottomNav';
 import { CartStorageNotice } from './CartStorageNotice';
-import { HomeTeaBanner } from './HomePromoBanners';
 import { ProductGridSection } from './ProductGridSection';
 import type { Product, Category } from '../lib/types';
 import { withLocale, type Locale } from '../lib/i18n/config';
@@ -47,15 +50,10 @@ export function HomeShell({
   weeklyPicks = [],
   weeklyEditionActive = false,
   weeklyEditionUnavailable = false,
-  categories = [],
-  dealsProducts,
-  morningProducts,
   pantryProducts,
   featuredProducts,
   campaignProducts,
-  freshProducts = [],
   personalCareProducts = [],
-  nestleProducts = [],
   snacksProducts = [],
   locale = 'en',
 }: HomeShellProps) {
@@ -83,6 +81,7 @@ export function HomeShell({
     );
   }
 
+  const bundles = selectBundles(inStock);
   const discountedProductCount = Math.min(
     WEEKLY_DEALS_LIMIT,
     inStock.filter((product) => getDiscountBadgePercentage(product) !== null).length,
@@ -109,11 +108,12 @@ export function HomeShell({
       <main id="main-content" className="flex-1 overflow-x-clip pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-0">
         <div className="mx-auto max-w-7xl px-4 pb-4 pt-2 sm:px-6 sm:pb-8 sm:pt-4 lg:pb-10">
           <div className="flex flex-col gap-4 sm:gap-5">
-            <CampaignGrid products={campaignProducts} locale={locale} />
+            <CampaignGrid locale={locale} />
 
-            <HomeConsentSlot label={dict.campaign.privacy} />
-            <HomeTeaBanner locale={locale} />
+            <HomeConsentSlot />
 
+
+            {bundles.length > 0 ? <QuickBundles bundles={bundles} locale={locale} /> : <HomeTeaBanner locale={locale} />}
             <nav aria-label={dict.popularBazaar.label} className="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold text-warm-muted scrollbar-hide">
               <span className="shrink-0 font-bold text-warm-fg">{dict.popularBazaar.label}</span>
               <Link
@@ -147,6 +147,8 @@ export function HomeShell({
                 {dict.popularBazaar.fortuneCookies}
               </Link>
             </nav>
+
+            <HeroDiscoveryRail products={campaignProducts} locale={locale} hideInlineSearch />
 
             <ProductGridSection
               id="popular-right-now"

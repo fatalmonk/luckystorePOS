@@ -143,25 +143,26 @@ for (const path of ['/', '/bn']) {
       await page.goto(path);
       const banner = page.locator('.home-consent-slot #lucky-consent-banner');
       const toggle = page.locator('.home-privacy-toggle');
-      const search = page.locator('.campaign-hero input[type="search"]');
+      const search = width < 768 ? page.locator('.campaign-hero form input[name="q"]') : page.locator('header input[type="search"]:visible');
       const shortcuts = page.getByRole('group', {
         name: path === '/' ? 'Suggested grocery searches' : 'কেনাকাটার জন্য জনপ্রিয় অনুসন্ধান',
       }).getByRole('link');
       await expect(shortcuts.first()).toBeVisible();
+      await expect(toggle).toHaveCount(1);
+      await expect(page.locator('#lucky-consent-banner')).toHaveCount(1);
       const desktop = width >= 768 && height >= 700;
       if (desktop) {
         await expect(toggle).toBeVisible();
         await expect(banner).toBeHidden();
         expect((await toggle.boundingBox())!.x + (await toggle.boundingBox())!.width).toBeLessThanOrEqual(72);
-        // Check the actual first-paint targets before Playwright can scroll them away from an overlay.
+        // Discovery is below the bundle cards; verify shortcuts are present and usable after scroll.
         if (width === 1280) {
           expect(await shortcuts.count()).toBeGreaterThanOrEqual(4);
           for (const link of (await shortcuts.all()).slice(0, 4)) {
-            await expect.poll(() => link.evaluate((el) => {
-              const box = el.getBoundingClientRect();
-              return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
-            })).toBe(true);
+            await link.scrollIntoViewIfNeeded();
+            await link.click({ trial: true });
           }
+          await page.evaluate(() => window.scrollTo(0, 0));
         }
         await toggle.click();
         await expect(banner).toBeVisible();

@@ -1,84 +1,22 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import { CampaignGrid } from './CampaignGrid';
-import { ToastProvider } from './Toast';
-import { CartProvider } from './CartProvider';
-import type { Product } from '../lib/types';
-
-const scrollBy = vi.fn();
-
-const mockProducts: Product[] = [
-  {
-    id: 'tea-1',
-    name: 'Organic Black Tea',
-    emoji: '🍵',
-    price: 120,
-    unit: 'box',
-    category: 'organic-tea',
-    stock: 10,
-    description: 'Organic black tea',
-  },
-  {
-    id: 'coffee-1',
-    name: 'Organic Coffee',
-    emoji: '☕',
-    price: 250,
-    unit: 'jar',
-    category: 'organic-coffee',
-    stock: 8,
-    description: 'Organic coffee',
-  },
-  {
-    id: 'milk-1',
-    name: 'Organic Fresh Milk',
-    emoji: '🥛',
-    price: 80,
-    unit: 'liter',
-    category: 'organic-milk',
-    stock: 15,
-    description: 'Organic milk',
-  },
-  {
-    id: 'honey-1',
-    name: 'Organic Raw Honey',
-    emoji: '🍯',
-    price: 350,
-    unit: 'jar',
-    category: 'organic-honey',
-    stock: 12,
-    description: 'Pure organic raw honey',
-  },
-];
-
-function renderWithProviders(ui: React.ReactElement) {
-  return render(
-    <CartProvider>
-      <ToastProvider>{ui}</ToastProvider>
-    </CartProvider>
-  );
-}
-
 describe('CampaignGrid', () => {
-  beforeEach(() => {
-    scrollBy.mockReset();
-    vi.stubGlobal('matchMedia', vi.fn().mockImplementation((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })));
-    if (typeof Element !== 'undefined') {
-      Element.prototype.scrollBy = scrollBy;
-    }
+  it('filters nearby areas without promising coverage of every street', () => {
+    render(<CampaignGrid />);
+    const dialog = document.querySelector('dialog')!;
+    dialog.showModal = () => dialog.setAttribute('open', '');
+    fireEvent.click(screen.getByRole('link', { name: 'Check delivery area' }));
+    const area = within(screen.getByRole('dialog')).getByRole('searchbox');
+    fireEvent.change(area, { target: { value: 'Parade' } });
+    expect(within(dialog).getAllByRole('listitem')).toHaveLength(1);
+    fireEvent.change(area, { target: { value: 'Unknown street' } });
+    expect(within(dialog).getByRole('status')).toHaveTextContent('Please call to check');
   });
 
-  it('gives the hero a clear story, search, and real product discovery rail', () => {
-    renderWithProviders(<CampaignGrid products={mockProducts} />);
+  it('gives the hero a clear story, search, and local delivery terms', () => {
+    render(<CampaignGrid />);
 
     const title = screen.getByRole('heading', {
       level: 1,
@@ -103,8 +41,7 @@ describe('CampaignGrid', () => {
       expect(heroImage).toHaveAttribute('src', '/images/hero-reference.webp');
       expect(heroImage).not.toHaveAttribute('srcset');
     }
-    expect(within(hero!).getByRole('link', { name: 'Rice' })).toHaveAttribute('href', '/category?q=rice');
-    expect(within(hero!).getByText('Search organic staples')).toBeInTheDocument();
+    expect(within(hero!).getByText('On orders of ৳500+')).toBeInTheDocument();
     expect(within(hero!).queryByText('Healthy Living')).not.toBeInTheDocument();
     expect(within(hero!).queryByText('Pantry Staples')).not.toBeInTheDocument();
     expect(within(hero!).queryByText(/Top Choice/i)).not.toBeInTheDocument();
@@ -118,19 +55,19 @@ describe('CampaignGrid', () => {
       'href',
       '/delivery',
     );
-    expect(within(hero!).queryByText(/Within 1 km of Chawkbazar/)).not.toBeInTheDocument();
+    expect(within(hero!).queryByText(/Within 1 km/)).toBeInTheDocument();
     expect(within(hero!).queryByText('Everyday')).not.toBeInTheDocument();
   });
 
   it('does not render the old themed rail controls inside the hero', () => {
-    renderWithProviders(<CampaignGrid products={mockProducts} />);
+    render(<CampaignGrid />);
 
     expect(screen.queryByRole('button', { name: 'Previous products' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Next products' })).not.toBeInTheDocument();
   });
 
   it('uses shared semantic campaign roles and readable functional type', () => {
-    renderWithProviders(<CampaignGrid products={mockProducts} />);
+    render(<CampaignGrid />);
 
     const hero = screen
       .getByRole('heading', {
@@ -140,11 +77,11 @@ describe('CampaignGrid', () => {
       .closest('section')!;
 
     expect(hero).toHaveClass('campaign-hero');
-    expect(hero.querySelectorAll('.hero-discovery')).toHaveLength(1);
+    expect(hero.querySelectorAll('.hero-discovery')).toHaveLength(0);
   });
 
   it('renders localized delivery link as inline-flex without hidden class in en and bn', () => {
-    const { unmount } = renderWithProviders(<CampaignGrid products={mockProducts} locale="en" />);
+    const { unmount } = render(<CampaignGrid locale="en" />);
     const enDelivery = screen.getByRole('link', { name: 'Check delivery area' });
     expect(enDelivery).toHaveAttribute('href', '/delivery');
     expect(enDelivery).toHaveAttribute('data-cro', 'hero-delivery-eligibility');
@@ -153,7 +90,7 @@ describe('CampaignGrid', () => {
 
     unmount();
 
-    renderWithProviders(<CampaignGrid products={mockProducts} locale="bn" />);
+    render(<CampaignGrid locale="bn" />);
     const bnDelivery = screen.getByRole('link', { name: /ডেলিভারি/i });
     expect(bnDelivery).toHaveAttribute('href', '/bn/delivery');
     expect(bnDelivery).toHaveAttribute('data-cro', 'hero-delivery-eligibility');

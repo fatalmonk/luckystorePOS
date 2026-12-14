@@ -6,6 +6,7 @@ import './globals.css';
 import { PullToRefresh } from './components/PullToRefresh';
 import { DeferredClientWidgets } from './components/DeferredClientWidgets';
 import { WebMCPInit } from './components/WebMCPInit';
+import { ShieldCheck } from '@phosphor-icons/react/dist/ssr/ShieldCheck';
 import { ToastProvider } from './components/Toast';
 import { CartProvider } from './components/CartProvider';
 import { CartSheetProvider } from './components/providers/CartSheetProvider';
@@ -293,6 +294,11 @@ export default function RootLayoutDocument({
             }
           `}
         </Script>
+        <button type="button" popoverTarget="lucky-consent-banner"
+          className="home-privacy-toggle fixed bottom-4 left-1 z-[51] hidden min-h-14 w-16 flex-col items-center justify-center gap-1 rounded-xl bg-warm-surface text-xs font-semibold text-warm-fg hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-warm-fg">
+          <ShieldCheck size={20} aria-hidden="true" />
+          {lang === 'bn' ? 'গোপনীয়তা' : 'Privacy'}
+        </button>
         <div
           id="lucky-consent-banner"
           role="region"

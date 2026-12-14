@@ -30,7 +30,7 @@ export const dictionaries = {
       freeDeliveryProgress: '{subtotal} of {threshold} towards free delivery', addedToCart: '{name} added to cart', addedAnotherToCart: 'Added another {name} to cart', removedOneFromCart: 'Removed one {name} from cart',
     },
     header: {
-      promoText: `Free doorstep delivery within ${DELIVERY_POLICY.radiusKm} km of Chawkbazar on orders over ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}`,
+      promoText: `Free doorstep delivery within ${DELIVERY_POLICY.radiusKm} km of Chawkbazar on orders of ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} or more`,
       searchPlaceholder: 'Search for milk, rice, oil...',
       allCategories: 'All',
       recentSearches: 'Recent searches',

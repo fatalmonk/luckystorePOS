@@ -56,7 +56,7 @@
   scroll-margin-block: 7rem 5rem;
 }
 
-.home-consent-slot:has(> [popover]:not([hidden])) .home-privacy-toggle {
+body:has(.home-consent-slot > #lucky-consent-banner[popover]:not([hidden])) > .home-privacy-toggle {
   display: flex;
 }
 
@@ -81,19 +81,18 @@
   grid-template-columns: 1fr;
 }
 
+:root { --store-header-height: 105px; }
+@media (min-width: 1024px) {
+  :root { --store-header-height: 113px; }
+}
+
 /* On delivery pages, use the header spacer for the notice offset.
    Keep the notice in flow so taller translations never cover shopping controls. */
 body:has(.delivery-page) #lucky-consent-banner {
   position: relative;
-  inset: 108px auto auto;
+  inset: var(--store-header-height) auto auto;
   z-index: 1;
   width: calc(100% - 2rem);
-}
-
-@media (min-width: 768px) {
-  body:has(.delivery-page) #lucky-consent-banner {
-    top: 112px;
-  }
 }
 
 /* Keep the breadcrumb compact while making its home link easy to tap. */
@@ -227,21 +226,11 @@ body:has(.delivery-page) #lucky-consent-banner {
     }
   }
 
-  .market-card-add-label-full {
-    display: none;
-  }
-
-  .market-card-add-label-short {
-    display: inline;
-  }
-
-  @container (min-width: 11.5rem) {
-    .market-card-add-label-full {
-      display: inline;
-    }
-
-    .market-card-add-label-short {
-      display: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .market-stepper { animation: reveal-stepper 180ms ease-out; }
+    @keyframes reveal-stepper {
+      from { opacity: 0; transform: scale(.96); }
+      to { opacity: 1; transform: scale(1); }
     }
   }
 
@@ -693,4 +682,108 @@ html.dark [class*="border-white/"] {
 
 html.store-pull-enabled {
   overscroll-behavior-y: contain;
+}
+
+/* Leave the printed tote unobstructed at every crop. */
+.grocer-photo {
+  left: 13%;
+  mask-image: linear-gradient(90deg, transparent 30%, black 60%);
+}
+.grocer-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 3% 4%;
+  min-height: clamp(19rem, 31vw, 26rem);
+}
+.grocer-origin {
+  font-size: clamp(.625rem, .86vw, .8rem);
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.grocer-headline {
+  margin: 1.25rem 0 2.25rem;
+  font-size: clamp(2.6rem, 5.15vw, 4.65rem);
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -.052em;
+}
+.grocer-headline:lang(bn) { max-width: 54%; line-height: 1.24; letter-spacing: 0; }
+.grocer-headline em {
+  display: inline-block;
+  position: relative;
+  font-weight: 500;
+  letter-spacing: -.055em;
+}
+.grocer-headline svg {
+  position: absolute;
+  width: 100%;
+  height: .18em;
+  bottom: -.1em;
+  left: 0;
+  color: #edae16;
+}
+.grocer-actions { display: flex; align-items: center; gap: 1.5rem; }
+.grocer-facts { padding: 1.2rem 0; row-gap: 1rem; }
+.grocer-facts li { padding: 0 10%; }
+.grocer-facts li + li { border-left: 1px solid var(--color-border); }
+@media (max-width: 1023px) {
+  .grocer-facts li:nth-child(3) { border-left: 0; }
+  .grocer-facts li { padding: 0 7%; }
+  .grocer-photo { left: 0; mask-image: linear-gradient(90deg, transparent 46%, black 66%); }
+  .grocer-actions { gap: .85rem; }
+  .grocer-actions a { font-size: .8rem; }
+}
+@media (max-width: 767px) {
+  .grocer-copy { padding: 1.2rem; min-height: clamp(15.5rem, 50vw, 20rem); }
+  .grocer-headline { font-size: 5.7vw; }
+  .grocer-origin { letter-spacing: .07em; max-width: 52%; line-height: 1.55; }
+  .grocer-actions { align-items: flex-start; flex-direction: column; gap: 0; }
+  .grocer-actions a { font-size: .75rem; }
+  .grocer-actions a + a { padding-inline: .25rem; }
+}
+@media (max-width: 575px) {
+  .grocer-copy { padding: 1.25rem 0 .45rem 4.5%; }
+  .grocer-origin { font-size: .6rem; max-width: 60%; text-wrap: balance; }
+  .grocer-headline { font-size: 7.1vw; line-height: 1.06; margin: .85rem 0 1.2rem; }
+  .grocer-headline em { display: block; width: fit-content; font-size: 1.17em; }
+  .grocer-photo {
+    top: auto;
+    height: 90%;
+    mask-image: linear-gradient(106deg, transparent 53%, black 67%), linear-gradient(transparent, black 22%);
+    mask-composite: intersect;
+  }
+  .grocer-photo img { object-position: 71% center; }
+  .grocer-facts { padding-block: .95rem; gap: .9rem 0; }
+  .grocer-facts li { padding: 0 5%; gap: .4rem; }
+}
+@media (max-width: 375px) {
+  .grocer-actions a { font-size: .7rem; padding-inline: .65rem; }
+  .grocer-actions a + a { padding-left: 0; }
+  .grocer-facts li > span { width: 1.5rem; height: 1.5rem; }
+  .grocer-facts li svg { width: 1rem; }
+  .grocer-facts li strong, .grocer-facts li div span { font-size: .65rem; }
+  .grocer-photo img { object-position: 70% center; }
+}
+.bundle-offer { background: #ffedba; }
+.bundle-offer img { mask-image: linear-gradient(90deg, transparent 53%, black 77%); }
+.bundle-offer[data-image="category-pantry"] { background: #ffe18a; }
+.bundle-offer[data-image="category-pantry"] img { left: auto !important; width: 51% !important; mask-image: linear-gradient(90deg, transparent, black 40%); }
+/* Two cards remain side by side; narrow cards use an artwork band above the copy. */
+@media (max-width: 639px) {
+  .bundle-offer { padding-top: 4.75rem; }
+  .bundle-offer img,
+  .bundle-offer[data-image="category-pantry"] img {
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 4.5rem !important;
+    object-position: right center;
+    mask-image: linear-gradient(to bottom, black 60%, transparent);
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .bundle-offer img { mask-image: linear-gradient(90deg, transparent 65%, black 90%); }
 }

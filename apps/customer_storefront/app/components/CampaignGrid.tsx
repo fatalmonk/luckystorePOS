@@ -1,15 +1,19 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { preload } from 'react-dom';
 import { buildOptimizedImageUrl } from '../lib/image-loader';
 import Link from 'next/link';
 import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
+import { Clock } from '@phosphor-icons/react/dist/csr/Clock';
+import { Truck } from '@phosphor-icons/react/dist/csr/Truck';
+import { HandCoins } from '@phosphor-icons/react/dist/csr/HandCoins';
 import { MapPin } from '@phosphor-icons/react/dist/csr/MapPin';
+import { SearchSuggestions } from './updated/SearchSuggestions';
 import { MarketPanel } from './ui/MarketSurface';
-import { HeroDiscoveryRail } from './ui/HeroFloatingCard';
-import type { Product } from '../lib/types';
+import { COVERED_AREAS, DELIVERY_POLICY } from '../lib/deliveryData';
+import { catalogueQuery } from '../lib/departments';
 import type { Locale } from '../lib/i18n/config';
 import { getDictionary } from '../lib/i18n/dictionaries';
 import { withLocale } from '../lib/i18n/config';
@@ -28,12 +32,11 @@ const CAMPAIGN_HERO_SRC_SET = RESIZE_CAMPAIGN_HERO
   : undefined;
 
 interface CampaignGridProps {
-  products: Product[];
   locale?: Locale;
 }
 
-/** Renders the localized campaign hero, delivery details, and discovery rail for the supplied products. */
-export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
+/** Renders the localized campaign hero, delivery details and area checker. */
+export function CampaignGrid({ locale = 'en' }: CampaignGridProps) {
   preload(CAMPAIGN_HERO_SRC, {
     as: 'image',
     imageSrcSet: CAMPAIGN_HERO_SRC_SET,
@@ -42,18 +45,66 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
   });
   const dict = getDictionary(locale);
   const [searchQuery, setSearchQuery] = useState('');
-  const organicMatches = products.filter(
-    (p) => p.name.toLowerCase().includes('organic') ||
-      p.description?.toLowerCase().includes('organic') ||
-      p.category?.toLowerCase().includes('organic'),
-  );
-  const isOrganic = organicMatches.length >= 4;
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [area, setArea] = useState('');
+  const matches = COVERED_AREAS.filter(place => place.name.toLowerCase().includes(area.trim().toLowerCase()));
+  const areaDialog = useRef<HTMLDialogElement>(null);
+  const bn = locale === 'bn';
+  const policy = DELIVERY_POLICY;
+  const facts = [
+    { Icon: MapPin, label: bn ? 'চকবাজার' : 'Chawkbazar', detail: bn ? '১ কিমির মধ্যে' : `Within ${policy.radiusKm} km` },
+    { Icon: Truck, label: bn ? 'ফ্রি ডেলিভারি' : 'Free delivery', detail: bn ? '৳৫০০+ অর্ডারে' : `On orders of ৳${policy.freeDeliveryThresholdBdt}+` },
+    { Icon: HandCoins, label: bn ? 'দেখে নিন, তারপর দিন' : 'Inspect, then pay', detail: bn ? 'নগদ বা বিকাশ' : 'Cash or bKash' },
+    { Icon: Clock, label: bn ? 'প্রতিদিন খোলা' : 'Open daily', detail: bn ? 'সকাল ৯টা – রাত ১২:৩০' : `${policy.deliveryHours.start} – ${policy.deliveryHours.end}`.toLowerCase().replace(/^0/, '') },
+  ];
 
   return (
     <MarketPanel aria-labelledby="campaign-hero-title" tone="paper" className="campaign-hero relative w-full border-0 bg-transparent shadow-none">
-      <div className="flex w-full flex-col gap-4 sm:gap-6">
-        <div className="campaign-feature relative isolate min-h-[17rem] overflow-hidden rounded-2xl bg-[var(--color-campaign-surface-feature)] text-[var(--color-campaign-ink)] sm:min-h-[20rem] lg:min-h-[24rem] xl:min-h-[26rem]">
-          <div role="img" aria-label={dict.campaign.basketAlt} className="absolute inset-0 -z-20">
+      <div>
+        <div className="relative mb-3 w-full md:hidden"
+          onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false);
+          }}>
+          <form
+            action={withLocale('/category', locale)}
+            role="search"
+            onSubmit={event => {
+              const field = event.currentTarget.elements.namedItem('q');
+              if (field instanceof HTMLInputElement) field.value = catalogueQuery(searchQuery);
+            }}
+            aria-label={dict.campaign.searchLabel}
+            className="relative"
+          >
+            <MagnifyingGlass
+              size={20}
+              weight="bold"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-warm-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              name="q"
+              value={searchQuery}
+              onFocus={() => setSearchOpen(true)}
+              onChange={event => { setSearchQuery(event.target.value); setSearchOpen(true); }}
+              aria-label={dict.campaign.searchPlaceholder}
+              placeholder={dict.campaign.searchPlaceholder}
+              className="h-12 w-full rounded-full border border-warm-border bg-warm-surface pl-12 pr-12 text-base font-semibold sm:text-sm text-warm-fg shadow-warm-card placeholder:text-warm-muted transition-colors hover:border-warm-accent/70 focus-visible:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent/40"
+            />
+            <button type="submit" aria-label={dict.campaign.searchLabel} className="absolute right-1 top-1 grid size-10 place-items-center rounded-full bg-warm-accent text-warm-accent-text">
+              <ArrowRight size={18} weight="bold" aria-hidden="true" />
+            </button>
+          </form>
+          {searchOpen && searchQuery.trim() && (
+            <SearchSuggestions locale={locale} query={searchQuery} recentSearches={[]}
+              popularSearches={dict.header.popularSearches}
+              onClose={() => setSearchOpen(false)}
+              onSelect={term => window.location.assign(withLocale('/category?q=' + encodeURIComponent(catalogueQuery(term)), locale))}
+            />
+          )}
+        </div>
+        <div className="campaign-feature relative isolate overflow-hidden rounded-t-[1.4rem] bg-[#ffedb4] text-[var(--color-campaign-ink)]">
+          <div role="img" aria-label={dict.campaign.basketAlt} className="grocer-photo absolute inset-0 -z-20">
             {/* eslint-disable-next-line @next/next/no-img-element -- Cloudflare variants keep the priority hero right-sized at each viewport. */}
             <img
               src={CAMPAIGN_HERO_SRC}
@@ -65,88 +116,74 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
               loading="eager"
               fetchPriority="high"
               decoding="async"
-              className="absolute inset-0 h-full w-full object-cover object-[82%_center] sm:object-center"
+              className="absolute inset-0 h-full w-full object-cover object-right"
             />
           </div>
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(255,237,180,0.96)_0%,rgba(255,237,180,0.88)_55%,rgba(255,237,180,0.4)_100%)] sm:bg-[linear-gradient(90deg,#ffedb4_0%,#ffedb4_44%,rgba(255,237,180,0.85)_53%,rgba(255,237,180,0)_72%)] lg:bg-[linear-gradient(90deg,rgba(255,237,180,0.9)_0%,rgba(255,237,180,0.96)_12%,#ffedb4_27%,rgba(255,237,180,0.9)_38%,rgba(255,237,180,0)_58%,rgba(255,237,180,0.08)_78%,rgba(255,237,180,0.38)_100%)]" aria-hidden="true" />
-
-          <div className="relative flex min-h-[17rem] flex-col justify-center px-4 py-6 min-[640px]:min-h-[20rem] min-[640px]:px-8 min-[640px]:py-9 lg:min-h-[24rem] lg:px-10 xl:min-h-[26rem]">
-            <div className="campaign-copy w-full sm:w-[58%] lg:max-w-[38rem]">
-              <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium uppercase tracking-[0.08em] min-[640px]:mb-5 min-[640px]:gap-2 min-[640px]:tracking-[0.16em]">
-                {locale === 'bn' ? (
-                  <>
-                    <span>{dict.campaign.spine}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Lucky Store</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Your Neighborhood Family Grocer</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Est. 1947</span>
-                  </>
-                )}
-              </p>
-              <h1 id="campaign-hero-title" className="campaign-display font-display text-balance text-[clamp(2rem,4.5vw,3.75rem)] font-semibold leading-[1.12] tracking-tight text-[var(--color-campaign-ink)] [&:lang(bn)]:tracking-normal">
-                {dict.campaign.headline}
-              </h1>
-              <p className="mt-3 max-w-[46ch] text-pretty text-sm leading-relaxed text-[var(--color-campaign-ink-muted)] lg:text-base">
-                {dict.campaign.subtitle}
-              </p>
-            </div>
-
-            <form
-              action={withLocale('/category', locale)}
-              role="search"
-              aria-label={dict.campaign.searchLabel}
-              className="relative mt-4 w-full max-w-[30rem] max-[375px]:order-first max-[375px]:mb-4 max-[375px]:mt-0"
-            >
-              <MagnifyingGlass
-                size={20}
-                weight="bold"
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-campaign-ink-muted)]"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                name="q"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                aria-label={dict.campaign.searchPlaceholder}
-                placeholder={dict.campaign.searchPlaceholder}
-                className="h-12 w-full rounded-full border border-[var(--color-campaign-delivery-control-border)] bg-[var(--color-campaign-delivery-control)] pl-12 pr-4 text-base font-semibold sm:text-sm text-[var(--color-campaign-ink)] shadow-warm-card placeholder:text-[var(--color-campaign-ink-muted)] transition-colors hover:border-warm-accent/70 focus-visible:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent/40"
-              />
-            </form>
-
-            <div className="relative mt-5 flex items-center gap-2 sm:mt-7 sm:gap-3">
-              <Link
-                href={withLocale('/category', locale)}
-                data-cro="hero-primary-cta"
-                className="store-press inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--color-campaign-action)] px-3 text-xs font-bold text-white transition-[background-color,transform] hover:bg-[var(--color-campaign-action-hover)] motion-safe:active:scale-[0.96] sm:px-5 sm:text-sm"
-              >
+          <div className="grocer-copy">
+            <p className="grocer-origin">
+              <span>{bn ? 'আপনার পাড়ার দোকান' : 'Your Neighborhood Family Grocer'}</span>
+              <span aria-hidden="true"> · </span>
+              <span>{bn ? '১৯৪৭ সাল থেকে' : 'Est. 1947'}</span>
+            </p>
+            <h1 id="campaign-hero-title" className="grocer-headline font-display">
+              {bn ? dict.campaign.headline : <>A well-stocked <br />home <em>starts here.
+                <svg aria-hidden="true" viewBox="0 0 260 14" preserveAspectRatio="none">
+                  <path fill="currentColor" d="M1 10Q86 -6 224 5Q270 10 256 12Q125 4 7 14Z" />
+                </svg>
+              </em></>}
+            </h1>
+            <div className="grocer-actions">
+              <Link href={withLocale('/category', locale)} data-cro="hero-primary-cta"
+                className="store-press inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-campaign-action)] px-4 text-xs font-bold text-white transition-colors hover:bg-[var(--color-campaign-action-hover)] sm:px-6 sm:py-3.5 sm:text-sm">
                 {dict.campaign.primaryCta}
-                <ArrowRight className="hidden sm:block" size={18} aria-hidden="true" />
+                <ArrowRight size={17} weight="bold" aria-hidden="true" />
               </Link>
               <Link
                 href={withLocale('/delivery', locale)}
                 data-cro="hero-delivery-eligibility"
-                className="store-press inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[var(--color-campaign-delivery-control-border)] bg-[var(--color-campaign-delivery-control)] px-3 text-xs font-semibold text-[var(--color-campaign-ink)] transition-[background-color,transform] motion-safe:active:scale-[0.96] sm:px-5 sm:text-sm"
+                aria-haspopup="dialog"
+                onClick={event => {
+                  if (!areaDialog.current?.showModal || event.metaKey || event.ctrlKey) return;
+                  event.preventDefault();
+                  areaDialog.current.showModal();
+                }}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-[#ffedb4] text-xs font-bold underline decoration-current/40 underline-offset-4 hover:decoration-current sm:text-sm"
               >
-                <MapPin className="hidden sm:block" size={17} aria-hidden="true" />
+                <MapPin size={17} weight="bold" aria-hidden="true" />
                 {dict.campaign.deliveryCta}
               </Link>
             </div>
           </div>
         </div>
 
-        <HeroDiscoveryRail
-          products={isOrganic ? organicMatches : products}
-          title={isOrganic ? dict.campaign.organicTitle : dict.campaign.discoveryTitle}
-          locale={locale}
-          searchQuery={searchQuery}
-          onSearchQueryChange={setSearchQuery}
-          hideInlineSearch
-        />
+        <ul className="grocer-facts grid grid-cols-2 rounded-b-[1.4rem] border border-t-0 border-warm-border bg-warm-surface text-warm-fg lg:grid-cols-4">
+          {facts.map(({ Icon, label, detail }) => (
+            <li key={label} className="flex items-center gap-2 sm:gap-3">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#fff1c2] text-[#15422e] sm:size-10">
+                <Icon size={20} weight="duotone" aria-hidden="true" />
+              </span>
+              <div>
+                <strong className="block text-xs font-extrabold sm:text-sm">{label}</strong>
+                <span className="block text-[11px] text-warm-muted sm:text-[13px]">{detail}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <dialog ref={areaDialog} aria-labelledby="area-title" className="m-auto w-[min(92vw,30rem)] rounded-3xl bg-warm-surface p-6 text-warm-fg backdrop:bg-black/40">
+          <form method="dialog"><button className="float-right size-11 text-2xl" aria-label={bn ? 'বন্ধ করুন' : 'Close'}>×</button></form>
+          <h2 id="area-title" className="text-xl font-bold">{bn ? 'ডেলিভারি এলাকা নির্দেশিকা' : 'Delivery area guide'}</h2>
+          <p className="my-3">{bn ? 'দোকান থেকে ১ কিমির মধ্যে নিচের এলাকার কিছু অংশে ডেলিভারি দেওয়া হয়।' : 'Only addresses within 1 km of our shop qualify, including parts of these areas.'}</p>
+          <p className="text-sm font-semibold">{policy.hubAddress}</p>
+          <p className="mt-2 text-sm">{bn ? 'এলাকার নাম মিলে গেলেই ঠিকানা নিশ্চিত হয় না।' : 'A matching area name does not confirm your address is eligible.'}</p>
+          <Link className="mt-2 inline-flex min-h-11 items-center font-bold underline" href={withLocale('/delivery', locale)}>{bn ? 'সম্পূর্ণ ডেলিভারি তথ্য' : 'Full delivery information'}</Link>
+          <p className="mt-2 text-sm">{bn ? '৳৫০০-এর নিচে ডেলিভারি চার্জ ৳৪০।' : `Delivery costs ৳${policy.standardDeliveryFeeBdt} on orders under ৳${policy.freeDeliveryThresholdBdt}.`}</p>
+          <input type="search" aria-label={bn ? 'এলাকা খুঁজুন' : 'Find your area'} placeholder={bn ? 'ইংরেজিতে এলাকার নাম লিখুন' : 'Find your area'}
+            value={area} onChange={event => setArea(event.target.value)}
+            className="mt-4 h-11 w-full rounded-xl border border-warm-border px-3" />
+          <ul className="my-4 list-inside list-disc text-sm">{matches.map(place => <li key={place.name}>{place.name}</li>)}</ul>
+          {!matches.length && <p role="status">{bn ? 'তালিকায় নেই। ফোন করে নিশ্চিত করুন।' : 'Area not listed. Please call to check.'}</p>}
+          <a className="font-bold underline" href={'tel:' + policy.supportPhone.replace(/\s|-/g, '')}>{bn ? 'ঠিকানা নিশ্চিত করুন' : 'Confirm your address'} · {policy.supportPhone}</a>
+        </dialog>
       </div>
     </MarketPanel>
   );

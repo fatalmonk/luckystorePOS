@@ -1,3 +1,5 @@
+import type { Product } from '../../lib/products/types';
+import { getDisplayProductUnit } from '../../lib/products/displayProductUnit';
 import { NextRequest, NextResponse } from 'next/server';
 import { PRIVATE_CACHE_CONTROL } from '../../../security-headers.cjs';
 import { createAnonymousStorefrontProductRepository, createProductId } from '../../lib/products/index';
@@ -36,7 +38,7 @@ function mdHeader(title: string, subtitle?: string): string {
   return md;
 }
 
-function mdProduct(p: any): string {
+function mdProduct(p: Product & { slug?: string }): string {
   let md = `### ${p.emoji || '📦'} ${p.name}\n\n`;
   const lines: string[] = [];
   if (p.price != null) {
@@ -49,7 +51,7 @@ function mdProduct(p: any): string {
     lines.push(`- **Badge:** ${p.badge}`);
   }
   if (p.unit) {
-    lines.push(`- **Unit:** ${p.unit}`);
+    lines.push(`- **Unit:** ${getDisplayProductUnit(p.name, p.unit)}`);
   }
   if (p.category) {
     lines.push(`- **Category:** [${p.category}](${BASE_URL}/category/${p.slug || ''})`);
@@ -598,7 +600,7 @@ export async function GET(req: NextRequest) {
 
         const perTermResults = await Promise.all(
           searchTerms.map(async (term) => {
-            const termProducts: any[] = [];
+            const termProducts: Product[] = [];
             let page = 0;
             let hasMore = true;
             const maxPages = 10;
@@ -612,7 +614,7 @@ export async function GET(req: NextRequest) {
           })
         );
 
-        const rawProductsMap = new Map<string, any>();
+        const rawProductsMap = new Map<string, Product>();
         for (const termProducts of perTermResults) {
           for (const p of termProducts) {
             if (!rawProductsMap.has(p.id)) {
@@ -716,9 +718,9 @@ requests because registration can create an account and send email.
       markdown += `Visit [${path}](${BASE_URL}${path}) in your browser.\n\n`;
       markdown += mdSiteMap();
     }
-  } catch (e: any) {
+  } catch (e: unknown) {
     markdown = mdHeader('Lucky Store');
-    markdown += `*Error generating markdown: ${e?.message || 'unknown error'}*\n\n`;
+    markdown += `*Error generating markdown: ${e instanceof Error ? e.message : 'unknown error'}*\n\n`;
     markdown += `Visit [${BASE_URL}](${BASE_URL}) in your browser.\n`;
   }
 

@@ -6,6 +6,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, type Keyboard
 import { CaretLeft } from '@phosphor-icons/react/dist/csr/CaretLeft';
 import { CaretRight } from '@phosphor-icons/react/dist/csr/CaretRight';
 import { getDealOfTheWeekProducts, getDiscountBadgePercentage } from '../lib/dealSelection';
+import { formatBdt } from '../lib/formatPrice';
+import { getDisplayProductUnit } from '../lib/products/displayProductUnit';
 import { catalogProductSlug } from '../lib/products/slugify';
 import type { Product } from '../lib/types';
 import { toBengaliNumerals, withLocale, type Locale } from '../lib/i18n/config';
@@ -30,11 +32,18 @@ interface DealOfTheWeekProps {
 
 function LeadDealCartAction({ product, locale }: { product: Product; locale: Locale }) {
   const dict = getDictionary(locale);
-  const { canAdd, add, announcement } = useProductCart(product);
+  const { canAdd, add, announcement, quantity, increment, decrement } = useProductCart(product);
 
   return (
     <>
       <CartAnnouncer message={announcement} />
+      {quantity > 0 ? (
+        <div className="market-stepper flex h-11 flex-1 items-center justify-between rounded-full bg-warm-surface text-warm-fg">
+          <button type="button" className="size-11" onClick={decrement} aria-label={`${locale === 'bn' ? 'একটি সরান' : 'Remove one'} ${product.name}`}>−</button>
+          <span className="font-bold tabular-nums">{quantity.toLocaleString(locale === 'bn' ? 'bn-BD' : 'en')}</span>
+          <button type="button" className="size-11 disabled:opacity-50" onClick={increment} disabled={!canAdd} aria-label={`${locale === 'bn' ? 'আরও যোগ করুন' : 'Add another'} ${product.name}`}>+</button>
+        </div>
+      ) : (
       <button
         type="button"
         onClick={(event) => add(event.currentTarget)}
@@ -42,8 +51,9 @@ function LeadDealCartAction({ product, locale }: { product: Product; locale: Loc
         className="home-primary-action inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-4 py-3 text-center text-xs font-black disabled:cursor-not-allowed disabled:opacity-50"
         aria-label={`${dict.productCard.addToCart}: ${product.name}`}
       >
-        {dict.productCard.addToCart}
+        {locale === 'bn' ? 'যোগ' : 'Add'}
       </button>
+      )}
     </>
   );
 }
@@ -231,13 +241,13 @@ export function DealOfTheWeek({ products, discountedProductCount: totalDiscounte
             <p className="line-clamp-2 text-xs leading-5 text-warm-muted">{leadProduct.description}</p>
 
             <div className="flex flex-wrap items-baseline gap-2 pt-2">
-              <span className="text-xl font-black tabular-nums text-warm-fg">৳{localizeNumerals(leadProduct.price)}</span>
+              <span className="text-xl font-black tabular-nums text-warm-fg">{localizeNumerals(formatBdt(leadProduct.price))}</span>
               {leadProduct.originalPrice && (
                 <span className="text-sm font-bold tabular-nums text-warm-muted line-through">
-                  ৳{localizeNumerals(leadProduct.originalPrice)}
+                  {localizeNumerals(formatBdt(leadProduct.originalPrice))}
                 </span>
               )}
-              <span className="text-xs font-medium text-warm-muted">/ {leadProduct.unit}</span>
+              <span className="text-xs font-medium text-warm-muted">/ {getDisplayProductUnit(leadProduct.originalName ?? leadProduct.name, leadProduct.unit)}</span>
             </div>
           </div>
 

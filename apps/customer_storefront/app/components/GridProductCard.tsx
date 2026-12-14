@@ -200,7 +200,7 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
             </h3>
           </Link>
 
-          <p className="text-xs leading-none text-warm-dim">{getDisplayProductUnit(product.name, product.unit)}</p>
+          <p className="text-xs leading-none text-warm-dim">{getDisplayProductUnit(product.originalName ?? product.name, product.unit)}</p>
 
           <div className="mt-1 flex min-h-6 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
             <span className="font-mono text-lg font-bold tabular-nums text-warm-fg">{formatLocalizedBdt(product.price, locale)}</span>
@@ -217,7 +217,7 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
 
         <div className="pt-1">
           {quantity > 0 ? (
-            <div className="flex w-full items-center justify-between gap-1.5">
+            <div className="market-stepper flex h-12 w-full items-center justify-between gap-1.5 rounded-warm-control bg-warm-image-well">
               <button
                 type="button"
                 onClick={(event) => {
@@ -277,8 +277,7 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
               className="h-12 w-full rounded-warm-control border border-warm-muted px-2 text-xs font-black text-warm-fg [--liquid-button-background-color:var(--color-surface)] [--liquid-button-color:var(--color-accent)] hover:text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent disabled:cursor-not-allowed sm:px-3"
               aria-label={`${dict.productCard.addToCart}: ${product.name}`}
             >
-              <span className="market-card-add-label-full relative z-10">{dict.productCard.addToCart}</span>
-              <span className="market-card-add-label-short relative z-10">{locale === 'bn' ? 'যোগ' : 'Add'}</span>
+              <span className="relative z-10">{locale === 'bn' ? 'যোগ' : 'Add'}</span>
             </LiquidButton>
           )}
         </div>
@@ -327,7 +326,7 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
                 </div>
                 <div className="flex items-start justify-between gap-3 border-y border-warm-border/60 py-3 text-sm">
                   <span className="text-warm-muted">{dict.productCard.packSize}</span>
-                  <span className="text-right font-semibold text-warm-fg">{getDisplayProductUnit(product.name, product.unit)}</span>
+                  <span className="text-right font-semibold text-warm-fg">{getDisplayProductUnit(product.originalName ?? product.name, product.unit)}</span>
                 </div>
                 <p className={`text-xs font-semibold ${availabilityUnknown || outOfStock ? 'text-warm-muted' : stockLow ? 'text-warm-danger' : 'text-warm-success'}`}>
                   {availabilityUnknown

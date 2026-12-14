@@ -46,7 +46,7 @@ const localStorageMock = (() => {
 Object.defineProperty(window, 'localStorage', { value: localStorageMock });
 
 function createPromotionQuery() {
-  const query: any = {};
+  const query: Record<string, unknown> = {};
   query.select = vi.fn(() => query);
   query.eq = vi.fn(() => query);
   query.in = vi.fn(() => query);
@@ -61,6 +61,20 @@ describe('useCart', () => {
     mockSupabaseFrom.mockReset();
     mockSupabaseFrom.mockImplementation(createPromotionQuery);
     localStorageMock.clear();
+  });
+
+  it('adds bundles atomically and refuses unavailable or over-capacity lines', async () => {
+    const { result } = renderHook(() => useCart());
+    expect(result.current.addBundle([mockProduct, mockProductLowStock])).toBe(false);
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+    act(() => {
+      expect(result.current.addBundle([mockProduct, mockProductOutOfStock])).toBe(false);
+      expect(result.current.addBundle([mockProduct, { ...mockProductLowStock, availabilityUnknown: true }])).toBe(false);
+      expect(result.current.addBundle([mockProduct, mockProductLowStock])).toBe(true);
+      expect(result.current.addBundle([mockProduct, { ...mockProductLowStock, stock: 1 }])).toBe(false);
+    });
+    expect(result.current.cart.map(item => item.qty)).toEqual([1, 1]);
+    expect(result.current.subtotal).toBe(160);
   });
 
   it('starts with empty cart and isLoaded false on first render', () => {

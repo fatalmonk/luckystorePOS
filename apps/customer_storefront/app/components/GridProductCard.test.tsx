@@ -136,7 +136,10 @@ describe('GridProductCard', () => {
   it('keeps add, increment, and decrement actions inside buttons', () => {
     const { rerender } = render(<GridProductCard product={product} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add to Cart: Test Rice' }));
+    const addButton = screen.getByRole('button', { name: 'Add to Cart: Test Rice' });
+    expect(addButton.textContent).toBe('Add');
+    expect(screen.getAllByText('Test Rice')).toHaveLength(1);
+    fireEvent.click(addButton);
     expect(add).toHaveBeenCalledTimes(1);
 
     cartState = { quantity: 1, canAdd: true, announcement: '' };

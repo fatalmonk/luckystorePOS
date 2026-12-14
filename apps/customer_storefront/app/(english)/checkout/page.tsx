@@ -321,9 +321,10 @@ function CheckoutContent() {
       clearCart();
       const trackingHash = order.trackingToken ? `#track=${encodeURIComponent(order.trackingToken)}` : '';
       router.push(withLocale(`/order?num=${encodeURIComponent(order.order_number)}${trackingHash}`, locale));
-    } catch (e: any) {
-      setSubmitError(e?.message || 'Something went wrong. Please try again.');
-      showToast(e?.message || `Couldn't place order — please try again`);
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : undefined;
+      setSubmitError(message || 'Something went wrong. Please try again.');
+      showToast(message || `Couldn't place order — please try again`);
       setIsPlacing(false);
       // Stay on current step (step 2) — don't reset to step 1
     }
@@ -653,6 +654,7 @@ function CheckoutContent() {
                       <legend className="text-sm font-bold text-warm-fg">
                         {dict.checkout.paymentMethod}
                       </legend>
+                      <p className="mt-1 text-sm text-warm-muted">{locale === 'bn' ? 'পণ্য দেখে নগদ বা বিকাশে পেমেন্ট করুন।' : 'Check your order, then pay in cash or by bKash.'}</p>
                       <div className="mt-2 grid gap-2">
                         <label
                           className={`cursor-pointer rounded-xl border-2 p-3 transition-colors ${
