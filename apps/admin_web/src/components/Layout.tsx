@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { SidebarNew } from './SidebarNew';
 import { BottomNav } from './BottomNav';
@@ -11,6 +11,7 @@ import '../styles/components.css';
 export function Layout() {
   const location = useLocation();
   const isPosPage = location.pathname.includes('/pos');
+  const isDashboardHome = location.pathname === '/';
   
   // Persist sidebar hidden preference across page refresh
   const [sidebarHidden, setSidebarHiddenState] = useState(() => {
@@ -32,11 +33,10 @@ export function Layout() {
     });
   };
   
-  // Always default to collapsed (single column) on desktop, expand on hover
+  // Desktop rail width is an explicit, persistent preference.
   const [sidebarCollapsed, setSidebarCollapsedState] = useState(() => {
     if (typeof window === 'undefined') return true;
-    const isMobileView = window.innerWidth < 768;
-    return !isMobileView;
+    return localStorage.getItem('sidebar-collapsed') !== 'false';
   });
 
   const setSidebarCollapsed = (value: boolean | ((prev: boolean) => boolean)) => {
@@ -51,6 +51,16 @@ export function Layout() {
 
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
 
+  // Close the mobile drawer and return keyboard focus to the header toggle.
+  const handleCloseSidebar = useCallback(() => {
+    setSidebarHidden(true);
+    if (isMobile && typeof window !== 'undefined') {
+      window.requestAnimationFrame(() => {
+        document.getElementById('sidebar-toggle')?.focus();
+      });
+    }
+  }, [isMobile]);
+
   // Hide header on scroll down, show on scroll up
   const [headerVisible, setHeaderVisible] = useState(true);
   const lastScrollYRef = useRef(0);
@@ -60,7 +70,7 @@ export function Layout() {
   useEffect(() => {
     const mainEl = mainContentRef.current || document.querySelector('.main-content');
     const keepTranslationToolbarVisible = isMobile && location.pathname.includes('/translations');
-    if (keepTranslationToolbarVisible) {
+    if (isDashboardHome || keepTranslationToolbarVisible) {
       return;
     }
     const SCROLL_THRESHOLD = 8;
@@ -75,6 +85,12 @@ export function Layout() {
       window.requestAnimationFrame(() => {
         const target = e.target as HTMLElement | Document | Window | null;
         let currentScrollY = 0;
+
+        // Scroll events from the drawer or other nested panels must not hide the header.
+        if (target instanceof HTMLElement && target !== mainEl && target !== document.documentElement) {
+          tickingRef.current = false;
+          return;
+        }
 
         if (target && target instanceof HTMLElement && target.scrollTop !== undefined) {
           currentScrollY = target.scrollTop;
@@ -112,44 +128,27 @@ export function Layout() {
       }
       window.removeEventListener('scroll', handleScroll, { capture: true });
     };
-  }, [isMobile, location.pathname]);
+  }, [isDashboardHome, isMobile, location.pathname]);
 
 
   useEffect(() => {
-    const handleResize = () => {
-      const width = window.innerWidth;
-      const mobile = width < 768;
-      setIsMobile(mobile);
-      if (mobile) {
-        setSidebarHiddenState(true);
-        setSidebarCollapsedState(false);
-      } else {
-        setSidebarCollapsedState(true);
-        const savedHidden = localStorage.getItem('sidebar-hidden');
-        if (savedHidden !== null) {
-          setSidebarHiddenState(savedHidden === 'true');
-        }
-      }
+    const viewport = window.matchMedia('(max-width: 767.98px)');
+    const handleBreakpoint = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches);
+      setSidebarHiddenState(event.matches || localStorage.getItem('sidebar-hidden') === 'true');
     };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    viewport.addEventListener('change', handleBreakpoint);
+    return () => viewport.removeEventListener('change', handleBreakpoint);
   }, []);
 
-  // Ensure desktop is always in collapsed single-column mode with hover-to-expand
-  useLayoutEffect(() => {
-    if (!isMobile) {
-      setTimeout(() => setSidebarCollapsedState(true), 0);
-    }
-  }, [isPosPage, isMobile]);
-
   return (
-    <div className={`app-container overflow-x-hidden w-full max-w-full app-warm ${sidebarHidden ? 'sidebar-hidden' : ''} ${isMobile ? 'mobile-layout' : ''} ${!isMobile && sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+    <div className={`app-container overflow-x-hidden w-full max-w-full app-warm ${isDashboardHome ? 'dashboard-scroll' : ''} ${sidebarHidden ? 'sidebar-hidden' : ''} ${isMobile ? 'mobile-layout' : ''} ${isMobile && !sidebarHidden ? 'mobile-drawer-open' : ''} ${!isMobile && sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       <SidebarNew 
         isMobile={isMobile} 
         collapsed={sidebarCollapsed} 
         onToggleCollapse={() => setSidebarCollapsed(c => !c)} 
         hidden={sidebarHidden}
-        onClose={() => setSidebarHidden(true)}
+        onClose={handleCloseSidebar}
       />
       <TopHeader 
         onToggleSidebar={() => setSidebarHidden(h => !h)} 
@@ -157,7 +156,7 @@ export function Layout() {
         onToggleCollapse={() => setSidebarCollapsed(c => !c)}
         collapsed={sidebarCollapsed}
         isMobile={isMobile}
-        hidden={!(headerVisible || (isMobile && location.pathname.includes('/translations')))}
+        hidden={!(isDashboardHome || headerVisible || (isMobile && (!sidebarHidden || location.pathname.includes('/translations'))))}
       />
       <main ref={mainContentRef} className={`main-content ${isPosPage ? 'pos-main-content' : ''}`}>
         <Outlet />

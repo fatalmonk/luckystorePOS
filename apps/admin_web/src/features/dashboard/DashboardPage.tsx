@@ -410,8 +410,9 @@ export function DashboardPage() {
         />
       </div>
 
-      {/* Missing Metrics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      {/* Missing Metrics Cards — desktop: 3 cards; mobile: paired receivables and payables, plus cash balance */}
+      <div className="hidden sm:grid sm:grid-cols-3 gap-4 mb-6">
+        {/* Desktop: 3 separate cards */}
         <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
           <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">To Receive</span>
           <h2 className="text-2xl font-bold text-warm-fg mt-2 font-mono">৳{fmt(missingMetrics.toReceive)}</h2>
@@ -421,8 +422,27 @@ export function DashboardPage() {
           <h2 className="text-2xl font-bold text-warm-fg mt-2 font-mono">৳{fmt(missingMetrics.toGive)}</h2>
         </div>
         <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
-          <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">Total Balance (Cash & Bank)</span>
+          <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">Total Balance (Cash &amp; Bank)</span>
           <h2 className="text-2xl font-bold text-primary-default mt-2 font-mono">৳{fmt(missingMetrics.totalBalance)}</h2>
+        </div>
+      </div>
+
+      {/* Mobile card-stack layout */}
+      <div className="sm:hidden space-y-4 mb-6">
+        <dl className="grid gap-y-2.5 rounded-xl border border-warm-border-warm bg-warm-surface p-4 shadow-sm min-[420px]:grid-cols-2 min-[420px]:gap-x-4">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-baseline gap-2 min-[420px]:grid-cols-1 min-[420px]:gap-1">
+            <dt className="text-warm-muted text-xs font-semibold uppercase tracking-wide">To Receive</dt>
+            <dd className="m-0 min-w-0 text-right text-base font-bold tabular-nums text-warm-fg [overflow-wrap:anywhere] min-[420px]:text-left min-[420px]:text-xl">৳{fmt(missingMetrics.toReceive)}</dd>
+          </div>
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-baseline gap-2 min-[420px]:grid-cols-1 min-[420px]:gap-1">
+            <dt className="text-warm-muted text-xs font-semibold uppercase tracking-wide">To Give</dt>
+            <dd className="m-0 min-w-0 text-right text-base font-bold tabular-nums text-warm-fg [overflow-wrap:anywhere] min-[420px]:text-xl">৳{fmt(missingMetrics.toGive)}</dd>
+          </div>
+        </dl>
+        {/* Full-width cash and bank balance */}
+        <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-5 shadow-sm ring-1 ring-primary-default/20">
+          <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">Total Balance (Cash &amp; Bank)</span>
+          <h2 className="text-2xl font-bold text-primary-default mt-1 tabular-nums [overflow-wrap:anywhere]">৳{fmt(missingMetrics.totalBalance)}</h2>
         </div>
       </div>
 

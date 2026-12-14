@@ -30,7 +30,7 @@ function StatCard({ title, value, trend, trendValue, icon, accentColor }: StatCa
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <p className="text-sm font-medium text-warm-muted mb-1">{title}</p>
-          <h3 className="text-2xl font-semibold text-warm-fg font-display">{value}</h3>
+          <h3 className="dashboard-kpi-value text-2xl font-semibold text-warm-fg font-display">{value}</h3>
           
           {trend && trendValue && (
             <div className="flex items-center gap-1 mt-2">

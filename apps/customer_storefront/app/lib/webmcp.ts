@@ -25,6 +25,7 @@ type WebMCPTool = {
 interface WebMCPDocument extends Document {
   modelContext?: {
     registerTool: (tool: WebMCPTool & { name: string }, options?: { signal?: AbortSignal }) => Promise<void>;
+    waitForToolsUntil?: (promise: Promise<unknown>) => void;
   };
 }
 
@@ -669,7 +670,7 @@ export async function initWebMCP(signal: AbortSignal): Promise<void> {
   const modelContext = (document as WebMCPDocument).modelContext;
   if (!modelContext || signal.aborted) return;
 
-  await Promise.all(Object.entries(WEBMCP_TOOLS).map(async ([name, tool]) => {
+  const registrations = Promise.all(Object.entries(WEBMCP_TOOLS).map(async ([name, tool]) => {
     try {
       await modelContext.registerTool({
         name,
@@ -680,4 +681,6 @@ export async function initWebMCP(signal: AbortSignal): Promise<void> {
       if (!signal.aborted) console.warn(`[WebMCP] Failed to register tool "${name}":`, error);
     }
   }));
+  modelContext.waitForToolsUntil?.(registrations);
+  await registrations;
 }

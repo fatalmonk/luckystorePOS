@@ -5,6 +5,7 @@ import { Bricolage_Grotesque, Manrope } from 'next/font/google';
 import './globals.css';
 import { PullToRefresh } from './components/PullToRefresh';
 import { DeferredClientWidgets } from './components/DeferredClientWidgets';
+import { WebMCPInit } from './components/WebMCPInit';
 import { ToastProvider } from './components/Toast';
 import { CartProvider } from './components/CartProvider';
 import { CartSheetProvider } from './components/providers/CartSheetProvider';
@@ -453,6 +454,7 @@ export default function RootLayoutDocument({
                   <div className="app-container">
                     {children}
                   </div>
+                  <WebMCPInit />
                   <DeferredClientWidgets />
                 </CartSheetProvider>
               </ToastProvider>

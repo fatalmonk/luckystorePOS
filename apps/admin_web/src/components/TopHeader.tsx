@@ -1,4 +1,4 @@
-import { Search, Bell, Moon, Sun, Menu, PanelLeftClose, User, Eye, EyeOff, HelpCircle } from 'lucide-react';
+import { Search, Bell, Moon, Sun, Menu, PanelLeftClose, PanelLeftOpen, User, Eye, EyeOff, HelpCircle, MoreHorizontal, Languages } from 'lucide-react';
 import { useState, useEffect, useRef, useCallback, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +30,10 @@ export function TopHeader({
   const navigate = useNavigate();
   const { user } = useAuth();
   const userName = user?.name?.trim() || 'User';
+  const togglesDrawerVisibility = isMobile || sidebarHidden || !onToggleCollapse;
+  const sidebarToggleLabel = togglesDrawerVisibility
+    ? (sidebarHidden ? 'Show sidebar' : 'Hide sidebar')
+    : (collapsed ? 'Expand sidebar' : 'Collapse sidebar');
   const [searchQuery, setSearchQuery] = useState('');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [activeCommandIndex, setActiveCommandIndex] = useState(0);
@@ -42,6 +46,11 @@ export function TopHeader({
   });
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const isBengali = i18n.language === 'bn';
 
   const commands = [
@@ -62,17 +71,88 @@ export function TopHeader({
   });
 
   const openCommandPalette = useCallback(() => {
+    if (isMobile && searchButtonRef.current) {
+      returnFocusRef.current = searchButtonRef.current;
+    } else if (document.activeElement instanceof HTMLElement) {
+      returnFocusRef.current = document.activeElement;
+    }
     setIsCommandPaletteOpen(true);
     setActiveCommandIndex(0);
     onSearchFocus?.();
     requestAnimationFrame(() => searchInputRef.current?.focus());
-  }, [onSearchFocus]);
+  }, [isMobile, onSearchFocus]);
 
   const closeCommandPalette = useCallback(() => {
     setIsCommandPaletteOpen(false);
     setActiveCommandIndex(0);
     setSearchQuery('');
   }, []);
+
+  // Restore keyboard focus to the element that opened the palette.
+  useEffect(() => {
+    if (isCommandPaletteOpen) return;
+    const returnTarget = returnFocusRef.current;
+    if (!returnTarget) return;
+    returnFocusRef.current = null;
+    const frame = window.requestAnimationFrame(() => returnTarget.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [isCommandPaletteOpen]);
+
+  const closeMoreMenu = useCallback((restoreFocus = false) => {
+    setIsMoreMenuOpen(false);
+    if (restoreFocus) {
+      window.requestAnimationFrame(() => moreButtonRef.current?.focus());
+    }
+  }, []);
+
+  // The header overflow menu closes on Escape or an outside pointer press.
+  useEffect(() => {
+    if (!isMoreMenuOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (moreMenuRef.current?.contains(target) || moreButtonRef.current?.contains(target)) return;
+      setIsMoreMenuOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setIsMoreMenuOpen(false);
+      moreButtonRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMoreMenuOpen]);
+
+  useEffect(() => {
+    if (!isMoreMenuOpen) return;
+    const frame = window.requestAnimationFrame(() => {
+      moreMenuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isMoreMenuOpen]);
+
+  // Hand focus back to the trigger before opening help so the modal restores it on close.
+  const openHelpFromMenu = () => {
+    setIsMoreMenuOpen(false);
+    moreButtonRef.current?.focus();
+    setIsHelpOpen(true);
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setActiveCommandIndex(0);
+    setIsCommandPaletteOpen(true);
+  };
+
+  // The mobile palette input mounts with the dialog, so focus it after render.
+  useEffect(() => {
+    if (!isCommandPaletteOpen || !isMobile) return;
+    const frame = window.requestAnimationFrame(() => searchInputRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [isCommandPaletteOpen, isMobile]);
 
   const closeHelp = useCallback(() => setIsHelpOpen(false), []);
 
@@ -170,140 +250,265 @@ export function TopHeader({
   return (
     <header className={`top-header ${hidden ? 'header--hidden' : ''}`} aria-hidden={hidden ? 'true' : undefined}>
       <div className="header-left">
-        {(isMobile || sidebarHidden) && (
-          <button 
-            className="header-button" 
-            onClick={onToggleSidebar} 
-            title={sidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
-            aria-label={sidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
+        <button
+          id="sidebar-toggle"
+          type="button"
+          className="header-button"
+          onClick={togglesDrawerVisibility ? onToggleSidebar : onToggleCollapse}
+          title={sidebarToggleLabel}
+          aria-label={sidebarToggleLabel}
+          aria-expanded={togglesDrawerVisibility ? !sidebarHidden : !collapsed}
+          aria-controls="primary-navigation-drawer"
+        >
+          {togglesDrawerVisibility && sidebarHidden ? <Menu size={20} /> : !togglesDrawerVisibility && collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+        </button>
+      </div>
+
+      {!isMobile && (
+        <div className="header-center">
+          <div className="search-container">
+            <Search className="search-icon" aria-hidden="true" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              placeholder={isBengali ? 'খুঁজুন বা একটি কাজ নির্বাচন করুন... (⌘K)' : 'Search or choose an action... (⌘K)'}
+              value={searchQuery}
+              onFocus={openCommandPalette}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
+              className="search-input"
+              aria-label="Global search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={isCommandPaletteOpen}
+              aria-controls="global-command-list"
+              aria-activedescendant={isCommandPaletteOpen && filteredCommands[activeCommandIndex] ? `global-command-${activeCommandIndex}` : undefined}
+            />
+            <div className="search-shortcut" aria-hidden="true">
+              <span>⌘</span>
+              <span>K</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isMobile && (
+        <div className="header-center header-center--compact">
+          <button
+            ref={searchButtonRef}
+            type="button"
+            className="header-search-trigger"
+            onClick={openCommandPalette}
+            aria-label={isBengali ? 'অনুসন্ধান' : 'Search'}
+            aria-haspopup="dialog"
+            aria-expanded={isCommandPaletteOpen}
           >
-            {sidebarHidden ? <Menu size={20} /> : <PanelLeftClose size={20} />}
+            <Search size={16} aria-hidden="true" />
+            <span>{isBengali ? 'অনুসন্ধান' : 'Search'}</span>
           </button>
+        </div>
+      )}
+
+      <div className="header-right">
+        {isMobile ? (
+          <>
+            <button className="header-button" aria-label="View notifications" type="button">
+              <span className="sr-only">Notifications</span>
+              <Bell size={16} />
+            </button>
+            <div className="header-more">
+              <button
+                ref={moreButtonRef}
+                className="header-button"
+                onClick={() => setIsMoreMenuOpen((open) => !open)}
+                aria-label={isBengali ? 'আরও কাজ' : 'More actions'}
+                aria-haspopup="menu"
+                aria-expanded={isMoreMenuOpen}
+                type="button"
+              >
+                <span className="sr-only">More actions</span>
+                <MoreHorizontal size={18} />
+              </button>
+              {isMoreMenuOpen && (
+                <div
+                  ref={moreMenuRef}
+                  className="header-more-menu"
+                  role="menu"
+                  aria-label={isBengali ? 'আরও কাজ' : 'More actions'}
+                >
+                  <div className="header-more-menu__identity">
+                    <div className="avatar" aria-hidden="true"><User size={14} /></div>
+                    <span className="user-name">{userName}</span>
+                  </div>
+                  <button
+                    className="header-more-menu__item"
+                    role="menuitem"
+                    onClick={() => {
+                      toggleLanguage();
+                      closeMoreMenu(true);
+                    }}
+                    type="button"
+                  >
+                    <Languages size={16} aria-hidden="true" />
+                    <span>{isBengali ? 'ভাষা: বাংলা' : 'Language: EN'}</span>
+                  </button>
+                  <button
+                    className="header-more-menu__item"
+                    role="menuitem"
+                    onClick={openHelpFromMenu}
+                    type="button"
+                  >
+                    <HelpCircle size={16} aria-hidden="true" />
+                    <span>{isBengali ? 'কীবোর্ড শর্টকাট ও সাহায্য' : 'Help & shortcuts'}</span>
+                  </button>
+                  <button
+                    className="header-more-menu__item"
+                    role="menuitem"
+                    onClick={() => {
+                      togglePrivacy();
+                      closeMoreMenu(true);
+                    }}
+                    type="button"
+                  >
+                    {isPrivacyMode ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                    <span>
+                      {isPrivacyMode
+                        ? (isBengali ? 'প্রাইভেসি মোড: চালু' : 'Privacy mode: on')
+                        : (isBengali ? 'প্রাইভেসি মোড: বন্ধ' : 'Privacy mode: off')}
+                    </span>
+                  </button>
+                  <button
+                    className="header-more-menu__item"
+                    role="menuitem"
+                    onClick={() => {
+                      toggleTheme();
+                      closeMoreMenu(true);
+                    }}
+                    type="button"
+                  >
+                    {isDark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+                    <span>{isDark ? (isBengali ? 'লাইট মোড' : 'Light mode') : (isBengali ? 'ডার্ক মোড' : 'Dark mode')}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <button
+              className="header-button"
+              onClick={toggleLanguage}
+              aria-label={`Language, ${i18n.language === 'bn' ? 'বাংলা' : 'EN'}`}
+              type="button"
+            >
+              <span className="sr-only">Language</span>
+              <span className="text-sm font-bold">{i18n.language === 'bn' ? 'বাংলা' : 'EN'}</span>
+            </button>
+
+            <button className="header-button" aria-label="View notifications" type="button">
+              <span className="sr-only">Notifications</span>
+              <Bell size={16} />
+            </button>
+            <button
+              className="header-button"
+              onClick={() => setIsHelpOpen(true)}
+              aria-label={isBengali ? 'কীবোর্ড শর্টকাট ও সাহায্য' : 'Keyboard shortcuts & help'}
+              title={isBengali ? 'কীবোর্ড শর্টকাট (?)' : 'Keyboard shortcuts (?)'}
+              type="button"
+            >
+              <span className="sr-only">Help & Shortcuts</span>
+              <HelpCircle size={16} />
+            </button>
+            <button
+              className="header-button"
+              onClick={togglePrivacy}
+              aria-label={isPrivacyMode ? 'Disable privacy mode' : 'Enable privacy mode'}
+              title={isPrivacyMode ? (isBengali ? 'প্রাইভেসি মোড বন্ধ করুন' : 'Disable privacy mode') : (isBengali ? 'প্রাইভেসি মোড চালু করুন' : 'Enable privacy mode')}
+              type="button"
+            >
+              <span className="sr-only">Toggle privacy mode</span>
+              {isPrivacyMode ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+            <button className="header-button" onClick={toggleTheme} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} type="button">
+              <span className="sr-only">Toggle theme</span>
+              {isDark ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+            <div className="user-profile" role="group" aria-label="User menu">
+              <div className="avatar" aria-hidden="true"><User size={16} /></div>
+              <span className="user-name">{userName}</span>
+            </div>
+          </>
         )}
       </div>
 
-      <div className="header-center">
-        <div className="search-container">
-          <Search className="search-icon" aria-hidden="true" />
-          <input
-            ref={searchInputRef}
-            type="text"
-            placeholder={isBengali ? 'খুঁজুন বা একটি কাজ নির্বাচন করুন... (⌘K)' : 'Search or choose an action... (⌘K)'}
-            value={searchQuery}
-            onFocus={openCommandPalette}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setActiveCommandIndex(0);
-              setIsCommandPaletteOpen(true);
+      {isCommandPaletteOpen && createPortal(
+        <div
+          className="command-palette-overlay fixed inset-0 z-[100] flex items-start justify-center p-4"
+          onClick={closeCommandPalette}
+        >
+          <div
+            className="command-palette-panel w-full max-w-2xl rounded-lg border border-border-default bg-surface p-2 shadow-level-3"
+            role="dialog"
+            aria-modal="true"
+            aria-label={isBengali ? 'দ্রুত কাজ' : 'Quick actions'}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
+              if (e.key === 'Tab') {
+                // Keep focus constrained inside command palette
+                e.preventDefault();
+                searchInputRef.current?.focus();
+              }
             }}
-            onKeyDown={handleSearchKeyDown}
-            className="search-input"
-            aria-label="Global search"
-            role="combobox"
-            aria-autocomplete="list"
-            aria-expanded={isCommandPaletteOpen}
-            aria-controls="global-command-list"
-            aria-activedescendant={isCommandPaletteOpen && filteredCommands[activeCommandIndex] ? `global-command-${activeCommandIndex}` : undefined}
-          />
-          <div className="search-shortcut" aria-hidden="true">
-            <span>⌘</span>
-            <span>K</span>
-          </div>
-          {isCommandPaletteOpen && createPortal(
-            <div
-              className="fixed inset-0 z-[100] flex items-start justify-center p-4 pt-20"
-              onClick={closeCommandPalette}
-            >
-              <div
-                className="w-full max-w-2xl max-h-[calc(100vh-6rem)] overflow-y-auto rounded-lg border border-border-default bg-surface p-2 shadow-level-3"
-                role="dialog"
-                aria-modal="true"
-                aria-label={isBengali ? 'দ্রুত কাজ' : 'Quick actions'}
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => {
-                  if (e.key === 'Tab') {
-                    // Keep focus constrained inside command palette
-                    e.preventDefault();
-                    searchInputRef.current?.focus();
-                  }
-                }}
-              >
-                <p className="px-3 py-2 text-label-sm text-text-muted">
-                  {isBengali ? 'দ্রুত কাজ' : 'Quick actions'}
-                </p>
-                <div id="global-command-list" role="listbox" aria-label={isBengali ? 'কমান্ড ফলাফল' : 'Command results'}>
-                  {filteredCommands.length > 0 ? filteredCommands.map((command, index) => (
-                    <button
-                      id={`global-command-${index}`}
-                      key={command.path}
-                      type="button"
-                      role="option"
-                      tabIndex={-1}
-                      aria-selected={index === activeCommandIndex}
-                      className={`flex min-h-11 w-full flex-col rounded-md px-3 py-2 text-left focus:outline-none focus:ring-2 focus:ring-primary ${index === activeCommandIndex ? 'bg-background-subtle' : 'hover:bg-background-subtle'}`}
-                      onMouseEnter={() => setActiveCommandIndex(index)}
-                      onClick={() => runCommand(command.path)}
-                    >
-                      <span className="text-label-lg text-text-primary">{command.label}</span>
-                      <span className="text-body-sm text-text-muted">{command.description}</span>
-                    </button>
-                  )) : (
-                    <p className="px-3 py-6 text-center text-body-sm text-text-muted">
-                      {isBengali ? 'কোনো কাজ পাওয়া যায়নি।' : 'No matching actions found.'}
-                    </p>
-                  )}
-                </div>
+          >
+            {isMobile && (
+              <div className="command-palette-search">
+                <Search className="search-icon" aria-hidden="true" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => handleSearchChange(e.target.value)}
+                  onKeyDown={handleSearchKeyDown}
+                  className="search-input command-palette-input"
+                  placeholder={isBengali ? 'খুঁজুন বা একটি কাজ নির্বাচন করুন...' : 'Search or choose an action...'}
+                  aria-label="Global search"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={isCommandPaletteOpen}
+                  aria-controls="global-command-list"
+                  aria-activedescendant={isCommandPaletteOpen && filteredCommands[activeCommandIndex] ? `global-command-${activeCommandIndex}` : undefined}
+                />
               </div>
-            </div>,
-            document.body,
-          )}
-        </div>
-      </div>
-
-      <div className="header-right">
-        <button
-          className="header-button"
-          onClick={toggleLanguage}
-          aria-label={`Language, ${i18n.language === 'bn' ? 'বাংলা' : 'EN'}`}
-          type="button"
-        >
-          <span className="sr-only">Language</span>
-          <span className="text-sm font-bold">{i18n.language === 'bn' ? 'বাংলা' : 'EN'}</span>
-        </button>
-
-        <button className="header-button" aria-label="View notifications" type="button">
-          <span className="sr-only">Notifications</span>
-          <Bell size={16} />
-        </button>
-        <button
-          className="header-button"
-          onClick={() => setIsHelpOpen(true)}
-          aria-label={isBengali ? 'কীবোর্ড শর্টকাট ও সাহায্য' : 'Keyboard shortcuts & help'}
-          title={isBengali ? 'কীবোর্ড শর্টকাট (?)' : 'Keyboard shortcuts (?)'}
-          type="button"
-        >
-          <span className="sr-only">Help & Shortcuts</span>
-          <HelpCircle size={16} />
-        </button>
-        <button
-          className="header-button"
-          onClick={togglePrivacy}
-          aria-label={isPrivacyMode ? 'Disable privacy mode' : 'Enable privacy mode'}
-          title={isPrivacyMode ? (isBengali ? 'প্রাইভেসি মোড বন্ধ করুন' : 'Disable privacy mode') : (isBengali ? 'প্রাইভেসি মোড চালু করুন' : 'Enable privacy mode')}
-          type="button"
-        >
-          <span className="sr-only">Toggle privacy mode</span>
-          {isPrivacyMode ? <EyeOff size={16} /> : <Eye size={16} />}
-        </button>
-        <button className="header-button" onClick={toggleTheme} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} type="button">
-          <span className="sr-only">Toggle theme</span>
-          {isDark ? <Sun size={16} /> : <Moon size={16} />}
-        </button>
-        <div className="user-profile" role="group" aria-label="User menu">
-          <div className="avatar" aria-hidden="true"><User size={16} /></div>
-          <span className="user-name">{userName}</span>
-        </div>
-      </div>
+            )}
+            <p className="px-3 py-2 text-label-sm text-text-muted">
+              {isBengali ? 'দ্রুত কাজ' : 'Quick actions'}
+            </p>
+            <div id="global-command-list" role="listbox" aria-label={isBengali ? 'কমান্ড ফলাফল' : 'Command results'}>
+              {filteredCommands.length > 0 ? filteredCommands.map((command, index) => (
+                <button
+                  id={`global-command-${index}`}
+                  key={command.path}
+                  type="button"
+                  role="option"
+                  tabIndex={-1}
+                  aria-selected={index === activeCommandIndex}
+                  className={`flex min-h-11 w-full flex-col rounded-md px-3 py-2 text-left focus:outline-none focus:ring-2 focus:ring-primary ${index === activeCommandIndex ? 'bg-background-subtle' : 'hover:bg-background-subtle'}`}
+                  onMouseEnter={() => setActiveCommandIndex(index)}
+                  onClick={() => runCommand(command.path)}
+                >
+                  <span className="text-label-lg text-text-primary">{command.label}</span>
+                  <span className="text-body-sm text-text-muted">{command.description}</span>
+                </button>
+              )) : (
+                <p className="px-3 py-6 text-center text-body-sm text-text-muted">
+                  {isBengali ? 'কোনো কাজ পাওয়া যায়নি।' : 'No matching actions found.'}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
 
       <KeyboardShortcutsModal
         isOpen={isHelpOpen}
