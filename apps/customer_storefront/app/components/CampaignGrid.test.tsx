@@ -1,6 +1,6 @@
 import React from 'react';
-import { render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CampaignGrid } from './CampaignGrid';
 import { ToastProvider } from './Toast';
 import { CartProvider } from './CartProvider';
@@ -61,6 +61,7 @@ function renderWithProviders(ui: React.ReactElement) {
 
 describe('CampaignGrid', () => {
   beforeEach(() => {
+    vi.stubEnv('NEXT_PUBLIC_HOME_HERO_CAROUSEL', '0');
     scrollBy.mockReset();
     vi.stubGlobal('matchMedia', vi.fn().mockImplementation((query: string) => ({
       matches: false,
@@ -76,6 +77,8 @@ describe('CampaignGrid', () => {
       Element.prototype.scrollBy = scrollBy;
     }
   });
+
+  afterEach(() => vi.unstubAllEnvs());
 
   it('gives the hero a clear story, search, and real product discovery rail', () => {
     renderWithProviders(<CampaignGrid products={mockProducts} />);
@@ -120,6 +123,26 @@ describe('CampaignGrid', () => {
     );
     expect(within(hero!).queryByText(/Within 1 km of Chawkbazar/)).not.toBeInTheDocument();
     expect(within(hero!).queryByText('Everyday')).not.toBeInTheDocument();
+  });
+
+  it.each(['en', 'bn'] as const)('keeps the same localized search form and query across carousel slides (%s)', async (locale) => {
+    vi.stubEnv('NEXT_PUBLIC_HOME_HERO_CAROUSEL', '1');
+    renderWithProviders(<CampaignGrid products={mockProducts} locale={locale} />);
+    const carousel = await screen.findByRole('group', { name: locale === 'en' ? 'Featured campaigns' : 'বিশেষ আয়োজন' });
+    const title = screen.getByRole('heading', { level: 1 });
+    const hero = title.closest('section')!;
+    const search = within(hero).getByRole('search');
+    const input = within(search).getByRole('searchbox');
+    expect(search).toHaveAttribute('action', locale === 'en' ? '/category' : '/bn/category');
+    fireEvent.change(input, { target: { value: 'tea' } });
+    fireEvent.click(within(carousel).getByRole('button', { name: locale === 'en' ? 'Show Evening delivery' : 'দেখুন: সন্ধ্যার বাজার' }));
+    expect(within(hero).getByRole('search')).toBe(search);
+    expect(within(search).getByRole('searchbox')).toBe(input);
+    expect(input).toHaveValue('tea');
+    expect(input).toHaveAttribute('name', 'q');
+    expect(screen.getByRole('heading', { level: 1 })).toBe(title);
+    expect(search.compareDocumentPosition(carousel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(carousel).getByRole('status')).toHaveTextContent(locale === 'en' ? 'Showing Evening delivery' : 'দেখানো হচ্ছে: সন্ধ্যার বাজার');
   });
 
   it('does not render the old themed rail controls inside the hero', () => {

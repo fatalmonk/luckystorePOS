@@ -8,11 +8,14 @@ import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { MapPin } from '@phosphor-icons/react/dist/csr/MapPin';
 import { MarketPanel } from './ui/MarketSurface';
+import dynamic from 'next/dynamic';
 import { HeroDiscoveryRail } from './ui/HeroFloatingCard';
 import type { Product } from '../lib/types';
 import type { Locale } from '../lib/i18n/config';
 import { getDictionary } from '../lib/i18n/dictionaries';
 import { withLocale } from '../lib/i18n/config';
+
+const CampaignHeroCarousel = dynamic(() => import('./CampaignHeroCarousel').then((module) => module.CampaignHeroCarousel));
 
 const CAMPAIGN_HERO_PATH = '/images/hero-reference.webp';
 const CAMPAIGN_HERO_SIZES = '(max-width: 1280px) 100vw, 1280px';
@@ -34,7 +37,9 @@ interface CampaignGridProps {
 
 /** Renders the localized campaign hero, delivery details, and discovery rail for the supplied products. */
 export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
-  preload(CAMPAIGN_HERO_SRC, {
+  const flag = process.env.NEXT_PUBLIC_HOME_HERO_CAROUSEL;
+  const carouselEnabled = flag === '1' || (flag !== '0' && process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview');
+  if (!carouselEnabled) preload(CAMPAIGN_HERO_SRC, {
     as: 'image',
     imageSrcSet: CAMPAIGN_HERO_SRC_SET,
     imageSizes: CAMPAIGN_HERO_SIZES,
@@ -42,6 +47,7 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
   });
   const dict = getDictionary(locale);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const organicMatches = products.filter(
     (p) => p.name.toLowerCase().includes('organic') ||
       p.description?.toLowerCase().includes('organic') ||
@@ -49,9 +55,43 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
   );
   const isOrganic = organicMatches.length >= 4;
 
+  const heroSearch = (
+    <form
+      action={withLocale('/category', locale)}
+      role="search"
+      onFocus={() => setSearchFocused(true)}
+      onBlur={() => setSearchFocused(false)}
+      aria-label={dict.campaign.searchLabel}
+      className={carouselEnabled ? "relative w-full max-w-[30rem] md:hidden" : "relative mt-4 w-full max-w-[30rem]"}
+    >
+      <MagnifyingGlass
+        size={20}
+        weight="bold"
+        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-campaign-ink-muted)]"
+        aria-hidden="true"
+      />
+      <input
+        type="search"
+        name="q"
+        value={searchQuery}
+        onChange={(event) => setSearchQuery(event.target.value)}
+        aria-label={dict.campaign.searchPlaceholder}
+        placeholder={dict.campaign.searchPlaceholder}
+        className="h-12 w-full rounded-full border border-[var(--color-campaign-delivery-control-border)] bg-[var(--color-campaign-delivery-control)] pl-12 pr-4 text-sm font-semibold text-[var(--color-campaign-ink)] shadow-warm-card placeholder:text-[var(--color-campaign-ink-muted)] transition-colors hover:border-warm-accent/70 focus-visible:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent/40"
+      />
+    </form>
+  );
+
   return (
     <MarketPanel aria-labelledby="campaign-hero-title" tone="paper" className="campaign-hero relative w-full border-0 bg-transparent shadow-none">
       <div className="flex w-full flex-col gap-4 sm:gap-6">
+        {carouselEnabled ? (
+          <>
+            <h1 id="campaign-hero-title" className="sr-only">{dict.campaign.carousel.pageTitle}</h1>
+            {heroSearch}
+            <CampaignHeroCarousel locale={locale} enabled={true} searchFocused={searchFocused}>{null}</CampaignHeroCarousel>
+          </>
+        ) : (
         <div className="campaign-feature relative isolate min-h-[17rem] overflow-hidden rounded-2xl bg-[var(--color-campaign-surface-feature)] text-[var(--color-campaign-ink)] sm:min-h-[20rem] lg:min-h-[24rem] xl:min-h-[26rem]">
           <div role="img" aria-label={dict.campaign.basketAlt} className="absolute inset-0 -z-20">
             {/* eslint-disable-next-line @next/next/no-img-element -- Cloudflare variants keep the priority hero right-sized at each viewport. */}
@@ -96,28 +136,7 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
               </p>
             </div>
 
-            <form
-              action={withLocale('/category', locale)}
-              role="search"
-              aria-label={dict.campaign.searchLabel}
-              className="relative mt-4 w-full max-w-[30rem]"
-            >
-              <MagnifyingGlass
-                size={20}
-                weight="bold"
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-campaign-ink-muted)]"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                name="q"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                aria-label={dict.campaign.searchPlaceholder}
-                placeholder={dict.campaign.searchPlaceholder}
-                className="h-12 w-full rounded-full border border-[var(--color-campaign-delivery-control-border)] bg-[var(--color-campaign-delivery-control)] pl-12 pr-4 text-sm font-semibold text-[var(--color-campaign-ink)] shadow-warm-card placeholder:text-[var(--color-campaign-ink-muted)] transition-colors hover:border-warm-accent/70 focus-visible:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent/40"
-              />
-            </form>
+            {heroSearch}
 
             <div className="relative mt-5 flex items-center gap-2 sm:mt-7 sm:gap-3">
               <Link
@@ -139,6 +158,8 @@ export function CampaignGrid({ products, locale = 'en' }: CampaignGridProps) {
             </div>
           </div>
         </div>
+
+        )}
 
         <HeroDiscoveryRail
           products={isOrganic ? organicMatches : products}

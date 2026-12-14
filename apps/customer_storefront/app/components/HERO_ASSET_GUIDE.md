@@ -5,15 +5,16 @@ believable, and visually consistent.
 
 ## Production frame
 
-- Canvas: 2400 × 1350 pixels (16:9), exported as AVIF and WebP at 400, 600, 800,
-  and 1200 pixels wide.
+- Source canvas: wide 16:9. Export responsive WebP at 400, 600, 800, and 1200
+  pixels wide; add AVIF variants when a verified alpha-capable encoder is available.
 - Background: transparent or Deep Night `#0B0B0D`.
 - Safe area: keep the principal product group inside the center 50–60% of the
   frame, leaving at least 20% clear edge space across the left and right sides.
 - Lighting: one warm saffron `#f0c444` rim light, soft neutral key light, controlled
   shadows, no multicolor neon.
-- Product truth: use real Lucky Store packaging references. Preserve label text,
-  proportions, seals, and brand colors exactly.
+- Product truth: use real Lucky Store packaging references when depicting an
+  identifiable SKU. Conceptual scenes may use generic unbranded food and
+  containers; never imply that a generated package represents a catalog item.
 - Composition: one dominant product story with two or three supporting objects;
   no crowded grocery collages.
 
@@ -35,5 +36,6 @@ believable, and visually consistent.
 
 ## Review gate
 
-Before shipping, compare the asset with the catalog entry and reject any image
-that invents a product, discount, voucher, delivery promise, or packaging detail.
+Before shipping identifiable products, compare the asset with the catalog entry.
+For conceptual scenes, reject invented logos, labels, discounts, vouchers,
+delivery promises, or packaging details.
