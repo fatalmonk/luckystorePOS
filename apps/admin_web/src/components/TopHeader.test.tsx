@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TopHeader } from './TopHeader';
@@ -15,6 +15,30 @@ describe('TopHeader keyboard help', () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it.each(['command selection', 'backdrop dismissal'])(
+    'keeps the desktop command palette closed after focus restoration from %s',
+    async (dismissal) => {
+      render(<MemoryRouter><TopHeader {...props} /></MemoryRouter>);
+
+      const searchInput = screen.getByRole('combobox', { name: 'Global search' });
+      act(() => searchInput.focus());
+      expect(screen.getByRole('dialog', { name: 'Quick actions' })).toBeInTheDocument();
+
+      if (dismissal === 'command selection') {
+        const command = screen.getByRole('option', { name: /Dashboard/ });
+        act(() => command.focus());
+        expect(command).toHaveFocus();
+        fireEvent.click(command);
+      } else {
+        act(() => searchInput.blur());
+        fireEvent.click(document.querySelector('.command-palette-overlay')!);
+      }
+
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Quick actions' })).not.toBeInTheDocument());
+      await waitFor(() => expect(searchInput).toHaveFocus());
+    },
+  );
 
   it('prevents other global overlays while help is open and closes with ?', () => {
     const { rerender } = render(<MemoryRouter><TopHeader {...props} /></MemoryRouter>);
