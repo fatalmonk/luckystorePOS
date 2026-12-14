@@ -65,9 +65,10 @@ describe('checkoutSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('accepts +880 format phone', () => {
-    const result = checkoutSchema.safeParse({ ...validBase, customerPhone: '+8801712345678' });
+  it.each(['+8801712345678', '০১৭১২৩৪৫৬৭৮', '017-1234-5678'])('accepts and normalizes phone %s', customerPhone => {
+    const result = checkoutSchema.safeParse({ ...validBase, customerPhone });
     expect(result.success).toBe(true);
+    expect(result.data?.customerPhone).toBe('01712345678');
   });
 
   it('rejects address shorter than 10 chars', () => {

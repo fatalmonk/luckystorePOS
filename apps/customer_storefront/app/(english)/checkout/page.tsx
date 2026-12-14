@@ -26,6 +26,7 @@ import {
 import { getLocaleFromPathname, withLocale } from '../../lib/i18n/config';
 import { getDictionary } from '../../lib/i18n/dictionaries';
 import { DELIVERY_POLICY } from '../../lib/deliveryData';
+import { normalizeBangladeshPhone } from '../../lib/phone';
 
 interface FormErrors {
   name?: string;
@@ -193,10 +194,9 @@ function CheckoutContent() {
       if (value.trim().length > 100) return 'Keep your name under 100 characters';
     }
     if (field === 'phone') {
-      if (!value.trim()) return 'Enter your WhatsApp number';
-      const cleanPhone = value.replace(/[\s-]/g, '');
-      if (!cleanPhone.match(/^(?:\+880|0)1\d{9}$/)) {
-        return 'Format: 01XXXXXXXXX or +8801XXXXXXXXX';
+      if (!value.trim()) return locale === 'bn' ? 'আপনার মোবাইল নম্বর লিখুন' : 'Enter your mobile number';
+      if (!normalizeBangladeshPhone(value)) {
+        return locale === 'bn' ? 'সঠিক মোবাইল নম্বর লিখুন: 01XXXXXXXXX অথবা +8801XXXXXXXXX' : 'Format: 01XXXXXXXXX or +8801XXXXXXXXX';
       }
     }
     if (field === 'address') {
@@ -264,6 +264,8 @@ function CheckoutContent() {
 
   const placeOrder = async () => {
     if (!validateAll()) return;
+    const cleanPhone = normalizeBangladeshPhone(formData.phone);
+    if (!cleanPhone) return;
 
     setIsPlacing(true);
     setSubmitError(null);
@@ -271,7 +273,6 @@ function CheckoutContent() {
     try {
       trackAddPaymentInfo(cart.map((item) => ({ ...item, price: effectivePrice(item) })), total, formData.paymentMethod);
       trackMetaEvent('AddPaymentInfo', { content_type: 'product', currency: 'BDT', value: total, num_items: cart.reduce((n, item) => n + item.qty, 0), contents: cart.map(item => ({ id: item.id, quantity: item.qty, item_price: effectivePrice(item) })) });
-      const cleanPhone = formData.phone.replace(/[\s-]/g, '');
       const checkoutIdentity = getCheckoutIdentity();
       const res = await fetch('/api/checkout', {
         method: 'POST',
@@ -431,11 +432,18 @@ function CheckoutContent() {
 
               <Input
                 ref={phoneRef}
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 label={`${dict.checkout.mobileNumber} *`}
                 required
                 value={formData.phone}
                 onChange={(e) => updateField('phone', e.target.value)}
-                onBlur={() => setErrors((p) => ({ ...p, phone: validateField('phone', formData.phone) }))}
+                onBlur={() => {
+                  const normalized = normalizeBangladeshPhone(formData.phone);
+                  if (normalized) updateField('phone', normalized);
+                  setErrors((p) => ({ ...p, phone: validateField('phone', formData.phone) }));
+                }}
                 placeholder="01XXXXXXXXX"
                 aria-invalid={!!errors.phone}
                 aria-describedby={errors.phone ? 'checkout-phone-error' : undefined}
