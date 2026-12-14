@@ -48,6 +48,7 @@ export function TopHeader({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  const suppressFocusOpenRef = useRef(false);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
@@ -71,6 +72,10 @@ export function TopHeader({
   });
 
   const openCommandPalette = useCallback(() => {
+    if (suppressFocusOpenRef.current) {
+      suppressFocusOpenRef.current = false;
+      return;
+    }
     if (isMobile && searchButtonRef.current) {
       returnFocusRef.current = searchButtonRef.current;
     } else if (document.activeElement instanceof HTMLElement) {
@@ -94,9 +99,14 @@ export function TopHeader({
     const returnTarget = returnFocusRef.current;
     if (!returnTarget) return;
     returnFocusRef.current = null;
-    const frame = window.requestAnimationFrame(() => returnTarget.focus());
+    const frame = window.requestAnimationFrame(() => {
+      if (!isMobile && returnTarget === searchInputRef.current) {
+        suppressFocusOpenRef.current = true;
+      }
+      returnTarget.focus();
+    });
     return () => window.cancelAnimationFrame(frame);
-  }, [isCommandPaletteOpen]);
+  }, [isCommandPaletteOpen, isMobile]);
 
   const closeMoreMenu = useCallback((restoreFocus = false) => {
     setIsMoreMenuOpen(false);
@@ -447,7 +457,7 @@ export function TopHeader({
           onClick={closeCommandPalette}
         >
           <div
-            className="command-palette-panel w-full max-w-2xl rounded-lg border border-border-default bg-surface p-2 shadow-level-3"
+            className="command-palette-panel w-full max-w-2xl rounded-lg border border-border-default bg-surface p-2 shadow-level-3 md:max-h-[calc(100vh-6rem)] md:overflow-y-auto"
             role="dialog"
             aria-modal="true"
             aria-label={isBengali ? 'দ্রুত কাজ' : 'Quick actions'}

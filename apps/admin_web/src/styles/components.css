@@ -2650,6 +2650,7 @@ a.button-outline {
   align-items: center;
   gap: 10px;
   width: 100%;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: var(--radius-sm);
   color: var(--warm-fg);
@@ -2716,7 +2717,7 @@ a.button-outline {
 }
 
 .mobile-bottom-nav__link[aria-current='page'] {
-  color: var(--color-accent-text);
+  color: var(--warm-fg);
   font-weight: 700;
 }
 

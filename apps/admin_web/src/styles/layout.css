@@ -80,7 +80,7 @@
     /* Bottom nav height plus its 1px top border, so the drawer sits flush on it. */
     --shell-bottom-offset: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 1px);
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--shell-header-offset) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
   }
 
   /* The drawer and backdrop fill the space between the visible header and bottom nav. */
