@@ -1,4 +1,4 @@
-import { useState, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import { clsx } from "clsx";
 import { NavLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { Logo } from './ui/Logo';
 import { 
-  ChevronLeft, ChevronRight, GitBranch, LayoutDashboard, ShoppingCart, 
+  GitBranch, LayoutDashboard, ShoppingCart,
   Package, Warehouse, PlusCircle, Wallet, Users, PhoneCall, Settings, 
   LogOut, Monitor, Receipt, Bell, BarChart3, ShoppingBag, TrendingDown,
   Database, Banknote, ChevronDown, ChevronUp, ShieldCheck, Send, Languages, Palette,
@@ -112,7 +112,6 @@ function useNavGroups(canManagePurchases: boolean): NavGroup[] {
 export const SidebarNew: React.FC<SidebarNewProps> = ({ 
   isMobile, 
   collapsed, 
-  onToggleCollapse, 
   hidden, 
   onClose 
 }) => {
@@ -124,32 +123,10 @@ export const SidebarNew: React.FC<SidebarNewProps> = ({
   const location = useLocation();
   const { t } = useTranslation();
   const sidebarRef = useRef<HTMLElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Chrome vertical tab behavior: on mobile the slide-out drawer is always expanded; on desktop when collapsed, hover expands the drawer
-  const isExpandedView = isMobile ? true : (!collapsed || isHovered);
-
-  const handleMouseEnter = () => {
-    if (!isMobile && collapsed) {
-      if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
-      hoverTimeoutRef.current = setTimeout(() => {
-        setIsHovered(true);
-      }, 50);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    if (!isMobile) {
-      if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
-      hoverTimeoutRef.current = setTimeout(() => {
-        setIsHovered(false);
-      }, 120);
-    }
-  };
+  const isExpandedView = isMobile || !collapsed;
 
   useGSAP(() => {
-    if (isMobile && !hidden && sidebarRef.current) {
+    if (isMobile && !hidden && sidebarRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       // Staggered reveal of nav items when mobile sidebar opens
       gsap.fromTo(
         gsap.utils.toArray('.nav-reveal-item'),
@@ -165,6 +142,13 @@ export const SidebarNew: React.FC<SidebarNewProps> = ({
         }
       );
     }
+  }, [hidden, isMobile]);
+
+  // Move keyboard focus into the drawer when it opens on mobile.
+  useEffect(() => {
+    if (!isMobile || hidden) return;
+    const frame = window.requestAnimationFrame(() => sidebarRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
   }, [hidden, isMobile]);
 
   // Helper to check if a route is active or if any child sub-route is active
@@ -221,27 +205,21 @@ export const SidebarNew: React.FC<SidebarNewProps> = ({
           className="sidebar-backdrop"
           aria-hidden="true"
           onClick={onClose}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0,0,0,0.4)',
-            zIndex: 44,
-          }}
         />
       )}
       <aside
         ref={sidebarRef}
+        id="primary-navigation-drawer"
+        tabIndex={-1}
+        data-state={hidden ? 'closed' : 'open'}
         aria-label="Primary navigation"
         aria-hidden={isMobile && hidden ? true : undefined}
         inert={isMobile && hidden ? true : undefined}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
         className={clsx(
           'sidebar',
           hidden ? 'sidebar--hidden' : '',
           !isMobile && collapsed ? 'sidebar-collapsed' : '',
-          !isMobile && collapsed && isHovered ? 'sidebar-hover-expanded' : '',
-          '!bg-warm-surface !border-warm-border-warm flex flex-col h-full transition-all duration-200 ease-smooth'
+          '!bg-warm-surface !border-warm-border-warm flex flex-col'
         )}
       >
         {/* Sidebar Header */}
@@ -306,7 +284,7 @@ export const SidebarNew: React.FC<SidebarNewProps> = ({
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <group.icon size={16} className={clsx('flex-shrink-0', isAnyActive ? 'text-warm-accent' : 'text-warm-dim')} />
-                        <span className="text-xs uppercase tracking-wider font-bold truncate">
+                        <span className="text-xs uppercase tracking-wide font-semibold truncate">
                           {group.titleKey.startsWith('nav.') ? t(group.titleKey, group.titleKey.replace('nav.group', '')) : group.titleKey}
                         </span>
                       </div>
@@ -325,7 +303,7 @@ export const SidebarNew: React.FC<SidebarNewProps> = ({
                                 to={item.path}
                                 onClick={() => { if (isMobile) onClose?.(); }}
                                 className={clsx(
-                                  'flex items-center gap-2.5 py-1.5 px-2.5 rounded-md transition-all duration-200 text-xs font-semibold',
+                                  'flex items-center gap-2.5 py-1.5 px-2.5 rounded-md transition-colors duration-200 text-[13px] leading-snug font-semibold',
                                   isActive
                                     ? 'bg-warm-bg text-warm-accent border-l-[3px] border-warm-accent pl-[7px]'
                                     : 'text-warm-muted hover:bg-warm-border-warm/40 hover:text-warm-fg'
@@ -348,10 +326,10 @@ export const SidebarNew: React.FC<SidebarNewProps> = ({
                                         to={child.path}
                                         onClick={() => { if (isMobile) onClose?.(); }}
                                         className={clsx(
-                                          'text-[11px] font-semibold py-1 px-2 rounded-md transition-colors duration-200',
+                                          'text-xs leading-snug font-medium py-1 px-2 rounded-md transition-colors duration-200',
                                           isChildActive
                                             ? 'text-warm-accent bg-warm-bg'
-                                            : 'text-warm-dim hover:text-warm-fg hover:bg-warm-border-warm/40'
+                                            : 'text-warm-muted hover:text-warm-fg hover:bg-warm-border-warm/40'
                                         )}
                                         aria-current={isChildActive ? 'page' : undefined}
                                       >

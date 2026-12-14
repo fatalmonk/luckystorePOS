@@ -1,47 +1,22 @@
 .app-container {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  /*
+   * The first track follows the sidebar's real rendered width (72px collapsed,
+   * 260px expanded) so the header and content always use the remaining column.
+   */
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
 .app-container.sidebar-hidden {
-  grid-template-columns: 0px minmax(0, 1fr);
+  grid-template-columns: 0 minmax(0, 1fr);
 }
 
 .app-container.sidebar-collapsed {
-  grid-template-columns: 72px minmax(0, 1fr);
-}
-
-@media (max-width: 1280px) {
-  .app-container {
-    grid-template-columns: 72px minmax(0, 1fr);
-  }
-  
-  .app-container.sidebar-hidden {
-    grid-template-columns: 0px minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 1024px) {
-  .app-container {
-    grid-template-columns: 72px minmax(0, 1fr);
-  }
-  
-  .app-container.sidebar-hidden {
-    grid-template-columns: 0px minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .app-container {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
-  .app-container.sidebar-hidden {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 .sidebar {
@@ -53,9 +28,11 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   z-index: 20;
   width: 72px;
-  transition: transform var(--transition-fast), width var(--transition-fast);
+  min-width: 0;
+  transition: transform var(--transition-fast);
   overflow: hidden;
 }
 
@@ -63,20 +40,10 @@
   width: 72px;
 }
 
-.sidebar.sidebar-hover-expanded,
-.sidebar.sidebar-collapsed.sidebar-hover-expanded {
-  width: 260px;
-  position: fixed;
-  left: 0;
-  top: 0;
-  height: 100vh;
-  z-index: 45;
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25), 0 0 0 1px var(--warm-border);
-}
-
-@media (max-width: 1280px) {
-  .sidebar {
-    width: 72px;
+/* An explicit desktop toggle changes the grid rail, never an overlay. */
+@media (min-width: 768px) {
+  .sidebar:not(.sidebar-collapsed):not(.sidebar--hidden) {
+    width: var(--sidebar-width, 260px);
   }
 }
 
@@ -95,7 +62,7 @@
   }
 }
 
-@media (min-width: 769px) {
+@media (min-width: 768px) {
   .sidebar.sidebar--hidden {
     width: 0;
     min-width: 0;
@@ -105,37 +72,60 @@
   }
 }
 
-@media (max-width: 768px) {
-  .app-container {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr 56px;
+@media (max-width: 767.98px) {
+  .app-container,
+  .app-container.sidebar-hidden,
+  .app-container.sidebar-collapsed {
+    --shell-header-offset: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+    /* Bottom nav height plus its 1px top border, so the drawer sits flush on it. */
+    --shell-bottom-offset: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 1px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--shell-header-offset) minmax(0, 1fr);
   }
-  .app-container.sidebar-hidden {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr 56px;
-  }
+
+  /* The drawer and backdrop fill the space between the visible header and bottom nav. */
   .sidebar {
     position: fixed;
     left: 0;
-    top: 0;
-    bottom: 56px;
-    height: calc(100vh - 56px);
+    top: var(--shell-header-offset);
+    bottom: var(--shell-bottom-offset);
+    height: auto;
+    width: min(var(--sidebar-width, 260px), calc(100vw - 32px));
+    max-width: 88vw;
     z-index: 45;
     transform: translateX(0);
-    width: 260px;
+    transition: transform var(--duration-fast) var(--easing-standard);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.18);
+    overscroll-behavior: contain;
   }
+
   .sidebar.sidebar--hidden {
-    transform: translateX(-100%);
-    width: 260px;
+    transform: translateX(calc(-100% - 16px));
+    box-shadow: none;
   }
+
   .sidebar-backdrop {
     display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--shell-header-offset);
+    bottom: var(--shell-bottom-offset);
+    z-index: 44;
+    background-color: rgba(0, 0, 0, 0.4);
   }
-  .top-header {
-    height: 56px;
+
+  .app-container .top-header {
+    height: var(--shell-header-offset);
+    padding-top: env(safe-area-inset-top, 0px);
   }
+
   .main-content {
-    padding-bottom: 80px; /* Space for bottom nav */
+    padding-bottom: calc(var(--shell-bottom-offset) + var(--space-4));
+  }
+
+  .mobile-drawer-open .main-content {
+    overflow: hidden;
   }
 }
 
@@ -146,6 +136,7 @@
 
 .sidebar-nav-container {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: var(--space-4);
   scrollbar-width: none;
@@ -157,6 +148,11 @@
   width: 0;
   height: 0;
   background: transparent;
+}
+
+/* Keep the drawer footer pinned and reachable inside the mobile viewport. */
+.sidebar > footer {
+  flex-shrink: 0;
 }
 
 .sidebar-nav-group {
@@ -196,6 +192,16 @@
               height 0.28s cubic-bezier(0.16, 1, 0.3, 1),
               opacity 0.2s ease;
   will-change: transform, height, opacity;
+}
+
+/* Keep home controls still while the content scrolls natively beneath them. */
+.dashboard-scroll .top-header {
+  box-shadow: 0 1px 0 var(--warm-border);
+}
+
+.dashboard-scroll .main-content {
+  overscroll-behavior-y: contain;
+  scroll-padding-block: var(--space-4);
 }
 
 .top-header.header--hidden {
@@ -266,17 +272,16 @@
 @media (max-width: 768px) {
   .dashboard-grid {
     display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
+    flex-direction: column;
+    overflow-x: visible;
     gap: 12px;
     padding-bottom: 8px;
   }
   .dashboard-grid > * {
-    flex: 0 0 85%;
-    min-width: 260px;
-    scroll-snap-align: start;
+    flex: 0 0 auto;
+    min-width: 0;
+    width: 100%;
+    scroll-snap-align: none;
   }
 }
 
