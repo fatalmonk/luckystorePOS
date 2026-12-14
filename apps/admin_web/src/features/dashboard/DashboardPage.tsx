@@ -410,8 +410,9 @@ export function DashboardPage() {
         />
       </div>
 
-      {/* Missing Metrics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      {/* Missing Metrics Cards — desktop: 3 cards; mobile: stacked card-stack with paired receive/give + full-width Needs attention */}
+      <div className="hidden sm:grid sm:grid-cols-3 gap-4 mb-6">
+        {/* Desktop: 3 separate cards */}
         <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
           <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">To Receive</span>
           <h2 className="text-2xl font-bold text-warm-fg mt-2 font-mono">৳{fmt(missingMetrics.toReceive)}</h2>
@@ -421,8 +422,30 @@ export function DashboardPage() {
           <h2 className="text-2xl font-bold text-warm-fg mt-2 font-mono">৳{fmt(missingMetrics.toGive)}</h2>
         </div>
         <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
-          <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">Total Balance (Cash & Bank)</span>
+          <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">Total Balance (Cash &amp; Bank)</span>
           <h2 className="text-2xl font-bold text-primary-default mt-2 font-mono">৳{fmt(missingMetrics.totalBalance)}</h2>
+        </div>
+      </div>
+
+      {/* Mobile card-stack layout */}
+      <div className="sm:hidden space-y-4 mb-6">
+        {/* Paired Receive/Give compact surface */}
+        <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-5 shadow-sm">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex-1 min-w-0">
+              <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">To Receive</span>
+              <h2 className="text-2xl font-bold text-warm-fg mt-1 font-mono truncate">৳{fmt(missingMetrics.toReceive)}</h2>
+            </div>
+            <div className="flex-1 min-w-0 text-right">
+              <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider block">To Give</span>
+              <h2 className="text-2xl font-bold text-warm-fg mt-1 font-mono truncate">৳{fmt(missingMetrics.toGive)}</h2>
+            </div>
+          </div>
+        </div>
+        {/* Full-width Needs attention card — Total Balance */}
+        <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-5 shadow-sm ring-1 ring-primary-default/20">
+          <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">Total Balance (Cash &amp; Bank)</span>
+          <h2 className="text-2xl font-bold text-primary-default mt-1 font-mono">৳{fmt(missingMetrics.totalBalance)}</h2>
         </div>
       </div>
 

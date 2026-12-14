@@ -272,17 +272,16 @@
 @media (max-width: 768px) {
   .dashboard-grid {
     display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
+    flex-direction: column;
+    overflow-x: visible;
     gap: 12px;
     padding-bottom: 8px;
   }
   .dashboard-grid > * {
-    flex: 0 0 85%;
-    min-width: 260px;
-    scroll-snap-align: start;
+    flex: 0 0 auto;
+    min-width: 0;
+    width: 100%;
+    scroll-snap-align: none;
   }
 }
 

@@ -1103,10 +1103,15 @@
     order: 1;
   }
 
-  /* Responsive dashboard grid for mobile */
+  /* Responsive dashboard grid for mobile — vertical card stack */
   .dashboard-grid {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-4);
+  }
+  .dashboard-grid > * {
+    width: 100%;
+    min-width: 0;
   }
 
   /* Make product cards touch-friendly */
