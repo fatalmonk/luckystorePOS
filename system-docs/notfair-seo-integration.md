@@ -107,3 +107,23 @@ npm --prefix apps/customer_storefront test
 # Verify Next.js production build and static page generation
 npm --prefix apps/customer_storefront run build
 ```
+
+---
+
+## 8. Temporary Content Overrides & Retirement Criteria
+
+`LOCAL_CONTENT_OVERRIDES` in [`notfair-client.ts`](../apps/customer_storefront/lib/notfair-client.ts) temporarily replaces the bodies of two NotFair articles whose published CMS content contradicted verified Lucky Store facts (LS-SEO-R01–R03):
+
+- `lucky-store-chawkbazar-is-there-a-shop-or-delivery`
+- `chattogram-grocery-delivery-for-busy-professionals`
+
+The overrides keep the original slugs and URLs intact. Each replacement is validated against `CANONICAL_FACTS` in [`lib/canonical-facts.ts`](../apps/customer_storefront/lib/canonical-facts.ts), which derives commercial terms from `DELIVERY_POLICY` / `COVERED_AREAS` in `app/lib/deliveryData.ts`.
+
+**Retirement criteria** — remove an override only when all of the following hold:
+
+1. The NotFair CMS copy for that slug is edited at source so it no longer triggers any `HOLD` finding from `validateNotFairContent` (no contradicted delivery radius, fees, hours, payment terms, shop existence, courier or continuity claims).
+2. The corrected CMS article matches `CANONICAL_FACTS` for address, delivery radius, free-delivery threshold, standard fee, hours, payment methods and covered areas, and states any paid delivery beyond 1 km as subject to verified coverage with no invented maximum distance or fee schedule.
+3. The CMS `image_url` resolves (HTTP 200). The overrides use verified repo-bundled assets under `public/images/` (`/images/hero-reference.webp`, `/images/tea-time.webp`) served from the canonical `www.luckystore1947.com` host; any replacement CMS image must resolve before retirement.
+4. The override entry is deleted and `LOCAL_OVERRIDE_COUNT` in `lib/notfair-client.test.ts` is updated, with the content validated through `getSeoPost` / `getSeoPosts` to confirm `PASS` (or only expected `REVIEW` items).
+
+Validation is advisory: `HOLD` / `REVIEW` findings are logged via `console.warn('[NotFair Content Validation]', …)` and never block rendering.
