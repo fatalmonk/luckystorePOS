@@ -149,10 +149,15 @@ export const dashboard = {
   /**
    * Store-scoped delivery-order read used by the strict queue. Optionally pins
    * one exact status and always applies a deterministic order (created_at with
-   * the unique `id` as tie-breaker).
+   * the unique `id` as tie-breaker). Uses cursor-based pagination to avoid
+   * Supabase's 1000-row limit.
    */
-  getDeliveryOrdersForQueue: async (storeId: string, options: DeliveryOrderQueueOptions = {}) => {
+  getDeliveryOrdersForQueue: async (
+    storeId: string,
+    options: DeliveryOrderQueueOptions & { cursor?: { created_at: string; id: string }; limit?: number } = {}
+  ) => {
     const ascending = options.sort === 'oldest';
+    const limit = options.limit ?? DASHBOARD_PAGE_SIZE;
     let query = supabase
       .from(DELIVERY_ORDERS_TABLE)
       .select('*')
@@ -160,9 +165,17 @@ export const dashboard = {
     if (options.status) {
       query = query.eq('status', options.status);
     }
+    if (options.cursor) {
+      if (ascending) {
+        query = query.or(`created_at.gt.${options.cursor.created_at},and(created_at.eq.${options.cursor.created_at},id.gt.${options.cursor.id})`);
+      } else {
+        query = query.or(`created_at.lt.${options.cursor.created_at},and(created_at.eq.${options.cursor.created_at},id.lt.${options.cursor.id})`);
+      }
+    }
     const { data, error } = await query
       .order('created_at', { ascending })
-      .order('id', { ascending });
+      .order('id', { ascending })
+      .limit(limit);
     if (error) throw error;
     return data || [];
   },
