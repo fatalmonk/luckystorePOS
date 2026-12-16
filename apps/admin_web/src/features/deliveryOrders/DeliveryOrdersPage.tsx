@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
@@ -7,6 +8,17 @@ import { useNotify } from '@/components';
 import { useRealtimeSubscription } from '@/hooks';
 import { PageHeader } from '@/components';
 import { SkeletonCard, ErrorState } from '@/components';
+import { api } from '../../lib/api';
+import { deliveryOrderQueryKeys } from '../../lib/queryKeys';
+import {
+  DELIVERY_ORDER_STATUSES,
+  type DeliveryOrderStatus,
+} from '../../lib/api/domains/dashboard';
+import {
+  buildDeliveryQueueSearch,
+  parseDeliveryQueueParams,
+  type DeliveryStatusFilter,
+} from './queueParams';
 import { 
   ShoppingBag, Search, Filter, Phone, MapPin, User, MessageCircle,
   Calendar, Check, ChevronDown, ChevronUp, AlertCircle 
@@ -14,7 +26,7 @@ import {
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import { formatCurrency } from '../../lib/format';
 
-type OrderStatus = 'pending' | 'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled';
+type OrderStatus = DeliveryOrderStatus;
 
 interface OrderItem {
   id: string;
@@ -49,22 +61,25 @@ export function DeliveryOrdersPage() {
   const queryClient = useQueryClient();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queue = useMemo(() => parseDeliveryQueueParams(searchParams), [searchParams]);
+  const { status: statusFilter, sort, isStrict } = queue;
   const [expandedOrders, setExpandedOrders] = useState<Record<string, boolean>>({});
   const [customerUpdates, setCustomerUpdates] = useState<Record<string, OrderStatus>>({});
 
-  // Fetch Delivery Orders
+  // Fetch Delivery Orders. Strict mode (URL pins one exact status) reads only
+  // that status from the server with a deterministic order; the default view
+  // keeps its existing unfiltered read.
   const { data: orders = [], isLoading, isError, refetch } = useQuery<Order[]>({
-    queryKey: ['delivery-orders', storeId],
+    queryKey: [...deliveryOrderQueryKeys.list(storeId), statusFilter, isStrict ? sort : 'newest'],
     queryFn: async () => {
       if (!storeId) return [];
-      const { data, error } = await supabase
-        .from('orders')
-        .select('*')
-        .eq('store_id', storeId)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
+      const data = await api.dashboard.getDeliveryOrdersForQueue(
+        storeId,
+        isStrict
+          ? { status: statusFilter as DeliveryOrderStatus, sort }
+          : { sort: 'newest' },
+      );
       // Transform Json items to OrderItem[]
       return (data || []).map(order => ({
         ...order,
@@ -79,7 +94,7 @@ export function DeliveryOrdersPage() {
     table: 'orders',
     event: '*',
     filter: storeId ? `store_id=eq.${storeId}` : undefined,
-    invalidateKeys: [['delivery-orders', storeId]],
+    invalidateKeys: [deliveryOrderQueryKeys.list(storeId), deliveryOrderQueryKeys.pendingSummary(storeId)],
     onEvent: (payload) => {
       if (payload.eventType === 'INSERT') {
         const orderNum = (payload.new as any).order_number || 'New';
@@ -105,7 +120,8 @@ export function DeliveryOrdersPage() {
     onSuccess: (_, variables) => {
       notify(`Status updated to ${variables.nextStatus}`, 'success');
       setCustomerUpdates((prev) => ({ ...prev, [variables.orderId]: variables.nextStatus }));
-      queryClient.invalidateQueries({ queryKey: ['delivery-orders', storeId] });
+      queryClient.invalidateQueries({ queryKey: deliveryOrderQueryKeys.list(storeId) });
+      queryClient.invalidateQueries({ queryKey: deliveryOrderQueryKeys.pendingSummary(storeId) });
     },
     onError: (err: any) => {
       notify(`Failed to update status: ${err.message || err}`, 'error');
@@ -138,16 +154,40 @@ export function DeliveryOrdersPage() {
     }
   };
 
+  const handleStatusChange = (value: string) => {
+    const nextStatus: DeliveryStatusFilter =
+      value !== 'all' && (DELIVERY_ORDER_STATUSES as readonly string[]).includes(value)
+        ? (value as DeliveryOrderStatus)
+        : 'all';
+    const next = new URLSearchParams();
+    if (nextStatus !== 'all') {
+      next.set('status', nextStatus);
+      next.set('sort', sort);
+    }
+    // Push a history entry so Back/Forward and filter resets behave normally.
+    setSearchParams(next);
+  };
+
+  const clearStrictFilter = () => setSearchParams(new URLSearchParams());
+  const strictStatusLabel =
+    statusFilter === 'all'
+      ? ''
+      : t(`deliveryOrders.status.${statusFilter}`).toLowerCase();
+  const sortLabel = t(`deliveryOrders.sort.${sort}`);
+
   const filteredOrders = orders.filter(order => {
     const matchesSearch = 
       order.order_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.customer_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.customer_phone.includes(searchQuery);
 
-    const matchesStatus =
-      selectedStatus === 'all' ||
-      order.status === selectedStatus ||
-      customerUpdates[order.id] === order.status;
+    // Strict mode never revives non-matching rows through the customer-message
+    // reminder map; the default view keeps that existing behaviour.
+    const matchesStatus = isStrict
+      ? order.status === statusFilter
+      : statusFilter === 'all' ||
+        order.status === statusFilter ||
+        customerUpdates[order.id] === order.status;
 
     return matchesSearch && matchesStatus;
   });
@@ -185,6 +225,7 @@ export function DeliveryOrdersPage() {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-warm-muted" size={18} />
           <input
             type="text"
+            aria-label={t('deliveryOrders.searchLabel')}
             placeholder="Search by order number, customer name or phone..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -195,8 +236,9 @@ export function DeliveryOrdersPage() {
         <div className="flex gap-2 min-w-[180px]">
           <Filter className="my-auto text-warm-muted" size={18} />
           <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
+            aria-label={t('deliveryOrders.statusFilterLabel')}
+            value={statusFilter}
+            onChange={(e) => handleStatusChange(e.target.value)}
             className="w-full px-3 py-2 border border-warm-border-warm rounded-lg focus:outline-none focus:ring-1 focus:ring-warm-accent bg-warm-bg text-warm-fg text-sm font-semibold"
           >
             <option value="all">All Statuses</option>
@@ -210,12 +252,34 @@ export function DeliveryOrdersPage() {
         </div>
       </div>
 
+      {isStrict && (
+        <div className="flex flex-col gap-2 rounded-xl border border-warm-border-warm bg-warm-bg/40 px-4 py-3 text-sm text-warm-muted sm:flex-row sm:items-center sm:justify-between">
+          <p className="min-w-0 break-words">
+            {t('deliveryOrders.strictBanner', {
+              status: strictStatusLabel,
+              sort: sortLabel,
+            })}
+          </p>
+          <button
+            type="button"
+            onClick={clearStrictFilter}
+            className="inline-flex min-h-11 items-center justify-center self-start rounded-lg border border-warm-border-warm px-3 text-xs font-bold text-warm-fg hover:bg-warm-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent sm:self-auto"
+          >
+            {t('deliveryOrders.showAll')}
+          </button>
+        </div>
+      )}
+
       {/* Orders Grid */}
       {filteredOrders.length === 0 ? (
         <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-12 text-center text-warm-muted">
           <ShoppingBag size={48} className="mx-auto mb-4 text-warm-accent/40" />
           <h3 className="text-lg font-bold text-warm-fg">No orders found</h3>
-          <p className="text-sm mt-1">No delivery orders match the search criteria.</p>
+          <p className="text-sm mt-1">
+            {isStrict
+              ? t('deliveryOrders.emptyStrict', { status: strictStatusLabel })
+              : 'No delivery orders match the search criteria.'}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -285,7 +349,7 @@ export function DeliveryOrdersPage() {
                   <div>
                     <button 
                       onClick={() => toggleExpand(order.id)}
-                      className="text-xs text-warm-accent hover:underline flex items-center gap-1 font-bold focus:outline-none"
+                      className="text-xs text-warm-accent hover:underline flex items-center gap-1 font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
                     >
                       {isExpanded ? (
                         <>Hide Items <ChevronUp size={14} /></>
@@ -357,14 +421,14 @@ export function DeliveryOrdersPage() {
                         <button 
                           onClick={() => statusMutation.mutate({ orderId: order.id, nextStatus: 'cancelled' })}
                           disabled={statusMutation.isPending}
-                          className="px-3 py-1.5 text-xs font-bold text-warm-danger border border-warm-danger/20 hover:bg-warm-danger/10 rounded-lg transition-colors focus:outline-none"
+                          className="px-3 py-1.5 text-xs font-bold text-warm-danger border border-warm-danger/20 hover:bg-warm-danger/10 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
                         >
                           Cancel
                         </button>
                         <button 
                           onClick={() => statusMutation.mutate({ orderId: order.id, nextStatus: 'confirmed' })}
                           disabled={statusMutation.isPending}
-                          className="px-4 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center gap-1 focus:outline-none"
+                          className="px-4 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
                         >
                           <Check size={14} /> Confirm
                         </button>
@@ -374,7 +438,7 @@ export function DeliveryOrdersPage() {
                       <button 
                         onClick={() => statusMutation.mutate({ orderId: order.id, nextStatus: 'preparing' })}
                         disabled={statusMutation.isPending}
-                        className="px-4 py-1.5 text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors focus:outline-none"
+                        className="px-4 py-1.5 text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
                       >
                         Start Preparing
                       </button>
@@ -383,7 +447,7 @@ export function DeliveryOrdersPage() {
                       <button 
                         onClick={() => statusMutation.mutate({ orderId: order.id, nextStatus: 'out_for_delivery' })}
                         disabled={statusMutation.isPending}
-                        className="px-4 py-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors focus:outline-none"
+                        className="px-4 py-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
                       >
                         Send for Delivery
                       </button>
@@ -392,7 +456,7 @@ export function DeliveryOrdersPage() {
                       <button 
                         onClick={() => statusMutation.mutate({ orderId: order.id, nextStatus: 'delivered' })}
                         disabled={statusMutation.isPending}
-                        className="px-4 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors focus:outline-none"
+                        className="px-4 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
                       >
                         Mark Delivered
                       </button>

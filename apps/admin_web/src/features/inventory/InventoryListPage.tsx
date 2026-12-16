@@ -8,7 +8,10 @@ import { ADMIN_ROUTE_PATHS } from '../../app/routePaths';
 import { EmptyState, ErrorState } from '../../components/PageState';
 import { History, Package, AlertTriangle, TrendingDown, Wallet, Plus, ShoppingCart, Upload } from 'lucide-react';
 import { useNotify } from '../../components/NotificationContext';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { isBelowCostItem } from '../dashboard/pricingSignals';
+import { parseInventoryPriceFilter } from './inventoryFilterParams';
 import { useDebounce } from '@/hooks';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Badge, Button, Card } from '@/components/ui';
@@ -33,7 +36,11 @@ export function InventoryListPage() {
   const inventoryRegionRef = useRef<HTMLDivElement>(null);
   const { storeId, tenantId, user } = useAuth();
   const { notify } = useNotify();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const priceFilter = useMemo(() => parseInventoryPriceFilter(searchParams), [searchParams]);
+  const belowCostOnly = priceFilter === 'below-cost';
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 300);
   const [editingProduct, setEditingProduct] = useState<InventoryItem | null>(null);
@@ -75,7 +82,14 @@ export function InventoryListPage() {
   // Deferred search to avoid blocking render thread
   const deferredSearch = useDeferredValue(debouncedSearch);
 
-  const hasActiveFilters = deferredSearch.trim() !== '' || selectedCategoryId !== null || stockFilter !== 'all' || minPrice !== '' || maxPrice !== '';
+  const hasActiveFilters = deferredSearch.trim() !== '' || selectedCategoryId !== null || stockFilter !== 'all' || minPrice !== '' || maxPrice !== '' || belowCostOnly;
+
+  const clearBelowCostFilter = () => {
+    if (!searchParams.has('filter')) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('filter');
+    setSearchParams(next, { replace: true });
+  };
 
   const clearFilters = () => {
     setSearchTerm('');
@@ -83,6 +97,7 @@ export function InventoryListPage() {
     setStockFilter('all');
     setMinPrice('');
     setMaxPrice('');
+    clearBelowCostFilter();
   };
   
   // Modal Open States
@@ -187,7 +202,9 @@ export function InventoryListPage() {
         matchesPrice = matchesPrice && price <= max;
       }
 
-      return matchesSearch && matchesCategory && matchesStock && matchesPrice;
+      const matchesBelowCost = !belowCostOnly || isBelowCostItem(p);
+
+      return matchesSearch && matchesCategory && matchesStock && matchesPrice && matchesBelowCost;
     }) ?? [];
 
     return [...filtered].sort((a, b) => {
@@ -217,7 +234,7 @@ export function InventoryListPage() {
           return 0;
       }
     });
-  }, [inventory, categories, deferredSearch, selectedCategoryId, sortBy, stockFilter, minPrice, maxPrice]);
+  }, [inventory, categories, deferredSearch, selectedCategoryId, sortBy, stockFilter, minPrice, maxPrice, belowCostOnly]);
 
   useInventoryKeyboardShortcuts({
     regionRef: inventoryRegionRef,
@@ -446,6 +463,22 @@ export function InventoryListPage() {
       </div>
 
       <h2 className="sr-only">Product Inventory Catalog</h2>
+
+      {belowCostOnly && (
+        <div
+          className="mb-4 flex flex-col gap-2 rounded-xl border border-warm-danger/30 bg-warm-danger/5 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+          role="status"
+        >
+          <p className="min-w-0 break-words text-warm-fg">{t('inventory.belowCostBanner')}</p>
+          <button
+            type="button"
+            onClick={clearBelowCostFilter}
+            className="inline-flex min-h-11 items-center justify-center self-start rounded-lg border border-warm-border-warm bg-warm-surface px-3 text-xs font-bold text-warm-fg hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent sm:self-auto"
+          >
+            {t('inventory.clearBelowCost')}
+          </button>
+        </div>
+      )}
 
       {/* Sticky Single Toolbar */}
       <div

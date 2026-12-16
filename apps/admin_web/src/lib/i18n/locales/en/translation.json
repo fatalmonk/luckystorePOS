@@ -69,7 +69,78 @@
    "stockHealthy": "Stock is healthy",
    "salesVsExpenses": "Sales vs Expenses (Latest 14 Recorded Dates)",
     "noDailySales": "No daily sales data available.",
-    "addDailySales": "Add daily sales"
+    "addDailySales": "Add daily sales",
+    "todaySalesUnavailable": "Today's sales are unavailable.",
+    "overviewUnavailable": "Overview metrics are unavailable.",
+    "financialsUnavailable": "Financial metrics are unavailable.",
+    "actions": {
+      "newSale": "New Sale",
+      "recordPurchase": "Record Purchase",
+      "recordExpense": "Record Expense"
+    },
+    "needsAttention": {
+      "title": "Needs attention",
+      "subtitle": "Decisions and follow-ups that need your review now.",
+      "deliveryTitle": "Pending delivery orders",
+      "pricingTitle": "Below-cost pricing",
+      "loading": "Checking pending delivery orders…",
+      "pendingCountOne": "{{count}} delivery order awaiting confirmation",
+      "pendingCountOther": "{{count}} delivery orders awaiting confirmation",
+      "oldestWaiting": "Oldest waiting: {{age}}",
+      "deliveryWhy": "These storefront orders are still pending confirmation.",
+      "review": "Review pending orders",
+      "emptyTitle": "All deliveries confirmed",
+      "emptyBody": "No delivery orders are awaiting confirmation.",
+      "staleNote": "Showing the last known count. It may be out of date.",
+      "refresh": "Refresh",
+      "unavailableTitle": "Pending delivery orders unavailable",
+      "unavailableBody": "We could not check delivery orders. Try again.",
+      "retry": "Retry",
+      "pricingLoading": "Checking inventory pricing…",
+      "pricingUnavailableTitle": "Pricing check unavailable",
+      "pricingUnavailableBody": "We could not read inventory pricing. Try again.",
+      "pricingNoItemsTitle": "No inventory items to check",
+      "pricingNoItemsBody": "Add products with a recorded price and cost to check pricing.",
+      "pricingStaleNote": "Showing the last known pricing result. It may be out of date.",
+      "pricingUnknownTitle": "Pricing coverage unavailable",
+      "pricingUnknownBody": "No items have both a usable sale price and recorded cost, so below-cost pricing cannot be checked.",
+      "pricingCoveragePartial": "{{unknown}} of {{total}} items have no usable price and cost, so they are not included in this check.",
+      "reviewPricingAll": "Review inventory",
+      "belowCostCountOne": "{{count}} item priced below cost",
+      "belowCostCountOther": "{{count}} items priced below cost",
+      "pricingWhy": "Recorded sale price is lower than recorded cost.",
+      "pricingUpdated": "Updated {{age}}",
+      "pricingItemDetail": "Price {{price}} · Cost {{cost}}",
+      "pricingMore": "+{{count}} more items flagged below cost",
+      "reviewPricing": "Review below-cost items",
+      "partialNoFlagsTitle": "No below-cost items found in {{known}} priced items",
+      "partialNoFlagsBody": "Some items have incomplete or zero pricing, so this is not a full all-clear.",
+      "pricingEmptyTitle": "No below-cost items found",
+      "pricingEmptyBody": "All {{count}} items with usable price and cost are priced at or above cost."
+    }
+  },
+  "deliveryOrders": {
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "preparing": "Preparing",
+      "out_for_delivery": "Out for delivery",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "sort": {
+      "newest": "newest first",
+      "oldest": "oldest first"
+    },
+    "searchLabel": "Search delivery orders",
+    "statusFilterLabel": "Filter delivery orders by status",
+    "strictBanner": "Showing {{status}} delivery orders, {{sort}}.",
+    "showAll": "Show all orders",
+    "emptyStrict": "No {{status}} delivery orders right now."
+  },
+  "inventory": {
+    "belowCostBanner": "Showing items whose recorded sale price is below their recorded cost. Items with missing or zero pricing are not included.",
+    "clearBelowCost": "Clear filter"
   },
   "common": {
     "cancel": "Cancel",

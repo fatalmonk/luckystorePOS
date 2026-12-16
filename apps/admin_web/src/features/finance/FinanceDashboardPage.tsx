@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components';
 import { DailySalesTab } from '../sales/DailySalesTab';
 import { ExpensesTab } from '../expenses/ExpensesTab';
@@ -7,12 +8,24 @@ import { DaybookTab } from './DaybookTab';
 import { Calculator, Receipt, TrendingUp, Calendar, BookOpen } from 'lucide-react';
 import { useAuth } from '../../lib/AuthContext';
 import { api } from '../../lib/api';
-
-type Tab = 'pnl' | 'daybook' | 'sales' | 'expenses';
+import { parseFinanceTab, type FinanceTab as Tab } from './financeTabParams';
 
 export function FinanceDashboardPage() {
   const { storeId } = useAuth();
-  const [activeTab, setActiveTab] = useState<Tab>('pnl');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = parseFinanceTab(searchParams.get('tab'));
+  const [openExpenseFormOnce, setOpenExpenseFormOnce] = useState(
+    () =>
+      parseFinanceTab(searchParams.get('tab')) === 'expenses' &&
+      searchParams.get('action') === 'new',
+  );
+
+  const handleTabChange = (tab: Tab) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', tab);
+    next.delete('action');
+    setSearchParams(next);
+  };
 
   const [startDate, setStartDate] = useState<string>(() => {
     const today = new Date();
@@ -130,7 +143,8 @@ export function FinanceDashboardPage() {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  type="button"
+                  onClick={() => handleTabChange(tab.id)}
                   className={
                     isActive
                       ? 'bg-[var(--color-accent)] text-[var(--color-accent-text)] rounded-full px-5 py-2 font-semibold text-sm flex items-center gap-2 transition-all duration-300'
@@ -151,7 +165,14 @@ export function FinanceDashboardPage() {
         {activeTab === 'pnl' && <ProfitAndLossTab startDate={startDate} endDate={endDate} />}
         {activeTab === 'daybook' && <DaybookTab startDate={startDate} endDate={endDate} />}
         {activeTab === 'sales' && <DailySalesTab startDate={startDate} endDate={endDate} />}
-        {activeTab === 'expenses' && <ExpensesTab startDate={startDate} endDate={endDate} />}
+        {activeTab === 'expenses' && (
+          <ExpensesTab
+            startDate={startDate}
+            endDate={endDate}
+            initialShowForm={openExpenseFormOnce}
+            onInitialFormOpened={() => setOpenExpenseFormOnce(false)}
+          />
+        )}
       </div>
     </div>
   );

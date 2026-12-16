@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/AuthContext';
@@ -50,14 +50,30 @@ const CHART_COLORS = [
 interface ExpensesTabProps {
   startDate: string;
   endDate: string;
+  /** Deep-link support: open the Add Expense drawer on first mount. */
+  initialShowForm?: boolean;
+  onInitialFormOpened?: () => void;
 }
 
-export function ExpensesTab({ startDate, endDate }: ExpensesTabProps) {
+export function ExpensesTab({
+  startDate,
+  endDate,
+  initialShowForm = false,
+  onInitialFormOpened,
+}: ExpensesTabProps) {
   const { notify } = useNotify();
   const { storeId } = useAuth();
   const queryClient = useQueryClient();
 
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(Boolean(initialShowForm));
+
+  useEffect(() => {
+    if (initialShowForm) {
+      onInitialFormOpened?.();
+    }
+    // Only consume the deep-link open request once per mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [selectedTemplate, setSelectedTemplate] = useState<ExpenseTemplate | null>(null);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [deletingExpenseId, setDeletingExpenseId] = useState<string | null>(null);

@@ -1,0 +1,358 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@tanstack/react-query', async () => await vi.importActual('@tanstack/react-query'));
+
+const auth = vi.hoisted(() => ({ storeId: 'store-1' }));
+vi.mock('../../lib/AuthContext', () => ({ useAuth: () => ({ storeId: auth.storeId }) }));
+
+const apiMocks = vi.hoisted(() => ({
+  summary: vi.fn(),
+  list: vi.fn(),
+}));
+vi.mock('../../lib/api', () => ({
+  api: {
+    dashboard: { getPendingDeliverySummary: apiMocks.summary },
+    inventory: { list: apiMocks.list },
+  },
+}));
+
+vi.mock('react-i18next', async () => {
+  const en = (await import('../../lib/i18n/locales/en/translation.json')).default;
+  return {
+    useTranslation: () => ({
+      i18n: { language: 'en' },
+      t: (key: string, options?: Record<string, unknown>) => {
+        const template = key
+          .split('.')
+          .reduce<unknown>(
+            (current, part) =>
+              typeof current === 'object' && current !== null
+                ? (current as Record<string, unknown>)[part]
+                : undefined,
+            en,
+          );
+        if (typeof template !== 'string') return key;
+        return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) =>
+          String(options?.[name] ?? ''),
+        );
+      },
+    }),
+  };
+});
+
+import { NeedsAttention } from './NeedsAttention';
+import {
+  isSnapshotStale,
+  isSnapshotStaleFor,
+  PRICING_STALE_AFTER_MS,
+  STALE_AFTER_MS,
+} from './needsAttentionState';
+
+function renderCard() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+  });
+  const utils = render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <NeedsAttention />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  return { queryClient, ...utils };
+}
+
+const priced = (overrides: Record<string, unknown> = {}) => ({
+  id: 'item-1',
+  name: 'Product',
+  current_qty: 5,
+  reorder_status: 'ok',
+  price: 100,
+  cost: 80,
+  ...overrides,
+});
+
+describe('NeedsAttention', () => {
+  beforeEach(() => {
+    auth.storeId = 'store-1';
+    apiMocks.summary.mockReset();
+    apiMocks.list.mockReset();
+    apiMocks.summary.mockResolvedValue({ count: 0, oldestCreatedAt: null });
+    apiMocks.list.mockResolvedValue([]);
+  });
+
+  afterEach(() => cleanup());
+
+  it('is hidden for users without a resolved store', () => {
+    auth.storeId = '';
+    const { container } = renderCard();
+
+    expect(container).toBeEmptyDOMElement();
+    expect(apiMocks.summary).not.toHaveBeenCalled();
+    expect(apiMocks.list).not.toHaveBeenCalled();
+  });
+
+  it('shows loading states without claiming a count or an all-clear', () => {
+    apiMocks.summary.mockReturnValue(new Promise(() => {}));
+    apiMocks.list.mockReturnValue(new Promise(() => {}));
+    renderCard();
+
+    expect(screen.getByRole('region', { name: 'Needs attention' })).toBeInTheDocument();
+    expect(screen.getByText('Checking pending delivery orders…')).toBeInTheDocument();
+    expect(screen.getByText('Checking inventory pricing…')).toBeInTheDocument();
+    expect(screen.queryByText(/awaiting confirmation/)).not.toBeInTheDocument();
+    expect(screen.queryByText('All deliveries confirmed')).not.toBeInTheDocument();
+    expect(screen.queryByText('No below-cost items found')).not.toBeInTheDocument();
+  });
+
+  it('shows the pending count, age and strict queue deep link', async () => {
+    apiMocks.summary.mockResolvedValue({
+      count: 7,
+      oldestCreatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    });
+    renderCard();
+
+    expect(await screen.findByText('7 delivery orders awaiting confirmation')).toBeInTheDocument();
+    expect(screen.getByText('Oldest waiting: 2 days')).toBeInTheDocument();
+    expect(screen.getByText('These storefront orders are still pending confirmation.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Review pending orders/ })).toHaveAttribute(
+      'href',
+      '/delivery-orders?status=pending&sort=oldest',
+    );
+    expect(screen.queryByText(/overdue/i)).not.toBeInTheDocument();
+  });
+
+  it('uses singular copy for one pending order and omits age when unrecorded', async () => {
+    apiMocks.summary.mockResolvedValue({ count: 1, oldestCreatedAt: null });
+    renderCard();
+
+    expect(await screen.findByText('1 delivery order awaiting confirmation')).toBeInTheDocument();
+    expect(screen.queryByText(/Oldest waiting/)).not.toBeInTheDocument();
+  });
+
+  it('shows a delivery-only all-clear on a successful zero', async () => {
+    renderCard();
+
+    expect(await screen.findByText('All deliveries confirmed')).toBeInTheDocument();
+    expect(screen.getByText('No delivery orders are awaiting confirmation.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Review pending orders/ })).not.toBeInTheDocument();
+  });
+
+  it('shows delivery unavailable with retry and never a false zero', async () => {
+    apiMocks.summary.mockRejectedValueOnce(new Error('permission denied'));
+    renderCard();
+
+    expect(await screen.findByText('Pending delivery orders unavailable')).toBeInTheDocument();
+    expect(screen.queryByText('All deliveries confirmed')).not.toBeInTheDocument();
+    expect(screen.queryByText(/awaiting confirmation/)).not.toBeInTheDocument();
+
+    apiMocks.summary.mockResolvedValueOnce({ count: 2, oldestCreatedAt: null });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(await screen.findByText('2 delivery orders awaiting confirmation')).toBeInTheDocument();
+    expect(apiMocks.summary).toHaveBeenCalledTimes(2);
+  });
+
+  it('labels a stale delivery snapshot and offers refresh without an all-clear', async () => {
+    apiMocks.summary.mockRejectedValue(new Error('network down'));
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    });
+    queryClient.setQueryData(
+      ['pending-delivery-summary', 'store-1'],
+      { count: 0, oldestCreatedAt: null },
+      { updatedAt: Date.now() - STALE_AFTER_MS - 1000 },
+    );
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <NeedsAttention />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(
+      await screen.findByText('Showing the last known count. It may be out of date.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('0 delivery orders awaiting confirmation')).toBeInTheDocument();
+    expect(screen.queryByText('All deliveries confirmed')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Review pending orders/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
+  });
+
+  it('keeps the source deep link on a stale snapshot with pending orders', async () => {
+    apiMocks.summary.mockRejectedValue(new Error('network down'));
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    });
+    queryClient.setQueryData(
+      ['pending-delivery-summary', 'store-1'],
+      { count: 3, oldestCreatedAt: null },
+      { updatedAt: Date.now() - STALE_AFTER_MS - 1000 },
+    );
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <NeedsAttention />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(await screen.findByText('3 delivery orders awaiting confirmation')).toBeInTheDocument();
+    expect(
+      screen.getByText('Showing the last known count. It may be out of date.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Review pending orders/ })).toHaveAttribute(
+      'href',
+      '/delivery-orders?status=pending&sort=oldest',
+    );
+  });
+
+  it('shows below-cost items with why, age, partial coverage and source deep link', async () => {
+    apiMocks.list.mockResolvedValue([
+      priced({ id: 'a', name: 'Tea', price: 50, cost: 80, last_updated: new Date().toISOString() }),
+      priced({ id: 'b', name: 'Biscuit', price: 90, cost: 100 }),
+      priced({ id: 'c', name: 'Salt', price: 40, cost: 30 }),
+      priced({ id: 'd', name: 'Unknown price', price: 0, cost: 30 }),
+    ]);
+    renderCard();
+
+    expect(await screen.findByText('2 items priced below cost')).toBeInTheDocument();
+    expect(screen.getByText('Recorded sale price is lower than recorded cost.')).toBeInTheDocument();
+    expect(
+      screen.getByText('1 of 4 items have no usable price and cost, so they are not included in this check.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Tea')).toBeInTheDocument();
+    expect(screen.getByText('Biscuit')).toBeInTheDocument();
+    expect(screen.queryByText('Salt')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Review below-cost items/ })).toHaveAttribute(
+      'href',
+      '/inventory?filter=below-cost',
+    );
+  });
+
+  it('caps visible below-cost rows and reports the remaining count', async () => {
+    apiMocks.list.mockResolvedValue(
+      Array.from({ length: 5 }, (_, index) =>
+        priced({ id: `item-${index}`, name: `Flagged ${index}`, price: 50, cost: 100 }),
+      ),
+    );
+    renderCard();
+
+    expect(await screen.findByText('5 items priced below cost')).toBeInTheDocument();
+    expect(screen.getByText('+2 more items flagged below cost')).toBeInTheDocument();
+  });
+
+  it('does not claim an all-clear when no item has usable pricing', async () => {
+    apiMocks.list.mockResolvedValue([
+      priced({ id: 'a', name: 'No price', price: 0, cost: 80 }),
+      priced({ id: 'b', name: 'No cost', price: 80, cost: 0 }),
+    ]);
+    renderCard();
+
+    expect(await screen.findByText('Pricing coverage unavailable')).toBeInTheDocument();
+    expect(
+      screen.getByText('2 of 2 items have no usable price and cost, so they are not included in this check.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('No below-cost items found')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Review inventory' })).toHaveAttribute(
+      'href',
+      '/inventory',
+    );
+  });
+
+  it('reports partial coverage instead of a full all-clear when only some items are priced', async () => {
+    apiMocks.list.mockResolvedValue([
+      priced({ id: 'a', name: 'Healthy', price: 120, cost: 100 }),
+      priced({ id: 'b', name: 'Unknown', price: 0, cost: 100 }),
+    ]);
+    renderCard();
+
+    expect(
+      await screen.findByText('No below-cost items found in 1 priced items'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Some items have incomplete or zero pricing, so this is not a full all-clear.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('1 of 2 items have no usable price and cost, so they are not included in this check.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('No below-cost items found')).not.toBeInTheDocument();
+  });
+
+  it('shows a full all-clear only when every item has complete pricing', async () => {
+    apiMocks.list.mockResolvedValue([
+      priced({ id: 'a', name: 'Healthy', price: 120, cost: 100 }),
+      priced({ id: 'b', name: 'Break even', price: 100, cost: 100 }),
+    ]);
+    renderCard();
+
+    expect(await screen.findByText('No below-cost items found')).toBeInTheDocument();
+    expect(
+      screen.getByText('All 2 items with usable price and cost are priced at or above cost.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/not included in this check/)).not.toBeInTheDocument();
+  });
+
+  it('shows pricing unavailable with retry and does not sound an all-clear', async () => {
+    apiMocks.list.mockRejectedValueOnce(new Error('rpc failed'));
+    renderCard();
+
+    expect(await screen.findByText('Pricing check unavailable')).toBeInTheDocument();
+    expect(screen.queryByText('No below-cost items found')).not.toBeInTheDocument();
+
+    apiMocks.list.mockResolvedValueOnce([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(await screen.findByText('No inventory items to check')).toBeInTheDocument();
+    expect(apiMocks.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('labels a stale pricing snapshot and offers refresh', async () => {
+    apiMocks.list.mockRejectedValue(new Error('network down'));
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    });
+    queryClient.setQueryData(
+      ['inventory', 'store-1'],
+      [priced({ id: 'a', name: 'Flagged', price: 50, cost: 100 })],
+      { updatedAt: Date.now() - PRICING_STALE_AFTER_MS - 1000 },
+    );
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <NeedsAttention />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(
+      await screen.findByText('Showing the last known pricing result. It may be out of date.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('1 item priced below cost')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Review below-cost items/ })).toHaveAttribute(
+      'href',
+      '/inventory?filter=below-cost',
+    );
+  });
+
+  it('marks a snapshot stale at the configured boundary', () => {
+    const now = 1_800_000_000_000;
+    expect(isSnapshotStale(0, now)).toBe(false);
+    expect(isSnapshotStale(now - STALE_AFTER_MS + 1, now)).toBe(false);
+    expect(isSnapshotStale(now - STALE_AFTER_MS, now)).toBe(true);
+    expect(isSnapshotStaleFor(now - PRICING_STALE_AFTER_MS, PRICING_STALE_AFTER_MS, now)).toBe(
+      true,
+    );
+    expect(
+      isSnapshotStaleFor(now - PRICING_STALE_AFTER_MS + 1, PRICING_STALE_AFTER_MS, now),
+    ).toBe(false);
+  });
+});

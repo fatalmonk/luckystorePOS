@@ -1,0 +1,180 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@tanstack/react-query', async () => await vi.importActual('@tanstack/react-query'));
+
+const auth = vi.hoisted(() => ({
+  storeId: 'store-1',
+  user: { name: 'Manager', role: 'admin' } as { name: string; role: string },
+}));
+const apiMocks = vi.hoisted(() => ({
+  dashboard: {
+    getMissingMetrics: vi.fn(),
+    getMonthlyTrend: vi.fn(),
+    getDeliveryOrders: vi.fn(),
+    getStats: vi.fn(),
+    getLowStock: vi.fn(),
+    getRetailKpis: vi.fn(),
+    getDailySales: vi.fn(),
+    getExpenses: vi.fn(),
+    getPendingDeliverySummary: vi.fn(),
+  },
+  reminders: { list: vi.fn() },
+  inventory: { hasAny: vi.fn(), list: vi.fn() },
+  settings: {
+    getReceiptConfig: vi.fn(),
+    getPaymentMethods: vi.fn(),
+    getUsers: vi.fn(),
+  },
+}));
+
+vi.mock('../../lib/AuthContext', () => ({ useAuth: () => auth }));
+vi.mock('../../lib/api', () => ({ api: apiMocks }));
+vi.mock('@/lib/supabase', () => {
+  const channel = {
+    on: () => channel,
+    subscribe: () => channel,
+  };
+  return {
+    supabase: {
+      channel: () => channel,
+      removeChannel: vi.fn(),
+    },
+  };
+});
+vi.mock('@/hooks', () => ({ useRealtimeSubscription: vi.fn() }));
+vi.mock('@/components', () => ({
+  SkeletonCard: () => <div data-testid="skeleton-card" />,
+  ErrorState: ({ message }: { message: string }) => <div role="alert">{message}</div>,
+  useNotify: () => ({ notify: vi.fn() }),
+}));
+vi.mock('./HeaderStats', () => ({ HeaderStats: () => null }));
+vi.mock('./TrendCard', () => ({ TrendCard: () => null }));
+vi.mock('./CashflowChart', () => ({ CashflowChart: () => null }));
+vi.mock('./RecentActivity', () => ({ RecentActivity: () => null }));
+vi.mock('./SetupChecklist', () => ({ SetupChecklist: () => <div>Setup checklist</div> }));
+vi.mock('react-i18next', async () => {
+  const en = (await import('../../lib/i18n/locales/en/translation.json')).default;
+  return {
+    useTranslation: () => ({
+      i18n: { language: 'en' },
+      t: (key: string, options?: Record<string, unknown>) => {
+        const template = key
+          .split('.')
+          .reduce<unknown>(
+            (current, part) =>
+              typeof current === 'object' && current !== null
+                ? (current as Record<string, unknown>)[part]
+                : undefined,
+            en,
+          );
+        if (typeof template !== 'string') return key;
+        return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) =>
+          String(options?.[name] ?? ''),
+        );
+      },
+    }),
+  };
+});
+
+import { DashboardPage } from './DashboardPage';
+
+function renderPage() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <DashboardPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+describe('DashboardPage retail command centre', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    auth.user = { name: 'Manager', role: 'admin' };
+    apiMocks.dashboard.getMissingMetrics.mockResolvedValue({ toReceive: 0, toGive: 0, totalBalance: 0 });
+    apiMocks.dashboard.getMonthlyTrend.mockResolvedValue({
+      sales: { amount: 0, trend: 0 },
+      purchase: { amount: 0, trend: 0 },
+      expense: { amount: 0, trend: 0 },
+    });
+    apiMocks.dashboard.getDeliveryOrders.mockResolvedValue([]);
+    apiMocks.dashboard.getStats.mockResolvedValue({ today_sales: 1250 });
+    apiMocks.dashboard.getLowStock.mockResolvedValue([]);
+    apiMocks.dashboard.getRetailKpis.mockResolvedValue({});
+    apiMocks.dashboard.getDailySales.mockResolvedValue([]);
+    apiMocks.dashboard.getExpenses.mockResolvedValue([]);
+    apiMocks.dashboard.getPendingDeliverySummary.mockResolvedValue({
+      count: 2,
+      oldestCreatedAt: null,
+    });
+    apiMocks.reminders.list.mockResolvedValue([]);
+    apiMocks.inventory.hasAny.mockResolvedValue(false);
+    apiMocks.inventory.list.mockResolvedValue([]);
+    apiMocks.settings.getReceiptConfig.mockResolvedValue({ store_name: 'Lucky Store' });
+    apiMocks.settings.getPaymentMethods.mockResolvedValue([]);
+    apiMocks.settings.getUsers.mockResolvedValue([]);
+  });
+
+  afterEach(() => cleanup());
+
+  it('offers direct Sale, Purchase and Expense paths for authorised roles', async () => {
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: /New Sale/ })).toHaveAttribute('href', '/pos');
+    expect(screen.getByRole('link', { name: /Record Purchase/ })).toHaveAttribute(
+      'href',
+      '/purchase',
+    );
+    expect(screen.getByRole('link', { name: /Record Expense/ })).toHaveAttribute(
+      'href',
+      '/finance?tab=expenses&action=new',
+    );
+  });
+
+  it('hides the Purchase path for roles that cannot access purchase entry', async () => {
+    auth.user = { name: 'Cashier', role: 'cashier' };
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: /New Sale/ })).toHaveAttribute('href', '/pos');
+    expect(screen.queryByRole('link', { name: /Record Purchase/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Record Expense/ })).toHaveAttribute(
+      'href',
+      '/finance?tab=expenses&action=new',
+    );
+  });
+
+  it('renders a nonzero today-sales figure independently of failing finance totals', async () => {
+    apiMocks.dashboard.getStats.mockResolvedValue({ today_sales: 1250 });
+    apiMocks.dashboard.getDailySales.mockRejectedValue(new Error('finance unavailable'));
+    apiMocks.dashboard.getExpenses.mockRejectedValue(new Error('finance unavailable'));
+
+    renderPage();
+
+    expect(await screen.findByText('৳1250')).toBeInTheDocument();
+    expect(await screen.findByText('Overview metrics are unavailable.')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /Today Sales/i })).toBeInTheDocument();
+  });
+
+  it('keeps the pending-delivery attention card available when finance queries fail', async () => {
+    apiMocks.dashboard.getStats.mockRejectedValue(new Error('finance unavailable'));
+    apiMocks.dashboard.getDailySales.mockRejectedValue(new Error('finance unavailable'));
+    apiMocks.dashboard.getExpenses.mockRejectedValue(new Error('finance unavailable'));
+
+    renderPage();
+
+    expect(await screen.findByText('2 delivery orders awaiting confirmation')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /Today Sales/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Financials' }));
+
+    expect(await screen.findByText('Financial metrics are unavailable.')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Needs attention' })).toBeInTheDocument();
+    expect(screen.getByText('2 delivery orders awaiting confirmation')).toBeInTheDocument();
+  });
+});

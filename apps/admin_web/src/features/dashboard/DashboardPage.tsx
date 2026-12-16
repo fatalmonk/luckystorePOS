@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { clsx } from "clsx";
+import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/AuthContext';
-import { AlertTriangle, Package, TrendingUp, Bell, ArrowUpRight, ArrowDownRight, Scale, Zap, PlusCircle, ShoppingBag } from 'lucide-react';
+import { AlertTriangle, Package, Bell, Zap, PlusCircle, ShoppingBag, Receipt } from 'lucide-react';
 import { supabase } from "@/lib/supabase";
-import { SkeletonCard, SkeletonBlock, ErrorState } from '@/components';
+import { SkeletonCard, ErrorState } from '@/components';
 import { useRealtimeSubscription } from '@/hooks';
 import { useNotify } from '@/components';
 import { HeaderStats } from './HeaderStats';
@@ -14,9 +15,10 @@ import { TrendCard } from './TrendCard';
 import { CashflowChart } from './CashflowChart';
 import { RecentActivity } from './RecentActivity';
 import { SetupChecklist } from './SetupChecklist';
+import { NeedsAttention } from './NeedsAttention';
 import { format, subDays, parseISO } from 'date-fns';
 import { formatCurrency } from '../../lib/format';
-import { settingsQueryKeys } from '../../lib/queryKeys';
+import { settingsQueryKeys, deliveryOrderQueryKeys } from '../../lib/queryKeys';
 import { hasActivePaymentMethod } from './setupChecklistState';
 import { ADMIN_ROUTE_PATHS } from '../../app/routePaths';
 
@@ -27,8 +29,8 @@ export function DashboardPage() {
   const queryClient = useQueryClient();
   const notifiedOrders = React.useRef<Set<string>>(new Set());
 
-  const [isSalesModalOpen, setIsSalesModalOpen] = useState(false);
-  const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
+  // Purchase entry is role-gated in routing and navigation (admin/manager).
+  const canManagePurchases = user?.role === 'admin' || user?.role === 'manager';
 
   // Typed API calls
   const missingMetricsQuery = useQuery({
@@ -116,13 +118,20 @@ export function DashboardPage() {
     }
   };
 
-  // Realtime order subscription (Postgres changes)
+  // Realtime order subscription (Postgres changes). Reuses the single existing
+  // orders subscription to keep the delivery widget and the attention summary
+  // fresh for inserts, confirmations and other status changes. Notifications
+  // remain insert-only so existing toast/chime semantics do not change.
   useRealtimeSubscription({
     table: 'orders',
-    event: 'INSERT',
+    event: '*',
     filter: storeId ? `store_id=eq.${storeId}` : undefined,
-    invalidateKeys: [['dashboard-delivery-orders', storeId]],
+    invalidateKeys: [
+      ['dashboard-delivery-orders', storeId],
+      deliveryOrderQueryKeys.pendingSummary(storeId),
+    ],
     onEvent: (payload) => {
+      if (payload.eventType !== 'INSERT') return;
       const order = payload.new as any;
       if (order && order.order_number) {
         if (!notifiedOrders.current.has(order.order_number)) {
@@ -147,6 +156,7 @@ export function DashboardPage() {
           playChime();
           notify(`Critical: New Delivery Order ${order.orderNumber} placed!`, 'success');
           queryClient.invalidateQueries({ queryKey: ['dashboard-delivery-orders', storeId] });
+          queryClient.invalidateQueries({ queryKey: deliveryOrderQueryKeys.pendingSummary(storeId) });
         }
       }
     }).subscribe();
@@ -234,8 +244,13 @@ export function DashboardPage() {
   const hasStaff = usersList.some((u: { role?: string }) => ['cashier', 'staff', 'manager'].includes(u.role?.toLowerCase() || ''));
   const isStoreConfigured = Boolean(receiptConfig?.store_name && receiptConfig.store_name.trim().length > 0);
 
-  const isLoading = statsQuery.isLoading || dailySalesQuery.isLoading || expensesQuery.isLoading;
-  const isError = statsQuery.isError || dailySalesQuery.isError || expensesQuery.isError;
+  const financeLoading = statsQuery.isLoading || dailySalesQuery.isLoading || expensesQuery.isLoading;
+  const financeError = statsQuery.isError || dailySalesQuery.isError || expensesQuery.isError;
+  const retryFinance = () => {
+    statsQuery.refetch();
+    dailySalesQuery.refetch();
+    expensesQuery.refetch();
+  };
 
   const [activeTab, setActiveTab] = useState<'overview' | 'financials' | 'operations'>('overview');
 
@@ -314,60 +329,44 @@ export function DashboardPage() {
 
   const totalPayments = paymentBreakdown.cash + paymentBreakdown.bkash + paymentBreakdown.credit;
 
-  if (isLoading) {
-    return (
-      <div className="dashboard-container">
-        <header className="mb-8">
-          <SkeletonBlock className="w-[200px] h-7" />
-          <SkeletonBlock className="w-[260px] h-[18px] mt-2" />
-        </header>
-        <div className="dashboard-grid">
-          {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
-        </div>
-        <section className="mt-12">
-          <SkeletonBlock className="w-[160px] h-[22px] mb-6" />
-          <div className="card skeleton-block h-[200px] opacity-30" />
-        </section>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="dashboard-container">
-        <ErrorState message="Failed to load dashboard data." onRetry={() => { statsQuery.refetch(); lowStockQuery.refetch(); dailySalesQuery.refetch(); expensesQuery.refetch(); }} />
-      </div>
-    );
-  }
-
-
   return (
     <div className="dashboard-container">
       {/* Welcome Header */}
-      <header className="mb-8 flex justify-between items-center">
+      <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold text-warm-fg font-display">
             {t('dashboard.welcome')}, {user?.name?.trim() || 'User'}
           </h1>
           <p className="text-warm-muted mt-1">Here&apos;s what&apos;s happening today.</p>
         </div>
-        <div className="flex gap-3">
-          <button 
-            onClick={() => setIsSalesModalOpen(true)}
-            className="flex items-center gap-2 bg-warm-success text-white px-4 py-2 rounded-lg font-medium hover:bg-warm-success/90 transition-colors"
+        <div className="flex flex-wrap gap-2 sm:gap-3">
+          <Link
+            to={ADMIN_ROUTE_PATHS.quickPos}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-warm-success px-4 text-sm font-medium text-white transition-colors hover:bg-warm-success/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-success focus-visible:ring-offset-2"
           >
-            <PlusCircle size={18} /> Add Sales
-          </button>
-          <button 
-            onClick={() => setIsPurchaseModalOpen(true)}
-            className="flex items-center gap-2 bg-warm-accent text-white px-4 py-2 rounded-lg font-medium hover:bg-warm-accent/90 transition-colors"
+            <PlusCircle size={18} aria-hidden="true" /> {t('dashboard.actions.newSale')}
+          </Link>
+          {canManagePurchases && (
+            <Link
+              to={ADMIN_ROUTE_PATHS.purchase}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-warm-accent px-4 text-sm font-medium text-white transition-colors hover:bg-warm-accent/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2"
+            >
+              <ShoppingBag size={18} aria-hidden="true" /> {t('dashboard.actions.recordPurchase')}
+            </Link>
+          )}
+          <Link
+            to={`${ADMIN_ROUTE_PATHS.finance}?tab=expenses&action=new`}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border-warm bg-warm-surface px-4 text-sm font-medium text-warm-fg transition-colors hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2"
           >
-            <ShoppingBag size={18} /> Add Purchase
-          </button>
+            <Receipt size={18} aria-hidden="true" /> {t('dashboard.actions.recordExpense')}
+          </Link>
         </div>
       </header>
 
-      {/* Onboarding & Setup Checklist */}
+      {/* First operational block: what needs a decision right now. */}
+      <NeedsAttention />
+
+      {/* Onboarding & Setup Checklist stays discoverable below that block. */}
       <SetupChecklist
         storeId={storeId}
         hasProducts={hasProducts}
@@ -389,84 +388,34 @@ export function DashboardPage() {
         }}
       />
 
-      {/* Monthly Trends */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <TrendCard 
-          title={`Sales (${currentMonthName})`}
-          amount={trends.sales.amount} 
-          trend={trends.sales.trend} 
-        />
-        <TrendCard 
-          title={`Purchase (${currentMonthName})`}
-          amount={trends.purchase.amount} 
-          trend={trends.purchase.trend} 
-          inverseTrend={true}
-        />
-        <TrendCard 
-          title={`Expense (${currentMonthName})`}
-          amount={trends.expense.amount} 
-          trend={trends.expense.trend} 
-          inverseTrend={true}
-        />
-      </div>
-
-      {/* Missing Metrics Cards — desktop: 3 cards; mobile: paired receivables and payables, plus cash balance */}
-      <div className="hidden sm:grid sm:grid-cols-3 gap-4 mb-6">
-        {/* Desktop: 3 separate cards */}
-        <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
-          <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">To Receive</span>
-          <h2 className="text-2xl font-bold text-warm-fg mt-2 font-mono">৳{fmt(missingMetrics.toReceive)}</h2>
-        </div>
-        <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
-          <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">To Give</span>
-          <h2 className="text-2xl font-bold text-warm-fg mt-2 font-mono">৳{fmt(missingMetrics.toGive)}</h2>
-        </div>
-        <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
-          <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">Total Balance (Cash &amp; Bank)</span>
-          <h2 className="text-2xl font-bold text-primary-default mt-2 font-mono">৳{fmt(missingMetrics.totalBalance)}</h2>
-        </div>
-      </div>
-
-      {/* Mobile card-stack layout */}
-      <div className="sm:hidden space-y-4 mb-6">
-        <dl className="grid gap-y-2.5 rounded-xl border border-warm-border-warm bg-warm-surface p-4 shadow-sm min-[420px]:grid-cols-2 min-[420px]:gap-x-4">
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-baseline gap-2 min-[420px]:grid-cols-1 min-[420px]:gap-1">
-            <dt className="text-warm-muted text-xs font-semibold uppercase tracking-wide">To Receive</dt>
-            <dd className="m-0 min-w-0 text-right text-base font-bold tabular-nums text-warm-fg [overflow-wrap:anywhere] min-[420px]:text-left min-[420px]:text-xl">৳{fmt(missingMetrics.toReceive)}</dd>
+      {/* "Today" is the verified window in get_manager_dashboard_stats (CURRENT_DATE). */}
+      <section className="mb-8 max-w-sm" aria-label={t('dashboard.todaySales')}>
+        {statsQuery.isLoading ? (
+          <SkeletonCard />
+        ) : statsQuery.isError ? (
+          <ErrorState
+            message={t('dashboard.todaySalesUnavailable')}
+            onRetry={() => statsQuery.refetch()}
+          />
+        ) : (
+          <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
+            <h2 id="today-sales-heading" className="text-sm font-medium text-warm-muted mb-1">
+              {t('dashboard.todaySales')}
+            </h2>
+            <p className="text-2xl font-semibold text-warm-fg font-display font-mono">
+              ৳{stats?.today_sales || '0.00'}
+            </p>
           </div>
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-baseline gap-2 min-[420px]:grid-cols-1 min-[420px]:gap-1">
-            <dt className="text-warm-muted text-xs font-semibold uppercase tracking-wide">To Give</dt>
-            <dd className="m-0 min-w-0 text-right text-base font-bold tabular-nums text-warm-fg [overflow-wrap:anywhere] min-[420px]:text-xl">৳{fmt(missingMetrics.toGive)}</dd>
-          </div>
-        </dl>
-        {/* Full-width cash and bank balance */}
-        <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-5 shadow-sm ring-1 ring-primary-default/20">
-          <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">Total Balance (Cash &amp; Bank)</span>
-          <h2 className="text-2xl font-bold text-primary-default mt-1 tabular-nums [overflow-wrap:anywhere]">৳{fmt(missingMetrics.totalBalance)}</h2>
-        </div>
-      </div>
-
-      {/* Header Stats */}
-      <div className="mb-8">
-        <HeaderStats
-          todaySales={`৳${stats?.total_sales || '0.00'}`}
-          totalRevenue={fmt(totalRevenue)}
-          netProfit={fmt(Math.abs(netPosition))}
-          atv={fmt(Number(kpis.atv) || 0)}
-          upt={Number(kpis.upt || 0).toFixed(1)}
-          grossMargin={`${Number(kpis.gross_margin_pct || 0).toFixed(1)}%`}
-          salesTrend={salesTrend || undefined}
-          profitTrend={netPosition >= 0 ? 'up' : 'down'}
-          atvTrend="up"
-        />
-      </div>
+        )}
+      </section>
 
       {/* Tab Navigation buttons */}
-      <div className="flex border-b border-warm-border-warm gap-2 mb-6">
+      <div className="flex border-b border-warm-border-warm gap-1 sm:gap-2 mb-6 overflow-x-auto">
         <button
+          type="button"
           onClick={() => setActiveTab('overview')}
           className={clsx(
-            'px-5 py-2.5 font-bold text-sm border-b-[3px] transition-all duration-200',
+            'shrink-0 px-3 sm:px-5 py-2.5 font-bold text-xs sm:text-sm border-b-[3px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent',
             activeTab === 'overview'
               ? 'border-warm-accent text-warm-accent bg-warm-accent/5'
               : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-border-warm/30'
@@ -475,9 +424,10 @@ export function DashboardPage() {
           Overview
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('financials')}
           className={clsx(
-            'px-5 py-2.5 font-bold text-sm border-b-[3px] transition-all duration-200',
+            'shrink-0 px-3 sm:px-5 py-2.5 font-bold text-xs sm:text-sm border-b-[3px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent',
             activeTab === 'financials'
               ? 'border-warm-accent text-warm-accent bg-warm-accent/5'
               : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-border-warm/30'
@@ -486,9 +436,10 @@ export function DashboardPage() {
           Financials
         </button>
         <button
+          type="button"
           onClick={() => setActiveTab('operations')}
           className={clsx(
-            'px-5 py-2.5 font-bold text-sm border-b-[3px] transition-all duration-200',
+            'shrink-0 px-3 sm:px-5 py-2.5 font-bold text-xs sm:text-sm border-b-[3px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent',
             activeTab === 'operations'
               ? 'border-warm-accent text-warm-accent bg-warm-accent/5'
               : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-border-warm/30'
@@ -502,6 +453,13 @@ export function DashboardPage() {
       <div className="tab-content transition-all duration-300">
         {/* Tab 1: Overview */}
         {activeTab === 'overview' && (
+          financeError ? (
+            <ErrorState message={t('dashboard.overviewUnavailable')} onRetry={retryFinance} />
+          ) : financeLoading ? (
+            <div className="dashboard-grid">
+              {Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)}
+            </div>
+          ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-fade-in">
             {/* Left Column - CashflowChart & Sales vs Expenses Chart */}
             <div className="lg:col-span-2 space-y-8">
@@ -697,11 +655,88 @@ export function DashboardPage() {
               <RecentActivity />
             </div>
           </div>
+          )
         )}
 
         {/* Tab 2: Financials */}
         {activeTab === 'financials' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-fade-in">
+          financeError ? (
+            <ErrorState message={t('dashboard.financialsUnavailable')} onRetry={retryFinance} />
+          ) : financeLoading ? (
+            <div className="dashboard-grid">
+              {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
+            </div>
+          ) : (
+          <div className="space-y-8 animate-fade-in">
+            {/* Monthly Trends - kept out of the first screen */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <TrendCard
+                title={`Sales (${currentMonthName})`}
+                amount={trends.sales.amount}
+                trend={trends.sales.trend}
+              />
+              <TrendCard
+                title={`Purchase (${currentMonthName})`}
+                amount={trends.purchase.amount}
+                trend={trends.purchase.trend}
+                inverseTrend={true}
+              />
+              <TrendCard
+                title={`Expense (${currentMonthName})`}
+                amount={trends.expense.amount}
+                trend={trends.expense.trend}
+                inverseTrend={true}
+              />
+            </div>
+
+            {/* Cash & bank balances — desktop: 3 cards; mobile: paired receivables and payables, plus cash balance */}
+            <div className="hidden sm:grid sm:grid-cols-3 gap-4">
+              <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
+                <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">To Receive</span>
+                <h2 className="text-2xl font-bold text-warm-fg mt-2 font-mono">৳{fmt(missingMetrics.toReceive)}</h2>
+              </div>
+              <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
+                <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">To Give</span>
+                <h2 className="text-2xl font-bold text-warm-fg mt-2 font-mono">৳{fmt(missingMetrics.toGive)}</h2>
+              </div>
+              <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
+                <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">Total Balance (Cash &amp; Bank)</span>
+                <h2 className="text-2xl font-bold text-primary-default mt-2 font-mono">৳{fmt(missingMetrics.totalBalance)}</h2>
+              </div>
+            </div>
+            <div className="sm:hidden space-y-4">
+              <dl className="grid gap-y-2.5 rounded-xl border border-warm-border-warm bg-warm-surface p-4 shadow-sm min-[420px]:grid-cols-2 min-[420px]:gap-x-4">
+                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-baseline gap-2 min-[420px]:grid-cols-1 min-[420px]:gap-1">
+                  <dt className="text-warm-muted text-xs font-semibold uppercase tracking-wide">To Receive</dt>
+                  <dd className="m-0 min-w-0 text-right text-base font-bold tabular-nums text-warm-fg [overflow-wrap:anywhere] min-[420px]:text-left min-[420px]:text-xl">৳{fmt(missingMetrics.toReceive)}</dd>
+                </div>
+                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-baseline gap-2 min-[420px]:grid-cols-1 min-[420px]:gap-1">
+                  <dt className="text-warm-muted text-xs font-semibold uppercase tracking-wide">To Give</dt>
+                  <dd className="m-0 min-w-0 text-right text-base font-bold tabular-nums text-warm-fg [overflow-wrap:anywhere] min-[420px]:text-xl">৳{fmt(missingMetrics.toGive)}</dd>
+                </div>
+              </dl>
+              <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-5 shadow-sm ring-1 ring-primary-default/20">
+                <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">Total Balance (Cash &amp; Bank)</span>
+                <h2 className="text-2xl font-bold text-primary-default mt-1 tabular-nums [overflow-wrap:anywhere]">৳{fmt(missingMetrics.totalBalance)}</h2>
+              </div>
+            </div>
+
+            {/* Header Stats - kept out of the first screen. Note: the
+                "30d" labels below do not match the all-recorded data these
+                totals are computed from (tracked separately, not changed). */}
+            <HeaderStats
+              todaySales={`৳${stats?.today_sales || '0.00'}`}
+              totalRevenue={fmt(totalRevenue)}
+              netProfit={fmt(Math.abs(netPosition))}
+              atv={fmt(Number(kpis.atv) || 0)}
+              upt={Number(kpis.upt || 0).toFixed(1)}
+              grossMargin={`${Number(kpis.gross_margin_pct || 0).toFixed(1)}%`}
+              salesTrend={salesTrend || undefined}
+              profitTrend={netPosition >= 0 ? 'up' : 'down'}
+              atvTrend="up"
+            />
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Revenue Breakdown */}
             <div className="bg-warm-surface border border-warm-border-warm rounded-xl shadow-sm p-6">
               <h3 className="text-xs font-semibold text-warm-muted uppercase tracking-wider mb-4">
@@ -787,6 +822,8 @@ export function DashboardPage() {
               </div>
             </div>
           </div>
+          </div>
+          )
         )}
 
         {/* Tab 3: Operations */}
@@ -899,33 +936,6 @@ export function DashboardPage() {
           </div>
         )}
       </div>
-
-      {/* Quick Action Modals (Stubs) */}
-      {isSalesModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-warm-surface rounded-xl p-6 max-w-md w-full relative">
-            <h2 className="text-xl font-bold mb-4 font-display">Quick Add Sales</h2>
-            <p className="text-warm-muted mb-6">Localized modal form for sales goes here.</p>
-            <div className="flex justify-end gap-3">
-              <button onClick={() => setIsSalesModalOpen(false)} className="px-4 py-2 text-warm-fg bg-warm-border rounded-lg hover:bg-warm-border/80">Cancel</button>
-              <button className="px-4 py-2 bg-warm-success text-white rounded-lg hover:bg-warm-success/90">Save</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {isPurchaseModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-warm-surface rounded-xl p-6 max-w-md w-full relative">
-            <h2 className="text-xl font-bold mb-4 font-display">Quick Add Purchase</h2>
-            <p className="text-warm-muted mb-6">Localized inventory intake form goes here.</p>
-            <div className="flex justify-end gap-3">
-              <button onClick={() => setIsPurchaseModalOpen(false)} className="px-4 py-2 text-warm-fg bg-warm-border rounded-lg hover:bg-warm-border/80">Cancel</button>
-              <button className="px-4 py-2 bg-warm-accent text-white rounded-lg hover:bg-warm-accent/90">Save</button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
