@@ -413,15 +413,20 @@ export function DashboardPage() {
             message={t('dashboard.todaySalesUnavailable')}
             onRetry={() => statsQuery.refetch()}
           />
-        ) : (
+        ) : statsQuery.isSuccess ? (
           <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
             <h2 id="today-sales-heading" className="text-sm font-medium text-warm-muted mb-1">
               {t('dashboard.todaySales')}
             </h2>
             <p className="text-2xl font-semibold text-warm-fg font-display font-mono">
-              ৳{stats?.today_sales || '0.00'}
+              ৳{stats?.today_sales?.toFixed(2) ?? '0.00'}
             </p>
           </div>
+        ) : (
+          <ErrorState
+            message={t('dashboard.todaySalesUnavailable')}
+            onRetry={() => statsQuery.refetch()}
+          />
         )}
       </section>
 
