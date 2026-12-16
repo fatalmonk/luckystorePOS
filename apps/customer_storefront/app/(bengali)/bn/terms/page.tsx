@@ -58,7 +58,7 @@ export default function BengaliTermsPage() {
           <div className="space-y-4 mb-10">
             <PolicySection icon="🏪" title="দোকান">
               <p>
-                লাকি স্টোর {DELIVERY_POLICY.establishedYear} সাল থেকে চকবাজারের একটি মুদি ও দৈনন্দিন বাজারের দোকান। ঠিকানা: {DELIVERY_POLICY.hubAddress}।
+                লাকি স্টোর {DELIVERY_POLICY.establishedYear} সালে প্রতিষ্ঠিত এবং {DELIVERY_POLICY.reestablishedYear} সালে পুনঃপ্রতিষ্ঠিত। ঠিকানা: {DELIVERY_POLICY.hubAddress}।
                 অর্ডার দিলে আপনি এই শর্ত এবং আমাদের <Link href="/bn/return-policy" className={linkClass}>ফেরত নীতি</Link> মেনে নিচ্ছেন।
               </p>
             </PolicySection>
@@ -69,7 +69,7 @@ export default function BengaliTermsPage() {
                 ডেলিভারি দেন আমাদের নিজস্ব কর্মীরা। বাইরের কুরিয়ার ব্যবহার করা হয় না।
               </p>
               <p>
-                কাছের একটি পরিচিত স্থানসহ পুরো ঠিকানা দিন। নিচের এলাকার বাইরে ডেলিভারি হয় না।
+                কাছের একটি পরিচিত স্থানসহ পুরো ঠিকানা দিন। স্ট্যান্ডার্ড অনলাইন ডেলিভারি নিচের এলাকার সাপেক্ষে করা হয়।
               </p>
             </PolicySection>
 
@@ -92,14 +92,14 @@ export default function BengaliTermsPage() {
 
             <PolicySection icon="🚚" title="ডেলিভারি">
               <p>
-                আমাদের নিজস্ব কর্মীরা শুধু এমদাদ পার্ক, চকবাজারের দোকান থেকে {DELIVERY_POLICY.radiusKm} কিমির মধ্যে ডেলিভারি দেন।
-                এই সীমার বাইরের ঠিকানায় ডেলিভারি হয় না। কোন কোন রাস্তায় যায়, তা <Link href="/bn/delivery" className={linkClass}>ডেলিভারি পাতায়</Link> লেখা আছে।
+                এমদাদ পার্ক, চকবাজারের দোকান থেকে {DELIVERY_POLICY.radiusKm} কিমির মধ্যে স্ট্যান্ডার্ড ডেলিভারি দেওয়া হয়।
+                {DELIVERY_POLICY.extendedDeliveryCopy.bn} স্ট্যান্ডার্ড এলাকার রাস্তাগুলো <Link href="/bn/delivery" className={linkClass}>ডেলিভারি পাতায়</Link> লেখা আছে।
               </p>
               <ul className="list-disc pl-4 space-y-1">
-                <li>৳{DELIVERY_POLICY.freeDeliveryThresholdBdt} বা তার বেশি অর্ডারে ফ্রি</li>
-                <li>৳{DELIVERY_POLICY.freeDeliveryThresholdBdt}-এর কম অর্ডারে ৳{DELIVERY_POLICY.standardDeliveryFeeBdt}</li>
-                <li>খোলা থাকে প্রতিদিন সকাল ৯টা থেকে রাত ১২টা ৩০ মিনিট পর্যন্ত</li>
-                <li>এই সময়ে দেওয়া অর্ডার সেই দিনেই পাঠানো হয়</li>
+                <li>স্ট্যান্ডার্ড এলাকার মধ্যে ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt} বা তার বেশি অর্ডারে ফ্রি</li>
+                <li>স্ট্যান্ডার্ড এলাকার মধ্যে ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt}-এর কম অর্ডারে ৳{DELIVERY_POLICY.standardDeliveryFeeBdt}</li>
+                <li>ডেলিভারি সময়: {DELIVERY_POLICY.deliveryHours.displayBn}</li>
+                <li>ডেলিভারির সময় নিশ্চিত করতে হবে</li>
               </ul>
             </PolicySection>
 

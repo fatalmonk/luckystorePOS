@@ -1,3 +1,5 @@
+import { isLocalContentOverrideSlug } from '../../lib/notfair-local-overrides';
+
 const BLOG_CACHE_TTL_MS = 5 * 60 * 1000;
 
 let cachedSlugs: Set<string> | null = null;
@@ -68,6 +70,7 @@ async function loadBlogSlugs(): Promise<Set<string> | null> {
 
 /** Returns missing only when the blog index was fetched and does not contain the slug. */
 export async function resolveBlogSlug(slug: string): Promise<'found' | 'missing' | 'unknown'> {
+  if (isLocalContentOverrideSlug(slug)) return 'found';
   const slugs = await loadBlogSlugs();
   if (!slugs) return 'unknown';
   return slugs.has(slug) ? 'found' : 'missing';

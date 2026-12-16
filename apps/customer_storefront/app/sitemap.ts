@@ -9,6 +9,7 @@ import { getPublishedGuides } from './lib/buying-guides/service';
 import { guideUrl } from './lib/buying-guides/model';
 import { getSeoPosts } from '../lib/notfair-client';
 import { getBlogCanonicalUrl, getBlogPublicationDate } from '../lib/blog-seo';
+import { isLocalContentOverrideSlug } from '../lib/notfair-local-overrides';
 import { buildProductAlternateLanguages } from './lib/seo/productAlternates';
 
 const BASE_URL = 'https://www.luckystore1947.com';
@@ -484,7 +485,7 @@ async function getBlogEntries(): Promise<MetadataRoute.Sitemap> {
     const posts = await getSeoPosts({ revalidate });
     const seen = new Set<string>();
     for (const post of posts) {
-      if (!post.slug.trim() || !getBlogPublicationDate(post.published_at) || seen.has(post.slug)) continue;
+      if (!post.slug.trim() || (!isLocalContentOverrideSlug(post.slug) && !getBlogPublicationDate(post.published_at)) || seen.has(post.slug)) continue;
       seen.add(post.slug);
       // Publication does not establish a last-modification timestamp.
       entries.push({ url: getBlogCanonicalUrl(post.slug) });

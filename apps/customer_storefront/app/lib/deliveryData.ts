@@ -3,6 +3,7 @@ import { CATEGORY_GROUPS, CATEGORY_RAIL_ITEMS } from './types';
 export const DELIVERY_POLICY = {
   storeName: 'Lucky Store',
   establishedYear: 1947,
+  reestablishedYear: 2026,
   shortLocation: 'Chawkbazar, Chattogram',
   hubAddress: '665 Percival Hill Road, Emdad Park, Chawkbazar, Chattogram 4203',
   hubCoordinates: {
@@ -13,6 +14,10 @@ export const DELIVERY_POLICY = {
   radiusMeters: 1000,
   radiusKm: 1,
   radiusLabel: '1 km delivery radius',
+  extendedDeliveryCopy: {
+    en: 'Paid delivery beyond 1 km is subject to coverage and fee confirmation. Contact our team before placing an order.',
+    bn: '১ কিমির বাইরে চার্জসহ ডেলিভারি এলাকা ও চার্জ নিশ্চিত করার সাপেক্ষে করা হয়। অর্ডারের আগে আমাদের টিমের সঙ্গে যোগাযোগ করুন।',
+  },
   freeDeliveryThresholdBdt: 500,
   standardDeliveryFeeBdt: 40,
   deliveryHours: {
@@ -21,7 +26,7 @@ export const DELIVERY_POLICY = {
     display: '09:00 AM–12:30 AM daily',
     displayBn: 'প্রতিদিন সকাল ৯টা–রাত ১২টা ৩০ মিনিট',
     daysDisplay: 'Monday–Sunday (7 days a week)',
-    scheduleType: 'Delivery hours (orders dispatched same-day during this window)',
+    scheduleType: 'Delivery hours (dispatch timing subject to confirmation)',
   },
   paymentMethods: {
     cod: 'Cash on Delivery (COD)',
@@ -127,15 +132,15 @@ export interface DeliveryFaqItem {
 export const DELIVERY_FAQS: DeliveryFaqItem[] = [
   {
     question: 'What areas in Chattogram does Lucky Store deliver to?',
-    answer: `We deliver strictly within a verified ${DELIVERY_POLICY.radiusLabel} centered at our store in Chawkbazar (${DELIVERY_POLICY.hubAddress}). Coverage is limited to areas and nearby parts of neighborhoods falling within this 1 km boundary—including nearby parts of Chawkbazar, Parade Ground, Chittagong College area, Government Mohsin College area, Siraj-ud-Daula Road, Chandanpura, Gani Bakery circle, and Subash Bose Road. Portions outside the 1 km GeoCircle are not covered.`,
+    answer: `Our standard delivery zone is within a verified ${DELIVERY_POLICY.radiusLabel} centered at our store in Chawkbazar (${DELIVERY_POLICY.hubAddress}). Standard-zone coverage is limited to areas and nearby parts of neighborhoods falling within this 1 km boundary—including nearby parts of Chawkbazar, Parade Ground, Chittagong College area, Government Mohsin College area, Siraj-ud-Daula Road, Chandanpura, Gani Bakery circle, and Subash Bose Road. ${DELIVERY_POLICY.extendedDeliveryCopy.en}`,
   },
   {
     question: 'What are the delivery charges and minimum order amounts?',
-    answer: `Delivery is completely FREE on orders of ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} and above. For orders below ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}, a flat delivery fee of ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} applies. There is no minimum basket size requirement—you can order single items or daily necessities without restriction.`,
+    answer: `Within the standard ${DELIVERY_POLICY.radiusKm} km zone, delivery is FREE on orders of ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} and above. Within that zone, for orders below ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}, a flat delivery fee of ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} applies. There is no minimum basket size requirement—you can order single items or daily necessities within the standard zone.`,
   },
   {
     question: 'What are your daily delivery hours and timings?',
-    answer: `Our delivery hours are ${DELIVERY_POLICY.deliveryHours.display}, 7 days a week including weekends and holidays. Orders placed during these delivery hours are fulfilled directly from our Chawkbazar hub for same-day delivery. (Please note: these are active delivery service hours).`,
+    answer: `Our delivery hours are ${DELIVERY_POLICY.deliveryHours.display}, 7 days a week including weekends and holidays. Delivery timing is subject to confirmation. (Please note: these are active delivery service hours).`,
   },
   {
     question: 'Which payment methods are supported on delivery?',
@@ -154,11 +159,11 @@ export const DELIVERY_FAQS: DeliveryFaqItem[] = [
 export const BENGALI_DELIVERY_FAQS: DeliveryFaqItem[] = [
   {
     question: 'আমার ঠিকানায় ডেলিভারি হবে কি?',
-    answer: `চকবাজারের Lucky Store থেকে শুধু ${DELIVERY_POLICY.radiusKm} কিমি ব্যাসার্ধের মধ্যে থাকা ঠিকানায় ডেলিভারি দেওয়া হয়। কাছাকাছি এলাকার সব ঠিকানা এই সীমার মধ্যে পড়ে না। বিস্তারিত জানতে ডেলিভারি এলাকার তথ্য দেখুন।`,
+    answer: `চকবাজারের Lucky Store থেকে ${DELIVERY_POLICY.radiusKm} কিমি ব্যাসার্ধের মধ্যে স্ট্যান্ডার্ড ডেলিভারি দেওয়া হয়। কাছাকাছি এলাকার সব ঠিকানা এই সীমার মধ্যে পড়ে না। ${DELIVERY_POLICY.extendedDeliveryCopy.bn} বিস্তারিত জানতে ডেলিভারি এলাকার তথ্য দেখুন।`,
   },
   {
     question: 'কত টাকার অর্ডারে ফ্রি ডেলিভারি?',
-    answer: `৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} বা তার বেশি অর্ডারে ডেলিভারি ফ্রি। এর কম অর্ডারে ডেলিভারি চার্জ ৳${DELIVERY_POLICY.standardDeliveryFeeBdt}।`,
+    answer: `স্ট্যান্ডার্ড ${DELIVERY_POLICY.radiusKm} কিমি এলাকার মধ্যে ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} বা তার বেশি অর্ডারে ডেলিভারি ফ্রি। এর কম অর্ডারে ডেলিভারি চার্জ ৳${DELIVERY_POLICY.standardDeliveryFeeBdt}।`,
   },
   {
     question: 'অর্ডার ও পেমেন্ট কীভাবে করব?',
@@ -166,7 +171,7 @@ export const BENGALI_DELIVERY_FAQS: DeliveryFaqItem[] = [
   },
   {
     question: 'ডেলিভারির সময় কখন?',
-    answer: `ডেলিভারি সেবার সময় ${DELIVERY_POLICY.deliveryHours.displayBn} পর্যন্ত। অর্ডার দেওয়ার আগে আপনার ঠিকানা ডেলিভারি সীমার মধ্যে আছে কি না নিশ্চিত করুন।`,
+    answer: `ডেলিভারি সেবার সময় ${DELIVERY_POLICY.deliveryHours.displayBn} পর্যন্ত। ডেলিভারির সময় ও ঠিকানা নিশ্চিত করুন।`,
   },
 ];
 
