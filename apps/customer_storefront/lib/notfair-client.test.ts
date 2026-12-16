@@ -1,4 +1,5 @@
 import { getSeoPost, getSeoPosts, validateNotFairContent, getValidationSummary } from './notfair-client';
+import { logValidationIssues } from './canonical-facts';
 import { resetBlogSlugCacheForTest, resolveBlogSlug } from '../app/lib/blogSlugCache';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -743,6 +744,16 @@ describe('Validator unit tests — HTML normalization and numeric extraction', (
     expect(issues.some(i => i.code === 'INVENTED_DELIVERY_FEES' && i.finding === 'HOLD')).toBe(true);
   });
 
+  it('decodes entities only once so escaped entity text is not treated as a fee', () => {
+    const issues = validateNotFairContent({
+      slug: 'test',
+      title: 'Escaped Entity Fee',
+      meta_description: null,
+      content_html: '<p>Delivery fee is &amp;#2547;150 in this example.</p>',
+    });
+    expect(issues.some(i => i.code === 'INVENTED_DELIVERY_FEES')).toBe(false);
+  });
+
   it('parses comma-formatted fee amounts without truncation', () => {
     const issues = validateNotFairContent({
       slug: 'test',
@@ -774,6 +785,16 @@ describe('Validator unit tests — HTML normalization and numeric extraction', (
     });
     const holdIssues = issues.filter(i => i.finding === 'HOLD');
     expect(holdIssues).toHaveLength(0);
+  });
+
+  it('ignores script content when a closing tag has attributes', () => {
+    const issues = validateNotFairContent({
+      slug: 'test',
+      title: 'Script Content',
+      meta_description: null,
+      content_html: '<script>We deliver nationwide for ৳150 fee.</script data-extra="x"><p>Delivery within 1 km from Chawkbazar.</p>',
+    });
+    expect(issues.filter(i => i.finding === 'HOLD')).toHaveLength(0);
   });
 
   it('does not satisfy the ৳500 threshold with ৳1500', () => {
@@ -932,6 +953,24 @@ describe('Validation summary utility', () => {
     const summary = getValidationSummary(issues);
     expect(summary.HOLD).toBe(0);
     expect(summary.hasHOLD).toBe(false);
+  });
+});
+
+describe('Validation logging', () => {
+  it('logs the number of scanned articles rather than the number with findings', () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      logValidationIssues([{
+        finding: 'HOLD', type: 'prohibited_claim', severity: 'high', code: 'TEST',
+        message: '', expectedFact: '', foundText: '', articleSlug: 'bad',
+      }], 3);
+      expect(warning).toHaveBeenCalledOnce();
+      const payload = JSON.parse(warning.mock.calls[0][1] as string);
+      expect(payload.articleCount).toBe(3);
+      expect(payload.summary.PASS).toBe(2);
+    } finally {
+      warning.mockRestore();
+    }
   });
 });
 

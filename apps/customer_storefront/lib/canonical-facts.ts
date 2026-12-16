@@ -60,7 +60,7 @@ export const CANONICAL_FACTS = {
     {
       pattern: /\bdelivery (?:is )?(?:not available|unavailable|unconfirmed|questionable)\b|\bdelivery availability[^.\n]{0,40}\b(?:questionable|unconfirmed|unclear|uncertain)\b|\bdelivery[^.\n]{0,40}\b(?:unconfirmed|questionable)\b/i,
       code: 'DELIVERY_UNAVAILABLE',
-      expectedFact: 'Delivery is available daily within verified 1 km radius, 09:00 AM – 12:30 AM',
+      expectedFact: `Delivery is available within the verified ${DELIVERY_POLICY.radiusKm} km radius, ${DELIVERY_POLICY.deliveryHours.display}`,
       severity: 'high' as const,
     },
     {
@@ -182,7 +182,7 @@ function decodeBasicEntities(text: string): string {
 // ("<strong>Delivery fee:</strong> ৳40") is matched contiguously.
 function toSearchableText(post: { title: string; meta_description: string | null; content_html: string }): string {
   const html = post.content_html
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, ' ')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<\/?(?:p|div|section|article|h[1-6]|li|ul|ol|br|blockquote|table|tr|td|th)\b[^>]*>/gi, '\n')
@@ -410,7 +410,7 @@ export function logValidationIssues(issues: ValidationIssue[], articleCount = 0)
   if (issues.length === 0) return;
   console.warn('[NotFair Content Validation]', JSON.stringify({
     timestamp: new Date().toISOString(),
-    articleCount: new Set(issues.map(i => i.articleSlug)).size,
+    articleCount,
     summary: getValidationSummary(issues, articleCount),
     issues: issues.map(i => ({
       type: i.type,
