@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Deals Flyer — Lucky Store 1947</title>
+<!--
+  LS-SKILL-REMEDIATION-20261217 — Monthly Flyer Structural Requalification
+  Status: structurally qualified (R08)
+  Template: weekly-deals-flyer.html (customer storefront marketing asset)
+  Verified tokens (storefront light mode, apps/customer_storefront/app/tokens.css):
+    --color-paper: #F6F3EC  --color-accent: #f0c444  --color-foreground: #0B0B0D
+    --color-danger: #E34234  --color-muted: #525252  --color-border: #E1DACD
+  Dependencies: html2canvas 1.4.1 (CDN), Google Fonts (Geist, Geist Mono, Noto Sans Bengali)
+  PNG export: client-side html2canvas at 2x scale — no server-side image generation
+  No PNG assets modified by this remediation.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;700;900&family=Geist+Mono:wght@400;700&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    /* Verified against apps/customer_storefront/app/tokens.css (light mode) */
+    --bg-bone: #F6F3EC; /* storefront color-paper (verified) */
+    --header-saffron: #FFF8E1; /* storefront color-accent-muted */
+    --saffron-accent: #f0c444; /* storefront color-accent */
+    --deep-night: #0B0B0D; /* storefront color-foreground */
+    --discount-red: #E34234; /* storefront color-danger */
+    --warm-gray: #525252; /* storefront color-muted */
+    --border-color: #E1DACD; /* storefront color-border */
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Geist', 'Noto Sans Bengali', sans-serif; background: #ffffff; }
+  .flyer-canvas {
+    width: 1080px;
+    min-height: 1080px;
+    background: var(--bg-bone);
+    margin: 40px auto;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+  /* Header — Saffron muted bar */
+  .flyer-header {
+    background: var(--header-saffron);
+    border: 3px solid var(--saffron-accent);
+    border-radius: 16px;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-wordmark {
+    font-family: 'Geist', sans-serif;
+    font-weight: 900;
+    font-size: 44px;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    color: var(--deep-night);
+  }
+  .logo-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--saffron-accent);
+    display: inline-block;
+  }
+  .logo-year {
+    font-family: 'Geist Mono', monospace;
+    font-size: 26px;
+    color: var(--warm-gray);
+  }
+  .flyer-title {
+    contenteditable: "true";
+    font-family: 'Noto Sans Bengali', 'Geist', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--deep-night);
+    text-align: right;
+  }
+  /* Two-column body */
+  .flyer-body {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 24px;
+  }
+  /* Featured deals sidebar */
+  .featured-deals {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .featured-card {
+    background: #ffffff;
+    border: 3px solid var(--discount-red);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .featured-card .discount-ribbon {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    background: var(--discount-red);
+    color: #ffffff;
+    font-family: 'Geist Mono', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transform: rotate(15deg);
+  }
+  .featured-img {
+    width: 100%;
+    height: 140px;
+    background: #e8e4dc;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--warm-gray);
+    cursor: pointer;
+  }
+  .featured-img img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+  .featured-name {
+    contenteditable: "true";
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--deep-night);
+    margin-bottom: 4px;
+  }
+  .featured-price {
+    font-family: 'Geist Mono', monospace;
+    font-size: 18px;
+    color: var(--discount-red);
+    font-weight: 700;
+  }
+  .featured-old {
+    font-size: 14px;
+    color: var(--warm-gray);
+    text-decoration: line-through;
+    margin-left: 6px;
+  }
+  /* Product grid */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .product-card {
+    background: #ffffff;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px;
+    position: relative;
+  }
+  .product-card .discount-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--discount-red);
+    color: #ffffff;
+    font-family: 'Geist Mono', monospace;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .product-img {
+    width: 100%;
+    height: 120px;
+    background: #e8e4dc;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--warm-gray);
+    cursor: pointer;
+  }
+  .product-img img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+  .product-name {
+    contenteditable: "true";
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--deep-night);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .product-price {
+    font-family: 'Geist Mono', monospace;
+    font-size: 17px;
+    color: var(--discount-red);
+    font-weight: 700;
+  }
+  /* Footer — Deep Night */
+  .flyer-footer {
+    margin-top: 32px;
+    background: linear-gradient(135deg, #0B0B0D 0%, #2D1B2E 100%);
+    border-radius: 12px;
+    padding: 20px 28px;
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 4px solid var(--saffron-accent);
+  }
+  .footer-delivery {
+    font-family: 'Geist Mono', monospace;
+    font-size: 15px;
+    color: #f0c444;
+  }
+  .footer-whatsapp {
+    font-family: 'Geist', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #ffffff;
+  }
+  /* Export button */
+  .export-controls {
+    margin-top: 24px;
+    text-align: center;
+  }
+  .btn-export {
+    background: var(--deep-night);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 32px;
+    font-family: 'Geist', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .btn-export:hover { background: #1a1a1e; }
+  /* Image picker modal */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-content {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 640px;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal h3 { margin-top: 0; font-family: 'Geist', sans-serif; font-weight: 700; }
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .gallery-item { aspect-ratio: 1; background: #e8e4dc; border-radius: 8px; cursor: pointer; position: relative; overflow: hidden; }
+  .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+  .gallery-item.selected { border: 3px solid var(--saffron-accent); }
+  .close-modal {
+    float: right;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--warm-gray);
+  }
+  @media print {
+    body { background: #ffffff; }
+    .flyer-canvas { margin: 0; box-shadow: none; width: 100%; }
+    .export-controls { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="flyer-canvas" id="flyerCanvas">
+  <div class="flyer-header">
+    <div class="logo">
+      <span class="logo-wordmark">LUCKY STORE</span>
+      <span class="logo-dot"></span>
+      <span class="logo-year" contenteditable="true">1947</span>
+    </div>
+    <div class="flyer-title" contenteditable="true">এই সপ্তাহের সেরা ডিল</div>
+  </div>
+
+  <div class="flyer-body">
+    <div class="featured-deals">
+      <div class="featured-card">
+        <span class="discount-ribbon" contenteditable="true">৫০ ছাড়</span>
+        <div class="featured-img" onclick="openPicker(this)">
+          <img src="" alt="Featured product" id="featuredImg">
+        </div>
+        <div class="featured-name" contenteditable="true">ACI Chinigura Rice 1kg</div>
+        <div class="featured-price" contenteditable="true">৳৩৬০</div>
+        <span class="featured-old" contenteditable="true">(was ৳৪২০)</span>
+      </div>
+      <div class="featured-card">
+        <span class="discount-ribbon" contenteditable="true">৩০ ছাড়</span>
+        <div class="featured-img" onclick="openPicker(this)">
+          <img src="" alt="Featured product" id="featuredImg2">
+        </div>
+        <div class="featured-name" contenteditable="true">Dano Milk Powder 400g</div>
+        <div class="featured-price" contenteditable="true">৳২৮০</div>
+        <span class="featured-old" contenteditable="true">(was ৳৪০০)</span>
+      </div>
+    </div>
+
+    <div class="product-grid">
+      <div class="product-card">
+        <span class="discount-badge" contenteditable="true">৪০ ছাড়</span>
+        <div class="product-img" onclick="openPicker(this)">
+          <img src="" alt="Product" id="gridImg1">
+        </div>
+        <div class="product-name" contenteditable="true">Pran Soybean Oil 1L</div>
+        <div class="product-price" contenteditable="true">৳১৮৫</div>
+      </div>
+      <div class="product-card">
+        <span class="discount-badge" contenteditable="true">২৫ ছাড়</span>
+        <div class="product-img" onclick="openPicker(this)">
+          <img src="" alt="Product" id="gridImg2">
+        </div>
+        <div class="product-name" contenteditable="true">Bashundhara Toilet Tissue</div>
+        <div class="product-price" contenteditable="true">৳১৩৫</div>
+      </div>
+      <div class="product-card">
+        <span class="discount-badge" contenteditable="true">৩৫ ছাড়</span>
+        <div class="product-img" onclick="openPicker(this)">
+          <img src="" alt="Product" id="gridImg3">
+        </div>
+        <div class="product-name" contenteditable="true">Acme Sugar 1kg</div>
+        <div class="product-price" contenteditable="true">৳৬৫</div>
+      </div>
+      <div class="product-card">
+        <span class="discount-badge" contenteditable="true">২০ ছাড়</span>
+        <div class="product-img" onclick="openPicker(this)">
+          <img src="" alt="Product" id="gridImg4">
+        </div>
+        <div class="product-name" contenteditable="true">Rangpur Potato 1kg</div>
+        <div class="product-price" contenteditable="true">৳২৮</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flyer-footer">
+    <span class="footer-delivery" contenteditable="true">🛵 Same Day Delivery</span>
+    <span class="footer-whatsapp" contenteditable="true">📞 WhatsApp: +8801700000000</span>
+  </div>
+</div>
+
+<div class="export-controls">
+  <button class="btn-export" onclick="exportPNG()">Download as PNG</button>
+</div>
+
+<div class="modal" id="imagePicker">
+  <div class="modal-content">
+    <button class="close-modal" onclick="closePicker()">×</button>
+    <h3>Select Product Image</h3>
+    <div class="gallery" id="gallery">
+      <!-- Images injected via JS from catalog-images/ -->
+    </div>
+  </div>
+</div>
+
+<script>
+  let activeTarget = null;
+
+  function openPicker(element) {
+    activeTarget = element;
+    const modal = document.getElementById('imagePicker');
+    modal.style.display = 'flex';
+    const gallery = document.getElementById('gallery');
+    gallery.innerHTML = '';
+    // Placeholder gallery — replace with real catalog-images/ paths
+    const placeholders = [
+      'https://via.placeholder.com/150/FFD700/000000?text=Product+1',
+      'https://via.placeholder.com/150/FF6B6B/FFFFFF?text=Product+2',
+      'https://via.placeholder.com/150/4ECDC4/FFFFFF?text=Product+3',
+      'https://via.placeholder.com/150/45B7D1/FFFFFF?text=Product+4',
+      'https://via.placeholder.com/150/FFA07A/FFFFFF?text=Product+5',
+      'https://via.placeholder.com/150/98D8C8/FFFFFF?text=Product+6',
+    ];
+    placeholders.forEach((src, i) => {
+      const item = document.createElement('div');
+      item.className = 'gallery-item';
+      item.innerHTML = `<img src="${src}" alt="Option ${i+1}">`;
+      item.onclick = () => selectImage(src);
+      gallery.appendChild(item);
+    });
+  }
+
+  function closePicker() {
+    document.getElementById('imagePicker').style.display = 'none';
+    activeTarget = null;
+  }
+
+  function selectImage(src) {
+    if (!activeTarget) return;
+    const img = activeTarget.querySelector('img');
+    if (img) img.src = src;
+    activeTarget.classList.add('selected');
+    closePicker();
+  }
+
+  function exportPNG() {
+    const canvas = document.getElementById('flyerCanvas');
+    html2canvas(canvas, {
+      scale: 2,
+      useCORS: true,
+      logging: false,
+      letterRendering: 1,
+    }).then(canvas => {
+      const link = document.createElement('a');
+      link.download = 'lucky-store-weekly-deals-flyer.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  }
+</script>
+
+</body>
+</html>
