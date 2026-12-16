@@ -34,7 +34,7 @@ const detailSchema = z.object({ post: summarySchema.extend({ content_html: z.str
 // (no production R2 uploads); see system-docs/notfair-seo-integration.md §8.
 const LOCAL_CONTENT_OVERRIDES: Record<LocalContentOverrideSlug, SeoPost> = {
   'lucky-store-chawkbazar-is-there-a-shop-or-delivery': {
-    id: 0,
+    id: -1,
     title: 'Lucky Store Chawkbazar: Your Local Grocery Shop & Delivery',
     slug: 'lucky-store-chawkbazar-is-there-a-shop-or-delivery',
     meta_description:
@@ -82,7 +82,7 @@ const LOCAL_CONTENT_OVERRIDES: Record<LocalContentOverrideSlug, SeoPost> = {
     `,
   },
   'chattogram-grocery-delivery-for-busy-professionals': {
-    id: 0,
+    id: -2,
     title: 'Chattogram Grocery Delivery for Busy Professionals',
     slug: 'chattogram-grocery-delivery-for-busy-professionals',
     meta_description:
@@ -91,7 +91,7 @@ const LOCAL_CONTENT_OVERRIDES: Record<LocalContentOverrideSlug, SeoPost> = {
     image_url: 'https://www.luckystore1947.com/images/tea-time.webp',
     reading_time_minutes: 5,
     published_at: null, // Original public URL returned 404; publication date unverified.
-    created_at: '',
+    created_at: '', // Unknown provider timestamp; publication consumers use published_at only.
     content_html: `
       <p><strong>Lucky Store delivers groceries directly from our Chawkbazar shop to your door in Chattogram.</strong> Lucky Store was established in ${DELIVERY_POLICY.establishedYear} and re-established in ${DELIVERY_POLICY.reestablishedYear}.</p>
 

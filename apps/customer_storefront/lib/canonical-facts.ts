@@ -167,15 +167,15 @@ function decodeCodePoint(value: number): string {
 
 // Decode the entities that could otherwise hide or split a claim in article HTML.
 function decodeBasicEntities(text: string): string {
-  return text
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => decodeCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec: string) => decodeCodePoint(parseInt(dec, 10)))
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'");
+  const named: Record<string, string> = {
+    nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
+  };
+  return text.replace(/&(#x[0-9a-f]+|#\d+|nbsp|amp|lt|gt|quot|apos);/gi, (_, entity: string) => {
+    const key = entity.toLowerCase();
+    if (key.startsWith('#x')) return decodeCodePoint(parseInt(key.slice(2), 16));
+    if (key.startsWith('#')) return decodeCodePoint(parseInt(key.slice(1), 10));
+    return named[key];
+  });
 }
 
 // Strip non-visible markup and normalise entities so prose split across tags
@@ -183,7 +183,7 @@ function decodeBasicEntities(text: string): string {
 function toSearchableText(post: { title: string; meta_description: string | null; content_html: string }): string {
   const html = post.content_html
     .replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<\/?(?:p|div|section|article|h[1-6]|li|ul|ol|br|blockquote|table|tr|td|th)\b[^>]*>/gi, '\n')
     .replace(/<[^>]*>/g, ' ');
@@ -192,10 +192,12 @@ function toSearchableText(post: { title: string; meta_description: string | null
 
 // Only suppress a claim when the immediately preceding words negate that claim.
 // Unrelated negations in another field, HTML block, or coordinated clause do not apply.
-function isNegated(text: string, matchIndex: number): boolean {
+function isNegated(text: string, matchIndex: number, matchLength: number): boolean {
   const before = text.slice(Math.max(0, matchIndex - 80), matchIndex);
   const clause = before.split(/[.!?;\n]|,(?!\d)|\b(?:and|but|however|yet)\b/).pop()?.trimEnd() ?? '';
-  return /(?:^|\s)(?:no|not|never|without|cannot|can't|won't|don't|doesn't|didn't|isn't|aren't|excluding|exclude|except)(?:\s+(?:offer|provide|deliver|use|require|charge|allow|support|guarantee|accept|have|publish|claim|sell|free|a|any|the|currently|actually|at|within)){0,4}\s*$/.test(clause);
+  const prefixNegated = /(?:^|\s)(?:no|not|never|without|cannot|can't|won't|don't|doesn't|didn't|isn't|aren't|excluding|exclude|except)(?:\s+(?:offer|provide|deliver|use|require|charge|allow|support|guarantee|accept|have|publish|claim|sell|free|a|any|the|currently|actually|at|within)){0,4}\s*$/.test(clause);
+  const after = text.slice(matchIndex + matchLength, matchIndex + matchLength + 80);
+  return prefixNegated || /^(?:\s+\d+(?:\.\d+)?\s*km)?\s+(?:is|are|was|were)\s+not\s+(?:offered|available|provided|supported|allowed|required|guaranteed)\b/i.test(after);
 }
 
 function claimClause(text: string, start: number, end: number): string {
@@ -221,7 +223,7 @@ export function validateNotFairContent(post: { title: string; meta_description: 
     const regex = new RegExp(prohibited.pattern.source, prohibited.pattern.flags + 'g');
     const matches = [...searchableText.matchAll(regex)];
     for (const match of matches) {
-      if (match.index !== undefined && !isNegated(searchableText, match.index)) {
+      if (match.index !== undefined && !isNegated(searchableText, match.index, match[0].length)) {
         pushIssue({
           type: 'prohibited_claim',
           severity: prohibited.severity,
@@ -239,7 +241,7 @@ export function validateNotFairContent(post: { title: string; meta_description: 
   const feeAmountPattern = /delivery (?:fee|charge)s?\s*(?:(?:is|are|of|starts?\s+at)\s+)?[:–-]?\s*(?:৳|tk\.?|bdt)?\s*(\d[\d,]*(?:\.\d+)?)/gi;
   for (const match of searchableText.matchAll(feeAmountPattern)) {
     if (match.index === undefined) continue;
-    if (isNegated(searchableText, match.index)) continue;
+    if (isNegated(searchableText, match.index, match[0].length)) continue;
     const amount = Number(match[1].replace(/,/g, ''));
     if (!Number.isFinite(amount)) continue;
     const clause = claimClause(searchableText, match.index, match.index + match[0].length);
@@ -267,7 +269,7 @@ export function validateNotFairContent(post: { title: string; meta_description: 
   const freeThresholdPattern = /\bfree delivery[^.\n]{0,60}?(?:৳|tk\.?|bdt)\s*(\d[\d,]*)/gi;
   for (const match of searchableText.matchAll(freeThresholdPattern)) {
     if (match.index === undefined) continue;
-    if (isNegated(searchableText, match.index)) continue;
+    if (isNegated(searchableText, match.index, match[0].length)) continue;
     const amount = Number(match[1].replace(/,/g, ''));
     if (!Number.isFinite(amount) || amount === DELIVERY_POLICY.freeDeliveryThresholdBdt) continue;
     pushIssue({
@@ -285,7 +287,7 @@ export function validateNotFairContent(post: { title: string; meta_description: 
   const radiusAmountPattern = /(?:deliver(?:y|s|ed)?|radius|within|up\s+to|coverage)[^.\n]{0,25}?(\d+(?:\.\d+)?)\s*(?:km|kilometers?)\b/gi;
   for (const match of searchableText.matchAll(radiusAmountPattern)) {
     if (match.index === undefined) continue;
-    if (isNegated(searchableText, match.index)) continue;
+    if (isNegated(searchableText, match.index, match[0].length)) continue;
     const amount = Number(match[1]);
     if (!Number.isFinite(amount) || amount <= DELIVERY_POLICY.radiusKm) continue;
     pushIssue({
@@ -358,7 +360,7 @@ export function validateNotFairContent(post: { title: string; meta_description: 
     const regex = new RegExp(ambiguous.pattern.source, ambiguous.pattern.flags + 'g');
     const matches = [...searchableText.matchAll(regex)];
     for (const match of matches) {
-      if (match.index !== undefined && !isNegated(searchableText, match.index)) {
+      if (match.index !== undefined && !isNegated(searchableText, match.index, match[0].length)) {
         pushIssue({
           type: 'ambiguous',
           severity: 'medium',

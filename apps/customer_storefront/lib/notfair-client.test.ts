@@ -1014,3 +1014,30 @@ describe('LS-SEO-R04 regression cases', () => {
     expect(issues.some(i => i.code === 'INVENTED_DELIVERY_FEES' && i.finding === 'HOLD')).toBe(hold);
   });
 });
+
+describe('PR 675 follow-up regressions', () => {
+  it.each(['&amp;nbsp;', '&#38;nbsp;', '&#x26;nbsp;'])('does not recursively decode %s', (entity) => {
+    const issues = validateNotFairContent({slug: 'test', title: 'Fixture', meta_description: null, content_html: '<p>Delivery fee is' + entity + '৳150.</p>'});
+    expect(issues.some(i => i.code === 'INVENTED_DELIVERY_FEES')).toBe(false);
+  });
+
+  it.each([
+    ['Free delivery beyond 1 km is not offered.', false],
+    ['We do not sell tobacco, and free delivery beyond 5 km is available.', true],
+    ['Free delivery beyond 5 km is available, but tobacco is not offered.', true],
+    ['<style>Free delivery beyond 5 km</style data-extra="x">', false],
+  ])('handles claim boundaries: %s', (content_html, hold) => {
+    const issues = validateNotFairContent({slug: 'test', title: 'Fixture', meta_description: null, content_html});
+    expect(issues.some(i => i.code === 'FREE_DELIVERY_BEYOND_RADIUS')).toBe(hold);
+  });
+
+  it('uses distinct local identities without inventing provider creation dates', async () => {
+    const first = await getSeoPost('lucky-store-chawkbazar-is-there-a-shop-or-delivery');
+    const second = await getSeoPost('chattogram-grocery-delivery-for-busy-professionals');
+    expect(first?.id).toBe(-1);
+    expect(second?.id).toBe(-2);
+    expect(first?.created_at).toBe('');
+    expect(second?.created_at).toBe('');
+    expect(second?.published_at).toBeNull();
+  });
+});
