@@ -244,12 +244,30 @@ export function DashboardPage() {
   const hasStaff = usersList.some((u: { role?: string }) => ['cashier', 'staff', 'manager'].includes(u.role?.toLowerCase() || ''));
   const isStoreConfigured = Boolean(receiptConfig?.store_name && receiptConfig.store_name.trim().length > 0);
 
-  const financeLoading = statsQuery.isLoading || dailySalesQuery.isLoading || expensesQuery.isLoading;
-  const financeError = statsQuery.isError || dailySalesQuery.isError || expensesQuery.isError;
+  const financeLoading =
+    statsQuery.isLoading ||
+    dailySalesQuery.isLoading ||
+    expensesQuery.isLoading ||
+    monthlyTrendQuery.isLoading ||
+    retailKpisQuery.isLoading ||
+    missingMetricsQuery.isLoading ||
+    remindersQuery.isLoading;
+  const financeError =
+    statsQuery.isError ||
+    dailySalesQuery.isError ||
+    expensesQuery.isError ||
+    monthlyTrendQuery.isError ||
+    retailKpisQuery.isError ||
+    missingMetricsQuery.isError ||
+    remindersQuery.isError;
   const retryFinance = () => {
     statsQuery.refetch();
     dailySalesQuery.refetch();
     expensesQuery.refetch();
+    monthlyTrendQuery.refetch();
+    retailKpisQuery.refetch();
+    missingMetricsQuery.refetch();
+    remindersQuery.refetch();
   };
 
   const [activeTab, setActiveTab] = useState<'overview' | 'financials' | 'operations'>('overview');
