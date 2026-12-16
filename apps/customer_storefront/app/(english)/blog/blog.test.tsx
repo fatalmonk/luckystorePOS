@@ -173,14 +173,16 @@ describe('NotFair blog routes', () => {
       title: 'Lucky Store Chawkbazar: Your Local Grocery Shop & Delivery',
       image: 'https://www.luckystore1947.com/images/hero-reference.webp',
       sectionId: 'visit-us',
+      publicationDate: '2026-10-29T16:16:13.418Z',
     },
     {
       slug: 'chattogram-grocery-delivery-for-busy-professionals',
       title: 'Chattogram Grocery Delivery for Busy Professionals',
       image: 'https://www.luckystore1947.com/images/tea-time.webp',
       sectionId: 'delivery-details',
+      publicationDate: undefined,
     },
-  ])('renders and indexes the local override $slug without calling NotFair', async ({ slug, title, image, sectionId }) => {
+  ])('renders and indexes the local override $slug without calling NotFair', async ({ slug, title, image, sectionId, publicationDate }) => {
     fetchMock.mockRejectedValue(new Error('NotFair must not be called for local overrides'));
 
     const metadata = await generateMetadata({ params: Promise.resolve({ slug }) });
@@ -206,6 +208,8 @@ describe('NotFair blog routes', () => {
       mainEntityOfPage: `https://www.luckystore1947.com/blog/${slug}`,
     });
     expect(json).not.toHaveProperty('dateModified');
+    expect(json.datePublished).toBe(publicationDate);
+    expect(metadata.openGraph).toMatchObject({ publishedTime: publicationDate });
     expect(html).toContain('<h1');
     expect(html).toContain(`id="${sectionId}"`);
     expect(html).toContain(encodeURIComponent(image));

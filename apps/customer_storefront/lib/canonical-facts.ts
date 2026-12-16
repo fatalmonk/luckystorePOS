@@ -11,6 +11,7 @@ export const CANONICAL_FACTS = {
   store: {
     name: DELIVERY_POLICY.storeName,
     establishedYear: DELIVERY_POLICY.establishedYear,
+    reestablishedYear: DELIVERY_POLICY.reestablishedYear,
     address: DELIVERY_POLICY.hubAddress,
     neighbourhood: DELIVERY_POLICY.shortLocation.split(',')[0].trim(),
     city: 'Chattogram',
@@ -53,7 +54,7 @@ export const CANONICAL_FACTS = {
     {
       pattern: /\bno (?:physical |real |actual )?(?:grocery )?shop\b|\b(?:not|isn't|is not|doesn't|does not) (?:a )?(?:physical |real |actual )?(?:grocery )?shop\b|\bshop (?:doesn't|does not|isn't|is not) (?:exist|real|there)\b|\b(?:unclear|unconfirmed|uncertain|questionable|no evidence)[^.\n]{0,40}\b(?:physical )?shop\b|\bquestion(?:s|ed|ing)? (?:whether|if)[^.\n]{0,40}\bshop\b|\bphysical presence\b[^.\n]{0,30}\b(?:unclear|unconfirmed|uncertain|questioned|in question|doubtful)\b|\b(?:unclear|unconfirmed|uncertain|questioned|in question|doubtful)\b[^.\n]{0,30}\bphysical presence\b|\bdoubt[^.\n]{0,30}\bphysical\b/i,
       code: 'NO_PHYSICAL_SHOP',
-      expectedFact: 'Lucky Store operates a physical shop at 665 Percival Hill Road, Emdad Park, Chawkbazar since 1947',
+      expectedFact: `${DELIVERY_POLICY.storeName} operates a physical shop at ${DELIVERY_POLICY.hubAddress}; established in ${DELIVERY_POLICY.establishedYear} and re-established in ${DELIVERY_POLICY.reestablishedYear}`,
       severity: 'high' as const,
     },
     {
@@ -69,9 +70,9 @@ export const CANONICAL_FACTS = {
       severity: 'high' as const,
     },
     {
-      pattern: /\bextended delivery (?:fee|charge)s?\b|\bdelivery (?:fee|charge)s?[^.\n]{0,40}\babove\s*(?:৳|tk\.?|bdt)?\s*\d{3,}/i,
+      pattern: /\bextended delivery (?:fee|charge)s?\s*(?:of|is|are|:)?\s*(?:৳|tk\.?|bdt)\s*\d/i,
       code: 'INVENTED_DELIVERY_FEES',
-      expectedFact: `Standard delivery fee is ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} for orders below ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}; free delivery on ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}+. No extended delivery fees invented.`,
+      expectedFact: `Within ${DELIVERY_POLICY.radiusKm} km, standard fee is ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} below ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}; free delivery on ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}+. Extended fees require confirmation.`,
       severity: 'high' as const,
     },
     {
@@ -89,7 +90,7 @@ export const CANONICAL_FACTS = {
     {
       pattern: /\bradius\s*(?:is|of|:)?\s*(?:[2-9]|[1-9]\d)(?:\.\d+)?\s?km\b|\b(?:[2-9]|[1-9]\d)(?:\.\d+)?\s?km radius\b|\bdelivery (?:radius|area)[^.\n]{0,25}\b(?:[2-9]|[1-9]\d)(?:\.\d+)?\s?km\b/i,
       code: 'INCORRECT_RADIUS',
-      expectedFact: 'Delivery radius is strictly 1 km from the Chawkbazar shop (verified 1 km delivery area)',
+      expectedFact: 'Standard delivery zone is 1 km from the Chawkbazar shop; paid delivery beyond requires coverage confirmation',
       severity: 'high' as const,
     },
     {
@@ -184,25 +185,24 @@ function toSearchableText(post: { title: string; meta_description: string | null
     .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ')
     .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<\/?(?:p|div|section|article|h[1-6]|li|ul|ol|br|blockquote|table|tr|td|th)\b[^>]*>/gi, '\n')
     .replace(/<[^>]*>/g, ' ');
-  return `${post.title} ${post.meta_description ?? ''} ${decodeBasicEntities(html)}`.toLowerCase();
+  return [post.title, post.meta_description ?? '', html].map(decodeBasicEntities).join('\n').toLowerCase();
 }
 
-const NEGATION_WORDS = [
-  'not', 'no', 'cannot', "can't", "won't", 'never', 'without', 'except',
-  'exclude', 'excluding', "don't", "doesn't", "didn't", "isn't", "aren't",
-];
-
-// A negation only applies within the current sentence/clause, so an unrelated
-// earlier sentence cannot suppress a real claim.
+// Only suppress a claim when the immediately preceding words negate that claim.
+// Unrelated negations in another field, HTML block, or coordinated clause do not apply.
 function isNegated(text: string, matchIndex: number): boolean {
-  const windowStart = Math.max(0, matchIndex - 80);
-  const before = text.slice(windowStart, matchIndex);
-  const clause = (before.split(/[.!?;\n]/).pop() ?? '').replace(/\bnot only\b/g, ' ');
-  return NEGATION_WORDS.some((word) => {
-    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return new RegExp(`(?:^|[^\\w'])${escaped}(?![\\w'])`).test(clause);
-  });
+  const before = text.slice(Math.max(0, matchIndex - 80), matchIndex);
+  const clause = before.split(/[.!?;\n]|,(?!\d)|\b(?:and|but|however|yet)\b/).pop()?.trimEnd() ?? '';
+  return /(?:^|\s)(?:no|not|never|without|cannot|can't|won't|don't|doesn't|didn't|isn't|aren't|excluding|exclude|except)(?:\s+(?:offer|provide|deliver|use|require|charge|allow|support|guarantee|accept|have|publish|claim|sell|free|a|any|the|currently|actually|at|within)){0,4}\s*$/.test(clause);
+}
+
+function claimClause(text: string, start: number, end: number): string {
+  const boundary = /[!?;\n]|(?<!\btk)\.(?!\d)|\b(?:but|however|yet)\b|(?:,\s*|\b(?:and|while)\s+)(?=(?:the\s+)?(?:(?:standard|extended)\s+)?delivery\s+(?:fee|charge))/g;
+  const before = text.slice(Math.max(0, start - 180), start).split(boundary).pop() ?? '';
+  const after = text.slice(end, end + 180).split(boundary)[0] ?? '';
+  return before + text.slice(start, end) + after;
 }
 
 export function validateNotFairContent(post: { title: string; meta_description: string | null; content_html: string; slug: string }): ValidationIssue[] {
@@ -236,18 +236,28 @@ export function validateNotFairContent(post: { title: string; meta_description: 
   }
 
   // Numeric delivery-fee check: compare the quoted amount to the canonical fee.
-  const feeAmountPattern = /delivery (?:fee|charge)s?\s*(?:(?:is|are|of|starts?\s+at)\s+)?[:–-]?\s*(?:৳|tk\.?|bdt)?\s*(\d[\d,]*)/gi;
+  const feeAmountPattern = /delivery (?:fee|charge)s?\s*(?:(?:is|are|of|starts?\s+at)\s+)?[:–-]?\s*(?:৳|tk\.?|bdt)?\s*(\d[\d,]*(?:\.\d+)?)/gi;
   for (const match of searchableText.matchAll(feeAmountPattern)) {
     if (match.index === undefined) continue;
     if (isNegated(searchableText, match.index)) continue;
     const amount = Number(match[1].replace(/,/g, ''));
-    if (!Number.isFinite(amount) || amount === DELIVERY_POLICY.standardDeliveryFeeBdt) continue;
+    if (!Number.isFinite(amount)) continue;
+    const clause = claimClause(searchableText, match.index, match.index + match[0].length);
+    const threshold = DELIVERY_POLICY.freeDeliveryThresholdBdt;
+    const radius = DELIVERY_POLICY.radiusKm;
+    const distances = [...clause.matchAll(/\bwithin\s+(\d+(?:\.\d+)?)\s*km\b/g)];
+    const withinZone = distances.length > 0 && distances.every(m => Number(m[1]) <= radius);
+    const qualifyingOrder = new RegExp(`\\b(?:orders?|basket|subtotal)(?:\\s+(?:of|worth|valued at))?\\s*(?:(?:at least|from)\\s*(?:৳|tk\\.?|bdt)?\\s*${threshold}\\b|(?:৳|tk\\.?|bdt)?\\s*${threshold}\\s*(?:\\+|and above|or more|or above|and up))`).test(clause);
+    const outsideZone = /\b(?:beyond|outside|past)\s+(?:the\s+)?\d+(?:\.\d+)?\s*km\b/.test(clause) || distances.some(m => Number(m[1]) > radius);
+    const unconditional = /\b(?:all|every|any)\s+(?:orders?|addresses?)\b/.test(clause) && !qualifyingOrder;
+    if (amount === 0 && withinZone && qualifyingOrder && !outsideZone) continue;
+    if (amount === DELIVERY_POLICY.standardDeliveryFeeBdt && !qualifyingOrder && !outsideZone && !unconditional) continue;
     pushIssue({
       type: 'prohibited_claim',
       severity: 'high',
       code: 'INVENTED_DELIVERY_FEES',
-      message: `Article quotes a delivery fee of ৳${amount}; canonical standard fee is ৳${DELIVERY_POLICY.standardDeliveryFeeBdt}`,
-      expectedFact: `Standard delivery fee is ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} for orders below ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}; free delivery on ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}+. No extended delivery fees invented.`,
+      message: `Article quotes a delivery fee of ৳${amount}; the quoted fee does not match the applicable standard-zone tier`,
+      expectedFact: `Within ${DELIVERY_POLICY.radiusKm} km, standard fee is ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} below ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}; free delivery on ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}+. Extended fees require confirmation.`,
       foundText: match[0],
       articleSlug: post.slug,
     });
@@ -283,7 +293,7 @@ export function validateNotFairContent(post: { title: string; meta_description: 
       severity: 'high',
       code: 'INCORRECT_RADIUS',
       message: `Article quotes a delivery radius of ${amount} km; canonical radius is ${DELIVERY_POLICY.radiusKm} km`,
-      expectedFact: `Delivery radius is strictly ${DELIVERY_POLICY.radiusKm} km from the Chawkbazar shop`,
+      expectedFact: `Standard delivery zone is ${DELIVERY_POLICY.radiusKm} km from the Chawkbazar shop; paid delivery beyond requires coverage confirmation`,
       foundText: match[0],
       articleSlug: post.slug,
     });

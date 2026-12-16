@@ -934,3 +934,44 @@ describe('Validation summary utility', () => {
     expect(summary.hasHOLD).toBe(false);
   });
 });
+
+describe('LS-SEO-R04 regression cases', () => {
+  it.each([
+    'lucky-store-chawkbazar-is-there-a-shop-or-delivery',
+    'chattogram-grocery-delivery-for-busy-professionals',
+  ])('has no HOLD findings in corrected override %s', async (slug) => {
+    const corrected = await getSeoPost(slug);
+    expect(corrected).not.toBeNull();
+    expect(validateNotFairContent(corrected!).filter(i => i.finding === 'HOLD')).toEqual([]);
+    expect(corrected!.content_html).toContain('re-established in 2026');
+    expect(corrected!.content_html).not.toMatch(/same-day freshness|only stock available|prices match|for decades|serving the neighbourhood since/i);
+  });
+
+  it.each([
+    ['No subscription required', '<p>Free delivery beyond 5 km is available.</p>'],
+    ['Delivery', '<p>No subscription is required, and free delivery beyond 5 km is available.</p>'],
+    ['Delivery', '<p>No subscription is required</p><p>Free delivery beyond 5 km is available.</p>'],
+    ['Delivery', '<p>We do not sell tobacco and free delivery beyond 5 km is available.</p>'],
+  ])('does not suppress independent contradictory claims (%s)', (title, content_html) => {
+    const issues = validateNotFairContent({slug: 'test', title, meta_description: null, content_html});
+    expect(issues.some(i => i.code === 'FREE_DELIVERY_BEYOND_RADIUS' && i.finding === 'HOLD')).toBe(true);
+  });
+
+  it.each([
+    ['Delivery fee is ৳0 for orders ৳500 and above within 1 km.', false],
+    ['Delivery fee is ৳0 for orders ৳500+ within 1 km.', false],
+    ['Delivery fee is ৳0 for all orders of ৳500 and above within 1 km.', false],
+    ['Delivery fee is ৳0 for orders of at least ৳500 within 0.5 km.', false],
+    ['Delivery fee is ৳40.50 for orders below ৳500 within 1 km.', true],
+    ['Delivery fee is ৳40 for orders below ৳500 within 2 km.', true],
+    ['Delivery fee is ৳0 for all orders within 1 km.', true],
+    ['Delivery fee is ৳0 for orders ৳500 and above beyond 1 km.', true],
+    ['Delivery fee is ৳40 for orders below ৳500 within 1 km.', false],
+    ['Delivery fee is ৳40 for orders ৳500 and above within 1 km.', true],
+    ['Delivery fee is ৳40 for all orders.', true],
+    ['Delivery fee is ৳40 for orders below ৳500 within 1 km, and delivery fee is ৳0 for orders ৳500 and above within 1 km.', false],
+  ])('validates fee eligibility (%s)', (claim, hold) => {
+    const issues = validateNotFairContent({slug: 'test', title: 'Delivery', meta_description: null, content_html: '<p>' + claim + '</p>'});
+    expect(issues.some(i => i.code === 'INVENTED_DELIVERY_FEES' && i.finding === 'HOLD')).toBe(hold);
+  });
+});

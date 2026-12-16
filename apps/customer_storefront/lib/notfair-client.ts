@@ -2,6 +2,7 @@ import 'server-only';
 import { z } from 'zod';
 import type { SeoFetchOptions, SeoPost, SeoPostSummary } from 'notfair-nextjs-blog';
 import { validateNotFairContent, logValidationIssues, getValidationSummary, type ValidationIssue, type ValidationFinding } from './canonical-facts';
+import { DELIVERY_POLICY, COVERED_AREAS } from '../app/lib/deliveryData';
 import { isLocalContentOverrideSlug, type LocalContentOverrideSlug } from './notfair-local-overrides';
 
 const summarySchema = z.object({
@@ -37,54 +38,45 @@ const LOCAL_CONTENT_OVERRIDES: Record<LocalContentOverrideSlug, SeoPost> = {
     title: 'Lucky Store Chawkbazar: Your Local Grocery Shop & Delivery',
     slug: 'lucky-store-chawkbazar-is-there-a-shop-or-delivery',
     meta_description:
-      'Lucky Store has served Chawkbazar since 1947. Visit our shop at 665 Percival Hill Road, Emdad Park, or order online for delivery within 1 km. Free delivery on ৳500+, Cash on Delivery, doorstep inspection.',
+      `Lucky Store was established in ${DELIVERY_POLICY.establishedYear} and re-established in ${DELIVERY_POLICY.reestablishedYear}. Free delivery on ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}+ within ${DELIVERY_POLICY.radiusKm} km.`,
     tags: ['Chawkbazar', 'Chattogram', 'Grocery', 'Delivery', 'Local Shop'],
     image_url: 'https://www.luckystore1947.com/images/hero-reference.webp',
     reading_time_minutes: 4,
-    published_at: '2024-01-15T00:00:00.000Z',
-    created_at: '2024-01-15T00:00:00.000Z',
+    // Publication timestamp verified on the existing public article (OG and JSON-LD, 2026-12-16).
+    published_at: '2026-10-29T16:16:13.418Z',
+    created_at: '', // Provider creation timestamp is unknown; never used for publication metadata.
     content_html: `
-      <p><strong>Yes, Lucky Store is a real, physical grocery shop in Chawkbazar.</strong> We have served the neighbourhood since 1947.</p>
+      <p><strong>Yes, Lucky Store is a real, physical grocery shop in Chawkbazar.</strong> Established in ${DELIVERY_POLICY.establishedYear} and re-established in ${DELIVERY_POLICY.reestablishedYear}.</p>
 
       <h2 id="visit-us">Visit our shop</h2>
-      <p><strong>Address:</strong> 665 Percival Hill Road, Emdad Park, Chawkbazar, Chattogram 4203, Bangladesh</p>
-      <p><strong>Established:</strong> 1947</p>
-      <p>Families in Chawkbazar have bought their daily groceries from our shop for decades, and you can now order from it online for local delivery.</p>
+      <p><strong>Address:</strong> ${DELIVERY_POLICY.hubAddress}, Bangladesh</p>
+      <p><strong>Established:</strong> ${DELIVERY_POLICY.establishedYear}; re-established in ${DELIVERY_POLICY.reestablishedYear}</p>
+      <p>Shop in person or order online for local delivery.</p>
 
       <h2 id="delivery">Local delivery from our Chawkbazar store</h2>
       <ul>
-        <li><strong>Delivery radius:</strong> 1 km from our Chawkbazar shop (verified delivery area)</li>
-        <li><strong>Free delivery:</strong> Orders ৳500 and above within 1 km</li>
-        <li><strong>Standard delivery fee:</strong> ৳40 for orders below ৳500 within 1 km</li>
-        <li><strong>Delivery hours:</strong> 09:00 AM – 12:30 AM daily, including weekends and holidays</li>
+        <li><strong>Standard delivery zone:</strong> ${DELIVERY_POLICY.radiusKm} km from our Chawkbazar shop</li>
+        <li><strong>Free delivery:</strong> Orders ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} and above within ${DELIVERY_POLICY.radiusKm} km</li>
+        <li><strong>Standard delivery fee:</strong> ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} for orders below ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} within ${DELIVERY_POLICY.radiusKm} km</li>
+        <li><strong>Delivery hours:</strong> ${DELIVERY_POLICY.deliveryHours.display}, including weekends and holidays</li>
         <li><strong>Payment:</strong> Cash on Delivery or bKash after doorstep inspection</li>
         <li><strong>Fulfilment:</strong> Orders are picked and packed directly from our Chawkbazar shelves by in-store staff</li>
       </ul>
 
       <h2 id="extended-delivery">Delivery beyond 1 km</h2>
-      <p>Paid delivery beyond the 1 km radius is available subject to verified coverage. Contact our team at checkout with your address and nearest landmark to confirm eligibility. No fixed maximum distance or extended fee schedule is published — each request is verified individually.</p>
+      <p>${DELIVERY_POLICY.extendedDeliveryCopy.en}</p>
 
       <h2 id="coverage">Neighbourhoods within our 1 km delivery area</h2>
-      <p>Coverage is strictly limited to areas and nearby parts of neighbourhoods falling within the verified 1 km boundary around our Chawkbazar store. This includes nearby parts of:</p>
-      <ul>
-        <li>Chawkbazar</li>
-        <li>Parade Ground</li>
-        <li>Chittagong College area</li>
-        <li>Government Mohsin College area</li>
-        <li>Siraj-ud-Daula Road</li>
-        <li>Chandanpura</li>
-        <li>Gani Bakery circle</li>
-        <li>Subash Bose Road / Emdad Park</li>
-        <li>Jamal Khan (accessible north parts)</li>
-      </ul>
-      <p>Addresses outside the 1 km delivery area are not covered for free delivery. Add your address at checkout and include a nearby landmark so the team can confirm coverage.</p>
+      <p>Standard-zone coverage includes only addresses within ${DELIVERY_POLICY.radiusKm} km around our Chawkbazar store. This includes nearby parts of:</p>
+      <ul>${COVERED_AREAS.map(area => `<li>${area.name}</li>`).join('')}</ul>
+      <p>Free delivery applies only to eligible orders within the standard zone. Contact us before ordering outside that zone.</p>
 
       <h2 id="ordering">How to order</h2>
       <ol>
         <li>Browse products on this website</li>
         <li>Add items to your cart</li>
-        <li>At checkout, provide your building name, road, and nearest landmark within our 1 km Chawkbazar delivery radius</li>
-        <li>Our staff will call to confirm, then deliver same-day during delivery hours</li>
+        <li>At checkout, provide your building name, road and nearest landmark. For delivery beyond the standard zone, contact us before placing an order</li>
+        <li>Our team confirms availability and delivery timing</li>
         <li>Inspect your order at the door before paying</li>
       </ol>
     `,
@@ -94,45 +86,45 @@ const LOCAL_CONTENT_OVERRIDES: Record<LocalContentOverrideSlug, SeoPost> = {
     title: 'Chattogram Grocery Delivery for Busy Professionals',
     slug: 'chattogram-grocery-delivery-for-busy-professionals',
     meta_description:
-      'Order groceries online from Lucky Store in Chattogram. Delivery within 1 km of Chawkbazar, 09:00 AM–12:30 AM daily. Free on ৳500+, Cash on Delivery, doorstep inspection. Same-day from our Chawkbazar shelves.',
+      `Order groceries online from Lucky Store. Free delivery on ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}+ within ${DELIVERY_POLICY.radiusKm} km of Chawkbazar. Extended delivery subject to confirmation.`,
     tags: ['Chattogram', 'Grocery Delivery', 'Busy Professionals', 'Chawkbazar', 'Cash on Delivery'],
     image_url: 'https://www.luckystore1947.com/images/tea-time.webp',
     reading_time_minutes: 5,
-    published_at: '2024-01-20T00:00:00.000Z',
-    created_at: '2024-01-20T00:00:00.000Z',
+    published_at: null, // Original public URL returned 404; publication date unverified.
+    created_at: '',
     content_html: `
-      <p><strong>Lucky Store delivers groceries directly from our Chawkbazar shop to your door in Chattogram.</strong> Our own staff pick, pack, and deliver from our Chawkbazar shelves, serving the neighbourhood since 1947.</p>
+      <p><strong>Lucky Store delivers groceries directly from our Chawkbazar shop to your door in Chattogram.</strong> Lucky Store was established in ${DELIVERY_POLICY.establishedYear} and re-established in ${DELIVERY_POLICY.reestablishedYear}.</p>
 
       <h2 id="delivery-details">Delivery details that matter</h2>
       <ul>
-        <li><strong>Service area:</strong> Strictly within 1 km of our Chawkbazar store (665 Percival Hill Road, Emdad Park, Chawkbazar, Chattogram 4203)</li>
-        <li><strong>Hours:</strong> 09:00 AM – 12:30 AM, 7 days a week (active delivery hours — orders placed during this window are fulfilled same-day)</li>
-        <li><strong>Free delivery:</strong> Orders ৳500+ within 1 km</li>
-        <li><strong>Standard fee:</strong> ৳40 for orders below ৳500 within 1 km</li>
+        <li><strong>Service area:</strong> Standard zone within ${DELIVERY_POLICY.radiusKm} km of our Chawkbazar store (${DELIVERY_POLICY.hubAddress})</li>
+        <li><strong>Hours:</strong> ${DELIVERY_POLICY.deliveryHours.display}; delivery timing subject to confirmation</li>
+        <li><strong>Free delivery:</strong> Orders ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}+ within ${DELIVERY_POLICY.radiusKm} km</li>
+        <li><strong>Standard fee:</strong> ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} for orders below ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} within ${DELIVERY_POLICY.radiusKm} km</li>
         <li><strong>Payment:</strong> Cash on Delivery or bKash — pay only after inspecting your order at the door</li>
         <li><strong>No subscription:</strong> Order whenever you need, no minimum frequency</li>
       </ul>
 
       <h2 id="extended-delivery">Delivery beyond 1 km</h2>
-      <p>Paid delivery beyond the 1 km radius is available subject to verified coverage. At checkout, enter your address and a nearby landmark. Our team confirms eligibility before dispatch — we do not publish a fixed maximum distance or extended fee schedule.</p>
+      <p>${DELIVERY_POLICY.extendedDeliveryCopy.en}</p>
 
       <h2 id="coverage-map">Where we deliver</h2>
-      <p>Our verified 1 km delivery radius covers nearby parts of Chawkbazar, Parade Ground, Chittagong College area, Government Mohsin College area, Siraj-ud-Daula Road, Chandanpura, Gani Bakery circle, Subash Bose Road / Emdad Park, and accessible north parts of Jamal Khan.</p>
+      <p>Our standard delivery zone includes addresses within ${DELIVERY_POLICY.radiusKm} km in ${COVERED_AREAS.map(area => area.name).join(', ')}.</p>
 
       <h2 id="why-lucky-store">Why professionals choose Lucky Store</h2>
       <ul>
-        <li><strong>Same-day freshness:</strong> Dairy, produce, and frozen items come from our Chawkbazar shop</li>
+        <li><strong>Local shop:</strong> Browse groceries and household essentials from our Chawkbazar shop</li>
         <li><strong>Doorstep inspection:</strong> Check every item before you pay</li>
-        <li><strong>Real inventory:</strong> Only stock available in our shop appears online</li>
+        <li><strong>Availability:</strong> Product availability is subject to confirmation</li>
         <li><strong>No app required:</strong> Order from any browser; mobile site works like an app</li>
       </ul>
 
       <h2 id="ordering-process">Order in 4 steps</h2>
       <ol>
-        <li>Browse <a href="/brand">genuine brands</a> (Radhuni, Aarong, Rupchanda, Teer, Nestlé, Polar, Ispahani, and more)</li>
-        <li>Add to cart — prices match our Chawkbazar shelf labels</li>
-        <li>Checkout with your Chawkbazar-area address and landmark</li>
-        <li>Receive same-day, inspect at the door, pay Cash on Delivery or bKash</li>
+        <li>Browse <a href="/brand">brands</a> and <a href="/category">categories</a></li>
+        <li>Add available items to your cart</li>
+        <li>Provide your address and landmark; contact our team before ordering beyond the standard zone</li>
+        <li>Confirm delivery timing, inspect at the door, pay Cash on Delivery or bKash</li>
       </ol>
     `,
   },

@@ -117,7 +117,7 @@ npm --prefix apps/customer_storefront run build
 - `lucky-store-chawkbazar-is-there-a-shop-or-delivery`
 - `chattogram-grocery-delivery-for-busy-professionals`
 
-The overrides keep the original slugs and URLs intact. Each replacement is validated against `CANONICAL_FACTS` in [`lib/canonical-facts.ts`](../apps/customer_storefront/lib/canonical-facts.ts), which derives commercial terms from `DELIVERY_POLICY` / `COVERED_AREAS` in `app/lib/deliveryData.ts`.
+The overrides keep the original slugs and URLs intact. For LS-SEO-R04, the Chawkbazar article's existing public Open Graph and BlogPosting metadata agreed on 2026-10-29T16:16:13.418Z (HTTP 200 on 2026-12-16). The second URL returned HTTP 404; its publication date is unknown and omitted. Explicit local overrides remain sitemap-eligible while ordinary CMS posts must have a valid publication instant. The provider creation timestamps are unknown and represented as empty strings only to satisfy the SDK type; they are not displayed or used for SEO. Neither override claims a modification date. Each replacement is validated against `CANONICAL_FACTS` in [`lib/canonical-facts.ts`](../apps/customer_storefront/lib/canonical-facts.ts), which derives commercial terms from `DELIVERY_POLICY` / `COVERED_AREAS` in `app/lib/deliveryData.ts`.
 
 **Retirement criteria** — remove an override only when all of the following hold:
 
