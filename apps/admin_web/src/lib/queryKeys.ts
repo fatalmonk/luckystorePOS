@@ -8,3 +8,8 @@ export const deliveryOrderQueryKeys = {
   /** Homepage "needs attention" summary. */
   pendingSummary: (storeId: string | undefined) => ['pending-delivery-summary', storeId],
 };
+
+export const dashboardQueryKeys = {
+  /** Pricing inventory for the NeedsAttention pricing signal. */
+  pricingInventory: (storeId: string | undefined) => ['dashboard-pricing-inventory', storeId],
+};

@@ -13,7 +13,7 @@ import { formatDistanceToNow, isValid, parseISO } from 'date-fns';
 import { bn as bnLocale } from 'date-fns/locale';
 import { useAuth } from '../../lib/AuthContext';
 import { api } from '../../lib/api';
-import { deliveryOrderQueryKeys } from '../../lib/queryKeys';
+import { deliveryOrderQueryKeys, dashboardQueryKeys } from '../../lib/queryKeys';
 import type { PendingDeliverySummary } from '../../lib/api/domains/dashboard';
 import type { InventoryItem } from '@/types/inventory';
 import { formatCurrency } from '../../lib/format';
@@ -98,7 +98,7 @@ export function NeedsAttention() {
   });
 
   const pricingQuery = useQuery<InventoryItem[]>({
-    queryKey: ['inventory', storeId],
+    queryKey: dashboardQueryKeys.pricingInventory(storeId),
     queryFn: () => api.inventory.list(storeId) as Promise<InventoryItem[]>,
     enabled: canView,
     staleTime: PRICING_REFETCH_INTERVAL_MS,
