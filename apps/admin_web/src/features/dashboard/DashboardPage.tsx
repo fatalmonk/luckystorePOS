@@ -118,20 +118,18 @@ export function DashboardPage() {
     }
   };
 
-  // Realtime order subscription (Postgres changes). Reuses the single existing
-  // orders subscription to keep the delivery widget and the attention summary
-  // fresh for inserts, confirmations and other status changes. Notifications
-  // remain insert-only so existing toast/chime semantics do not change.
+  // Realtime order subscription (Postgres changes). Listens only to INSERT
+  // for notifications and cache invalidation. Status changes (UPDATE) are
+  // handled by the delivery orders page's own subscription.
   useRealtimeSubscription({
     table: 'orders',
-    event: '*',
+    event: 'INSERT',
     filter: storeId ? `store_id=eq.${storeId}` : undefined,
     invalidateKeys: [
       ['dashboard-delivery-orders', storeId],
       deliveryOrderQueryKeys.pendingSummary(storeId),
     ],
     onEvent: (payload) => {
-      if (payload.eventType !== 'INSERT') return;
       const order = payload.new as any;
       if (order && order.order_number) {
         if (!notifiedOrders.current.has(order.order_number)) {
