@@ -17,7 +17,7 @@ const UNIT_NAMES: Record<string, string> = {
 
 export function localizeDisplayUnit(unit: string | undefined, locale: Locale): string | undefined {
   if (!unit || locale !== 'bn') return unit;
-  const match = /^(?:(\d+(?:\.\d+)?(?:\s*\/\s*\d+)?|[½¼¾])\s*)?([a-z]+)$/i.exec(unit.trim());
+  const match = /^(?:(\d+\s+\d+\s*\/\s*\d+|\d+(?:\.\d+)?(?:\s*\/\s*\d+)?|[½¼¾])\s*)?([a-z]+)$/i.exec(unit.trim());
   if (!match) return unit;
   const translated = UNIT_NAMES[match[2].toLowerCase()];
   if (!translated) return unit;

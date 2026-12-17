@@ -17,7 +17,7 @@ export function selectBundles(products: Product[]): Bundle[] {
   const biscuits = pick('biscuits-and-cookies', /\b(?:biscuits?|cookies?)\b/i);
   const rice = products.find(product => product.stock >= 5 && !product.availabilityUnknown &&
     railSlug(product.category) === 'rice-and-grain' &&
-    /^Nazirshail \(Rahman\) Loose$/i.test((product.originalName ?? product.name).trim()));
+    /nazirshail.*rahman.*loose/i.test((product.originalName ?? product.name).trim()));
   const oil = pick('oil-and-ghee', /\boil\b/i);
   const bundles: Bundle[] = [];
   if (tea && biscuits) bundles.push({ image: 'tea-time', en: 'Morning Tea & Biscuits', bn: 'সকালের চা ও বিস্কুট', items: [tea, biscuits] });

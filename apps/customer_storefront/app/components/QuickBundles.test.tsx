@@ -58,6 +58,9 @@ it('uses five units of the requested loose rice and requires sufficient verified
     stock: 10, unit: 'kg', emoji: '', description: '' };
   const oil = { ...rice, id: 'oil', category: 'Oil & Ghee', name: 'Bashundhara Fortified Soybean Oil 2L', price: 300 };
   expect(selectBundles([{ ...rice, name: 'ACI Chinigura 50 kg Loose' }, oil])).toEqual([]);
+  expect(selectBundles([{ ...rice, name: 'Nazirshail 25 kg (Rahman)' }, oil])).toEqual([]);
+  expect(selectBundles([{ ...rice, name: 'Nazirshail  (Rahman)  Loose' }, oil])[0]?.items[0]?.name)
+    .toBe('Nazirshail  (Rahman)  Loose');
   expect(selectBundles([{ ...rice, stock: 4 }, oil])).toEqual([]);
   const bundles = selectBundles([rice, oil]);
   expect(bundles[0]?.quantities).toEqual({ rice: 5 });
@@ -65,4 +68,7 @@ it('uses five units of the requested loose rice and requires sufficient verified
   render(<QuickBundles bundles={bundles} locale="en" />);
   fireEvent.click(screen.getByRole('button', { name: /Add bundle/ }));
   expect(addBundle).toHaveBeenCalledWith([rice, rice, rice, rice, rice, oil]);
+  const added = addBundle.mock.calls[0]?.[0] as Product[];
+  expect(added.slice(0, 5).every((entry, index) =>
+    entry !== rice && added.slice(0, index).every(prior => prior !== entry))).toBe(true);
 });

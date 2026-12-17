@@ -13,6 +13,7 @@ describe('display labels', () => {
     expect(localizeDisplayUnit('pc', 'bn')).toBe('টি');
     expect(localizeDisplayUnit('150g', 'bn')).toBe('১৫০ গ্রাম');
     expect(localizeDisplayUnit('1/2 Liter', 'bn')).toBe('১/২ লিটার');
+    expect(localizeDisplayUnit('1 1/2 kg', 'bn')).toBe('১ ১/২ কেজি');
     expect(localizeDisplayUnit('carton', 'bn')).toBe('carton');
     expect(localizeDisplayUnit('150g', 'en')).toBe('150g');
     expect(localizeDisplayUnit(undefined, 'bn')).toBeUndefined();

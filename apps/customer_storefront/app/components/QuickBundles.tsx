@@ -4,7 +4,6 @@ import Image from 'next/image';
 import { Plus } from '@phosphor-icons/react/dist/csr/Plus';
 import { useState } from 'react';
 import type { Bundle } from '../lib/bundles';
-import type { Product } from '../lib/types';
 import type { Locale } from '../lib/i18n/config';
 import { formatBdt } from '../lib/formatPrice';
 import { getDisplayProductUnit } from '../lib/products/displayProductUnit';
@@ -43,7 +42,8 @@ export function QuickBundles({ bundles, locale }: { bundles: Bundle[]; locale: L
           </div>
           <button type="button" disabled={!isLoaded} className="inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1 rounded-full bg-[#003d24] px-2 py-1.5 text-center text-xs font-bold leading-tight text-white transition-colors hover:bg-[#075333] disabled:opacity-50 sm:w-auto sm:gap-1.5 sm:px-4 sm:text-sm"
             onClick={() => {
-              const added = addBundle(bundle.items.flatMap(item => Array<Product>(bundle.quantities?.[item.id] ?? 1).fill(item)));
+              const added = addBundle(bundle.items.flatMap(item =>
+                Array.from({ length: bundle.quantities?.[item.id] ?? 1 }, () => ({ ...item }))));
               setNotice(added ? bundle[locale] + (bn ? ' যোগ করা হয়েছে' : ' added to cart') :
                 (bn ? 'পর্যাপ্ত স্টক নেই। কিছু যোগ করা হয়নি।' : 'Insufficient stock. No items added.'));
             }}><Plus aria-hidden="true" weight="bold" size={15} className="hidden shrink-0 sm:block" /><span className="min-w-0 [overflow-wrap:anywhere]">{bn ? 'বান্ডেল যোগ করুন' : 'Add bundle'} · {formatBdt(total)}</span></button>
