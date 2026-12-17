@@ -1,13 +1,29 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  createTusRequestOptions,
   formatUploadResponseFailure,
   isTransientUploadFailure,
-  TUS_UPLOAD_IP_FAMILY,
 } from './hostinger-upload-diagnostics.mjs';
 
-test('uses IPv4 for Hostinger TUS connections', () => {
-  assert.equal(TUS_UPLOAD_IP_FAMILY, 4);
+test('uses IPv4 for both Hostinger TUS request methods', () => {
+  const postOptions = createTusRequestOptions({
+    method: 'POST',
+    authKey: 'auth-key',
+    restAuth: 'rest-auth',
+    fileSize: 123,
+  });
+  const patchOptions = createTusRequestOptions({
+    method: 'PATCH',
+    authKey: 'auth-key',
+    restAuth: 'rest-auth',
+    fileSize: 123,
+  });
+
+  assert.equal(postOptions.method, 'POST');
+  assert.equal(postOptions.family, 4);
+  assert.equal(patchOptions.method, 'PATCH');
+  assert.equal(patchOptions.family, 4);
 });
 
 test('retries transient Hostinger upload network failures', () => {

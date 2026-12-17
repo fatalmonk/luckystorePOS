@@ -11,6 +11,36 @@ const TRANSIENT_NETWORK_CODES = new Set([
   'EAI_AGAIN',
 ]);
 
+export function createTusRequestOptions({ method, authKey, restAuth, fileSize }) {
+  const headers = {
+    'User-Agent': 'LuckyStore-Deploy/1.0',
+    'X-Auth': authKey,
+    'X-Auth-Rest': restAuth,
+    'Tus-Resumable': '1.0.0',
+  };
+
+  if (method === 'POST') {
+    Object.assign(headers, {
+      'Upload-Length': String(fileSize),
+      'Upload-Offset': '0',
+    });
+  } else if (method === 'PATCH') {
+    Object.assign(headers, {
+      'Content-Type': 'application/offset+octet-stream',
+      'Upload-Offset': '0',
+      'Content-Length': String(fileSize),
+    });
+  } else {
+    throw new Error(`Unsupported TUS request method: ${method}`);
+  }
+
+  return {
+    method,
+    family: TUS_UPLOAD_IP_FAMILY,
+    headers,
+  };
+}
+
 export function isTransientUploadFailure(error) {
   return TRANSIENT_HTTP_STATUSES.has(error?.statusCode)
     || TRANSIENT_NETWORK_CODES.has(error?.code);
