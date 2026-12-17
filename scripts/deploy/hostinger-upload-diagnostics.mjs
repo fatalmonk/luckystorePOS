@@ -1,4 +1,7 @@
 const MAX_LOGGED_RESPONSE_CHARS = 4_000;
+// GitHub-hosted runners can have an unreachable IPv6 route while Hostinger's
+// file host advertises both A and AAAA records. Keep TUS uploads on IPv4.
+export const TUS_UPLOAD_IP_FAMILY = 4;
 const TRANSIENT_HTTP_STATUSES = new Set([403, 408, 409, 429, 500, 502, 503, 504]);
 const TRANSIENT_NETWORK_CODES = new Set([
   'ECONNRESET',

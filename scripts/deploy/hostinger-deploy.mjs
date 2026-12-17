@@ -14,7 +14,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import https from 'node:https';
-import { formatUploadResponseFailure, isTransientUploadFailure } from './hostinger-upload-diagnostics.mjs';
+import {
+  formatUploadResponseFailure,
+  isTransientUploadFailure,
+  TUS_UPLOAD_IP_FAMILY,
+} from './hostinger-upload-diagnostics.mjs';
 
 const archivePath = process.argv[2];
 const token = process.env.HOSTINGER_API_TOKEN;
@@ -123,6 +127,7 @@ function uploadTusOnce(uploadUrl, authKey, restAuth, filePath, fileSize) {
 
     const postReq = https.request(uploadEndpoint, {
       method: 'POST',
+      family: TUS_UPLOAD_IP_FAMILY,
       headers: {
         'User-Agent': 'LuckyStore-Deploy/1.0',
         'X-Auth': authKey,
@@ -153,6 +158,7 @@ function uploadTusOnce(uploadUrl, authKey, restAuth, filePath, fileSize) {
       console.log('Streaming archive via TUS PATCH...');
       const patchReq = https.request(uploadEndpoint, {
         method: 'PATCH',
+        family: TUS_UPLOAD_IP_FAMILY,
         headers: {
           'User-Agent': 'LuckyStore-Deploy/1.0',
           'X-Auth': authKey,

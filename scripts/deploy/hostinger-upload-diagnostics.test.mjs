@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { formatUploadResponseFailure, isTransientUploadFailure } from './hostinger-upload-diagnostics.mjs';
+import {
+  formatUploadResponseFailure,
+  isTransientUploadFailure,
+  TUS_UPLOAD_IP_FAMILY,
+} from './hostinger-upload-diagnostics.mjs';
+
+test('uses IPv4 for Hostinger TUS connections', () => {
+  assert.equal(TUS_UPLOAD_IP_FAMILY, 4);
+});
 
 test('retries transient Hostinger upload network failures', () => {
   assert.equal(isTransientUploadFailure({ code: 'ETIMEDOUT' }), true);
