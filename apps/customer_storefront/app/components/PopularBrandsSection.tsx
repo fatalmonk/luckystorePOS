@@ -34,7 +34,7 @@ export function PopularBrandsSection({
           >
             {dict.reels.brandsTitle}
           </h2>
-          <p className="mt-0.5 text-xs text-warm-muted sm:text-sm truncate">
+          <p className="mt-0.5 text-xs text-warm-muted sm:text-sm line-clamp-2 sm:line-clamp-1">
             {dict.reels.brandsSubtitle}
           </p>
         </div>

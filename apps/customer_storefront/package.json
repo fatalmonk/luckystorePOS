@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:html-contract": "node --test scripts/storefront-html-contract.test.mjs",
     "test:legal-a11y": "node --test scripts/legal-pages-accessibility.test.mjs",
+    "evidence:capture": "node scripts/capture-pr-visual-evidence.mjs",
     "test:watch": "vitest",
     "analyze": "cross-env ANALYZE=true next build --webpack",
     "verify:skills": "node scripts/verify-agent-skills.mjs"
@@ -19,6 +20,7 @@
   "dependencies": {
     "@animate-ui/react": "^2.3.0",
     "@phosphor-icons/react": "^2.1.10",
+    "@radix-ui/react-accordion": "1.3.4",
     "@supabase/ssr": "^0.12.3",
     "@supabase/supabase-js": "^2.45.0",
     "@vercel/analytics": "^1.4.1",

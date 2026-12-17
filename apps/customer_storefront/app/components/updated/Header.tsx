@@ -2,6 +2,8 @@
 
 import React, { useCallback, useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { Departments } from './Departments';
+import { catalogueQuery } from '../../lib/departments';
 import Link from 'next/link';
 import { Heart } from '@phosphor-icons/react/dist/csr/Heart';
 import { ArrowLeft } from '@phosphor-icons/react/dist/csr/ArrowLeft';
@@ -17,73 +19,12 @@ import { DesktopQuickRail } from '../DesktopQuickRail';
 import { HeaderCartButton } from '../HeaderCartButton';
 import { SearchSuggestions } from './SearchSuggestions';
 import { Logo } from '../ui/Logo';
-import { CATEGORY_RAIL_ITEMS, BENGALI_CATEGORY_NAMES } from '../../lib/types';
-import { getCategoryIcon } from '../icons/CategoryIcons';
 import { getLocaleFromPathname, stripLocalePrefix, withLocale, type Locale } from '../../lib/i18n/config';
 import { getDictionary } from '../../lib/i18n/dictionaries';
 import { LanguageSwitcher } from '../LanguageSwitcher';
-import { LiquidButton } from '../animate-ui/buttons/liquid';
 import { ThemeToggler } from '../animate-ui/effects/theme-toggler';
 
 const AppDrawer = dynamic(() => import('../AppDrawer').then((mod) => mod.AppDrawer), { ssr: false });
-
-interface CategoryRailItemsProps {
-  currentLocale: Locale;
-  selectedCategory: string;
-  activeCatalogTheme: string | null;
-  itemClassName: string;
-  allLabel?: string;
-}
-
-function CategoryRailItems({
-  currentLocale,
-  selectedCategory,
-  activeCatalogTheme,
-  itemClassName,
-  allLabel,
-}: CategoryRailItemsProps) {
-  const isAllActive = selectedCategory === 'all' && !activeCatalogTheme;
-  return (
-    <>
-      {allLabel && (
-        <LiquidButton asChild fillHeight="3px" delay="0.3s" tapScale={0.97}>
-          <Link
-            href={withLocale('/category', currentLocale)}
-            aria-current={isAllActive ? 'page' : undefined}
-            className={`${itemClassName} ${
-              isAllActive
-                ? 'bg-warm-fg text-warm-bg font-bold shadow-sm'
-                : 'bg-warm-surface text-warm-fg hover:bg-warm-border/70 [--liquid-button-background-color:var(--color-surface)] [--liquid-button-color:var(--color-accent)] hover:text-warm-accent-text'
-            }`}
-          >
-            {allLabel}
-          </Link>
-        </LiquidButton>
-      )}
-      {CATEGORY_RAIL_ITEMS.map((item) => {
-        const isActive = !activeCatalogTheme && selectedCategory === item.slug;
-        const label = currentLocale === 'bn' ? (BENGALI_CATEGORY_NAMES[item.slug] || item.label) : item.label;
-        return (
-          <LiquidButton key={item.slug} asChild fillHeight="3px" delay="0.3s" tapScale={0.97}>
-            <Link
-              href={withLocale(`/category/${item.slug}`, currentLocale)}
-              aria-current={isActive ? 'page' : undefined}
-              className={`${itemClassName} ${
-                isActive
-                  ? 'bg-warm-fg text-warm-bg'
-                  : 'bg-warm-surface text-warm-fg hover:bg-warm-border/70 [--liquid-button-background-color:var(--color-surface)] [--liquid-button-color:var(--color-accent)] hover:text-warm-accent-text'
-              }`}
-            >
-              {label}
-            </Link>
-          </LiquidButton>
-        );
-      })}
-    </>
-  );
-}
-
-
 
 export interface HeaderProps {
   className?: string;
@@ -109,7 +50,7 @@ export function Header({ className = '', locale, hideOnMobile = false }: HeaderP
       fallback={(
         <div
           aria-hidden="true"
-          className={hideOnMobile ? 'hidden md:block md:h-[112px]' : isDistractionFreePage ? 'h-14' : 'h-[108px] md:h-[112px]'}
+          className={hideOnMobile ? 'hidden md:block md:h-[var(--store-header-height)]' : isDistractionFreePage ? 'h-14' : 'h-[var(--store-header-height)]'}
         />
       )}
     >
@@ -125,13 +66,12 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
   const currentLocale = locale ?? getLocaleFromPathname(pathname);
   const dict = getDictionary(currentLocale);
   const localizedPathname = stripLocalePrefix(pathname || '/');
-  const isFilterPage = localizedPathname.startsWith('/category');
   const isHomePage = localizedPathname === '/';
   const isDistractionFreePage = ['/checkout', '/login', '/signup'].some((path) =>
     localizedPathname.startsWith(path),
   );
   const showDesktopCategories = !isDistractionFreePage;
-  const activeCatalogTheme = isFilterPage ? searchParams.get('theme') : null;
+  const activeCatalogTheme = localizedPathname.startsWith('/category') ? searchParams.get('theme') : null;
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -153,7 +93,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
           const currentY = window.scrollY ?? window.pageYOffset ?? 0;
           if (currentY <= 20) {
             setIsHeaderHidden(false);
-          } else if (currentY > lastScrollY + 8 && currentY > 60) {
+          } else if (currentY > lastScrollY + 8 && currentY > 60 && window.innerHeight >= 700) {
             setIsHeaderHidden(true);
           } else if (currentY < lastScrollY - 8) {
             setIsHeaderHidden(false);
@@ -194,8 +134,19 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
   const mobileOverlaySearchRef = useRef<HTMLDivElement>(null);
   const mobileInlineSearchRef = useRef<HTMLFormElement>(null);
   const desktopSearchRef = useRef<HTMLDivElement>(null);
-  const mobileCategoriesRef = useRef<HTMLDivElement>(null);
   const desktopCategoriesRef = useRef<HTMLElement>(null);
+  const [railFits, setRailFits] = useState(false);
+  useEffect(() => {
+    const rail = desktopCategoriesRef.current;
+    if (!rail || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      setRailFits(rail.scrollWidth <= rail.clientWidth);
+    });
+    observer.observe(rail);
+    for (const pill of rail.querySelectorAll('button')) observer.observe(pill);
+    return () => observer.disconnect();
+  }, [currentLocale, isMobileSearchOpen, showDesktopCategories]);
+
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
   const openDrawer = useCallback(() => {
     if (drawerLoaded) setIsDrawerOpen(true);
@@ -227,15 +178,6 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
     }
     setSelectedCategory('all');
   }, [localizedPathname]);
-
-  useEffect(() => {
-    if (selectedCategory === 'all' || activeCatalogTheme) return;
-
-    const activeCategory = mobileCategoriesRef.current?.querySelector<HTMLAnchorElement>(
-      'a[aria-current="page"]',
-    );
-    activeCategory?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [activeCatalogTheme, selectedCategory]);
 
   // Close suggestions when pointer or keyboard focus leaves the search area.
   useEffect(() => {
@@ -275,7 +217,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const trimmed = searchQuery.trim();
+    const trimmed = catalogueQuery(searchQuery);
     if (trimmed) {
       if (!recentSearches.includes(trimmed)) {
         const updated = [trimmed, ...recentSearches.slice(0, 4)];
@@ -358,6 +300,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
 
           {showSuggestions && (
             <SearchSuggestions
+              locale={currentLocale}
               query={searchQuery}
               recentSearches={recentSearches}
               popularSearches={popularSearches}
@@ -365,7 +308,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
                 setSearchQuery(term);
                 setShowSuggestions(false);
                 setIsMobileSearchOpen(false);
-                router.push(withLocale(`/category?q=${encodeURIComponent(term)}`, currentLocale));
+                router.push(withLocale(`/category?q=${encodeURIComponent(catalogueQuery(term))}`, currentLocale));
               }}
               onClose={() => {
                 setShowSuggestions(false);
@@ -401,10 +344,10 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
             aria-haspopup="dialog"
             aria-label="Open menu"
           >
-            <List className="-translate-y-[9px]" weight="bold" size={24} aria-hidden="true" />
+            <List weight="bold" size={24} aria-hidden="true" />
           </button>
 
-          <Logo className="header-brand-logo -translate-y-1 min-w-0 justify-start [&_img]:max-w-[11.5rem] [&_img]:object-contain xs:[&_img]:max-w-[12rem]" locale={currentLocale} />
+          <Logo className="header-brand-logo min-w-0 justify-start [&_img]:max-w-[min(11.5rem,calc(100vw-188px))] [&_img]:object-contain" locale={currentLocale} />
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
@@ -437,14 +380,14 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
             aria-haspopup="dialog"
             aria-label="Open menu"
           >
-            <List className="-translate-y-[9px]" weight="bold" size={24} aria-hidden="true" />
+            <List weight="bold" size={24} aria-hidden="true" />
           </button>
 
           <Logo className="header-brand-logo ml-0.5 lg:h-14 lg:w-auto" locale={currentLocale} />
         </div>
 
         {/* Central Search with Responsive Category Dropdown (Desktop/Tablet) */}
-        <div className="relative hidden max-w-[460px] flex-1 md:block" ref={desktopSearchRef}>
+        <div className="relative hidden mx-4 max-w-[560px] flex-1 md:block" ref={desktopSearchRef}>
           <form onSubmit={handleSearchSubmit} className="flex items-center w-full bg-warm-surface border border-warm-border rounded-full shadow-warm-sm hover:shadow-warm-md focus-within:border-warm-accent transition-[border-color,box-shadow] duration-300">
             {/* Main Search Input */}
             <div className="flex-1 relative">
@@ -474,7 +417,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
             {/* Search Submit Button */}
             <button
               type="submit"
-              className="mr-1 store-press flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warm-image-well text-warm-fg transition-[background-color,transform] hover:bg-warm-bg motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+              className="mr-1 store-press flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warm-accent text-warm-accent-text transition-[background-color,transform] hover:bg-warm-accent-hover motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
               aria-label={currentLocale === 'bn' ? 'অনুসন্ধান করুন' : 'Submit search'}
             >
               <ArrowRight weight="bold" size={16} aria-hidden="true" />
@@ -484,13 +427,14 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
           {/* Search Suggestions Modal */}
           {showSuggestions && (
             <SearchSuggestions
+              locale={currentLocale}
               query={searchQuery}
               recentSearches={recentSearches}
               popularSearches={popularSearches}
               onSelect={(term: string) => {
                 setSearchQuery(term);
                 setShowSuggestions(false);
-                router.push(withLocale(`/category?q=${encodeURIComponent(term)}`, currentLocale));
+                router.push(withLocale(`/category?q=${encodeURIComponent(catalogueQuery(term))}`, currentLocale));
               }}
               onClose={() => setShowSuggestions(false)}
             />
@@ -529,41 +473,14 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
         </div>
       </div>
 
-      {/* Mobile category/filter strip — sliding category rail */}
-      {!isDistractionFreePage && (
-        <nav
-          aria-label={currentLocale === 'bn' ? 'ক্যাটাগরি' : 'Categories'}
-          className={`relative mx-auto ${isFilterPage ? 'hidden md:flex' : 'flex'} max-w-7xl items-center px-3 pb-1 after:pointer-events-none after:absolute after:right-3 after:top-0 after:z-10 after:h-11 after:w-8 after:bg-gradient-to-l after:from-warm-bg after:to-transparent sm:px-6 md:ml-[72px] md:max-w-none md:px-4 lg:hidden`}
-        >
-          <div
-            ref={mobileCategoriesRef}
-            className="flex h-[44px] min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto py-0.5 scrollbar-hide"
-          >
-            <CategoryRailItems
-              currentLocale={currentLocale}
-              selectedCategory={selectedCategory}
-              activeCatalogTheme={activeCatalogTheme}
-              allLabel={dict.header.allCategories}
-              itemClassName="flex-shrink-0 inline-flex h-11 items-center rounded-[10px] px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
-            />
-          </div>
-        </nav>
-      )}
-
       {showDesktopCategories && !isDistractionFreePage && (
-        <div className="relative hidden h-14 items-center gap-2 border-t border-transparent bg-warm-bg px-6 dark:border-transparent md:ml-[72px] lg:flex">
+        <div className="relative flex h-12 lg:h-14 items-center gap-1 border-t border-transparent bg-warm-bg px-3 lg:px-6 dark:border-transparent md:ml-[72px]">
           <nav
             ref={desktopCategoriesRef}
             aria-label={currentLocale === 'bn' ? 'পণ্যের ক্যাটাগরি' : 'Product categories'}
-            className="flex h-full min-w-0 flex-1 items-center gap-2 overflow-x-auto pr-16 scrollbar-hide"
+            className="flex h-full min-w-0 flex-1 items-center gap-2 overflow-x-auto pr-3 scrollbar-hide"
           >
-            <CategoryRailItems
-              currentLocale={currentLocale}
-              selectedCategory={selectedCategory}
-              activeCatalogTheme={activeCatalogTheme}
-              allLabel={dict.header.allCategories}
-              itemClassName="inline-flex min-h-11 shrink-0 items-center rounded-[10px] px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
-            />
+            <Departments locale={currentLocale} selected={selectedCategory} activeCatalogTheme={activeCatalogTheme} allLabel={dict.header.allCategories} />
           </nav>
 
           <button
@@ -572,8 +489,10 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
               const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
               desktopCategoriesRef.current?.scrollBy({ left: 360, behavior: reducedMotion ? 'auto' : 'smooth' });
             }}
-            aria-label="Scroll categories forward"
-            className="absolute right-2 top-1.5 flex h-11 w-11 items-center justify-center rounded-full border border-warm-border bg-warm-bg text-warm-fg shadow-warm-md transition-colors hover:bg-warm-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+            hidden={railFits}
+            style={railFits ? { display: 'none' } : undefined}
+            aria-label={currentLocale === 'bn' ? 'আরও বিভাগ দেখুন' : 'Scroll categories forward'}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-warm-border bg-warm-bg text-warm-fg shadow-warm-md transition-colors hover:bg-warm-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
           >
             <CaretRight aria-hidden="true" size={22} weight="bold" />
           </button>
@@ -599,9 +518,9 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
     )}
     <div
       className={hideOnMobile
-        ? 'hidden md:block md:h-[112px]'
+        ? 'hidden md:block md:h-[var(--store-header-height)]'
         : showDesktopCategories
-          ? 'h-[108px] md:h-[112px]'
+          ? 'h-[var(--store-header-height)]'
           : 'h-14'}
       aria-hidden="true"
     />

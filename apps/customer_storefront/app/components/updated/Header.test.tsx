@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Header } from './Header';
 
@@ -80,30 +80,42 @@ describe('Header catalog filter strip', () => {
     expect(screen.getByRole('link', { name: 'পছন্দের তালিকা' })).toHaveAttribute('href', '/bn/wishlist');
   });
 
+  it('opens one department with category links without fetching inventory counts', () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    try {
+      render(<Header />);
+      const dialog = document.querySelector('dialog')!;
+      dialog.showModal = () => dialog.setAttribute('open', '');
+      fireEvent.click(screen.getByRole('button', { name: 'Daily Bazaar & Staples' }));
+      expect(screen.getByRole('link', { name: 'Rice & Grain' })).toHaveAttribute('href', '/category/rice-and-grain');
+      expect(screen.queryByText('Ice-Cream')).toBeNull();
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
   it('exposes the desktop category strip and quick rail on catalog routes', () => {
     render(<Header />);
 
-    const tabletCategories = screen.getByRole('navigation', { name: 'Categories' });
-    expect(tabletCategories).toHaveClass('hidden', 'md:flex', 'lg:hidden');
     const categories = screen.getByRole('navigation', { name: 'Product categories' });
-    expect(categories).toBeInTheDocument();
-    expect(within(categories).getByRole('link', { name: 'All' })).toBeInTheDocument();
+    expect(within(categories).getAllByRole('button')).toHaveLength(7);
+    expect(within(categories).getByRole('link', { name: 'All' })).toHaveAttribute('aria-current', 'page');
     expect(within(categories).getByRole('link', { name: 'All' })).toHaveClass('min-h-11');
+    expect(within(categories).getByRole('button', { name: 'Daily Bazaar & Staples' })).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(screen.queryByRole('link', { name: 'Rice & Grain' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Scroll categories forward' })).toHaveClass('h-11', 'w-11');
-    const allLinks = screen.getAllByRole('link', { name: 'All' });
-    expect(allLinks).toHaveLength(2);
-    allLinks.forEach((link) => expect(link).toBeInTheDocument());
     expect(screen.getByText('Quick rail')).toBeInTheDocument();
     const menuButtons = screen.getAllByRole('button', { name: 'Open menu' });
     expect(menuButtons).toHaveLength(2);
     menuButtons.forEach((button) => expect(button).toHaveAttribute('aria-haspopup', 'dialog'));
   });
 
-  it('keeps the localized category rail for tablet widths while hiding it on mobile', () => {
+  it('keeps the localized category rail across screens', () => {
     mockPathname = '/bn/category/snacks';
     render(<Header />);
 
-    expect(screen.getByRole('navigation', { name: 'ক্যাটাগরি' })).toHaveClass('hidden', 'md:flex', 'lg:hidden');
+    expect(screen.getByRole('button', { name: 'নিত্যপণ্য ও বাজার' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'পণ্যের ক্যাটাগরি' })).toBeInTheDocument();
   });
 
@@ -118,16 +130,23 @@ describe('Header catalog filter strip', () => {
     mockPathname = '/';
     render(<Header />);
 
-    expect(screen.getByRole('navigation', { name: 'Categories' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Product categories' })).toBeInTheDocument();
   });
 
   it('unsets All when active catalog theme is present', () => {
     mockSearchParams = new URLSearchParams('theme=deals');
     render(<Header />);
+    expect(screen.getByRole('link', { name: 'All' })).not.toHaveAttribute('aria-current');
+  });
 
-    screen.getAllByRole('link', { name: 'All' }).forEach((link) => {
-      expect(link).not.toHaveAttribute('aria-current');
-    });
+  it('keeps the selected category current inside its department', () => {
+    mockPathname = '/category/rice-and-grain';
+    render(<Header />);
+    expect(screen.getByRole('link', { name: 'All' })).not.toHaveAttribute('aria-current');
+    const dialog = document.querySelector('dialog')!;
+    dialog.showModal = () => dialog.setAttribute('open', '');
+    fireEvent.click(screen.getByRole('button', { name: 'Daily Bazaar & Staples' }));
+    expect(screen.getByRole('link', { name: 'Rice & Grain' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('hides header on scroll down and reveals it on scroll up', () => {

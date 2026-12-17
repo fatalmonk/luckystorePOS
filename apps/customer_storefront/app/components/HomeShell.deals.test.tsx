@@ -16,6 +16,7 @@ vi.mock('./updated/Footer', () => ({ Footer: () => <footer /> }));
 vi.mock('./BottomNav', () => ({ BottomNav: () => null }));
 vi.mock('./CartStorageNotice', () => ({ CartStorageNotice: () => null }));
 vi.mock('./CampaignGrid', () => ({ CampaignGrid: () => null }));
+vi.mock('./ui/HeroFloatingCard', () => ({ HeroDiscoveryRail: () => null }));
 vi.mock('./HomePromoBanners', () => ({ HomeTeaBanner: () => null }));
 vi.mock('./ProductGridSection', () => ({ ProductGridSection: () => null }));
 vi.mock('./InstallPromptBootstrap', () => ({ InstallPromptBootstrap: () => null }));

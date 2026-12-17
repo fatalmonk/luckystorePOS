@@ -96,7 +96,16 @@ describe('WebMCP submit_order', () => {
 
     const execute = WEBMCP_TOOLS.submit_order.execute;
     await expect(execute(BASE_INPUT, { signal: makeSignal() })).rejects.toThrow('connection dropped');
-    await execute(BASE_INPUT, { signal: makeSignal() });
+    // Emulate a persisted identity from the old client, which used raw +880.
+    const key = 'lucky-webmcp-checkout-identity';
+    const legacy = JSON.parse(sessionStorage.getItem(key)!);
+    const signature = JSON.parse(legacy.payloadSignature);
+    legacy.payloadSignature = JSON.stringify({ ...signature, customerPhone: '+8801712345678' });
+    sessionStorage.setItem(key, JSON.stringify(legacy));
+    __resetCheckoutStateForTesting();
+    await execute({ ...BASE_INPUT, customerPhone: '+৮৮০ ১৭১২-৩৪৫৬৭৮' }, { signal: makeSignal() });
+    expect(requests[0].customerPhone).toBe('01712345678');
+    expect(requests[1].customerPhone).toBe('01712345678');
 
     expect(requests[0].idempotencyKey).toBe(requests[1].idempotencyKey);
     expect(requests[0].orderNumber).toBe(requests[1].orderNumber);

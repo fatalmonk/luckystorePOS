@@ -60,8 +60,9 @@ export function InstallPrompt({ locale = 'en' }: { locale?: Locale }) {
   return (
     <div
       role="region"
+      data-install-prompt="true"
+      className="fixed bottom-[var(--mobile-dock-footprint,5rem)] md:bottom-6 right-4 md:right-6 z-40 max-w-[min(340px,calc(100vw-2rem))] flex items-center gap-3 p-4 bg-warm-surface text-warm-fg border border-warm-border rounded-xl shadow-xl transition-all duration-200"
       aria-label={isBn ? 'অ্যাপ ইনস্টল প্রম্পট' : 'App install prompt'}
-      className="fixed bottom-[calc(var(--bottom-nav-height,60px)+16px)] md:bottom-6 right-4 md:right-6 z-40 max-w-[340px] flex items-center gap-3 p-4 bg-warm-surface text-warm-fg border border-warm-border rounded-2xl shadow-xl transition-all duration-200"
       style={{
         boxShadow: '0 8px 30px rgba(0,0,0,0.15)',
       }}

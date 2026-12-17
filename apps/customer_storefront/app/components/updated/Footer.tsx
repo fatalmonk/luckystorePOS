@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { ArrowRight } from '@phosphor-icons/react/dist/ssr/ArrowRight';
 import { Phone } from '@phosphor-icons/react/dist/ssr/Phone';
 import { EnvelopeSimple } from '@phosphor-icons/react/dist/ssr/EnvelopeSimple';
@@ -77,17 +76,16 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
           </div>
         </div>
       </div>
-      <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-8 sm:pt-12 lg:px-12">
-        <div className="grid gap-8 sm:gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] xl:grid-cols-12 xl:gap-10">
-          <div className="min-w-0 xl:col-span-5">
+      <div className="mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14 lg:px-12 lg:pt-16">
+        <div className="grid gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 xl:grid-cols-2 xl:gap-20">
+          <div className="min-w-0">
             <Logo className="[&_img]:!h-10 sm:[&_img]:!h-14" locale={locale} />
 
             <p className="site-footer-muted mt-3 max-w-md text-sm leading-6 sm:mt-4 sm:text-[15px] sm:leading-7">
               {dict.footer.serviceDetails}
             </p>
 
-
-            <address className="mt-5 grid grid-cols-1 gap-x-6 gap-y-1 not-italic sm:mt-6 sm:grid-cols-2">
+            <address className="mt-5 flex flex-wrap gap-x-8 gap-y-3 not-italic sm:mt-6 lg:gap-x-16">
               <a
                 href="tel:+8801731944544"
                 className={`site-footer-link min-w-0 gap-2 text-sm ${footerFocus}`}
@@ -102,7 +100,7 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
                 <EnvelopeSimple size={18} aria-hidden="true" className="shrink-0" />
                 hello@luckystore1947.com
               </a>
-              <p className="site-footer-muted mt-2 text-sm leading-6 sm:col-span-2">
+              <p className="site-footer-muted w-full text-sm leading-6">
                 665 Percival Hill Road, Emdad Park, Chawkbazar, Chattogram 4203
               </p>
             </address>
@@ -112,7 +110,7 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 border-t border-[var(--color-campaign-border)] pt-6 sm:border-t-0 sm:pt-0 md:gap-x-10 xl:col-span-5">
+          <div className="grid grid-cols-2 gap-x-6 border-t border-[var(--color-campaign-border)] pt-6 sm:border-t-0 sm:pt-0 md:gap-x-10">
             <nav aria-labelledby="footer-shop-heading">
               <h2 id="footer-shop-heading" className="text-base font-extrabold tracking-tight text-warm-fg sm:text-lg">
                 {dict.footer.shopTitle}
@@ -143,13 +141,9 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
               </ul>
             </nav>
           </div>
-
-          <div className="relative hidden min-h-64 xl:col-span-2 xl:block" aria-hidden="true">
-            <Image src="/images/footer-grocery-tote.webp" alt="" fill sizes="380px" className="object-contain object-bottom" />
-          </div>
         </div>
 
-        <div className="site-footer-bottom mt-8 border-t pt-5 sm:mt-10 sm:pt-6">
+        <div className="site-footer-bottom mt-10 border-t pt-6 sm:mt-12">
           <div className="flex flex-col gap-3 text-xs sm:text-[13px]">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 font-medium sm:justify-between sm:gap-4">
               <p>{locale === 'bn' ? '© লাকি স্টোর। স্থাপিত ১৯৪৭।' : '© Lucky Store. Est. 1947.'}</p>

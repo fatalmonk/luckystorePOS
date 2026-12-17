@@ -49,6 +49,76 @@
   }
 }
 
+/* A pending choice is inline unless the desktop rail can host the trigger. */
+.home-consent-slot #lucky-consent-banner:not([popover]) {
+  position: static;
+  width: 100%;
+  scroll-margin-block: 7rem 5rem;
+}
+
+body:has(.home-consent-slot > #lucky-consent-banner[popover]:not([hidden])) > .home-privacy-toggle {
+  display: flex;
+}
+
+.home-consent-slot #lucky-consent-banner:popover-open:not([hidden]) {
+  position: fixed;
+  inset: auto auto 1rem calc(72px + 1rem);
+  margin: 0;
+  width: min(30rem, 100vw - 72px - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9.5rem;
+  column-gap: 1rem;
+  align-items: center;
+  padding: 0.75rem;
+  border: 0;
+  box-shadow: var(--shadow-elevated);
+}
+
+.home-consent-slot #lucky-consent-banner[popover] > div:last-child {
+  grid-area: 1 / 2 / 3 / 3;
+  grid-template-columns: 1fr;
+}
+
+:root {
+  --store-header-height: 105px;
+  --mobile-dock-footprint: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Consent takes priority over optional installation prompts. */
+body:has(#lucky-consent-banner:not([hidden])) [data-install-prompt] {
+  display: none;
+}
+
+.site-footer .site-footer-muted {
+  text-wrap: pretty;
+}
+@media (min-width: 1024px) {
+  :root { --store-header-height: 113px; }
+}
+
+/* Delivery choices participate in layout so they cannot cover the details. */
+body:has(.delivery-page) #lucky-consent-banner {
+  position: static;
+  margin: var(--store-header-height) auto 0;
+  width: calc(100% - 1.5rem);
+  max-height: none;
+  overflow: visible;
+}
+
+/* Keep the breadcrumb compact while making its home link easy to tap. */
+.delivery-page nav[aria-label="Breadcrumb"] {
+  padding-block: 0;
+}
+
+.delivery-page nav[aria-label="Breadcrumb"] a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+
 @layer components {
   .market-panel {
     --market-panel-edge: var(--color-market-edge);
@@ -168,21 +238,11 @@
     }
   }
 
-  .market-card-add-label-full {
-    display: none;
-  }
-
-  .market-card-add-label-short {
-    display: inline;
-  }
-
-  @container (min-width: 11.5rem) {
-    .market-card-add-label-full {
-      display: inline;
-    }
-
-    .market-card-add-label-short {
-      display: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .market-stepper { animation: reveal-stepper 180ms ease-out; }
+    @keyframes reveal-stepper {
+      from { opacity: 0; transform: scale(.96); }
+      to { opacity: 1; transform: scale(1); }
     }
   }
 
@@ -394,9 +454,10 @@
 
   [data-theme="dark"] .market-product-card button[aria-pressed],
   html.dark .market-product-card button[aria-pressed] {
-    background: rgba(247, 244, 236, 0.08);
-    border-color: rgba(247, 244, 236, 0.16);
-    box-shadow: none;
+    background: #25231e;
+    color: #f7f4ec;
+    border-color: #8b8270;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
   }
 
   .product-badge-neutral {
@@ -555,7 +616,8 @@ html.theme-transitioning .btn {
   gap: 0.625rem;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  padding: 0.25rem 0.125rem 0.5rem;
+  padding: 0.25rem 0.75rem 0.5rem;
+  scroll-padding-inline: 0.75rem;
   scroll-snap-type: inline mandatory;
 }
 .grid-reel:focus-visible {
@@ -634,4 +696,138 @@ html.dark [class*="border-white/"] {
 
 html.store-pull-enabled {
   overscroll-behavior-y: contain;
+}
+
+/* Leave the printed tote unobstructed at every crop. */
+.grocer-photo {
+  left: 13%;
+  mask-image: linear-gradient(90deg, transparent 30%, black 60%);
+}
+.grocer-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 3% 4%;
+  min-height: clamp(19rem, 31vw, 26rem);
+}
+.grocer-origin {
+  font-size: clamp(.75rem, .86vw, .8rem);
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.grocer-headline {
+  margin: 1.25rem 0 2.25rem;
+  font-size: clamp(2.6rem, 5.15vw, 4.65rem);
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -.052em;
+}
+.grocer-headline:lang(bn) { max-width: 54%; line-height: 1.24; letter-spacing: 0; }
+.grocer-headline em {
+  display: inline-block;
+  position: relative;
+  font-weight: 500;
+  letter-spacing: -.055em;
+}
+.grocer-headline svg {
+  position: absolute;
+  width: 100%;
+  height: .18em;
+  bottom: -.1em;
+  left: 0;
+  color: #edae16;
+}
+.grocer-actions { display: flex; align-items: center; gap: 1.5rem; }
+.grocer-facts { padding: 1.2rem 0; row-gap: 1rem; }
+.grocer-facts li { padding: 0 10%; }
+.grocer-facts li + li { border-left: 1px solid var(--color-border); }
+@media (max-width: 1023px) {
+  .grocer-facts li:nth-child(3) { border-left: 0; }
+  .grocer-facts li { padding: 0 7%; }
+  .grocer-photo { left: 0; mask-image: linear-gradient(90deg, transparent 46%, black 66%); }
+  .grocer-actions { gap: .85rem; }
+  .grocer-actions a { font-size: .8rem; }
+}
+@media (max-width: 767px) {
+  .grocer-copy { padding: 1.2rem; min-height: clamp(15.5rem, 50vw, 20rem); }
+  .grocer-headline { font-size: 5.7vw; }
+  .grocer-origin { letter-spacing: .07em; max-width: 52%; line-height: 1.55; }
+  .grocer-actions { align-items: flex-start; flex-direction: column; gap: 0; }
+  .grocer-actions a { font-size: .75rem; }
+  .grocer-actions a + a { padding-inline: .25rem; }
+}
+@media (max-width: 575px) {
+  .grocer-copy { padding: 1.25rem 0 .45rem 4.5%; }
+  .grocer-origin { font-size: .75rem; max-width: 60%; text-wrap: balance; }
+  .grocer-headline { font-size: 7.1vw; line-height: 1.06; margin: .85rem 0 1.2rem; }
+  .grocer-headline em { display: block; width: fit-content; font-size: 1.17em; }
+  .grocer-photo {
+    top: auto;
+    height: 90%;
+    mask-image: linear-gradient(106deg, transparent 53%, black 67%), linear-gradient(transparent, black 22%);
+    mask-composite: intersect;
+  }
+  .grocer-photo img { object-position: 71% center; }
+  .grocer-facts { padding-block: .95rem; gap: .9rem 0; }
+  .grocer-facts li { padding: 0 5%; gap: .4rem; }
+}
+@media (max-width: 375px) {
+  .grocer-actions a { font-size: .7rem; padding-inline: .65rem; }
+  .grocer-actions a + a { padding-left: 0; }
+  .grocer-facts li > span { width: 1.5rem; height: 1.5rem; }
+  .grocer-facts li svg { width: 1rem; }
+  .grocer-facts li strong, .grocer-facts li div span { font-size: .65rem; }
+  .grocer-photo img { object-position: 70% center; }
+}
+.bundle-offer { background: #ffedba; }
+.bundle-offer img { mask-image: linear-gradient(90deg, transparent 53%, black 77%); }
+.bundle-offer[data-image="category-pantry"] { background: #ffe18a; }
+.bundle-offer[data-image="category-pantry"] img { left: auto !important; width: 51% !important; mask-image: linear-gradient(90deg, transparent, black 40%); }
+/* Give narrow cards a consistent artwork area above their content. */
+@media (max-width: 639px) {
+  .bundle-offer {
+    --bundle-art-height: clamp(5.5rem, 23vw, 8rem);
+    padding-top: calc(var(--bundle-art-height) + 0.5rem);
+  }
+  .bundle-offer img,
+  .bundle-offer[data-image="category-pantry"] img {
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: var(--bundle-art-height) !important;
+    object-fit: cover;
+    object-position: 85% center;
+    mask-image: linear-gradient(to bottom, black 82%, transparent);
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .bundle-offer img { mask-image: linear-gradient(90deg, transparent 65%, black 90%); }
+}
+
+/* Keep the hero photograph legible against dark surroundings. */
+[data-theme="dark"] .grocer-photo img,
+html.dark .grocer-photo img {
+  filter: brightness(.82) contrast(1.06) saturate(.92);
+}
+
+[data-theme="dark"] .grocer-photo::after,
+html.dark .grocer-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 85% 12%, rgb(255 196 76 / 16%), transparent 48%),
+    linear-gradient(0deg, rgb(20 19 15 / 24%), transparent 38%);
+}
+
+[data-theme="dark"] .market-product-card button[aria-pressed="false"] svg,
+html.dark .market-product-card button[aria-pressed="false"] svg {
+  color: #f7f4ec;
+}
+[data-theme="dark"] .market-product-card button[aria-pressed="true"] svg,
+html.dark .market-product-card button[aria-pressed="true"] svg {
+  color: #ff9890;
 }

@@ -1,10 +1,15 @@
+import { HomeTeaBanner } from './HomePromoBanners';
+import { selectBundles } from '../lib/bundles';
+import { QuickBundles } from './QuickBundles';
+import { HomeConsentSlot } from './HomeConsentSlot';
+import { HomeDeliveryFaq } from './DeliveryFacts';
 import Link from 'next/link';
 import { Header } from './updated/Header';
 import { Footer } from './updated/Footer';
 import { CampaignGrid } from './CampaignGrid';
+import { HeroDiscoveryRail } from './ui/HeroFloatingCard';
 import { BottomNav } from './BottomNav';
 import { CartStorageNotice } from './CartStorageNotice';
-import { HomeTeaBanner } from './HomePromoBanners';
 import { ProductGridSection } from './ProductGridSection';
 import type { Product, Category } from '../lib/types';
 import { withLocale, type Locale } from '../lib/i18n/config';
@@ -45,15 +50,10 @@ export function HomeShell({
   weeklyPicks = [],
   weeklyEditionActive = false,
   weeklyEditionUnavailable = false,
-  categories = [],
-  dealsProducts,
-  morningProducts,
   pantryProducts,
   featuredProducts,
   campaignProducts,
-  freshProducts = [],
   personalCareProducts = [],
-  nestleProducts = [],
   snacksProducts = [],
   locale = 'en',
 }: HomeShellProps) {
@@ -62,7 +62,7 @@ export function HomeShell({
     return (
       <>
         <Header locale={locale} />
-        <main id="main-content" className="flex-1 overflow-x-clip pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-0">
+        <main id="main-content" className="flex-1 overflow-x-clip pb-[var(--mobile-dock-footprint)] md:pb-0">
           <div className="mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 sm:py-20">
             <h1 className="text-balance text-2xl font-black">{dict.emptyState.title}</h1>
             <p className="mt-2 text-sm text-warm-muted">{dict.emptyState.message}</p>
@@ -81,6 +81,7 @@ export function HomeShell({
     );
   }
 
+  const bundles = selectBundles(inStock);
   const discountedProductCount = Math.min(
     WEEKLY_DEALS_LIMIT,
     inStock.filter((product) => getDiscountBadgePercentage(product) !== null).length,
@@ -104,13 +105,15 @@ export function HomeShell({
     <>
       <Header locale={locale} />
       <CartStorageNotice />
-      <main id="main-content" className="flex-1 overflow-x-clip pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-0">
+      <main id="main-content" className="flex-1 overflow-x-clip pb-[var(--mobile-dock-footprint)] md:pb-0">
         <div className="mx-auto max-w-7xl px-4 pb-4 pt-2 sm:px-6 sm:pb-8 sm:pt-4 lg:pb-10">
           <div className="flex flex-col gap-4 sm:gap-5">
-            <CampaignGrid products={campaignProducts} locale={locale} />
+            <CampaignGrid locale={locale} />
 
-            <HomeTeaBanner locale={locale} />
+            <HomeConsentSlot />
 
+
+            {bundles.length > 0 ? <QuickBundles bundles={bundles} locale={locale} /> : <HomeTeaBanner locale={locale} />}
             <nav aria-label={dict.popularBazaar.label} className="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold text-warm-muted scrollbar-hide">
               <span className="shrink-0 font-bold text-warm-fg">{dict.popularBazaar.label}</span>
               <Link
@@ -145,6 +148,8 @@ export function HomeShell({
               </Link>
             </nav>
 
+            <HeroDiscoveryRail products={campaignProducts} locale={locale} hideInlineSearch />
+
             <ProductGridSection
               id="popular-right-now"
               title={dict.reels.popularTitle}
@@ -156,26 +161,7 @@ export function HomeShell({
             />
             <DeferredHomeShelves {...deferredShelves} />
 
-            <section className="rounded-2xl border border-warm-border bg-warm-surface p-5 sm:p-6">
-              <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-                <div>
-                  <h2 className="text-lg font-black text-warm-fg">
-                    {locale === 'bn' ? 'চকবাজারে আমাদের গ্রোসারি ডেলিভারি' : 'Grocery delivery from Chawkbazar'}
-                  </h2>
-                  <p className="mt-1 text-sm text-warm-muted">
-                    {locale === 'bn'
-                      ? 'ডেলিভারি সময়, এলাকা ও পেমেন্টের তথ্য দেখুন।'
-                      : 'See delivery hours, service area, and payment details.'}
-                  </p>
-                </div>
-                <Link
-                  href={withLocale('/delivery', locale)}
-                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-warm-accent px-5 text-sm font-extrabold text-warm-accent-text transition-colors hover:bg-warm-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
-                >
-                  {locale === 'bn' ? 'ডেলিভারি তথ্য' : 'Delivery information'}
-                </Link>
-              </div>
-            </section>
+            <HomeDeliveryFaq locale={locale} />
           </div>
         </div>
       </main>

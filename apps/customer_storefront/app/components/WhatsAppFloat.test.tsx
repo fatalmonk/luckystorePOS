@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { WhatsAppFloat } from './WhatsAppFloat';
 
@@ -11,6 +11,99 @@ vi.mock('next/navigation', () => ({
 describe('WhatsAppFloat', () => {
   beforeEach(() => {
     currentPath = '/';
+  });
+
+  it('observes the replacement FAQ after switching homepage language', () => {
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal('IntersectionObserver', class {
+      observe = observe;
+      disconnect = disconnect;
+    });
+    const home = (locale: string) => (
+      <>
+        <section key={locale} aria-labelledby="home-faq">{locale}</section>
+        <div id="lucky-consent-banner" />
+        <WhatsAppFloat />
+      </>
+    );
+    try {
+      const { rerender } = render(home('en'));
+      expect(observe).toHaveBeenCalledWith(screen.getByText('en'));
+      expect(observe).toHaveBeenCalledWith(document.getElementById('lucky-consent-banner'));
+      currentPath = '/bn';
+      rerender(home('bn'));
+      expect(observe).toHaveBeenCalledWith(screen.getByText('bn'));
+      expect(disconnect).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('observes FAQ controls inserted after the deferred widget mounts', async () => {
+    const observe = vi.fn();
+    const unobserve = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal('IntersectionObserver', class {
+      observe = observe;
+      unobserve = unobserve;
+      disconnect = disconnect;
+    });
+    const home = (showFaq: boolean) => (
+      <>
+        <div id="lucky-consent-banner" />
+        <WhatsAppFloat />
+        {showFaq && <section aria-labelledby="home-faq">Late FAQ</section>}
+      </>
+    );
+    try {
+      const { rerender } = render(home(false));
+      expect(observe).toHaveBeenCalledWith(document.getElementById('lucky-consent-banner'));
+      const initialCalls = observe.mock.calls.length;
+      rerender(home(true));
+      const faq = screen.getByText('Late FAQ');
+      await waitFor(() => expect(observe).toHaveBeenCalledWith(faq));
+      expect(observe.mock.calls.length).toBe(initialCalls + 1);
+      rerender(home(false));
+      await waitFor(() => expect(unobserve).toHaveBeenCalledWith(faq));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('keeps chat hidden while either consent or FAQ controls are in view', () => {
+    type VisibilityEntry = Pick<IntersectionObserverEntry, 'target' | 'isIntersecting'>;
+    let emit = (_entries: VisibilityEntry[]) => {
+      throw new Error('IntersectionObserver was not initialized');
+    };
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(callback: typeof emit) {
+        emit = callback;
+      }
+      observe() {}
+      disconnect() {}
+    });
+    try {
+      render(
+        <>
+          <section aria-labelledby="home-faq">FAQ</section>
+          <div id="lucky-consent-banner">Privacy</div>
+          <WhatsAppFloat />
+        </>,
+      );
+      const link = screen.getByRole('link', { name: /Chat on WhatsApp/i });
+      const faq = screen.getByText('FAQ');
+      const consent = screen.getByText('Privacy');
+
+      emit([{ target: consent, isIntersecting: true }]);
+      expect(link).toHaveAttribute('data-obscures-controls');
+      emit([{ target: faq, isIntersecting: true }, { target: consent, isIntersecting: false }]);
+      expect(link).toHaveAttribute('data-obscures-controls');
+      emit([{ target: faq, isIntersecting: false }]);
+      expect(link).not.toHaveAttribute('data-obscures-controls');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('renders floating WhatsApp button in bottom-right corner', () => {

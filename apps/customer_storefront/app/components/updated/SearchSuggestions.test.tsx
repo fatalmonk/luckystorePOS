@@ -4,6 +4,20 @@ import { describe, expect, it, vi } from 'vitest';
 import { SearchSuggestions } from './SearchSuggestions';
 
 describe('SearchSuggestions', () => {
+  it('looks up Banglish terms and links directly to the Bengali product', async () => {
+    const fetchProducts = vi.fn().mockResolvedValue({ ok: true, json: async () => ({
+      products: [{ name: 'Rice', bengaliName: 'চাল', productPath: '/product/rice--test' }],
+    }) });
+    vi.stubGlobal('fetch', fetchProducts);
+    try {
+      render(<SearchSuggestions locale="bn" query="chal" recentSearches={[]} popularSearches={[]} onSelect={vi.fn()} onClose={vi.fn()} />);
+      expect(await screen.findByRole('link', { name: 'চাল' })).toHaveAttribute('href', '/bn/product/rice--test');
+      expect(fetchProducts).toHaveBeenCalledWith('/api/products?limit=5&q=rice', expect.objectContaining({ signal: expect.any(AbortSignal) }));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('uses explicit storefront surface and foreground tokens', () => {
     render(
       <SearchSuggestions

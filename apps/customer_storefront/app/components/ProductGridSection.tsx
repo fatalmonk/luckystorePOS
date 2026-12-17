@@ -47,7 +47,7 @@ export function ProductGridSection({
             {title}
           </h2>
           {subtitle && (
-            <p className="mt-0.5 text-xs text-warm-muted sm:text-sm truncate">{subtitle}</p>
+            <p className="mt-0.5 text-xs text-warm-muted sm:text-sm line-clamp-2 sm:line-clamp-1">{subtitle}</p>
           )}
         </div>
         <Link

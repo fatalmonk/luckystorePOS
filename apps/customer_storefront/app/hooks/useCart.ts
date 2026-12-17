@@ -6,9 +6,11 @@ import { trackAddToCart } from '../lib/analytics';
 import { getPromotionalPrice, getPromotionSavings, loadActiveStorefrontPromotions, type StorefrontItemPromotion } from '../lib/storefront-promotions';
 import { EMERGENCY_CATALOG_SNAPSHOT_IDS } from '../lib/products/emergencyCatalogSnapshotIds';
 
+import { DELIVERY_POLICY } from '../lib/deliveryData';
+
 const CART_KEY = 'lucky-cart';
-const FREE_DELIVERY_THRESHOLD = 500;
-const FREE_DELIVERY_FEE = 40;
+const FREE_DELIVERY_THRESHOLD = DELIVERY_POLICY.freeDeliveryThresholdBdt;
+const FREE_DELIVERY_FEE = DELIVERY_POLICY.standardDeliveryFeeBdt;
 const EMERGENCY_SNAPSHOT_ID_SET = new Set<string>(EMERGENCY_CATALOG_SNAPSHOT_IDS);
 
 export function useCart() {
@@ -151,6 +153,28 @@ export function useCart() {
     return true;
   }, [promotions, pricingNow]);
 
+  const addBundle = useCallback((products: readonly Product[]): boolean => {
+    if (!hydrated || products.length < 2) return false;
+    const next = [...cartRef.current];
+    for (const product of products) {
+      if (product.availabilityUnknown || !Number.isFinite(product.stock) || product.stock < 1) return false;
+      const index = next.findIndex(item => item.id === product.id);
+      if (index < 0) {
+        next.push({ ...product, qty: 1 });
+        continue;
+      }
+      const item = next[index];
+      if (item.availabilityUnknown || item.qty + 1 > Math.min(item.stock, product.stock)) return false;
+      next[index] = { ...item, stock: Math.min(item.stock, product.stock), qty: item.qty + 1 };
+    }
+    cartRef.current = next;
+    setCart(next);
+    for (const product of products) {
+      trackAddToCart({ ...product, price: getPromotionalPrice(product, promotions, pricingNow) }, 1);
+    }
+    return true;
+  }, [hydrated, promotions, pricingNow]);
+
   const updateQty = useCallback((productId: string, delta: number) => {
     const existing = cartRef.current.find((item) => item.id === productId);
     const canIncrease = Boolean(existing && delta > 0 && existing.qty < existing.stock);
@@ -282,6 +306,7 @@ export function useCart() {
     cart: safeCart,
     isLoaded: hydrated,
     addToCart,
+    addBundle,
     updateQty,
     removeFromCart,
     undoRemove,

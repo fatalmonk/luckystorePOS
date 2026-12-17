@@ -116,6 +116,51 @@ describe('createOrder', () => {
     );
   });
 
+  it('sends canonical phone to the order RPC for new orders', async () => {
+    const { supabase } = await import('../supabase');
+    vi.mocked(supabase.rpc).mockResolvedValueOnce({
+      data: { id: 'order-456', order_number: validInput.orderNumber }, error: null,
+    } as never);
+    await createOrder({ ...validInput, customerPhone: '+880 1712-345678' });
+    expect(supabase.rpc).toHaveBeenCalledTimes(1);
+    expect(supabase.rpc).toHaveBeenCalledWith('create_order_with_stock_idempotent', expect.objectContaining({
+      p_customer_phone: '01712345678', p_idempotency_key: validInput.idempotencyKey,
+    }));
+  });
+
+  it('replays a legacy international-format order with the same exact key and payload', async () => {
+    const { supabase } = await import('../supabase');
+    const rpc = vi.mocked(supabase.rpc);
+    rpc.mockResolvedValueOnce({
+      data: null, error: { code: 'P0001', message: 'Idempotency key replay payload mismatch' },
+    } as never);
+    rpc.mockResolvedValueOnce({
+      data: { order: { id: 'legacy-order', order_number: validInput.orderNumber }, replayed: true }, error: null,
+    } as never);
+    const result = await createOrder(validInput);
+    expect(result).toMatchObject({ id: 'legacy-order', replayed: true });
+    expect(rpc).toHaveBeenCalledTimes(2);
+    expect(rpc.mock.calls[1][1]).toEqual({ ...rpc.mock.calls[0][1], p_customer_phone: '+8801712345678' });
+  });
+
+  it('does not retry other errors or create a new identity', async () => {
+    const { supabase } = await import('../supabase');
+    const rpc = vi.mocked(supabase.rpc);
+    rpc.mockResolvedValueOnce({ data: null, error: { code: 'P0001', message: 'Insufficient stock' } } as never);
+    await expect(createOrder(validInput)).rejects.toMatchObject({ message: 'Insufficient stock' });
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it('fails closed when both exact phone representations mismatch', async () => {
+    const { supabase } = await import('../supabase');
+    const rpc = vi.mocked(supabase.rpc);
+    const error = { code: 'P0001', message: 'Idempotency key replay payload mismatch' };
+    rpc.mockResolvedValueOnce({ data: null, error } as never).mockResolvedValueOnce({ data: null, error } as never);
+    await expect(createOrder(validInput)).rejects.toMatchObject(error);
+    expect(rpc).toHaveBeenCalledTimes(2);
+    expect(rpc.mock.calls[1][1]).toEqual({ ...rpc.mock.calls[0][1], p_customer_phone: '+8801712345678' });
+  });
+
   it('passes bKash to the order RPC', async () => {
     const { supabase } = await import('../supabase');
     (supabase.rpc as any).mockResolvedValue({
