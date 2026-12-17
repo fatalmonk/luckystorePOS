@@ -164,7 +164,7 @@ export function CampaignGrid({ locale = 'en' }: CampaignGridProps) {
               </span>
               <div>
                 <strong className="block text-xs font-extrabold sm:text-sm">{label}</strong>
-                <span className="block text-[11px] text-warm-muted sm:text-[13px]">{detail}</span>
+                <span className="block text-xs text-warm-muted sm:text-sm">{detail}</span>
               </div>
             </li>
           ))}

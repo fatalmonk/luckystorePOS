@@ -698,7 +698,7 @@ html.store-pull-enabled {
   min-height: clamp(19rem, 31vw, 26rem);
 }
 .grocer-origin {
-  font-size: clamp(.625rem, .86vw, .8rem);
+  font-size: clamp(.75rem, .86vw, .8rem);
   font-weight: 800;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -746,7 +746,7 @@ html.store-pull-enabled {
 }
 @media (max-width: 575px) {
   .grocer-copy { padding: 1.25rem 0 .45rem 4.5%; }
-  .grocer-origin { font-size: .6rem; max-width: 60%; text-wrap: balance; }
+  .grocer-origin { font-size: .75rem; max-width: 60%; text-wrap: balance; }
   .grocer-headline { font-size: 7.1vw; line-height: 1.06; margin: .85rem 0 1.2rem; }
   .grocer-headline em { display: block; width: fit-content; font-size: 1.17em; }
   .grocer-photo {

@@ -27,16 +27,43 @@ export function WhatsAppFloat() {
 
     // Reserve every FAQ chevron and both inline privacy buttons for their own actions.
     const visible = new Set<Element>();
+    const observed = new Set<Element>();
+    const updateVisibility = () => link.toggleAttribute('data-obscures-controls', visible.size > 0);
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
+        if (!observed.has(entry.target)) continue;
         if (entry.isIntersecting) visible.add(entry.target);
         else visible.delete(entry.target);
       }
-      link.toggleAttribute('data-obscures-controls', visible.size > 0);
+      updateVisibility();
     });
-    document.querySelectorAll('section[aria-labelledby="home-faq"], #lucky-consent-banner')
-      .forEach((target) => observer.observe(target));
+
+    const syncTargets = () => {
+      const targets = new Set(document.querySelectorAll('section[aria-labelledby="home-faq"], #lucky-consent-banner'));
+      for (const target of observed) {
+        if (targets.has(target)) continue;
+        observer.unobserve(target);
+        observed.delete(target);
+        visible.delete(target);
+      }
+      for (const target of targets) {
+        if (observed.has(target)) continue;
+        observed.add(target);
+        observer.observe(target);
+      }
+      updateVisibility();
+    };
+
+    // The deferred widget can mount before the streamed homepage FAQ.
+    // Reconcile missing or replaced targets on DOM changes, not on every scroll.
+    const changes = new MutationObserver(() => {
+      if (observed.size < 2 || [...observed].some((target) => !target.isConnected)) syncTargets();
+    });
+    changes.observe(document.body, { childList: true, subtree: true });
+    syncTargets();
+
     return () => {
+      changes.disconnect();
       observer.disconnect();
       link.removeAttribute('data-obscures-controls');
     };

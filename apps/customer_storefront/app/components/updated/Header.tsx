@@ -93,7 +93,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
           const currentY = window.scrollY ?? window.pageYOffset ?? 0;
           if (currentY <= 20) {
             setIsHeaderHidden(false);
-          } else if (currentY > lastScrollY + 8 && currentY > 60) {
+          } else if (currentY > lastScrollY + 8 && currentY > 60 && window.innerHeight >= 700) {
             setIsHeaderHidden(true);
           } else if (currentY < lastScrollY - 8) {
             setIsHeaderHidden(false);

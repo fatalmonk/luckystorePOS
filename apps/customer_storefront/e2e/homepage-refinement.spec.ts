@@ -174,6 +174,9 @@ for (const path of ['/', '/bn']) {
         await expect(toggle).toBeHidden();
       }
       await expect(banner).toBeVisible();
+      const origin = page.locator('.grocer-origin');
+      await expect(origin).toBeVisible();
+      expect(await origin.evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12);
       const notice = await banner.boundingBox();
       const field = await search.boundingBox();
       expect(field!.y + field!.height).toBeLessThanOrEqual(notice!.y);
@@ -227,8 +230,16 @@ for (const path of ['/', '/bn']) {
       await page.setViewportSize({ width, height });
       await page.goto(path);
       const chat = page.locator('a.fixed[href^="https://wa.me/"]');
+      const banner = page.locator('.home-consent-slot #lucky-consent-banner');
+      await expect(banner).toBeVisible();
+      await banner.scrollIntoViewIfNeeded();
+      await expect(chat).toBeHidden();
+      await banner.locator('#lucky-consent-reject').click();
+      await expect(banner).toBeHidden();
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await expect(chat).toBeVisible();
       const chatBox = await chat.boundingBox();
+      expect(chatBox).not.toBeNull();
       const questions = page.locator('section[aria-labelledby="home-faq"]').getByRole('button');
       await questions.nth(1).click();
       await expect(questions.nth(1)).toHaveAttribute('aria-expanded', 'true');
@@ -236,7 +247,7 @@ for (const path of ['/', '/bn']) {
       const arrow = fourth.locator('svg');
       await arrow.evaluate((el, y) => {
         const box = el.getBoundingClientRect();
-        window.scrollBy(0, box.y + box.height / 2 - y);
+        window.scrollBy({ top: box.y + box.height / 2 - y, behavior: 'instant' });
       }, chatBox!.y + chatBox!.height / 2);
       await expect(chat).toBeHidden();
       const box = await arrow.boundingBox();
