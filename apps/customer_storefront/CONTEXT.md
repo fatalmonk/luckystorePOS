@@ -16,7 +16,7 @@ experience.
 ## Terms and invariants
 
 - Public shopping terms describe the Chawkbazar grocery shop, not the POS product.
-- Delivery copy stays inside the published 1 km radius of the Emdad Park shop.
+- Standard-zone fees apply within 1 km of the Emdad Park shop (Option B). Paid delivery beyond the standard zone is subject to coverage and fee confirmation before ordering; no maximum distance or extended fee is assumed. Checkout enforcement remains a separate implementation concern.
 - Two return rules: check at the door before payment, and no change-of-mind return after payment. Defective items can be returned within 24 hours with the receipt.
 
 ## Decisions

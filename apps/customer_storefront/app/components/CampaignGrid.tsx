@@ -53,7 +53,7 @@ export function CampaignGrid({ locale = 'en' }: CampaignGridProps) {
   const policy = DELIVERY_POLICY;
   const facts = [
     { Icon: MapPin, label: bn ? 'চকবাজার' : 'Chawkbazar', detail: bn ? '১ কিমির মধ্যে' : `Within ${policy.radiusKm} km` },
-    { Icon: Truck, label: bn ? 'ফ্রি ডেলিভারি' : 'Free delivery', detail: bn ? '৳৫০০+ অর্ডারে' : `On orders of ৳${policy.freeDeliveryThresholdBdt}+` },
+    { Icon: Truck, label: bn ? 'ফ্রি ডেলিভারি' : 'Free delivery', detail: bn ? '৳৫০০+ · ১ কিমির মধ্যে' : `৳${policy.freeDeliveryThresholdBdt}+ within ${policy.radiusKm} km` },
     { Icon: HandCoins, label: bn ? 'দেখে নিন, তারপর দিন' : 'Inspect, then pay', detail: bn ? 'নগদ বা বিকাশ' : 'Cash or bKash' },
     { Icon: Clock, label: bn ? 'প্রতিদিন খোলা' : 'Open daily', detail: bn ? 'সকাল ৯টা – রাত ১২:৩০' : `${policy.deliveryHours.start} – ${policy.deliveryHours.end}`.toLowerCase().replace(/^0/, '') },
   ];
@@ -172,11 +172,11 @@ export function CampaignGrid({ locale = 'en' }: CampaignGridProps) {
         <dialog ref={areaDialog} aria-labelledby="area-title" className="m-auto w-[min(92vw,30rem)] rounded-3xl bg-warm-surface p-6 text-warm-fg backdrop:bg-black/40">
           <form method="dialog"><button className="float-right size-11 text-2xl" aria-label={bn ? 'বন্ধ করুন' : 'Close'}>×</button></form>
           <h2 id="area-title" className="text-xl font-bold">{bn ? 'ডেলিভারি এলাকা নির্দেশিকা' : 'Delivery area guide'}</h2>
-          <p className="my-3">{bn ? 'দোকান থেকে ১ কিমির মধ্যে নিচের এলাকার কিছু অংশে ডেলিভারি দেওয়া হয়।' : 'Only addresses within 1 km of our shop qualify, including parts of these areas.'}</p>
+          <p className="my-3">{bn ? 'দোকান থেকে ১ কিমির মধ্যে নিচের এলাকার কিছু অংশে স্ট্যান্ডার্ড ডেলিভারি দেওয়া হয়।' : 'Standard delivery covers addresses within 1 km of our shop, including parts of these areas.'} {policy.extendedDeliveryCopy[locale]}</p>
           <p className="text-sm font-semibold">{policy.hubAddress}</p>
           <p className="mt-2 text-sm">{bn ? 'এলাকার নাম মিলে গেলেই ঠিকানা নিশ্চিত হয় না।' : 'A matching area name does not confirm your address is eligible.'}</p>
           <Link className="mt-2 inline-flex min-h-11 items-center font-bold underline" href={withLocale('/delivery', locale)}>{bn ? 'সম্পূর্ণ ডেলিভারি তথ্য' : 'Full delivery information'}</Link>
-          <p className="mt-2 text-sm">{bn ? '৳৫০০-এর নিচে ডেলিভারি চার্জ ৳৪০।' : `Delivery costs ৳${policy.standardDeliveryFeeBdt} on orders under ৳${policy.freeDeliveryThresholdBdt}.`}</p>
+          <p className="mt-2 text-sm">{bn ? 'স্ট্যান্ডার্ড জোনে ৳৫০০-এর নিচে ডেলিভারি চার্জ ৳৪০।' : `In the standard zone, delivery costs ৳${policy.standardDeliveryFeeBdt} on orders under ৳${policy.freeDeliveryThresholdBdt}.`}</p>
           <input type="search" aria-label={bn ? 'এলাকা খুঁজুন' : 'Find your area'} placeholder={bn ? 'ইংরেজিতে এলাকার নাম লিখুন' : 'Find your area'}
             value={area} onChange={event => setArea(event.target.value)}
             className="mt-4 h-11 w-full rounded-xl border border-warm-border px-3" />

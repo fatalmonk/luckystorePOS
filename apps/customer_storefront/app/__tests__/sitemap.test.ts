@@ -123,6 +123,16 @@ describe('sitemap', () => {
     ]);
   });
 
+  it('keeps explicit local override URLs discoverable even when the original publication date is unknown', async () => {
+    const slug = 'chattogram-grocery-delivery-for-busy-professionals';
+    vi.mocked(getSeoPosts).mockResolvedValueOnce([{ slug, published_at: null }, { slug: 'lucky-store-chawkbazar-is-there-a-shop-or-delivery', published_at: '2026-10-29T16:16:13.418Z' }] as Awaited<ReturnType<typeof getSeoPosts>>);
+    expect((await sitemap()).filter(entry => entry.url.includes('/blog'))).toEqual([
+      { url: 'https://www.luckystore1947.com/blog' },
+      { url: 'https://www.luckystore1947.com/blog/' + slug },
+      { url: 'https://www.luckystore1947.com/blog/lucky-store-chawkbazar-is-there-a-shop-or-delivery' },
+    ]);
+  });
+
   it('isolates provider failures and preserves the non-blog sitemap', async () => {
     const baseline = await sitemap();
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});

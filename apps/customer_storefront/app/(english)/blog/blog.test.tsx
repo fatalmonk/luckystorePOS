@@ -97,10 +97,13 @@ describe('NotFair blog routes', () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
-  it('renders empty index state when getSeoPosts resolves with zero posts', async () => {
+  it('renders local override articles when getSeoPosts resolves with zero NotFair posts', async () => {
     fetchMock.mockImplementation(async () => Response.json({ posts: [] }));
     const html = renderToStaticMarkup(await BlogIndex());
-    expect(html).toContain('No articles have been published yet.');
+    // Should render the two local override articles (ampersand is HTML-encoded in output)
+    expect(html).toContain('Lucky Store Chawkbazar: Your Local Grocery Shop &amp; Delivery');
+    expect(html).toContain('Chattogram Grocery Delivery for Busy Professionals');
+    expect(html).not.toContain('No articles have been published yet.');
   });
 
   it('propagates network errors on the index route', async () => {
@@ -162,5 +165,64 @@ describe('NotFair blog routes', () => {
     fetchMock.mockImplementation(async () => new Response('', { status: 404 }));
     await expect(BlogPost({ params: Promise.resolve({ slug: 'missing' }) })).rejects.toThrow('NOT_FOUND');
     await expect(generateMetadata({ params: Promise.resolve({ slug: 'missing' }) })).rejects.toThrow('NOT_FOUND');
+  });
+
+  it.each([
+    {
+      slug: 'lucky-store-chawkbazar-is-there-a-shop-or-delivery',
+      title: 'Lucky Store Chawkbazar: Your Local Grocery Shop & Delivery',
+      image: 'https://www.luckystore1947.com/images/hero-reference.webp',
+      sectionId: 'visit-us',
+      publicationDate: '2026-10-29T16:16:13.418Z',
+    },
+    {
+      slug: 'chattogram-grocery-delivery-for-busy-professionals',
+      title: 'Chattogram Grocery Delivery for Busy Professionals',
+      image: 'https://www.luckystore1947.com/images/tea-time.webp',
+      sectionId: 'delivery-details',
+      publicationDate: undefined,
+    },
+  ])('renders and indexes the local override $slug without calling NotFair', async ({ slug, title, image, sectionId, publicationDate }) => {
+    fetchMock.mockRejectedValue(new Error('NotFair must not be called for local overrides'));
+
+    const metadata = await generateMetadata({ params: Promise.resolve({ slug }) });
+    expect(metadata.title).toBe(title);
+    expect(metadata.alternates?.canonical).toBe(`https://www.luckystore1947.com/blog/${slug}`);
+    expect(metadata.openGraph).toMatchObject({
+      type: 'article',
+      url: `https://www.luckystore1947.com/blog/${slug}`,
+      images: [{ url: image }],
+    });
+    expect(metadata.twitter).toMatchObject({ images: [image] });
+
+    const html = renderToStaticMarkup(await BlogPost({ params: Promise.resolve({ slug }) }));
+    const json = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(match => JSON.parse(match[1]))
+      .find(value => value['@type'] === 'BlogPosting');
+    expect(json).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: title,
+      image,
+      url: `https://www.luckystore1947.com/blog/${slug}`,
+      mainEntityOfPage: `https://www.luckystore1947.com/blog/${slug}`,
+    });
+    expect(json).not.toHaveProperty('dateModified');
+    expect(json.datePublished).toBe(publicationDate);
+    expect(metadata.openGraph).toMatchObject({ publishedTime: publicationDate });
+    expect(html).toContain('<h1');
+    expect(html).toContain(`id="${sectionId}"`);
+    expect(html).toContain(encodeURIComponent(image));
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('renders both override cards in the index with verified local images', async () => {
+    fetchMock.mockImplementation(async () => Response.json({ posts: [] }));
+    const html = renderToStaticMarkup(await BlogIndex());
+    expect(html).toContain('href="/blog/lucky-store-chawkbazar-is-there-a-shop-or-delivery"');
+    expect(html).toContain('href="/blog/chattogram-grocery-delivery-for-busy-professionals"');
+    expect(html).toContain(encodeURIComponent('https://www.luckystore1947.com/images/hero-reference.webp'));
+    expect(html).toContain(encodeURIComponent('https://www.luckystore1947.com/images/tea-time.webp'));
+    expect(html).not.toContain('images.luckystore1947.com/blog/');
   });
 });

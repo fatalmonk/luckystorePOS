@@ -68,9 +68,12 @@ export async function createOrder(input: OrderInput, rpcClient = supabase): Prom
   // one retry with that equivalent spelling, the SAME key and unchanged payload.
   // SQL retains its full hash/ownership checks. No retry on an ambiguous failure.
   if (error?.code === 'P0001' && error.message === 'Idempotency key replay payload mismatch') {
+    const phone = data.customerPhone.startsWith('+880')
+      ? '0' + data.customerPhone.slice(4)
+      : '+880' + data.customerPhone.replace(/^0+/, '');
     ({ data: result, error } = await rpcClient.rpc('create_order_with_stock_idempotent', {
       ...rpcArgs,
-      p_customer_phone: '+880' + data.customerPhone.slice(1),
+      p_customer_phone: phone,
     }));
   }
   if (error) throw error;

@@ -50,7 +50,7 @@ export default function AboutPage() {
               About Lucky Store
             </h1>
             <p className="text-sm text-warm-muted max-w-md mx-auto leading-relaxed">
-              A grocery and daily bazaar shop in Emdad Park, Chawkbazar, serving the neighbourhood since {DELIVERY_POLICY.establishedYear}.
+              A grocery and daily bazaar shop in Emdad Park, Chawkbazar, established in {DELIVERY_POLICY.establishedYear} and re-established in {DELIVERY_POLICY.reestablishedYear}.
             </p>
             <p className="text-xs text-warm-muted mt-3">Chawkbazar, Chattogram · Est. {DELIVERY_POLICY.establishedYear}</p>
           </div>
@@ -64,7 +64,7 @@ export default function AboutPage() {
 
             <PolicySection icon="📜" title="Since 1947">
               <p>
-                The shop has been here since {DELIVERY_POLICY.establishedYear}. Families in Chawkbazar have bought their daily groceries from this counter for decades, and the same shop now takes orders on this website.
+                Lucky Store was established in {DELIVERY_POLICY.establishedYear} and re-established in {DELIVERY_POLICY.reestablishedYear}. Customers can shop in person or order on this website.
               </p>
             </PolicySection>
 
@@ -76,10 +76,10 @@ export default function AboutPage() {
 
             <PolicySection icon="🚚" title="Delivery">
               <p>
-                Our own staff deliver within {DELIVERY_POLICY.radiusKm} km of the shop. Delivery is free on orders of ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt} or more, and ৳{DELIVERY_POLICY.standardDeliveryFeeBdt} below that.
+                Our standard delivery zone is within {DELIVERY_POLICY.radiusKm} km of the shop. Within that zone, delivery is free on orders of ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt} or more, and ৳{DELIVERY_POLICY.standardDeliveryFeeBdt} below that. {DELIVERY_POLICY.extendedDeliveryCopy.en}
               </p>
               <p>
-                The shop is open {DELIVERY_POLICY.deliveryHours.display}. Orders placed during those hours are dispatched the same day.
+                Delivery hours: {DELIVERY_POLICY.deliveryHours.display}. Delivery timing is subject to confirmation.
                 You can pay cash on delivery, or by bKash at the door, after you check the order.
               </p>
               <p>

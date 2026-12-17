@@ -7,7 +7,7 @@ import { buildLocaleAlternates } from '../../../lib/i18n/metadata';
 
 export const metadata: Metadata = {
   title: 'লাকি স্টোর সম্পর্কে',
-  description: `লাকি স্টোর ${DELIVERY_POLICY.establishedYear} সাল থেকে চকবাজার, এমদাদ পার্কের মুদি ও দৈনন্দিন বাজারের দোকান। নিজস্ব কর্মী দিয়ে ${DELIVERY_POLICY.radiusKm} কিমির মধ্যে ডেলিভারি।`,
+  description: `লাকি স্টোর ${DELIVERY_POLICY.establishedYear} সালে প্রতিষ্ঠিত এবং ${DELIVERY_POLICY.reestablishedYear} সালে পুনঃপ্রতিষ্ঠিত। চকবাজার, এমদাদ পার্কের মুদি দোকান।`,
   robots: {
     index: true,
     follow: true,
@@ -50,9 +50,9 @@ export default function BengaliAboutPage() {
               লাকি স্টোর সম্পর্কে
             </h1>
             <p className="text-sm text-warm-muted max-w-md mx-auto leading-relaxed">
-              এমদাদ পার্ক, চকবাজারের মুদি ও দৈনন্দিন বাজারের দোকান। {DELIVERY_POLICY.establishedYear} সাল থেকে এই পাড়ায়।
+              এমদাদ পার্ক, চকবাজারের মুদি ও দৈনন্দিন বাজারের দোকান। {DELIVERY_POLICY.establishedYear} সালে প্রতিষ্ঠিত, {DELIVERY_POLICY.reestablishedYear} সালে পুনঃপ্রতিষ্ঠিত।
             </p>
-            <p className="text-xs text-warm-muted mt-3">চকবাজার, চট্টগ্রাম · {DELIVERY_POLICY.establishedYear} থেকে</p>
+            <p className="text-xs text-warm-muted mt-3">চকবাজার, চট্টগ্রাম · প্রতিষ্ঠিত {DELIVERY_POLICY.establishedYear}</p>
           </div>
 
           <div className="space-y-4 mb-10">
@@ -64,7 +64,7 @@ export default function BengaliAboutPage() {
 
             <PolicySection icon="📜" title="১৯৪৭ সাল থেকে">
               <p>
-                দোকানটি {DELIVERY_POLICY.establishedYear} সাল থেকে এই জায়গায় আছে। চকবাজারের পরিবারেরা বহু বছর ধরে এই কাউন্টার থেকে দৈনন্দিন বাজার কিনে আসছেন। এখন একই দোকানে এই ওয়েবসাইট থেকেও অর্ডার করা যায়।
+                লাকি স্টোর {DELIVERY_POLICY.establishedYear} সালে প্রতিষ্ঠিত এবং {DELIVERY_POLICY.reestablishedYear} সালে পুনঃপ্রতিষ্ঠিত। দোকানে এসে বা ওয়েবসাইট থেকে কেনাকাটা করা যায়।
               </p>
             </PolicySection>
 
@@ -76,10 +76,10 @@ export default function BengaliAboutPage() {
 
             <PolicySection icon="🚚" title="ডেলিভারি">
               <p>
-                আমাদের নিজস্ব কর্মীরা দোকান থেকে {DELIVERY_POLICY.radiusKm} কিমির মধ্যে ডেলিভারি দেন। ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt} বা তার বেশি অর্ডারে ডেলিভারি ফ্রি, তার কম হলে ৳{DELIVERY_POLICY.standardDeliveryFeeBdt}।
+                দোকান থেকে {DELIVERY_POLICY.radiusKm} কিমির মধ্যে স্ট্যান্ডার্ড ডেলিভারি দেওয়া হয়। এই এলাকায় ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt} বা তার বেশি অর্ডারে ডেলিভারি ফ্রি, তার কম হলে ৳{DELIVERY_POLICY.standardDeliveryFeeBdt}। {DELIVERY_POLICY.extendedDeliveryCopy.bn}
               </p>
               <p>
-                দোকান খোলা থাকে প্রতিদিন সকাল ৯টা থেকে রাত ১২টা ৩০ মিনিট পর্যন্ত। এই সময়ে দেওয়া অর্ডার সেই দিনেই পাঠানো হয়।
+                ডেলিভারি সময়: {DELIVERY_POLICY.deliveryHours.displayBn}। ডেলিভারির সময় নিশ্চিত করতে হবে।
                 পণ্য দেখে নেওয়ার পর ক্যাশ অন ডেলিভারি বা দরজায় bKash-এ টাকা দিতে পারেন।
               </p>
               <p>

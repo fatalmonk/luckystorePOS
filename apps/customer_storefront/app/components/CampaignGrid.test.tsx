@@ -1,6 +1,7 @@
 import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { DELIVERY_POLICY } from '../lib/deliveryData';
 import { CampaignGrid } from './CampaignGrid';
 describe('CampaignGrid', () => {
   it('filters nearby areas without promising coverage of every street', () => {
@@ -8,6 +9,7 @@ describe('CampaignGrid', () => {
     const dialog = document.querySelector('dialog')!;
     dialog.showModal = () => dialog.setAttribute('open', '');
     fireEvent.click(screen.getByRole('link', { name: 'Check delivery area' }));
+    expect(dialog).toHaveTextContent(DELIVERY_POLICY.extendedDeliveryCopy.en);
     const area = within(screen.getByRole('dialog')).getByRole('searchbox');
     fireEvent.change(area, { target: { value: 'Parade' } });
     expect(within(dialog).getAllByRole('listitem')).toHaveLength(1);
@@ -41,7 +43,7 @@ describe('CampaignGrid', () => {
       expect(heroImage).toHaveAttribute('src', '/images/hero-reference.webp');
       expect(heroImage).not.toHaveAttribute('srcset');
     }
-    expect(within(hero!).getByText('On orders of ৳500+')).toBeInTheDocument();
+    expect(within(hero!).getByText('৳500+ within 1 km')).toBeInTheDocument();
     expect(within(hero!).queryByText('Healthy Living')).not.toBeInTheDocument();
     expect(within(hero!).queryByText('Pantry Staples')).not.toBeInTheDocument();
     expect(within(hero!).queryByText(/Top Choice/i)).not.toBeInTheDocument();

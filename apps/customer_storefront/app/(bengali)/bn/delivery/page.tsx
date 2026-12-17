@@ -54,12 +54,12 @@ export default function BengaliDeliveryPage() {
         <header className="mt-8 max-w-3xl">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-warm-muted">Lucky Store</p>
           <h1 className="mt-3 text-3xl font-black sm:text-5xl">চট্টগ্রামে অনলাইন grocery delivery</h1>
-          <p className="mt-5 text-lg leading-8 text-warm-muted">চকবাজারের Lucky Store থেকে আমাদের যাচাইকৃত ১ কিমি ডেলিভারি জোনের মধ্যে দৈনন্দিন বাজার পৌঁছে দিই।</p>
+          <p className="mt-5 text-lg leading-8 text-warm-muted">চকবাজারের Lucky Store থেকে আমাদের যাচাইকৃত ১ কিমি ডেলিভারি জোনের মধ্যে দৈনন্দিন বাজার পৌঁছে দিই। {DELIVERY_POLICY.extendedDeliveryCopy.bn}</p>
         </header>
         <div className="mt-10"><DeliveryTable locale="bn" /></div>
         <section className="mt-12" aria-labelledby="areas-heading">
           <h2 id="areas-heading" className="scroll-mt-32 text-2xl font-black">যেসব এলাকার কাছাকাছি অংশে ডেলিভারি</h2>
-          <p className="mt-2 text-warm-muted">শুধু ১ কিমি GeoCircle-এর ভেতরের রাস্তা ও ঠিকানা কভার করা হয়।</p>
+          <p className="mt-2 text-warm-muted">স্ট্যান্ডার্ড ডেলিভারি চার্জ শুধু ১ কিমির মধ্যে প্রযোজ্য। {DELIVERY_POLICY.extendedDeliveryCopy.bn}</p>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {COVERED_AREAS.map((area) => <li key={area.name} className="rounded-xl border border-warm-border bg-warm-surface p-4 font-semibold">{area.name}</li>)}
           </ul>

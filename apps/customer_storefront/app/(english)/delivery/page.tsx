@@ -58,9 +58,9 @@ export default function DeliveryHubPage() {
             </h1>
             <p className="max-w-3xl text-base sm:text-lg leading-relaxed text-warm-muted">
               Direct doorstep delivery from Lucky Store in Chawkbazar (Est. {DELIVERY_POLICY.establishedYear}). We
-              fulfill fresh pantry essentials, fragrant tea, cooking oils, and household necessities strictly within
-              our verified {DELIVERY_POLICY.radiusLabel}, backed by full doorstep product inspection and Cash on
-              Delivery.
+              fulfill fresh pantry essentials, fragrant tea, cooking oils, and household necessities within
+              our standard {DELIVERY_POLICY.radiusLabel}, backed by full doorstep product inspection and Cash on
+              Delivery. {DELIVERY_POLICY.extendedDeliveryCopy.en}
             </p>
           </header>
 
@@ -85,8 +85,8 @@ export default function DeliveryHubPage() {
                 Delivery Coverage &amp; Service Boundaries
               </h2>
               <p className="mt-1 text-sm text-warm-muted">
-                Our in-house delivery team operates strictly within a verified {DELIVERY_POLICY.radiusLabel} centered
-                at our Chawkbazar store.
+                Our standard delivery zone is within a verified {DELIVERY_POLICY.radiusLabel} centered
+                at our Chawkbazar store. {DELIVERY_POLICY.extendedDeliveryCopy.en}
               </p>
             </div>
 
@@ -109,7 +109,7 @@ export default function DeliveryHubPage() {
                     Areas &amp; Nearby Parts of Neighborhoods Within 1 km Radius
                   </h3>
                   <span className="text-xs font-semibold text-warm-dim">
-                    *Portions outside 1 km GeoCircle are excluded
+                    *Standard-zone fees apply only within 1 km
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -127,10 +127,10 @@ export default function DeliveryHubPage() {
 
               <div className="rounded-xl bg-warm-image-well/70 p-4 text-xs sm:text-sm text-warm-muted leading-relaxed space-y-1">
                 <p>
-                  <strong className="text-warm-fg font-bold">Authoritative GeoCircle boundary:</strong> Delivery coverage is strictly defined by our {DELIVERY_POLICY.radiusLabel} ({DELIVERY_POLICY.radiusMeters} m GeoCircle) around our Chawkbazar store.
+                  <strong className="text-warm-fg font-bold">Standard-zone boundary:</strong> Standard delivery coverage is defined by our {DELIVERY_POLICY.radiusLabel} ({DELIVERY_POLICY.radiusMeters} m GeoCircle) around our Chawkbazar store.
                 </p>
                 <p>
-                  Neighborhoods listed above are served only for the streets, lanes, and addresses that fall within this 1 km radius. Portions beyond 1 km are not covered, ensuring orders arrive fresh and prompt through direct store fulfillment.
+                  Standard-zone fees apply only to streets, lanes and addresses within this 1 km radius. {DELIVERY_POLICY.extendedDeliveryCopy.en}
                 </p>
               </div>
             </div>
@@ -143,7 +143,7 @@ export default function DeliveryHubPage() {
                 Transparent Delivery Fees &amp; Thresholds
               </h2>
               <p className="mt-1 text-sm text-warm-muted">
-                Simple, honest pricing with zero hidden handling fees or surprise charges.
+                The fees below apply within the standard 1 km zone. {DELIVERY_POLICY.extendedDeliveryCopy.en}
               </p>
             </div>
 
@@ -191,13 +191,13 @@ export default function DeliveryHubPage() {
                   <h3 className="text-base font-bold text-warm-fg">Active Delivery Window</h3>
                   <p className="text-sm text-warm-muted leading-relaxed">
                     Our local delivery service runs every day from <strong className="text-warm-fg">{DELIVERY_POLICY.deliveryHours.display}</strong> ({DELIVERY_POLICY.deliveryHours.daysDisplay}).
-                    Orders received during these delivery hours are fulfilled and dispatched same-day directly from our Chawkbazar store.
+                    Orders are prepared at our Chawkbazar store; delivery timing is subject to confirmation.
                   </p>
                 </div>
                 <div className="space-y-2">
                   <h3 className="text-base font-bold text-warm-fg">Direct Fulfillment</h3>
                   <p className="text-sm text-warm-muted leading-relaxed">
-                    Orders are picked and packed directly from our Chawkbazar shelves by in-store staff, ensuring fresh items and intact packaging without third-party courier handling.
+                    Orders are picked and packed directly from our Chawkbazar shelves by in-store staff, with doorstep inspection before payment.
                   </p>
                 </div>
               </div>
@@ -281,7 +281,7 @@ export default function DeliveryHubPage() {
                 </span>
                 <h3 className="text-sm font-bold text-warm-fg">Enter Address</h3>
                 <p className="text-xs text-warm-muted leading-relaxed">
-                  Provide your building name, road, and nearest landmark within our 1 km Chawkbazar delivery radius.
+                  Provide your building name, road and nearest landmark. Contact our team before ordering beyond the standard zone.
                 </p>
               </div>
 

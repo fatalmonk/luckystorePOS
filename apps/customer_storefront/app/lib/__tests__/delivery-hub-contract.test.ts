@@ -137,10 +137,11 @@ describe('Phase 4: Authoritative Chattogram Delivery Hub Contract', () => {
       expect(timingFaq?.answer).toMatch(/delivery hours/i);
     });
 
-    it('strictly confines coverage to the 1 km GeoCircle and qualifies neighborhood parts', () => {
+    it('confines standard-zone fees to 1 km and qualifies extended coverage', () => {
       const coverageFaq = DELIVERY_FAQS.find((f) => f.question.includes('areas'));
       expect(coverageFaq?.answer).toContain(DELIVERY_POLICY.radiusLabel);
-      expect(coverageFaq?.answer).toContain('Portions outside the 1 km GeoCircle are not covered');
+      expect(coverageFaq?.answer).toContain(DELIVERY_POLICY.extendedDeliveryCopy.en);
+      expect(BENGALI_DELIVERY_FAQS[0].answer).toContain(DELIVERY_POLICY.extendedDeliveryCopy.bn);
 
       // Verify each covered area is qualified as parts or vicinity within 1 km
       for (const area of COVERED_AREAS) {

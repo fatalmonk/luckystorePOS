@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { DELIVERY_POLICY } from '../lib/deliveryData';
 import { getDictionary } from '../lib/i18n/dictionaries';
 import { DeliveryTable, HomeDeliveryFaq } from './DeliveryFacts';
 
@@ -15,7 +16,7 @@ describe('Storefront delivery answers', () => {
     expect(faq).toHaveTextContent(year);
     const table = screen.getByRole('table');
     expect(table).toHaveAccessibleName();
-    expect(within(table).getAllByRole('rowheader')).toHaveLength(8);
+    expect(within(table).getAllByRole('rowheader')).toHaveLength(9);
     for (const fact of [threshold, fee]) {
       expect(getDictionary(locale).campaign.subtitle).toContain(fact);
     }
@@ -27,5 +28,10 @@ describe('Storefront delivery answers', () => {
     expect(tiers).toHaveLength(2);
     expect(tiers[0]).toHaveTextContent(free);
     expect(tiers[1]).toHaveTextContent(fee);
+    for (const tier of tiers) {
+      expect(tier).toHaveTextContent(locale === 'bn' ? 'স্ট্যান্ডার্ড জোনে' : 'standard zone');
+    }
+    expect(faq).toHaveTextContent(DELIVERY_POLICY.extendedDeliveryCopy[locale]);
+    expect(table).toHaveTextContent(DELIVERY_POLICY.extendedDeliveryCopy[locale]);
   });
 });
