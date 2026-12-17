@@ -47,7 +47,9 @@
     "next-env.d.ts",
     ".next-webpack/types/**/*.ts",
     ".next-turbo/dev/types/**/*.ts",
-    ".next-webpack/dev/types/**/*.ts"
+    ".next-webpack/dev/types/**/*.ts",
+    ".next-production-preview/types/**/*.ts",
+    ".next-production-preview/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
