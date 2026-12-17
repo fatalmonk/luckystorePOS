@@ -26,7 +26,8 @@ export function railSlug(category: string): string {
   const parentSlug = getParentGroup(key)?.slug;
   if (parentSlug && CATEGORY_RAIL_ITEMS.some(item => item.slug === parentSlug)) return parentSlug;
 
-  return key === 'rice-and-grains' ? 'rice-and-grain' : key;
+  if (key === 'rice' || key === 'rice-and-grains') return 'rice-and-grain';
+  return key;
 }
 
 const aliases: Record<string, string> = {

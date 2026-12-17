@@ -29,6 +29,7 @@ it('selects bundle products stored under supported category aliases', () => {
 
   expect(['Tea', 'Coffee'].map(railSlug)).toEqual(['tea-and-coffee', 'tea-and-coffee']);
   expect(['Biscuits', 'Cookies'].map(railSlug)).toEqual(['biscuits-and-cookies', 'biscuits-and-cookies']);
+  expect(railSlug('Rice')).toBe('rice-and-grain');
   expect(selectBundles([tea, biscuits])[0]?.items).toEqual([tea, biscuits]);
 });
 
@@ -36,7 +37,7 @@ it('keeps both complete bundles in a two-column grid without a breakpoint-depend
   const tea: Product = { id: 'tea', category: 'Tea & Coffee', name: 'Black Tea', price: 100,
     stock: 2, unit: 'pc', emoji: '', description: '' };
   const biscuits = { ...tea, id: 'biscuits', category: 'Biscuits & Cookies', name: 'Milk Biscuits' };
-  const rice = { ...tea, id: 'rice', category: 'Rice & Grain', name: 'Miniket Rice' };
+  const rice = { ...tea, id: 'rice', category: 'Rice', name: 'Miniket Rice' };
   const oil = { ...tea, id: 'oil', category: 'Oil & Ghee', name: 'Soybean Oil' };
   const bundles = selectBundles([tea, biscuits, rice, oil]);
   expect(bundles).toHaveLength(2);
