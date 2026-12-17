@@ -67,7 +67,5 @@ it('uses five units of the requested loose rice and requires sufficient verified
   addBundle.mockClear();
   render(<QuickBundles bundles={bundles} locale="en" />);
   fireEvent.click(screen.getByRole('button', { name: /Add bundle/ }));
-  expect(addBundle).toHaveBeenCalledWith([rice, rice, rice, rice, rice, oil]);
-  const added = (addBundle.mock.calls[0] as unknown as Product[][])?.[0] ?? [];
-  expect(added.length).toBeGreaterThan(0);
+  expect(addBundle.mock.calls[0]?.[0]).toEqual([rice, rice, rice, rice, rice, oil]);
 });
