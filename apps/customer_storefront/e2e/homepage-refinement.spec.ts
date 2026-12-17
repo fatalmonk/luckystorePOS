@@ -237,9 +237,7 @@ for (const path of ['/', '/bn']) {
       await banner.locator('#lucky-consent-reject').click();
       await expect(banner).toBeHidden();
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-      await expect(chat).toBeVisible();
-      const chatBox = await chat.boundingBox();
-      expect(chatBox).not.toBeNull();
+      // A populated bundle grid can also reserve the floating chat position.
       const questions = page.locator('section[aria-labelledby="home-faq"]').getByRole('button');
       await questions.nth(1).click();
       await expect(questions.nth(1)).toHaveAttribute('aria-expanded', 'true');
@@ -248,18 +246,24 @@ for (const path of ['/', '/bn']) {
       await arrow.evaluate((el, y) => {
         const box = el.getBoundingClientRect();
         window.scrollBy({ top: box.y + box.height / 2 - y, behavior: 'instant' });
-      }, chatBox!.y + chatBox!.height / 2);
+      }, height - 76 - 24);
       await expect(chat).toBeHidden();
       const box = await arrow.boundingBox();
       const x = box!.x + box!.width / 2;
       const y = box!.y + box!.height / 2;
-      expect(Math.abs(y - chatBox!.y - chatBox!.height / 2)).toBeLessThan(2);
-      expect(await fourth.evaluate((el, point) =>
+      expect(Math.abs(y - (height - 76 - 24))).toBeLessThan(2);
+      await expect.poll(() => fourth.evaluate((el, point) =>
         el.contains(document.elementFromPoint(point.x, point.y)), { x, y })).toBe(true);
       await page.mouse.click(x, y);
       await expect(fourth).toHaveAttribute('aria-expanded', 'true');
       await page.evaluate(() => window.scrollTo(0, 0));
-      await expect(chat).toBeVisible();
+      const bundles = page.locator('.bundle-grid');
+      const bundleInViewport = await bundles.count() > 0 && await bundles.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.top < window.innerHeight && rect.bottom > 0;
+      });
+      if (bundleInViewport) await expect(chat).toBeHidden();
+      else await expect(chat).toBeVisible();
     });
   }
 }

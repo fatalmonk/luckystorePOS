@@ -156,9 +156,6 @@ jobs:
           cp -a .next/static/. .next/standalone/apps/customer_storefront/.next/static/
 
       - run: npx playwright install chromium
-      - name: Run Chromium E2E
-        run: cd apps/customer_storefront && npx playwright test --config playwright.config.ts --project=chromium
-
       - name: Capture responsive storefront evidence
         env:
           STOREFRONT_CAPTURE_EVIDENCE: '1'
@@ -176,6 +173,9 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Run Chromium E2E
+        run: cd apps/customer_storefront && npx playwright test --config playwright.config.ts --project=chromium
+
       - name: Upload Playwright diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
@@ -190,7 +190,7 @@ jobs:
   publish-visual-evidence:
     name: Update PR visual evidence
     needs: e2e
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.e2e.outputs.visual-artifact-id != ''
+    if: always() && !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.e2e.outputs.visual-artifact-id != ''
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -202,6 +202,7 @@ jobs:
           ARTIFACT_ID: ${{ needs.e2e.outputs.visual-artifact-id }}
           SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
           TESTED_SHA: ${{ github.sha }}
+          E2E_RESULT: ${{ needs.e2e.result }}
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -221,7 +222,7 @@ jobs:
               'Chromium · test Supabase catalogue · English 1440×940, 820×1180, 390×844 and Bengali 320×568 · light and dark.',
               'Includes homepage, bundles and first-visit delivery consent. See the manifests for coverage and hashes.',
               '',
-              'Artifacts expire after seven days. Review the images and acceptance checks before merging.',
+              'E2E job result: ' + process.env.E2E_RESULT + '. Artifacts expire after seven days. Review the images and acceptance checks before merging.',
               '<!-- storefront-visual-evidence:end -->'
             ].join('\n');
             const body = pr.body || '';
