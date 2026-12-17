@@ -5,7 +5,7 @@ import { railSlug } from '../lib/departments';
 import type { Product } from '../lib/types';
 import { QuickBundles } from './QuickBundles';
 
-const addBundle = vi.fn(() => true);
+const addBundle = vi.fn<(products: readonly Product[]) => boolean>(() => true);
 vi.mock('./CartProvider', () => ({
   useCartContext: () => ({ isLoaded: true, cart: [], addBundle, effectivePrice: (product: Product) => product.price }),
 }));
