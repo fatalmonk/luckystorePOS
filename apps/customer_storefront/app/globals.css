@@ -81,18 +81,38 @@ body:has(.home-consent-slot > #lucky-consent-banner[popover]:not([hidden])) > .h
   grid-template-columns: 1fr;
 }
 
-:root { --store-header-height: 105px; }
+:root {
+  --store-header-height: 105px;
+  --mobile-dock-footprint: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Consent takes priority over optional installation prompts. */
+body:has(#lucky-consent-banner:not([hidden])) [data-install-prompt] {
+  display: none;
+}
+
+.site-footer .site-footer-muted {
+  text-wrap: pretty;
+}
 @media (min-width: 1024px) {
   :root { --store-header-height: 113px; }
 }
 
-/* On delivery pages, use the header spacer for the notice offset.
-   Keep the notice in flow so taller translations never cover shopping controls. */
+/* Keep delivery consent clear of the fixed bottom navigation. */
 body:has(.delivery-page) #lucky-consent-banner {
-  position: static;
-  margin-top: var(--store-header-height);
-  z-index: 1;
-  width: calc(100% - 2rem);
+  position: fixed;
+  inset: auto auto 5.5rem 0.75rem;
+  margin: 0;
+  z-index: 80;
+  width: min(30rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 7rem);
+  overflow: auto;
+}
+@media (min-width: 1024px) {
+  body:has(.delivery-page) #lucky-consent-banner {
+    left: calc(72px + 1rem);
+    bottom: 1rem;
+  }
 }
 
 /* Keep the breadcrumb compact while making its home link easy to tap. */
@@ -442,9 +462,10 @@ body:has(.delivery-page) #lucky-consent-banner {
 
   [data-theme="dark"] .market-product-card button[aria-pressed],
   html.dark .market-product-card button[aria-pressed] {
-    background: rgba(247, 244, 236, 0.08);
-    border-color: rgba(247, 244, 236, 0.16);
-    box-shadow: none;
+    background: #25231e;
+    color: #f7f4ec;
+    border-color: #8b8270;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
   }
 
   .product-badge-neutral {
@@ -603,7 +624,8 @@ html.theme-transitioning .btn {
   gap: 0.625rem;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  padding: 0.25rem 0.125rem 0.5rem;
+  padding: 0.25rem 0.75rem 0.5rem;
+  scroll-padding-inline: 0.75rem;
   scroll-snap-type: inline mandatory;
 }
 .grid-reel:focus-visible {
@@ -786,4 +808,30 @@ html.store-pull-enabled {
 }
 @media (min-width: 640px) and (max-width: 1023px) {
   .bundle-offer img { mask-image: linear-gradient(90deg, transparent 65%, black 90%); }
+}
+
+/* Keep the hero photograph legible against dark surroundings. */
+[data-theme="dark"] .grocer-photo img,
+html.dark .grocer-photo img {
+  filter: brightness(.82) contrast(1.06) saturate(.92);
+}
+
+[data-theme="dark"] .grocer-photo::after,
+html.dark .grocer-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 85% 12%, rgb(255 196 76 / 16%), transparent 48%),
+    linear-gradient(0deg, rgb(20 19 15 / 24%), transparent 38%);
+}
+
+[data-theme="dark"] .market-product-card button[aria-pressed="false"] svg,
+html.dark .market-product-card button[aria-pressed="false"] svg {
+  color: #f7f4ec;
+}
+[data-theme="dark"] .market-product-card button[aria-pressed="true"] svg,
+html.dark .market-product-card button[aria-pressed="true"] svg {
+  color: #ff9890;
 }

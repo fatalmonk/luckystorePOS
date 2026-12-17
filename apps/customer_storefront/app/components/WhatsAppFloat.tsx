@@ -39,7 +39,7 @@ export function WhatsAppFloat() {
     });
 
     const syncTargets = () => {
-      const targets = new Set(document.querySelectorAll('section[aria-labelledby="home-faq"], #lucky-consent-banner'));
+      const targets = new Set(document.querySelectorAll('section[aria-labelledby="home-faq"], #lucky-consent-banner, .bundle-grid'));
       for (const target of observed) {
         if (targets.has(target)) continue;
         observer.unobserve(target);
@@ -57,7 +57,7 @@ export function WhatsAppFloat() {
     // The deferred widget can mount before the streamed homepage FAQ.
     // Reconcile missing or replaced targets on DOM changes, not on every scroll.
     const changes = new MutationObserver(() => {
-      if (observed.size < 2 || [...observed].some((target) => !target.isConnected)) syncTargets();
+      syncTargets();
     });
     changes.observe(document.body, { childList: true, subtree: true });
     syncTargets();

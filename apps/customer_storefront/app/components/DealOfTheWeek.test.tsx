@@ -49,7 +49,7 @@ describe('DealOfTheWeek', () => {
     expect(
       screen.getByText('A weekly pick at a special price.')
     ).toBeInTheDocument();
-    expect(screen.getByText('Countdown')).toHaveClass('justify-self-end');
+    expect(screen.getByText('Countdown')).toHaveClass('justify-self-start', 'min-[480px]:justify-self-end');
     expect(screen.getByRole('link', { name: '50% off — View Deal 1' })).toBeInTheDocument();
     expect(screen.getAllByTestId('deal-product')).toHaveLength(3);
     expect(screen.getByRole('link', { name: 'See all deals (48)' })).toHaveAttribute('href', '/best/dealoftheweek');

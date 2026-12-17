@@ -8,6 +8,7 @@ import { CaretRight } from '@phosphor-icons/react/dist/csr/CaretRight';
 import { getDealOfTheWeekProducts, getDiscountBadgePercentage } from '../lib/dealSelection';
 import { formatBdt } from '../lib/formatPrice';
 import { getDisplayProductUnit } from '../lib/products/displayProductUnit';
+import { localizeDisplayCategory, localizeDisplayUnit } from '../lib/products/displayLabels';
 import { catalogProductSlug } from '../lib/products/slugify';
 import type { Product } from '../lib/types';
 import { toBengaliNumerals, withLocale, type Locale } from '../lib/i18n/config';
@@ -185,12 +186,12 @@ export function DealOfTheWeek({ products, discountedProductCount: totalDiscounte
       tone="night"
       className="deal-panel space-y-5 p-4 sm:space-y-6 sm:p-5"
     >
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 sm:gap-x-4">
+      <div className="grid min-w-0 grid-cols-1 items-center gap-x-2 gap-y-2 min-[480px]:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4">
         <h2 id="weekly-deal-title" className="deal-panel-title min-w-0 text-pretty text-xl font-black leading-tight tracking-tight min-[480px]:text-2xl sm:text-3xl">
           {dict.deal.title}
         </h2>
-        <DealCountdown locale={locale} className="w-fit max-w-full justify-self-end" />
-        <p className="deal-panel-copy col-span-2 min-w-0 max-w-2xl text-sm leading-6">
+        <DealCountdown locale={locale} className="w-fit max-w-full justify-self-start min-[480px]:justify-self-end" />
+        <p className="deal-panel-copy min-w-0 min-[480px]:col-span-2 max-w-2xl text-sm leading-6">
           {weeklyEditionActive
             ? (locale === 'bn' ? 'এই সপ্তাহের যাচাইকৃত বাছাই—র‍্যাঙ্কবিহীন। অনলাইন চেকআউটে আরও ৫% ছাড় প্রযোজ্য।' : 'This week’s verified unranked picks. Get an extra 5% off the current selling price in online checkout.')
             : dict.deal.subtitle}
@@ -228,7 +229,7 @@ export function DealOfTheWeek({ products, discountedProductCount: totalDiscounte
 
           <div className="space-y-2">
             <span className="text-xs font-semibold uppercase tracking-wide text-warm-muted">
-              {leadProduct.category}
+              {localizeDisplayCategory(leadProduct.category, locale)}
             </span>
             <h3 className="text-base font-black text-warm-fg sm:text-lg">
               <Link
@@ -247,7 +248,7 @@ export function DealOfTheWeek({ products, discountedProductCount: totalDiscounte
                   {localizeNumerals(formatBdt(leadProduct.originalPrice))}
                 </span>
               )}
-              <span className="text-xs font-medium text-warm-muted">/ {getDisplayProductUnit(leadProduct.originalName ?? leadProduct.name, leadProduct.unit)}</span>
+              <span className="text-xs font-medium text-warm-muted">/ {localizeDisplayUnit(getDisplayProductUnit(leadProduct.originalName ?? leadProduct.name, leadProduct.unit), locale)}</span>
             </div>
           </div>
 

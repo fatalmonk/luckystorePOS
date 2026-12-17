@@ -62,7 +62,7 @@ export function HomeShell({
     return (
       <>
         <Header locale={locale} />
-        <main id="main-content" className="flex-1 overflow-x-clip pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-0">
+        <main id="main-content" className="flex-1 overflow-x-clip pb-[var(--mobile-dock-footprint)] md:pb-0">
           <div className="mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 sm:py-20">
             <h1 className="text-balance text-2xl font-black">{dict.emptyState.title}</h1>
             <p className="mt-2 text-sm text-warm-muted">{dict.emptyState.message}</p>
@@ -105,7 +105,7 @@ export function HomeShell({
     <>
       <Header locale={locale} />
       <CartStorageNotice />
-      <main id="main-content" className="flex-1 overflow-x-clip pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-0">
+      <main id="main-content" className="flex-1 overflow-x-clip pb-[var(--mobile-dock-footprint)] md:pb-0">
         <div className="mx-auto max-w-7xl px-4 pb-4 pt-2 sm:px-6 sm:pb-8 sm:pt-4 lg:pb-10">
           <div className="flex flex-col gap-4 sm:gap-5">
             <CampaignGrid locale={locale} />

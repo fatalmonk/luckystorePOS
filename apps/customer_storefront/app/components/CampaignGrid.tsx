@@ -4,6 +4,7 @@ import React, { useRef, useState } from 'react';
 import { preload } from 'react-dom';
 import { buildOptimizedImageUrl } from '../lib/image-loader';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { Clock } from '@phosphor-icons/react/dist/csr/Clock';
@@ -37,6 +38,7 @@ interface CampaignGridProps {
 
 /** Renders the localized campaign hero, delivery details and area checker. */
 export function CampaignGrid({ locale = 'en' }: CampaignGridProps) {
+  const router = useRouter();
   preload(CAMPAIGN_HERO_SRC, {
     as: 'image',
     imageSrcSet: CAMPAIGN_HERO_SRC_SET,
@@ -91,7 +93,7 @@ export function CampaignGrid({ locale = 'en' }: CampaignGridProps) {
               placeholder={dict.campaign.searchPlaceholder}
               className="h-12 w-full rounded-full border border-warm-border bg-warm-surface pl-12 pr-12 text-base font-semibold sm:text-sm text-warm-fg shadow-warm-card placeholder:text-warm-muted transition-colors hover:border-warm-accent/70 focus-visible:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent/40"
             />
-            <button type="submit" aria-label={dict.campaign.searchLabel} className="absolute right-1 top-1 grid size-10 place-items-center rounded-full bg-warm-accent text-warm-accent-text">
+            <button type="submit" aria-label={dict.campaign.searchLabel} className="absolute right-0.5 top-0.5 grid size-11 place-items-center rounded-full bg-warm-accent text-warm-accent-text">
               <ArrowRight size={18} weight="bold" aria-hidden="true" />
             </button>
           </form>
@@ -99,7 +101,7 @@ export function CampaignGrid({ locale = 'en' }: CampaignGridProps) {
             <SearchSuggestions locale={locale} query={searchQuery} recentSearches={[]}
               popularSearches={dict.header.popularSearches}
               onClose={() => setSearchOpen(false)}
-              onSelect={term => window.location.assign(withLocale('/category?q=' + encodeURIComponent(catalogueQuery(term)), locale))}
+              onSelect={term => router.push(withLocale('/category?q=' + encodeURIComponent(catalogueQuery(term)), locale))}
             />
           )}
         </div>

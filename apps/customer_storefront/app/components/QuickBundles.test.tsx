@@ -37,8 +37,8 @@ it('keeps both complete bundles in a two-column grid without a breakpoint-depend
   const tea: Product = { id: 'tea', category: 'Tea & Coffee', name: 'Black Tea', price: 100,
     stock: 2, unit: 'pc', emoji: '', description: '' };
   const biscuits = { ...tea, id: 'biscuits', category: 'Biscuits & Cookies', name: 'Milk Biscuits' };
-  const rice = { ...tea, id: 'rice', category: 'Rice', name: 'Miniket Rice' };
-  const oil = { ...tea, id: 'oil', category: 'Oil & Ghee', name: 'Soybean Oil' };
+  const rice = { ...tea, id: 'rice', category: 'Rice', name: 'Nazirshail (Rahman) Loose', stock: 10 };
+  const oil = { ...tea, id: 'oil', category: 'Oil & Ghee', name: 'Bashundhara Fortified Soybean Oil 2L' };
   const bundles = selectBundles([tea, biscuits, rice, oil]);
   expect(bundles).toHaveLength(2);
   for (const locale of ['en', 'bn'] as const) {
@@ -51,4 +51,18 @@ it('keeps both complete bundles in a two-column grid without a breakpoint-depend
     expect(screen.getAllByRole('button')).toHaveLength(2);
     unmount();
   }
+});
+
+it('uses five units of the requested loose rice and requires sufficient verified stock', () => {
+  const rice: Product = { id: 'rice', category: 'Rice', name: 'Nazirshail (Rahman) Loose', price: 92,
+    stock: 10, unit: 'kg', emoji: '', description: '' };
+  const oil = { ...rice, id: 'oil', category: 'Oil & Ghee', name: 'Bashundhara Fortified Soybean Oil 2L', price: 300 };
+  expect(selectBundles([{ ...rice, name: 'ACI Chinigura 50 kg Loose' }, oil])).toEqual([]);
+  expect(selectBundles([{ ...rice, stock: 4 }, oil])).toEqual([]);
+  const bundles = selectBundles([rice, oil]);
+  expect(bundles[0]?.quantities).toEqual({ rice: 5 });
+  addBundle.mockClear();
+  render(<QuickBundles bundles={bundles} locale="en" />);
+  fireEvent.click(screen.getByRole('button', { name: /Add bundle/ }));
+  expect(addBundle).toHaveBeenCalledWith([rice, rice, rice, rice, rice, oil]);
 });

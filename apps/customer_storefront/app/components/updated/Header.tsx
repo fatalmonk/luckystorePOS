@@ -478,7 +478,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
           <nav
             ref={desktopCategoriesRef}
             aria-label={currentLocale === 'bn' ? 'পণ্যের ক্যাটাগরি' : 'Product categories'}
-            className="flex h-full min-w-0 flex-1 items-center gap-2 overflow-x-auto pr-1 scrollbar-hide justify-between"
+            className="flex h-full min-w-0 flex-1 items-center gap-2 overflow-x-auto pr-3 scrollbar-hide"
           >
             <Departments locale={currentLocale} selected={selectedCategory} activeCatalogTheme={activeCatalogTheme} allLabel={dict.header.allCategories} />
           </nav>

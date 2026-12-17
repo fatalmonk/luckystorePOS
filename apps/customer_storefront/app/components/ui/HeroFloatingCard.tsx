@@ -227,7 +227,7 @@ export function HeroDiscoveryRail({
 
           <div className="relative min-w-0">
             <div
-              className="hero-product-strip flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 pr-8 scrollbar-hide"
+              className="hero-product-strip -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 pr-8 scroll-px-1 scrollbar-hide"
               role="group"
               aria-label={locale === 'bn' ? discoveryTitle : `${discoveryTitle} products`}
             >

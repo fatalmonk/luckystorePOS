@@ -1,8 +1,9 @@
 import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DELIVERY_POLICY } from '../lib/deliveryData';
 import { CampaignGrid } from './CampaignGrid';
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 describe('CampaignGrid', () => {
   it('filters nearby areas without promising coverage of every street', () => {
     render(<CampaignGrid />);
