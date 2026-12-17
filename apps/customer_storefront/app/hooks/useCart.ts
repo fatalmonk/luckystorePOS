@@ -165,7 +165,7 @@ export function useCart() {
       }
       const item = next[index];
       if (item.availabilityUnknown || item.qty + 1 > Math.min(item.stock, product.stock)) return false;
-      next[index] = { ...item, qty: item.qty + 1 };
+      next[index] = { ...item, stock: Math.min(item.stock, product.stock), qty: item.qty + 1 };
     }
     cartRef.current = next;
     setCart(next);

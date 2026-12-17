@@ -77,6 +77,22 @@ describe('useCart', () => {
     expect(result.current.subtotal).toBe(160);
   });
 
+  it('preserves a lower current stock bound after adding an existing item as a bundle', async () => {
+    const { result } = renderHook(() => useCart());
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+
+    act(() => {
+      expect(result.current.addToCart(mockProduct, 1)).toBe(true);
+      expect(result.current.addBundle([{ ...mockProduct, stock: 3 }, mockProductLowStock])).toBe(true);
+      result.current.updateQty(mockProduct.id, 10);
+    });
+
+    expect(result.current.cart.find(item => item.id === mockProduct.id)).toMatchObject({
+      qty: 3,
+      stock: 3,
+    });
+  });
+
   it('starts with empty cart and isLoaded false on first render', () => {
     // In jsdom, useEffect runs synchronously after render.
     // But useCart sets hydrated=false initially, and the effect sets it to true.

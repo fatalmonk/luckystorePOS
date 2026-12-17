@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { selectBundles } from '../lib/bundles';
+import { railSlug } from '../lib/departments';
 import type { Product } from '../lib/types';
 import { QuickBundles } from './QuickBundles';
 
@@ -19,6 +20,16 @@ it('offers only complete, available pairs and adds the displayed items together'
   fireEvent.click(screen.getByRole('button', { name: /বান্ডেল যোগ করুন · ৳199/ }));
   expect(addBundle).toHaveBeenCalledWith([tea, biscuits]);
   expect(screen.getByRole('status')).toHaveTextContent('যোগ করা হয়েছে');
+});
+
+it('selects bundle products stored under supported category aliases', () => {
+  const tea: Product = { id: 'tea', category: 'Tea', name: 'Black Tea', price: 100,
+    stock: 2, unit: 'pc', emoji: '', description: '' };
+  const biscuits = { ...tea, id: 'biscuits', category: 'Biscuits', name: 'Milk Biscuits' };
+
+  expect(['Tea', 'Coffee'].map(railSlug)).toEqual(['tea-and-coffee', 'tea-and-coffee']);
+  expect(['Biscuits', 'Cookies'].map(railSlug)).toEqual(['biscuits-and-cookies', 'biscuits-and-cookies']);
+  expect(selectBundles([tea, biscuits])[0]?.items).toEqual([tea, biscuits]);
 });
 
 it('keeps both complete bundles in a two-column grid without a breakpoint-dependent column count', () => {

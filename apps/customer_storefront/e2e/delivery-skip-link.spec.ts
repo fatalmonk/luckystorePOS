@@ -33,6 +33,7 @@ for (const path of ['/delivery', '/bn/delivery']) {
     for (const [width, height] of [[320, 568], [1363, 936]]) {
       await page.setViewportSize({ width, height });
       const box = await notice.boundingBox();
+      expect(box!.y + box!.height).toBeLessThanOrEqual((await main.boundingBox())!.y);
       expect(box!.y + box!.height).toBeLessThanOrEqual((await table.boundingBox())!.y);
       expect((await home.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       const choices = notice.getByRole('button');

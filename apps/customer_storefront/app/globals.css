@@ -89,8 +89,8 @@ body:has(.home-consent-slot > #lucky-consent-banner[popover]:not([hidden])) > .h
 /* On delivery pages, use the header spacer for the notice offset.
    Keep the notice in flow so taller translations never cover shopping controls. */
 body:has(.delivery-page) #lucky-consent-banner {
-  position: relative;
-  inset: var(--store-header-height) auto auto;
+  position: static;
+  margin-top: var(--store-header-height);
   z-index: 1;
   width: calc(100% - 2rem);
 }

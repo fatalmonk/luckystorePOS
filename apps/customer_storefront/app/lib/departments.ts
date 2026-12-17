@@ -1,4 +1,4 @@
-import { CATEGORY_RAIL_ITEMS, normalizeCategorySlug } from './types';
+import { CATEGORY_RAIL_ITEMS, getParentGroup, normalizeCategorySlug } from './types';
 
 interface Department {
   en: string;
@@ -18,8 +18,15 @@ export const departments: Department[] = [
 
 export function railSlug(category: string): string {
   const key = normalizeCategorySlug(category);
-  return CATEGORY_RAIL_ITEMS.find(item => item.slug === key || normalizeCategorySlug(item.label) === key)?.slug
-    ?? (key === 'rice-and-grains' ? 'rice-and-grain' : key);
+  const exactRailItem = CATEGORY_RAIL_ITEMS.find(
+    item => item.slug === key || normalizeCategorySlug(item.label) === key,
+  );
+  if (exactRailItem) return exactRailItem.slug;
+
+  const parentSlug = getParentGroup(key)?.slug;
+  if (parentSlug && CATEGORY_RAIL_ITEMS.some(item => item.slug === parentSlug)) return parentSlug;
+
+  return key === 'rice-and-grains' ? 'rice-and-grain' : key;
 }
 
 const aliases: Record<string, string> = {
