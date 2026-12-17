@@ -62,6 +62,8 @@ jobs:
   e2e:
     name: E2E Tests
     runs-on: ubuntu-latest
+    outputs:
+      visual-artifact-id: ${{ steps.visual-upload.outputs.artifact-id }}
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     env:
       CI: true
@@ -157,16 +159,21 @@ jobs:
       - name: Run Chromium E2E
         run: cd apps/customer_storefront && npx playwright test --config playwright.config.ts --project=chromium
 
-      # Reuse the existing visual audit captures; no extra browser job.
+      - name: Capture responsive storefront evidence
+        env:
+          STOREFRONT_CAPTURE_EVIDENCE: '1'
+          EVIDENCE_SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: cd apps/customer_storefront && npx playwright test e2e/storefront-evidence.spec.ts --project=chromium
+
       - name: Upload storefront visual review screenshots
+        id: visual-upload
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: storefront-visual-pr-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            apps/customer_storefront/test-results/**/homepage-light.png
-            apps/customer_storefront/test-results/**/homepage-dark.png
-          if-no-files-found: warn
+            apps/customer_storefront/test-results/storefront-evidence/
+          if-no-files-found: error
           retention-days: 7
 
       - name: Upload Playwright diagnostics
@@ -179,3 +186,67 @@ jobs:
             apps/customer_storefront/test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  publish-visual-evidence:
+    name: Update PR visual evidence
+    needs: e2e
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && needs.e2e.outputs.visual-artifact-id != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      # No checkout or execution of PR code in this write-enabled job.
+      - uses: actions/github-script@v7
+        env:
+          ARTIFACT_ID: ${{ needs.e2e.outputs.visual-artifact-id }}
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+          TESTED_SHA: ${{ github.sha }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number });
+            if (pr.head.sha !== process.env.SOURCE_SHA || pr.state !== 'open') {
+              core.info('PR head changed or PR closed; leaving description unchanged.');
+              return;
+            }
+            const url = `https://github.com/${owner}/${repo}/actions/runs/${context.runId}/artifacts/${process.env.ARTIFACT_ID}`;
+            const section = [
+              '<!-- storefront-visual-evidence:start -->',
+              `[Download current visual evidence](${url})`,
+              '',
+              'Source head ' + process.env.SOURCE_SHA + ' · Tested merge ' + process.env.TESTED_SHA + '.',
+              '',
+              'Chromium · test Supabase catalogue · English 1440×940, 820×1180, 390×844 and Bengali 320×568 · light and dark.',
+              'Includes homepage, bundles and first-visit delivery consent. See the manifests for coverage and hashes.',
+              '',
+              'Artifacts expire after seven days. Review the images and acceptance checks before merging.',
+              '<!-- storefront-visual-evidence:end -->'
+            ].join('\n');
+            const body = pr.body || '';
+            const start = '<!-- storefront-visual-evidence:start -->';
+            const end = '<!-- storefront-visual-evidence:end -->';
+            let updated;
+            if (body.includes(start) && body.includes(end)) {
+              const a = body.indexOf(start);
+              const b = body.indexOf(end, a);
+              if (b < 0) throw new Error('Malformed evidence markers');
+              updated = body.slice(0, a) + section + body.slice(b + end.length);
+            } else if (body.includes(start) || body.includes(end)) {
+              throw new Error('Incomplete evidence markers');
+            } else {
+              const heading = /^## Storefront visual evidence[^\n]*$/m;
+              const match = heading.exec(body);
+              if (match) {
+                const after = match.index + match[0].length;
+                const tail = body.slice(after);
+                const boundary = /^#{2,3} /m.exec(tail);
+                const stop = boundary ? after + boundary.index : body.length;
+                const checks = (body.slice(after, stop).match(/^- \[([ xX])\].*$/gm) || []).join('\n');
+                updated = body.slice(0, after) + '\n\n' + section + (checks ? '\n\n' + checks : '') + '\n\n' + body.slice(stop);
+              } else {
+                updated = body + '\n\n## Storefront visual evidence\n\n' + section + '\n';
+              }
+            }
+            if (updated !== body) await github.rest.pulls.update({ owner, repo, pull_number, body: updated });
