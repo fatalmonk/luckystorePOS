@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
   <style>
     :root {
       --paper: #FDFBF7;
@@ -427,9 +428,10 @@
 
   <div class="controls">
     <h1>Lucky Store 1947 — Social Kit</h1>
-    <button class="btn" onclick="downloadAll()">Download All PNGs</button>
+    <button id="downloadAllButton" class="btn" onclick="downloadAll()">Download All PNGs</button>
     <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
     <span style="color:var(--muted);font-size:0.8rem;">Click any text to edit live. Images are AI-generated placeholders.</span>
+    <span id="exportStatus" role="status" aria-live="polite"></span>
   </div>
 
   <div class="grid">
@@ -554,49 +556,110 @@
         { id: 'igStory', name: 'lucky-store-instagram-story', w: 1080, h: 1920 },
         { id: 'fbCover', name: 'lucky-store-facebook-cover', w: 1640, h: 624 },
       ];
-      for (const t of templates) {
-        await downloadTemplate(t.id, t.name, t.w, t.h);
-        await new Promise(r => setTimeout(r, 300));
+      const button = document.getElementById('downloadAllButton');
+      const status = document.getElementById('exportStatus');
+      button.disabled = true;
+      let completed = 0;
+      try {
+        for (const t of templates) {
+          status.textContent = 'Exporting ' + t.name + '…';
+          await downloadTemplate(t.id, t.name, t.w, t.h);
+          completed++;
+        }
+        status.textContent = 'Exported all three PNGs.';
+      } catch (error) {
+        status.textContent = 'Export stopped (' + completed + '/3): ' + error.message;
+      } finally {
+        button.disabled = false;
       }
     }
 
+    // html2canvas renders the cloned, styled HTML instead of loading an
+    // unstyled, non-XML HTML fragment into an SVG foreignObject.
+    let exportInProgress = false;
     async function downloadTemplate(id, filename, w, h) {
+      if (exportInProgress) throw new Error('An export is already running.');
+      exportInProgress = true;
+      const existingFrames = new Set(document.querySelectorAll('iframe.html2canvas-container'));
+      try {
+        await renderTemplate(id, filename, w, h);
+      } finally {
+        // The renderer may leave its clone behind when onclone rejects.
+        for (const frame of document.querySelectorAll('iframe.html2canvas-container')) {
+          if (!existingFrames.has(frame)) frame.remove();
+        }
+        exportInProgress = false;
+      }
+    }
+
+    async function renderTemplate(id, filename, w, h) {
       const el = document.getElementById(id);
-      const originalTransform = el.style.transform;
-      el.style.transform = 'scale(1)';
+      if (!el || !Number.isSafeInteger(w) || !Number.isSafeInteger(h) || w <= 0 || h <= 0) {
+        throw new Error('Invalid export target or dimensions.');
+      }
+      if (typeof window.html2canvas !== 'function') {
+        throw new Error('PNG renderer unavailable. Reload when the renderer is accessible.');
+      }
+      await document.fonts.ready;
+      const images = Array.from(el.querySelectorAll('img'));
+      for (const img of images) {
+        if (!img.getAttribute('src') || img.getAttribute('src') === 'PRODUCT_IMAGE_URL') {
+          throw new Error('Replace all product image placeholders before export.');
+        }
+        try {
+          await img.decode();
+        } catch {
+          throw new Error('A product image could not be loaded.');
+        }
+        if (!img.naturalWidth || !img.naturalHeight) throw new Error('A product image is empty.');
+      }
 
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-
-      const svgData = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
-          <foreignObject width="100%" height="100%">
-            <div xmlns="http://www.w3.org/1999/xhtml">
-              ${el.outerHTML}
-            </div>
-          </foreignObject>
-        </svg>`;
-      const img = new Image();
-      const svgBlob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'});
-      const url = URL.createObjectURL(svgBlob);
-
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-        img.src = url;
+      const canvas = await window.html2canvas(el, {
+        scale: 1,
+        width: w,
+        height: h,
+        useCORS: true,
+        allowTaint: false,
+        logging: false,
+        onclone: async (clonedDocument) => {
+          const target = clonedDocument.getElementById(id);
+          // Remove preview scaling and parent flex shrink without editing the live design.
+          clonedDocument.body.append(target);
+          Object.assign(target.style, {
+            transform: 'none', flex: 'none', width: w + 'px', height: h + 'px',
+            margin: '0', position: 'relative'
+          });
+          // html2canvas does not implement object-fit: cover. Materialize the
+          // same centered crop at its rendered dimensions using the loaded source.
+          const clonedImages = Array.from(target.querySelectorAll('img'));
+          for (let i = 0; i < clonedImages.length; i++) {
+            const original = images[i];
+            const image = clonedImages[i];
+            const rect = image.getBoundingClientRect();
+            const cw = Math.round(rect.width), ch = Math.round(rect.height);
+            if (!cw || !ch) throw new Error('A product image has invalid layout dimensions.');
+            const crop = clonedDocument.createElement('canvas');
+            crop.width = cw; crop.height = ch;
+            const factor = Math.max(cw / original.naturalWidth, ch / original.naturalHeight);
+            const sw = cw / factor, sh = ch / factor;
+            crop.getContext('2d').drawImage(original,
+              (original.naturalWidth - sw) / 2, (original.naturalHeight - sh) / 2,
+              sw, sh, 0, 0, cw, ch);
+            try {
+              image.src = crop.toDataURL('image/png');
+              await image.decode();
+            } catch {
+              throw new Error('Product image is not readable for export. Use a CORS-enabled or local image.');
+            }
+          }
+        }
       });
-
-      ctx.drawImage(img, 0, 0);
-      URL.revokeObjectURL(url);
-
+      if (canvas.width !== w || canvas.height !== h) throw new Error('Unexpected PNG dimensions.');
       const link = document.createElement('a');
-      link.download = `${filename}.png`;
+      link.download = filename + '.png';
       link.href = canvas.toDataURL('image/png');
-      link.click();
-
-      el.style.transform = originalTransform;
+      document.body.append(link);
+      try { link.click(); } finally { link.remove(); }
     }
   </script>
 

@@ -177,35 +177,22 @@ class SkillRemediationQualification(unittest.TestCase):
 
 
     def test_admin_palette(self):
-        repo = Path.home() / 'Desktop/Projects/LuckyStore'
-        css = subprocess.check_output(['git','-C',str(repo),'show','origin/main:apps/admin_web/src/styles/tokens.css'], text=True)
-        light = css.split('/* ===== TYPOGRAPHY ===== */')[0]
-        aliases = css.split('/* ===== LAYOUT & CORE COMPATIBILITY ALIASES ===== */')[1].split('/* Font Family Compatibility */')[0]
-        tokens = dict(re.findall(r'(--color-[\w-]+):\s*([^;]+);', light))
-        for k,v in re.findall(r'(--color-[\w-]+):\s*([^;]+);', aliases):
-            if v.strip() != f'var({k})': tokens[k]=v.strip()
-        def resolve(k, seen=()):
-            self.assertNotIn(k,seen)
-            v=tokens[k].strip()
-            m=re.fullmatch(r'var\((--[\w-]+)\)',v)
-            return resolve(m[1],seen+(k,)) if m else v
-        expected = {}
-        for prefix, names in [('bg-',['background-default','background-subtle','surface-default','surface-raised','primary-default','primary-hover','primary-pressed','primary-subtle','secondary-default','secondary-hover','secondary-subtle','success-default','success-subtle','danger-default','danger-subtle','warning-default','warning-subtle','info-default','info-subtle']),('text-',['text-primary','text-secondary','text-muted','text-inverse','text-link','primary-on','secondary-on']),('border-',['border-default','border-strong'])]:
-            for name in names: expected[prefix+name]=resolve('--color-'+name)
-        def validate(text):
-            section=text.split('## Color Tokens (Semantic)')[1].split('## Typography')[0]
-            actual=dict(re.findall(r'\| `([^`]+?)` \| `([^`]+?)` \|',section))
-            self.assertEqual(actual,expected)
-        text=DESIGN_SKILL.read_text()
-        validate(text)
-        for name,value in expected.items():
-            with self.subTest(token=name):
-                with self.assertRaises(AssertionError):
-                    validate(text.replace(f'| `{name}` | `{value}` |',f'| `{name}` | `#123456` |',1))
-        print('28 token comparisons; 28 mutation fixtures rejected')
+        """Require actual browser-effective CSS, including mutation and cycle checks."""
+        qualification_root = Path(os.environ.get(
+            'LS_SKILL_QUALIFICATION_ROOT', SKILL_DIR.parent.parent
+        ))
+        repo = Path(os.environ.get('LS_SKILL_REPO', qualification_root.parents[2]))
+        checker = qualification_root / 'qualification/palette.cjs'
+        self.assertTrue(checker.is_file(), f'Browser checker unavailable: {checker}')
+        result = subprocess.run(
+            [os.environ.get('NODE_BINARY', 'node'), str(checker), str(repo)],
+            text=True, capture_output=True, timeout=90,
+        )
+        print(result.stdout, end='')
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_monthly_assets(self):
-        root=Path.home()/'.codex/skills/artifact-template-lucky-store-monthly-flyer'
+        root=SKILL_DIR.parent/'artifact-template-lucky-store-monthly-flyer'
         manifest=json.loads((root/'artifact-template.json').read_text())
         self.assertEqual(manifest['schemaVersion'],1)
         for name in ['preview','reference']:
@@ -216,7 +203,7 @@ class SkillRemediationQualification(unittest.TestCase):
             self.assertEqual(struct.unpack('>II',data[16:24]),(1600,2000))
 
     def test_all_skill_metadata(self):
-        for p in [DEPLOY_SKILL,DESIGN_SKILL,Path.home()/'.codex/skills/artifact-template-lucky-store-monthly-flyer/SKILL.md']:
+        for p in [DEPLOY_SKILL,DESIGN_SKILL,SKILL_DIR.parent/'artifact-template-lucky-store-monthly-flyer/SKILL.md']:
             front=p.read_text().split('---',2)[1]
             for key in ['version:', 'verified_as_of:', 'remediation_task:']:
                 self.assertIn(key,front)

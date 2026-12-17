@@ -1,9 +1,9 @@
 ---
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   verified_as_of: "2026-12-17"
   remediation_task: "LS-SKILL-REMEDIATION-20261217"
-  verification_scope: "admin palette and structural checks; independent acceptance pending"
+  verification_scope: "browser-computed admin palette and local pinned-renderer export qualification; independent acceptance pending"
 name: lucky-store-design-system
 title: Lucky Store POS Design System
 description: Design system for Lucky Store POS — admin_web uses semantic tokens; customer_storefront uses warm-* tokens from tokens.css. Always check which app you're in before choosing classes. Two apps, two token systems.
@@ -84,7 +84,7 @@ When adding charts (Recharts) in admin_web:
 
 ## Color Tokens (Semantic)
 
-Admin light theme only. Source: committed `apps/admin_web/src/styles/tokens.css` at local `origin/main`. Storefront and legacy brand palettes are separate. Values resolve CSS aliases.
+Admin light theme only. Source: `apps/admin_web/src/styles/tokens.css` at the candidate being qualified. Storefront and legacy brand palettes are separate. Verify browser-computed values, not just the first declaration of a CSS alias.
 
 ### Backgrounds
 | Token | Resolved value | Usage |
@@ -628,7 +628,7 @@ See `references/customer-storefront-cart-hydration.md` for full details.
 - `references/category-emoji-fallback.md` — cross-app category emoji alignment recipe
 - `references/brand-kit-structure.md` — brand kit directory layout
 - `references/brand-alignment-audit-checklist.md` — reusable workflow for checking if any codebase/app aligns with canonical brand guidelines (detection regex, drift patterns, fix priority)
-- `templates/social-media-kit.html` — live-editable HTML template kit for Instagram feed (4:5), Instagram story (9:16), and Facebook cover (16:9). Geist + Noto Sans Bengali, brand colors, contenteditable text. Screenshot or use browser print-to-PNG.
+- `templates/social-media-kit.html` — live-editable HTML template kit for Instagram feed (4:5), Instagram story (9:16), and Facebook cover (1640 × 624 px). Geist + Noto Sans Bengali, brand colors, contenteditable text. Replace product-image placeholders with local or CORS-enabled images, then use Download All PNGs (pinned html2canvas 1.4.1); print is a separate PDF path.
 - `templates/weekly-deals-flyer.html` — Chaldal/Pandamart-style promotional flyer. 1080px wide, product grid (2×4), featured deals sidebar, Bengali discount badges (`৳ X ছাড়`), real product photo picker modal, html2canvas PNG export. See `references/social-media-post-creation.md` for workflow.
 - `templates/ice-cream-campaign-flyer.html` — Themed campaign variant of weekly-deals-flyer for Polar/Savoy ice cream products. Uses brand Deep Night + Saffron palette (`#0B0B0D` header, `#f0c444` accents, `#FDFBF7` paper). Features decorative elements: floating stars, glow orbs, dot patterns, corner bracket borders, wave dividers, gradient ribbons. Pre-loaded with real Polar + Savoy ice cream product catalog (28 items) and actual price/MRP data. Same html2canvas export and contenteditable fields. See `references/social-media-post-creation.md` for workflow.
 - `references/customer-storefront-dark-theme.md` — Full dark theme implementation pattern for customer_storefront: token layer, ThemeProvider, flash prevention, transition CSS, component fix patterns, Tailwind config, theme toggle, execution order, and pitfalls.

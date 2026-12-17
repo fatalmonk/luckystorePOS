@@ -159,7 +159,6 @@
   --color-info-on: #ffffff;
 
   --color-border-default: var(--color-border);
-  --color-border-strong: var(--color-border-strong);
 
   --color-text-primary: var(--color-foreground);
   --color-text-secondary: var(--color-muted);
@@ -207,9 +206,6 @@
   --shadow-md: var(--elevation-2);
   --shadow-lg: var(--elevation-3);
   --color-primary: var(--color-primary-default);
-  --color-success: var(--color-success-default);
-  --color-danger: var(--color-danger-default);
-  --color-warning: var(--color-warning-default);
 
   /* ===== SHADCN / RADIX SEMANTIC TOKENS ===== */
   --background: 40 33% 98%; /* #FDFBF7 Warm Bone / Paper */

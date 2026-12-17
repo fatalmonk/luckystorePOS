@@ -1,45 +1,151 @@
-// Optional local Playwright check. No network requests or image generation.
+// Actual html2canvas 1.4.1 with pinned bytes; network denied except local fixture replay.
 const { chromium } = require('playwright');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
-
+const { createHash } = require('node:crypto');
+const rendererUrl = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+const rendererSha = 'e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb';
+const formats = [
+  ['igFeed','lucky-store-instagram-feed',1080,1350],
+  ['igStory','lucky-store-instagram-story',1080,1920],
+  ['fbCover','lucky-store-facebook-cover',1640,624],
+];
+const base = path.join(__dirname, '../skills/lucky-store-design-system/templates');
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+async function load(context, file) {
+  const page = await context.newPage();
+  await page.goto(pathToFileURL(path.join(base, file)).href, {waitUntil:'load'});
+  assert.equal(await page.evaluate(() => typeof window.html2canvas), 'function');
+  return page;
+}
+async function fixture(page) {
+  await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200; canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#be173f'; ctx.fillRect(0, 0, 300, 600);
+    ctx.fillStyle = '#135ac2'; ctx.fillRect(300, 0, 600, 600);
+    ctx.fillStyle = '#1e9d57'; ctx.fillRect(900, 0, 300, 600);
+    const url = canvas.toDataURL('image/png');
+    await Promise.all([...document.querySelectorAll('img')].map(async img => {
+      img.src = url;
+      await img.decode();
+    }));
+  });
+}
+async function capture(page, action, name, w, h) {
+  const [download] = await Promise.all([
+    page.waitForEvent('download', {timeout:30000}), action()
+  ]);
+  assert.equal(download.suggestedFilename(), name + '.png');
+  const bytes = await fs.readFile(await download.path());
+  assert.equal(bytes.subarray(0,8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(bytes.readUInt32BE(16), w);
+  assert.equal(bytes.readUInt32BE(20), h);
+  const pixels = await page.evaluate(async ({url,w,h}) => {
+    const image = new Image(); image.src = url; await image.decode();
+    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d'); ctx.drawImage(image,0,0);
+    const data = ctx.getImageData(0,0,w,h).data;
+    let opaque = 0, blue = 0, red = 0, green = 0, dark = 0, yellow = 0;
+    for(let i=0;i<data.length;i+=4) {
+      const [r,g,b,a] = [data[i],data[i+1],data[i+2],data[i+3]];
+      if(a>240) opaque++;
+      if(Math.abs(r-19)<5 && Math.abs(g-90)<5 && Math.abs(b-194)<5 && a>240) blue++;
+      if(Math.abs(r-190)<5 && Math.abs(g-23)<5 && Math.abs(b-63)<5 && a>240) red++;
+      if(Math.abs(r-30)<5 && Math.abs(g-157)<5 && Math.abs(b-87)<5 && a>240) green++;
+      if(r<50 && g<50 && b<50 && a>240) dark++;
+      if(r>220 && g>150 && g<220 && b<100 && a>240) yellow++;
+    }
+    return {opaque,blue,red,green,dark,yellow};
+  }, {url:'data:image/png;base64,'+bytes.toString('base64'),w,h});
+  assert.ok(pixels.opaque > w*h*.9, JSON.stringify(pixels));
+  assert.ok(pixels.dark > 100 || pixels.yellow > 100, 'Missing design content');
+  if (process.env.LS_RENDER_EVIDENCE_DIR) await fs.writeFile(path.join(process.env.LS_RENDER_EVIDENCE_DIR, name+'.png'), bytes);
+  return {hash:hash(bytes), pixels};
+}
 (async () => {
-  const executablePath = process.env.CHROME_PATH;
-  const browser = await chromium.launch({ executablePath, headless: true,
-    args: ['--disable-background-networking'] });
+  assert.ok(process.env.HTML2CANVAS_PATH, 'Set HTML2CANVAS_PATH to the pinned 1.4.1 CDN bytes');
+  const renderer = await fs.readFile(process.env.HTML2CANVAS_PATH);
+  assert.equal(hash(renderer), rendererSha);
+  const browser = await chromium.launch({executablePath:process.env.CHROME_PATH, headless:true, args:['--disable-background-networking']});
   try {
-    const context = await browser.newContext({ acceptDownloads: true });
-    await context.route(/^https?:/, route => route.abort());
-    await context.addInitScript(() => {
-      // Exercise the export handler with a local stand-in for the CDN dependency.
-      window.html2canvas = async (element, options) => {
-        if (!element || options.scale !== 2) throw new Error('Invalid export options');
-        const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = 2;
-        return canvas;
-      };
-    });
-    const base = path.join(__dirname, '../skills/lucky-store-design-system/templates');
-    for (const [file, action] of [
-      ['weekly-deals-flyer.html', 'exportPNG()'],
-      ['ice-cream-campaign-flyer.html', 'exportPNG()'],
-      ['social-media-kit.html', "downloadTemplate('igFeed','fixture',1080,1350)"]
+    const context = await browser.newContext({acceptDownloads:true, viewport:{width:1400,height:1000}});
+    await context.route(/^https?:/, route => route.request().url() === rendererUrl
+      ? route.fulfill({status:200,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:renderer})
+      : route.abort());
+    for (const [file,name] of [
+      ['weekly-deals-flyer.html','lucky-store-weekly-deals-flyer'],
+      ['ice-cream-campaign-flyer.html','lucky-store-ice-cream-campaign-flyer']
     ]) {
-      const page = await context.newPage();
-      await page.goto(pathToFileURL(path.join(base, file)).href, { waitUntil: 'load' });
-      const [download] = await Promise.all([
-        page.waitForEvent('download', { timeout: 10000 }),
-        page.evaluate(action)
-      ]);
-      const bytes = await fs.readFile(await download.path());
-      assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-      console.log('PASS', file, download.suggestedFilename());
+      const page = await load(context,file);
+      await fixture(page);
+      const size = await page.locator('#flyerCanvas').evaluate(el => ({w:Math.ceil(el.getBoundingClientRect().width*2),h:Math.ceil(el.getBoundingClientRect().height*2)}));
+      const result = await capture(page,()=>page.evaluate(()=>exportPNG()),name,size.w,size.h);
+      console.log('PASS actual renderer',file,size,result.pixels);
       await page.close();
     }
-    console.log('CDN html2canvas rendering and remote fonts: NOT_RUN (network blocked)');
-  } finally {
-    await browser.close();
-  }
-})().catch(error => { console.error(error); process.exitCode = 1; });
+    const page = await load(context,'social-media-kit.html');
+    // A missing image must fail visibly, with no download or mutation of preview.
+    let downloads = 0;
+    page.on('download',()=>downloads++);
+    const snapshot = () => page.locator('#igFeed').evaluate(el => ({style:el.getAttribute('style'),html:el.innerHTML,frames:document.querySelectorAll('iframe.html2canvas-container').length}));
+    const initial = await snapshot();
+    await assert.rejects(page.evaluate(()=>downloadTemplate('igFeed','bad',1080,1350)), /placeholder/);
+    await page.locator('#downloadAllButton').click();
+    await page.waitForFunction(()=>document.getElementById('exportStatus').textContent.includes('Export stopped'));
+    assert.equal(await page.locator('#downloadAllButton').isEnabled(), true);
+    assert.equal(downloads,0);
+    assert.deepEqual(await snapshot(),initial);
+    await fixture(page);
+    for (const [id,name,w,h] of formats) {
+      const before = await page.locator('#'+id).evaluate(el=>({style:el.getAttribute('style'),html:el.innerHTML}));
+      const result = await capture(page,()=>page.evaluate(({id,name,w,h})=>downloadTemplate(id,name,w,h),{id,name,w,h}),name,w,h);
+      assert.ok(result.pixels.blue > w*h*.1, 'Product photo missing: '+id+JSON.stringify(result.pixels));
+      // Story is a tall centered crop: only the central blue band should remain.
+      if(id==='igStory') assert.ok(result.pixels.red+result.pixels.green < w*h*.01, 'object-fit cover crop failed');
+      assert.deepEqual(await page.locator('#'+id).evaluate(el=>({style:el.getAttribute('style'),html:el.innerHTML})),before);
+      console.log('PASS social export',id,w,h,result.pixels);
+      if(id==='igFeed') {
+        await page.locator('#igFeed h3').evaluate(el=>el.textContent='EDITED QUALIFICATION TEXT');
+        const changed = await capture(page,()=>page.evaluate(()=>downloadTemplate('igFeed','edited-fixture',1080,1350)),'edited-fixture',w,h);
+        assert.notEqual(changed.hash,result.hash,'Editable text did not change export');
+        console.log('PASS live editable text included');
+      }
+    }
+    const beforeError = await snapshot();
+    await page.evaluate(()=>{window.__savedRenderer=window.html2canvas; window.html2canvas=async()=>{throw new Error('synthetic renderer failure');};});
+    await assert.rejects(page.evaluate(()=>downloadTemplate('igFeed','bad',1080,1350)),/synthetic renderer failure/);
+    assert.deepEqual(await snapshot(),beforeError);
+    assert.equal(downloads,4);
+    await page.evaluate(()=>{window.html2canvas=window.__savedRenderer; delete window.__savedRenderer;});
+    // Force a real onclone failure after the renderer has created its iframe.
+    await page.locator('#igFeed img').evaluate(img=>{img.style.display='none';});
+    const beforeCloneFailure = await snapshot();
+    await assert.rejects(page.evaluate(()=>downloadTemplate('igFeed','bad',1080,1350)),/invalid layout dimensions/);
+    assert.deepEqual(await snapshot(),beforeCloneFailure);
+    assert.equal(downloads,4);
+    await page.locator('#igFeed img').evaluate(img=>{img.style.removeProperty('display');});
+    // Exercise the real UI batch flow and verify that recovery allows all 3 downloads.
+    const batch = [];
+    const collect = download=>batch.push(download);
+    page.on('download',collect);
+    await page.locator('#downloadAllButton').click();
+    await page.waitForFunction(()=>document.getElementById('exportStatus').textContent==='Exported all three PNGs.',{},{timeout:60000});
+    await page.waitForFunction(()=>!document.getElementById('downloadAllButton').disabled);
+    page.off('download',collect);
+    assert.equal(batch.length,3);
+    for (let i=0;i<formats.length;i++) {
+      const [,name,w,h] = formats[i];
+      const bytes = await fs.readFile(await batch[i].path());
+      assert.equal(batch[i].suggestedFilename(),name+'.png');
+      assert.equal(bytes.readUInt32BE(16),w);
+      assert.equal(bytes.readUInt32BE(20),h);
+    }
+    assert.equal(await page.locator('iframe.html2canvas-container').count(),0);
+    console.log('PASS real clone-failure cleanup, missing-image guard, batch recovery 3/3; real CDN bytes replayed locally; remote fonts NOT_RUN');
+    await page.close();
+  } finally { await browser.close(); }
+})().catch(error=>{console.error(error);process.exitCode=1;});

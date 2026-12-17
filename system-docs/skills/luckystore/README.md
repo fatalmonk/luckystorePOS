@@ -2,7 +2,7 @@
 
 This directory owns the Lucky Store deployment, design system and monthly
 flyer skills. The source is `skills/`; `SHA256.json` inventories every
-installed file. Versions are 1.3.0, 1.0.0 and 1.0.0 respectively.
+installed file. Versions are 1.3.0, 1.0.1 and 1.0.0 respectively.
 The separately maintained addyosmani/agent-skills checkout contains an older
 deployment skill; it is not this source. Do not sync it automatically.
 
@@ -31,30 +31,38 @@ directory and record hashes. Restore the verified backup into an empty
 destination, then compare hashes. Never overwrite an unreviewed installation.
 The 2026-12-17 candidate backup is post remediation; it cannot recover the
 original flyer or other files absent from the earlier backups. Earlier
-`.backups_skill_remediation*` in the LuckyStore checkout are retained as
-historical evidence; their names alone do not establish completeness.
+`.backups_skill_remediation*` directories were moved into the verified primary
+checkout recovery archive (20261216T231823Z); their names alone do not
+establish completeness.
 
 ## Qualification
 
-Run the permanent suite at
-`skills/lucky-store-design-system/tests/skill_remediation.py`. This preserved
-suite reads the local LuckyStore origin/main ref and the installed flyer.
-Run `qualification/branch-cleanup-acceptance.py` with
-`SKILL_UNDER_TEST` pointing to the installed branch-cleanup SKILL.md.
-That skill is a test dependency and is outside this installation.
-Run `qualification/palette.py --repo <LuckyStore-checkout>` for the pinned
-first-declaration comparison. Later CSS compatibility aliases can introduce
-cycles; first-declaration comparisons do not establish computed CSS values.
+Run from the canonical source checkout, with an existing local Playwright
+installation on `NODE_PATH` and Chrome executable on `CHROME_PATH`. Use
+`LS_SKILL_REPO` to point at the candidate checkout if the source was exported.
 
-For the optional bounded browser check, provide a local Playwright installation
-through NODE_PATH and a Chrome executable through CHROME_PATH, then run
-`node qualification/templates.cjs`. Network requests are blocked. The two
-flyer handlers use a local html2canvas stand-in; the real CDN dependency and
-remote fonts require separate qualification. The social kit uses its own
-browser export path. The 2026-12-17 local Chrome check passed the two flyer
-handlers with the stand-in and failed the social kit export at image loading.
-The real CDN rendering path was not run.
+- `python3 skills/lucky-store-design-system/tests/skill_remediation.py`
+  (requires browser-computed palette qualification; no static-only fallback).
+- `python3 qualification/palette.py --repo <candidate-checkout>` tests all
+  28 documented light tokens, affected dark tokens, compatibility aliases,
+  and negative color/cycle fixtures. Use `--revision <sha>` for a frozen
+  comparison baseline.
+- `SKILL_UNDER_TEST=<branch-cleanup-SKILL.md> python3 qualification/branch-cleanup-acceptance.py`
+  exercises the separate branch-cleanup test dependency.
+- `python3 qualification/assets.py` checks source hashes and PNG assets.
+- Set `HTML2CANVAS_PATH` to a local copy of the pinned 1.4.1 CDN script
+  (SHA-256 e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb).
+  Run `node qualification/templates.cjs` for real renderer PNG exports
+  (all three social formats, both flyers, edits, image crop, failure recovery).
+  It intercepts the exact CDN URL with verified bytes, denies other HTTP(S)
+  requests and uses synthetic local product images. Remote fonts, live CDN
+  availability inside browser, actual catalog image CORS and operator image
+  generation are separate checks. No stub renderer counts as a positive export.
+
+The browser remediation candidate is not installed over existing skills:
+sandbox installation, hash verification and rollback evidence precede
+independent review and owner approval. Preserve the original frozen source.
 
 The earlier 35-test acceptance record covers the earlier candidate. It
-does not approve this 18-test candidate. Independent review and owner
+does not approve the browser-remediation candidate. Independent review and owner
 acceptance remain separate release gates. Flyer image generation is deferred.
