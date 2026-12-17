@@ -98,21 +98,13 @@ body:has(#lucky-consent-banner:not([hidden])) [data-install-prompt] {
   :root { --store-header-height: 113px; }
 }
 
-/* Keep delivery consent clear of the fixed bottom navigation. */
+/* Delivery choices participate in layout so they cannot cover the details. */
 body:has(.delivery-page) #lucky-consent-banner {
-  position: fixed;
-  inset: auto auto 5.5rem 0.75rem;
-  margin: 0;
-  z-index: 80;
-  width: min(30rem, calc(100vw - 1.5rem));
-  max-height: calc(100dvh - 7rem);
-  overflow: auto;
-}
-@media (min-width: 1024px) {
-  body:has(.delivery-page) #lucky-consent-banner {
-    left: calc(72px + 1rem);
-    bottom: 1rem;
-  }
+  position: static;
+  margin: var(--store-header-height) auto 0;
+  width: calc(100% - 1.5rem);
+  max-height: none;
+  overflow: visible;
 }
 
 /* Keep the breadcrumb compact while making its home link easy to tap. */
@@ -793,17 +785,21 @@ html.store-pull-enabled {
 .bundle-offer img { mask-image: linear-gradient(90deg, transparent 53%, black 77%); }
 .bundle-offer[data-image="category-pantry"] { background: #ffe18a; }
 .bundle-offer[data-image="category-pantry"] img { left: auto !important; width: 51% !important; mask-image: linear-gradient(90deg, transparent, black 40%); }
-/* Two cards remain side by side; narrow cards use an artwork band above the copy. */
+/* Give narrow cards a consistent artwork area above their content. */
 @media (max-width: 639px) {
-  .bundle-offer { padding-top: 4.75rem; }
+  .bundle-offer {
+    --bundle-art-height: clamp(5.5rem, 23vw, 8rem);
+    padding-top: calc(var(--bundle-art-height) + 0.5rem);
+  }
   .bundle-offer img,
   .bundle-offer[data-image="category-pantry"] img {
     top: 0 !important;
     left: 0 !important;
     width: 100% !important;
-    height: 4.5rem !important;
-    object-position: right center;
-    mask-image: linear-gradient(to bottom, black 60%, transparent);
+    height: var(--bundle-art-height) !important;
+    object-fit: cover;
+    object-position: 85% center;
+    mask-image: linear-gradient(to bottom, black 82%, transparent);
   }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
