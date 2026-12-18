@@ -86,8 +86,9 @@ async function mismatches(page, rows, theme) {
     const darkAliases = aliases.map(([name]) => [name, name.includes('success') ? '#5ec98a' : name.includes('danger') ? '#f47c7a' : name.includes('warning') ? '#f5b84e' : '#4a423b']);
     assert.deepEqual(await mismatches(page, darkAliases, 'dark'), []);
     for (const [name, , value] of rows) {
-      const mutation = '#123456';
-      const replacement = value.toLowerCase() === mutation ? '#654321' : mutation;
+      const TEST_MUTATION = '#123456';
+      const ALT_MUTATION = '#654321';
+      const replacement = value.toLowerCase() === TEST_MUTATION ? ALT_MUTATION : TEST_MUTATION;
       await page.evaluate(({name,replacement}) => {
         document.documentElement.removeAttribute('data-theme');
         document.documentElement.style.setProperty(name, replacement);

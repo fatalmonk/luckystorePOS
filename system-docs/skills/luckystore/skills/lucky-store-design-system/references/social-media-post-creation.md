@@ -80,10 +80,10 @@ The base flyer uses the **Saffron + Bone** palette. For themed campaigns (e.g. I
 
 | Role | Saffron (Default) | Vibrant Gradient (Ice Cream / Summer) |
 |------|-------------------|--------------------------------------|
-| Page bg | `#FDFBF7` | `#FFF5F7` (ice-pink) |
+| Page bg | `#F6F3EC` | `#FFF5F7` (ice-pink) |
 | Header bg | `#FFF8E1` (saffron muted) | `linear-gradient(135deg, #FF2E7D 0%, #FF6B35 50%, #FFB347 100%)` |
 | Accent / borders | `#f0c444` | `#FF2E7D` (electric pink) |
-| Border | `#E8E4DC` | `#FFC2D4` (pink tint) |
+| Border | `#E1DACD` | `#FFC2D4` (pink tint) |
 | Discount ribbon | `#E34234` | `linear-gradient(90deg, #FF1744, #FF2E7D)` |
 | Success | `#16A34A` | `#00C853` (neon green) |
 | Body bg | `#d6d2cc` | `linear-gradient(135deg, #FFE8E0 0%, #FFD6E5 50%, #E6F4FF 100%)` |

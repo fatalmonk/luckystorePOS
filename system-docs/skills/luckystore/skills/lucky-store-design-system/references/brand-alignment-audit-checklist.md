@@ -61,4 +61,3 @@ grep -r "slate-\|teal-\|cyan-\|sky-\|indigo-\|blue-\|navy-\|azure-\|royal-" \
 | P2 | Color token mismatch | Update tokens.css hex values |
 | P2 | Deprecated hex in source | Replace with brand hex |
 | P3 | Stale build artifacts | Regenerate after cleanup |
-| P3 | Missing `--color-accent-dark` | Add `#C79400` |
