@@ -56,7 +56,7 @@ describe('RecentActivity', () => {
     expect(screen.queryByText('No recent activity recorded yet.')).not.toBeInTheDocument();
   });
 
-  it('renders real activities and a wired View All link when provided', () => {
+  it('renders real activities with accurately labelled source links, not a misleading View All', () => {
     render(
       <MemoryRouter>
         <RecentActivity
@@ -70,7 +70,11 @@ describe('RecentActivity', () => {
               amount: '৳450',
             },
           ]}
-          viewAllTo="/finance?tab=daybook"
+          sourceLinks={[
+            { to: '/delivery-orders', label: 'View delivery orders' },
+            { to: '/finance?tab=expenses', label: 'View expense records' },
+            { to: '/sales', label: 'View daily sales' },
+          ]}
         />
       </MemoryRouter>,
     );
@@ -78,9 +82,70 @@ describe('RecentActivity', () => {
     expect(screen.getByText('Delivery order ORD-101')).toBeInTheDocument();
     expect(screen.getByText('Amina Begum')).toBeInTheDocument();
     expect(screen.getByText('৳450')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View all activity' })).toHaveAttribute(
+    expect(screen.queryByRole('link', { name: /view all/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View delivery orders' })).toHaveAttribute(
       'href',
-      '/finance?tab=daybook',
+      '/delivery-orders',
     );
+    expect(screen.getByRole('link', { name: 'View expense records' })).toHaveAttribute(
+      'href',
+      '/finance?tab=expenses',
+    );
+    expect(screen.getByRole('link', { name: 'View daily sales' })).toHaveAttribute(
+      'href',
+      '/sales',
+    );
+  });
+
+  it('flags partial results when some sources failed but activities exist', () => {
+    render(
+      <MemoryRouter>
+        <RecentActivity
+          isPartial
+          activities={[
+            {
+              id: 'order-1',
+              type: 'sale',
+              title: 'Delivery order ORD-101',
+              timestamp: new Date(Date.now() - 10 * 60 * 1000),
+            },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Delivery order ORD-101')).toBeInTheDocument();
+    expect(
+      screen.getByText('Some activity sources are temporarily unavailable.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Recent activity is unavailable.')).not.toBeInTheDocument();
+    expect(screen.queryByText('No recent activity recorded yet.')).not.toBeInTheDocument();
+  });
+
+  it('distinguishes a partial empty feed from a genuinely empty one', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <RecentActivity isPartial />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.getByText(
+        'No recent activity from the available sources. Some sources are temporarily unavailable.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('No recent activity recorded yet.')).not.toBeInTheDocument();
+    unmount();
+
+    render(
+      <MemoryRouter>
+        <RecentActivity />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('No recent activity recorded yet.')).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        'No recent activity from the available sources. Some sources are temporarily unavailable.',
+      ),
+    ).not.toBeInTheDocument();
   });
 });

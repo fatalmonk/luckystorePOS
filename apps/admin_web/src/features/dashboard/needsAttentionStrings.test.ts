@@ -72,7 +72,11 @@ describe('retail operations locale dictionary', () => {
       'recentActivity',
       'noActivity',
       'recentActivityUnavailable',
-      'viewAllActivity',
+      'recentActivityPartial',
+      'recentActivityPartialEmpty',
+      'viewDeliveryOrders',
+      'viewExpenses',
+      'viewDailySales',
       'activityDailySales',
     ]) {
       expect(lookup(bn.dashboard, key)).toBeTruthy();

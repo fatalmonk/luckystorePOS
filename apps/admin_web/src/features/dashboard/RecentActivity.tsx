@@ -13,11 +13,20 @@ export interface ActivityItem {
   amount?: string;
 }
 
+export interface ActivitySourceLink {
+  to: string;
+  label: string;
+}
+
 interface RecentActivityProps {
   activities?: ActivityItem[];
   isLoading?: boolean;
+  /** True only when every relevant activity source failed. */
   isError?: boolean;
-  viewAllTo?: string;
+  /** True when some (not all) activity sources failed. */
+  isPartial?: boolean;
+  /** Accurately labelled links to the existing routes behind each source. */
+  sourceLinks?: ActivitySourceLink[];
 }
 
 const iconMap = {
@@ -32,7 +41,8 @@ export function RecentActivity({
   activities = [],
   isLoading = false,
   isError = false,
-  viewAllTo,
+  isPartial = false,
+  sourceLinks = [],
 }: RecentActivityProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('bn') ? bnLocale : undefined;
@@ -59,10 +69,13 @@ export function RecentActivity({
           </div>
         ) : activities.length === 0 ? (
           <div className="px-6 py-6 text-center text-sm text-warm-muted">
-            {t('dashboard.noActivity')}
+            {isPartial
+              ? t('dashboard.recentActivityPartialEmpty')
+              : t('dashboard.noActivity')}
           </div>
         ) : (
-          activities.map((activity) => {
+          <>
+          {activities.map((activity) => {
             const { icon: Icon, color } = iconMap[activity.type];
             const timeLabel = isValid(activity.timestamp)
               ? formatDistanceToNow(activity.timestamp, { addSuffix: true, locale })
@@ -94,18 +107,27 @@ export function RecentActivity({
                 </div>
               </div>
             );
-          })
+          })}
+          {isPartial && (
+            <div className="px-6 py-3 text-center text-xs text-warm-muted" role="status">
+              {t('dashboard.recentActivityPartial')}
+            </div>
+          )}
+          </>
         )}
       </div>
 
-      {viewAllTo && activities.length > 0 && (
-        <div className="px-6 py-3 border-t border-warm-border">
-          <Link
-            to={viewAllTo}
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-link-text)] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface rounded-md"
-          >
-            {t('dashboard.viewAllActivity')}
-          </Link>
+      {!isLoading && !isError && sourceLinks.length > 0 && (
+        <div className="px-6 py-3 border-t border-warm-border flex flex-wrap gap-x-5 gap-y-1">
+          {sourceLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-link-text)] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface rounded-md"
+            >
+              {link.label}
+            </Link>
+          ))}
         </div>
       )}
     </section>

@@ -53,7 +53,26 @@ vi.mock('@/components', () => ({
 vi.mock('./HeaderStats', () => ({ HeaderStats: () => null }));
 vi.mock('./TrendCard', () => ({ TrendCard: () => null }));
 vi.mock('./CashflowChart', () => ({ CashflowChart: () => null }));
-vi.mock('./RecentActivity', () => ({ RecentActivity: () => null }));
+vi.mock('./RecentActivity', async () => {
+  const React = await import('react');
+  return {
+    RecentActivity: (props: {
+      isLoading?: boolean;
+      isError?: boolean;
+      isPartial?: boolean;
+      activities?: unknown[];
+      sourceLinks?: Array<{ to: string; label: string }>;
+    }) =>
+      React.createElement('div', {
+        'data-testid': 'recent-activity',
+        'data-loading': String(Boolean(props.isLoading)),
+        'data-error': String(Boolean(props.isError)),
+        'data-partial': String(Boolean(props.isPartial)),
+        'data-activity-count': String(props.activities?.length ?? 0),
+        'data-source-links': (props.sourceLinks ?? []).map((l) => l.to).join(','),
+      }),
+  };
+});
 vi.mock('./SetupChecklist', () => ({ SetupChecklist: () => <div>Setup checklist</div> }));
 vi.mock('react-i18next', async () => {
   const en = (await import('../../lib/i18n/locales/en/translation.json')).default;
@@ -185,6 +204,51 @@ describe('DashboardPage retail command centre', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Operations' }));
     expect(await screen.findByText('Reminders are unavailable. Try again.')).toBeInTheDocument();
     expect(screen.queryByText('No upcoming reminders')).not.toBeInTheDocument();
+  });
+
+  it('marks recent activity partial when only the delivery-orders source fails', async () => {
+    apiMocks.dashboard.getDeliveryOrders.mockRejectedValue(new Error('delivery unavailable'));
+
+    renderPage();
+
+    const activity = await screen.findByTestId('recent-activity');
+    expect(activity).toHaveAttribute('data-partial', 'true');
+    expect(activity).toHaveAttribute('data-error', 'false');
+    expect(activity).toHaveAttribute('data-loading', 'false');
+  });
+
+  it('keeps recent activity ready and non-partial when all sources succeed with no activity', async () => {
+    renderPage();
+
+    const activity = await screen.findByTestId('recent-activity');
+    expect(activity).toHaveAttribute('data-error', 'false');
+    expect(activity).toHaveAttribute('data-partial', 'false');
+    expect(activity).toHaveAttribute('data-loading', 'false');
+    expect(activity).toHaveAttribute('data-activity-count', '0');
+  });
+
+  it('links recent activity to accurately labelled existing routes, not the daybook', async () => {
+    apiMocks.dashboard.getDeliveryOrders.mockResolvedValue([
+      {
+        id: 'o1',
+        order_number: 'ORD-101',
+        customer_name: 'Amina Begum',
+        total: 450,
+        status: 'pending',
+        customer_phone: '01700000000',
+        created_at: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
+      },
+    ]);
+
+    renderPage();
+
+    const activity = await screen.findByTestId('recent-activity');
+    expect(activity).toHaveAttribute('data-activity-count', '1');
+    // Finance Daybook omits delivery orders, so it must not be the destination.
+    expect(activity.getAttribute('data-source-links')).not.toContain('daybook');
+    expect(activity.getAttribute('data-source-links')).toBe(
+      '/delivery-orders,/finance?tab=expenses,/sales',
+    );
   });
 
   it('keeps the pending-delivery attention card available when finance queries fail', async () => {

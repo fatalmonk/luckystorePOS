@@ -13,13 +13,18 @@ import { useNotify } from '@/components';
 import { HeaderStats } from './HeaderStats';
 import { TrendCard } from './TrendCard';
 import { CashflowChart } from './CashflowChart';
-import { RecentActivity, type ActivityItem } from './RecentActivity';
+import { RecentActivity } from './RecentActivity';
 import { SetupChecklist } from './SetupChecklist';
 import { NeedsAttention } from './NeedsAttention';
-import { format, subDays, parseISO, isValid } from 'date-fns';
+import { format, subDays, parseISO } from 'date-fns';
 import { formatCurrency } from '../../lib/format';
 import { settingsQueryKeys, deliveryOrderQueryKeys } from '../../lib/queryKeys';
 import { hasActivePaymentMethod } from './setupChecklistState';
+import {
+  buildRecentActivities,
+  deriveRecentActivityState,
+  toActivitySourceStatus,
+} from './recentActivityState';
 import { ADMIN_ROUTE_PATHS } from '../../app/routePaths';
 
 export function DashboardPage() {
@@ -344,84 +349,21 @@ export function DashboardPage() {
 
   const totalPayments = paymentBreakdown.cash + paymentBreakdown.bkash + paymentBreakdown.credit;
 
-  const recentActivities: ActivityItem[] = React.useMemo(() => {
-    const items: ActivityItem[] = [];
-
-    for (const ord of (deliveryOrders || []) as Array<{
-      id: string;
-      order_number?: string;
-      customer_name?: string;
-      total?: number;
-      created_at?: string;
-    }>) {
-      if (!ord.created_at) continue;
-      const timestamp = parseISO(ord.created_at);
-      if (!isValid(timestamp)) continue;
-      items.push({
-        id: `order-${ord.id}`,
-        type: 'sale',
-        title: t('dashboard.activityDeliveryOrder', { orderNumber: ord.order_number || ord.id }),
-        description: ord.customer_name || undefined,
-        timestamp,
-        amount: formatCurrency(Number(ord.total || 0)),
-      });
-    }
-
-    for (const exp of (expenses || []) as Array<{
-      id: string;
-      category?: string;
-      vendor_name?: string;
-      description?: string;
-      amount?: number;
-      expense_date?: string;
-      created_at?: string;
-    }>) {
-      const rawDate = exp.created_at || exp.expense_date;
-      if (!rawDate) continue;
-      const timestamp = parseISO(rawDate);
-      if (!isValid(timestamp)) continue;
-      items.push({
-        id: `expense-${exp.id}`,
-        type: 'expense',
-        title: t('dashboard.activityExpense', { category: exp.category || 'Expense' }),
-        description: exp.vendor_name || exp.description || undefined,
-        timestamp,
-        amount: formatCurrency(Number(exp.amount || 0)),
-      });
-    }
-
-    for (const ds of (dailySales || []) as Array<{
-      id: string;
-      sale_date?: string;
-      total_sales?: number;
-      cash_amount?: number;
-      bkash_amount?: number;
-      credit_amount?: number;
-      created_at?: string;
-    }>) {
-      const total = Number(
-        ds.total_sales ??
-          Number(ds.cash_amount || 0) + Number(ds.bkash_amount || 0) + Number(ds.credit_amount || 0),
-      );
-      if (total <= 0) continue;
-      const rawDate = ds.created_at || ds.sale_date;
-      if (!rawDate) continue;
-      const timestamp = parseISO(rawDate);
-      if (!isValid(timestamp)) continue;
-      items.push({
-        id: `daily-sale-${ds.id}`,
-        type: 'sale',
-        title: t('dashboard.activityDailySales'),
-        description: ds.sale_date || undefined,
-        timestamp,
-        amount: formatCurrency(total),
-      });
-    }
-
-    return items
-      .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
-      .slice(0, 5);
-  }, [deliveryOrders, expenses, dailySales, t]);
+  // Recent Activity merges delivery orders, expenses and daily sales. The
+  // merge lives in a pure helper (recentActivityState) so the component does
+  // not need manual memoization; the derived state distinguishes unavailable
+  // (all sources failed), partial (some failed) and genuinely empty feeds.
+  const activityState = deriveRecentActivityState([
+    toActivitySourceStatus(deliveryOrdersQuery.status),
+    toActivitySourceStatus(expensesQuery.status),
+    toActivitySourceStatus(dailySalesQuery.status),
+  ]);
+  const recentActivities = buildRecentActivities(deliveryOrders, expenses, dailySales, t);
+  const activitySourceLinks = [
+    { to: ADMIN_ROUTE_PATHS.deliveryOrders, label: t('dashboard.viewDeliveryOrders') },
+    { to: `${ADMIN_ROUTE_PATHS.finance}?tab=expenses`, label: t('dashboard.viewExpenses') },
+    { to: ADMIN_ROUTE_PATHS.sales, label: t('dashboard.viewDailySales') },
+  ];
 
   const secondaryActionClass =
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border bg-warm-surface px-4 text-sm font-medium text-warm-fg transition-colors hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
@@ -759,9 +701,10 @@ export function DashboardPage() {
 
               <RecentActivity
                 activities={recentActivities}
-                isLoading={deliveryOrdersQuery.isLoading && recentActivities.length === 0}
-                isError={deliveryOrdersQuery.isError && recentActivities.length === 0}
-                viewAllTo={recentActivities.length > 0 ? `${ADMIN_ROUTE_PATHS.finance}?tab=daybook` : undefined}
+                isLoading={activityState === 'loading' && recentActivities.length === 0}
+                isError={activityState === 'unavailable'}
+                isPartial={activityState === 'partial'}
+                sourceLinks={activitySourceLinks}
               />
             </div>
           </div>
