@@ -129,7 +129,12 @@
       "partialNoFlagsTitle": "No below-cost items found in {{known}} priced items",
       "partialNoFlagsBody": "Some items have incomplete or zero pricing, so this is not a full all-clear.",
       "pricingEmptyTitle": "No below-cost items found",
-      "pricingEmptyBody": "All {{count}} items with usable price and cost are priced at or above cost."
+      "pricingEmptyBody": "All {{count}} items with usable price and cost are priced at or above cost.",
+      "chipPending": "Pending",
+      "chipStale": "Stale",
+      "chipUnknown": "Unknown",
+      "chipFailed": "Failed",
+      "chipHealthy": "Healthy"
     }
   },
   "deliveryOrders": {

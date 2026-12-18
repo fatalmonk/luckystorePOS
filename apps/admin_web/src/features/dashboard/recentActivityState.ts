@@ -114,7 +114,9 @@ export function buildRecentActivities(
   for (const ds of dailySales) {
     const total = Number(
       ds.total_sales ??
-        Number(ds.cash_amount || 0) + Number(ds.bkash_amount || 0) + Number(ds.credit_amount || 0),
+        (Number(ds.cash_amount || 0) +
+          Number(ds.bkash_amount || 0) +
+          Number(ds.credit_amount || 0)),
     );
     if (total <= 0) continue;
     const rawDate = ds.created_at || ds.sale_date;

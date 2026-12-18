@@ -43,7 +43,7 @@ vi.mock('react-i18next', async () => {
   };
 });
 
-import { NeedsAttention } from './NeedsAttention';
+import { NeedsAttention, StatusChip } from './NeedsAttention';
 import {
   isSnapshotStale,
   isSnapshotStaleFor,
@@ -106,6 +106,31 @@ describe('NeedsAttention', () => {
     expect(screen.queryByText(/awaiting confirmation/)).not.toBeInTheDocument();
     expect(screen.queryByText('All deliveries confirmed')).not.toBeInTheDocument();
     expect(screen.queryByText('No below-cost items found')).not.toBeInTheDocument();
+  });
+
+  it('labels pending and healthy signals with standardized status chips', async () => {
+    apiMocks.summary.mockResolvedValue({ count: 2, oldestCreatedAt: null });
+    const { unmount } = renderCard();
+
+    expect(await screen.findByText('Pending')).toBeInTheDocument();
+    // Pricing has no items in the default fixtures: a verified-empty healthy chip.
+    expect(screen.getByText('Healthy')).toBeInTheDocument();
+    unmount();
+    cleanup();
+
+    apiMocks.summary.mockResolvedValue({ count: 0, oldestCreatedAt: null });
+    renderCard();
+    expect((await screen.findAllByText('Healthy')).length).toBe(2);
+  });
+
+  it('labels unavailable sources with failed chips and never an all-clear', async () => {
+    apiMocks.summary.mockRejectedValue(new Error('network down'));
+    apiMocks.list.mockRejectedValue(new Error('network down'));
+    renderCard();
+
+    expect((await screen.findAllByText('Failed')).length).toBe(2);
+    expect(screen.queryByText('Healthy')).not.toBeInTheDocument();
+    expect(screen.queryByText('All deliveries confirmed')).not.toBeInTheDocument();
   });
 
   it('shows the pending count, age and strict queue deep link', async () => {
@@ -181,6 +206,7 @@ describe('NeedsAttention', () => {
     expect(
       await screen.findByText('Showing the last known count. It may be out of date.'),
     ).toBeInTheDocument();
+    expect(screen.getByText('Stale')).toBeInTheDocument();
     expect(screen.getByText('0 delivery orders awaiting confirmation')).toBeInTheDocument();
     expect(screen.queryByText('All deliveries confirmed')).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Review pending orders/ })).not.toBeInTheDocument();
@@ -262,6 +288,7 @@ describe('NeedsAttention', () => {
     renderCard();
 
     expect(await screen.findByText('Pricing coverage unavailable')).toBeInTheDocument();
+    expect(screen.getByText('Unknown')).toBeInTheDocument();
     expect(
       screen.getByText('2 of 2 items have no usable price and cost, so they are not included in this check.'),
     ).toBeInTheDocument();
@@ -357,12 +384,89 @@ describe('NeedsAttention', () => {
     expect(
       await screen.findByText('Showing the last known pricing result. It may be out of date.'),
     ).toBeInTheDocument();
+    expect(screen.getByText('Stale')).toBeInTheDocument();
     expect(screen.getByText('1 item priced below cost')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Review below-cost items/ })).toHaveAttribute(
       'href',
       '/inventory?filter=below-cost',
     );
+  });
+
+  it('shows a stale chip instead of healthy when an empty pricing snapshot is stale', async () => {
+    apiMocks.list.mockRejectedValue(new Error('network down'));
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    });
+    queryClient.setQueryData(
+      ['dashboard-pricing-inventory', 'store-1'],
+      [],
+      { updatedAt: Date.now() - PRICING_STALE_AFTER_MS - 1000 },
+    );
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <NeedsAttention />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(
+      await screen.findByText('Showing the last known pricing result. It may be out of date.'),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('All deliveries confirmed')).toBeInTheDocument();
+    expect(screen.getByText('Stale')).toBeInTheDocument();
+    expect(screen.getByText('No inventory items to check')).toBeInTheDocument();
+    // Delivery resolved healthy (0 pending), pricing MUST be Stale — never a second Healthy chip.
+    expect(screen.getAllByText('Healthy')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
+  });
+
+  it('shows a stale chip when an unknown-coverage pricing snapshot is stale', async () => {
+    apiMocks.list.mockRejectedValue(new Error('network down'));
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+    });
+    queryClient.setQueryData(
+      ['dashboard-pricing-inventory', 'store-1'],
+      [priced({ id: 'a', name: 'No cost', price: 80, cost: 0 })],
+      { updatedAt: Date.now() - PRICING_STALE_AFTER_MS - 1000 },
+    );
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <NeedsAttention />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(
+      await screen.findByText('Showing the last known pricing result. It may be out of date.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Stale')).toBeInTheDocument();
+    expect(screen.queryByText('Unknown')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
+  });
+
+  it('renders standardized StatusChip tones with compiled Tailwind token classes', () => {
+    const { container } = render(
+      <div>
+        <StatusChip tone="pending" label="Pending" />
+        <StatusChip tone="stale" label="Stale" />
+        <StatusChip tone="unknown" label="Unknown" />
+        <StatusChip tone="failed" label="Failed" />
+        <StatusChip tone="healthy" label="Healthy" />
+      </div>,
+    );
+
+    expect(screen.getByText('Pending')).toHaveClass('bg-warning-subtle', 'text-warm-warning');
+    expect(screen.getByText('Stale')).toHaveClass('bg-primary-subtle', 'text-muted-foreground');
+    expect(screen.getByText('Unknown')).toHaveClass('bg-warm-bg', 'text-muted-foreground');
+    expect(screen.getByText('Failed')).toHaveClass('bg-danger-subtle', 'text-warm-danger');
+    expect(screen.getByText('Healthy')).toHaveClass('bg-success-subtle', 'text-warm-success');
+    expect(container.innerHTML).not.toMatch(/bg-warm-(?:warning|danger|success)-bg/);
   });
 
   it('marks a snapshot stale at the configured boundary', () => {

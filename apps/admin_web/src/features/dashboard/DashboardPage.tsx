@@ -306,7 +306,7 @@ export function DashboardPage() {
       'Capital Expenditure': { label: t('dashboard.capital'), color: 'text-warm-warning', barColor: 'bg-warm-warning' },
       'Staff salary': { label: 'Staff Salary', color: 'text-primary-default', barColor: 'bg-primary-subtle0' },
       'Utility Expenses': { label: 'Utilities', color: 'text-warm-success', barColor: 'bg-warm-success' },
-      'All Other Expenses': { label: 'Other', color: 'text-warm-dim', barColor: 'bg-warm-silver' },
+      'All Other Expenses': { label: 'Other', color: 'text-warm-muted', barColor: 'bg-warm-silver' },
       'Partners Take': { label: 'Partners Take', color: 'text-warm-danger', barColor: 'bg-warm-danger' },
       'Transport & Conveyance': { label: 'Transport', color: 'text-warm-charcoal', barColor: 'bg-warm-charcoal' },
     };
@@ -461,8 +461,8 @@ export function DashboardPage() {
           className={clsx(
             'shrink-0 px-3 sm:px-5 py-2.5 font-bold text-xs sm:text-sm border-b-[3px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             activeTab === 'overview'
-              ? 'border-warm-accent text-[var(--color-link-text)] bg-warm-accent/10'
-              : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-border/30'
+              ? 'border-warm-accent text-warm-link bg-primary-subtle'
+              : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-bg'
           )}
         >
           Overview
@@ -473,8 +473,8 @@ export function DashboardPage() {
           className={clsx(
             'shrink-0 px-3 sm:px-5 py-2.5 font-bold text-xs sm:text-sm border-b-[3px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             activeTab === 'financials'
-              ? 'border-warm-accent text-[var(--color-link-text)] bg-warm-accent/10'
-              : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-border/30'
+              ? 'border-warm-accent text-warm-link bg-primary-subtle'
+              : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-bg'
           )}
         >
           Financials
@@ -485,8 +485,8 @@ export function DashboardPage() {
           className={clsx(
             'shrink-0 px-3 sm:px-5 py-2.5 font-bold text-xs sm:text-sm border-b-[3px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             activeTab === 'operations'
-              ? 'border-warm-accent text-[var(--color-link-text)] bg-warm-accent/10'
-              : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-border/30'
+              ? 'border-warm-accent text-warm-link bg-primary-subtle'
+              : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-bg'
           )}
         >
           Operations
@@ -511,12 +511,12 @@ export function DashboardPage() {
               <div className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6">
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-xs font-semibold text-warm-muted uppercase tracking-wider flex items-center gap-2">
-                    <ShoppingBag size={14} className="text-[var(--color-link-text)]" />
+                    <ShoppingBag size={14} className="text-warm-link" />
                     Recent Delivery Orders
                   </h3>
                   <Link
                     to={ADMIN_ROUTE_PATHS.deliveryOrders}
-                    className="text-xs text-[var(--color-link-text)] hover:underline font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                    className="text-xs text-warm-link hover:underline font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                   >
                     View All
                   </Link>
@@ -524,7 +524,7 @@ export function DashboardPage() {
                 {deliveryOrders.length === 0 ? (
                   <p className="text-sm text-warm-muted py-2">No recent delivery orders.</p>
                 ) : (
-                  <div className="divide-y divide-warm-border-warm/40">
+                  <div className="divide-y divide-warm-border">
                     {deliveryOrders.map((ord: any) => (
                       <div key={ord.id} className="py-3 flex justify-between items-center text-xs first:pt-0 last:pb-0">
                         <div>
@@ -630,7 +630,7 @@ export function DashboardPage() {
                 ) : (
                   <div className="text-center text-warm-muted py-8">
                     {t('dashboard.noDailySales')}{' '}
-                    <Link to={ADMIN_ROUTE_PATHS.sales} className="font-semibold text-[var(--color-link-text)] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
+                    <Link to={ADMIN_ROUTE_PATHS.sales} className="font-semibold text-warm-link hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
                       {t('dashboard.addDailySales')}
                     </Link>
                   </div>
@@ -679,7 +679,7 @@ export function DashboardPage() {
                       <Zap size={20} aria-hidden="true" />
                       Quick POS
                     </h3>
-                    <p className="text-primary-on/80 text-sm mt-1">Start a quick sale</p>
+                    <p className="text-primary-on opacity-80 text-sm mt-1">Start a quick sale</p>
                   </div>
                   <Link
                     to={ADMIN_ROUTE_PATHS.quickPos}
@@ -891,7 +891,7 @@ export function DashboardPage() {
                 </h3>
                 <Link
                   to={ADMIN_ROUTE_PATHS.deliveryOrders}
-                  className="text-xs text-[var(--color-link-text)] hover:underline font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                  className="text-xs text-warm-link hover:underline font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
                 >
                   Manage Orders
                 </Link>
@@ -953,7 +953,7 @@ export function DashboardPage() {
                   <div className="px-6 py-8 text-center text-warm-muted">
                     <Package size={32} className="mx-auto mb-2 text-warm-success" />
                     <p>Stock is healthy</p>
-                    <p className="text-sm text-warm-dim">No items are currently running low.</p>
+                    <p className="text-sm text-warm-muted">No items are currently running low.</p>
                   </div>
                 )}
               </section>

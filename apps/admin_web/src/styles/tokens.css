@@ -159,7 +159,7 @@
   --color-info-on: #ffffff;
 
   --color-border-default: var(--color-border);
-  --color-border-strong: var(--color-border-strong);
+  /* --color-border-strong is already defined above (#d6d3d1). */
 
   --color-text-primary: var(--color-foreground);
   --color-text-secondary: var(--color-muted);
@@ -204,13 +204,10 @@
   --text-sidebar-active: var(--color-primary-default);
   --border-color: var(--color-border-default);
   --border-light: var(--color-border-default);
-  --shadow-sm: var(--elevation-1);
-  --shadow-md: var(--elevation-2);
-  --shadow-lg: var(--elevation-3);
   --color-primary: var(--color-primary-default);
-  --color-success: var(--color-success-default);
-  --color-danger: var(--color-danger-default);
-  --color-warning: var(--color-warning-default);
+  /* --shadow-sm/md/lg and --color-success/warning/danger are defined above;
+     re-aliasing them back to --elevation-* / --color-*-default creates CSS
+     custom-property cycles that invalidate all light-mode semantic colors. */
 
   /* ===== SHADCN / RADIX SEMANTIC TOKENS ===== */
   --background: 40 33% 98%; /* #FDFBF7 Warm Bone / Paper */

@@ -54,6 +54,11 @@ describe('retail operations locale dictionary', () => {
       'emptyBody',
       'pricingUnknownBody',
       'partialNoFlagsBody',
+      'chipPending',
+      'chipStale',
+      'chipUnknown',
+      'chipFailed',
+      'chipHealthy',
     ]) {
       expect(lookup(bn.dashboard.needsAttention, key)).not.toBe(
         lookup(en.dashboard.needsAttention, key),

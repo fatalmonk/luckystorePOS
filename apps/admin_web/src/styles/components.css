@@ -1052,12 +1052,12 @@
   font-weight: 650;
 }
 
-.dashboard-container h2 {
+:where(.dashboard-container h2) {
   color: var(--text-main);
 }
 
-.dashboard-container p {
-  color: var(--text-muted);
+:where(.dashboard-container p) {
+  color: var(--warm-muted);
 }
 
 /* ========== RESPONSIVE DESIGN IMPROVEMENTS ========== */

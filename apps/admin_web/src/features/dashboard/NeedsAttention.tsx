@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -30,13 +31,11 @@ import {
   STALE_AFTER_MS,
 } from './needsAttentionState';
 
-const cardClass =
-  'mb-5 rounded-xl border border-warm-border bg-warm-surface p-4 sm:p-5 shadow-sm';
+const cardClass = 'mb-4 rounded-xl border border-warm-border bg-warm-surface shadow-sm';
 const headingClass =
   'flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-warm-muted';
-const signalTitleClass = 'flex items-center gap-2 text-sm font-bold text-warm-fg';
-const signalCardClass = 'min-w-0 rounded-lg border border-warm-border/80 p-3.5 sm:p-4';
-const compactSignalCardClass = 'min-w-0 rounded-lg border border-warm-border/80 p-3.5';
+const signalTitleClass = 'flex min-w-0 items-center gap-2 text-sm font-bold text-warm-fg';
+const signalCardClass = 'min-w-0 p-4';
 const actionButtonClass =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border bg-warm-surface px-3 text-xs font-bold text-warm-fg transition-colors hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 const primaryLinkClass =
@@ -70,6 +69,42 @@ function RetryButton({ onClick, label }: { onClick: () => void; label: string })
       <RefreshCw size={14} aria-hidden="true" />
       {label}
     </button>
+  );
+}
+
+/**
+ * Standardized signal status chips. One tone per state, every chip carries a
+ * readable text label, and colors come from the warm design tokens so both
+ * themes stay legible:
+ * Pending = amber, Stale = muted amber, Unknown = neutral,
+ * Failed = red, Healthy = green.
+ */
+export type StatusChipTone = 'pending' | 'stale' | 'unknown' | 'failed' | 'healthy';
+
+const statusChipClass: Record<StatusChipTone, string> = {
+  pending: 'bg-warning-subtle text-warm-warning',
+  stale: 'border border-warm-border bg-primary-subtle text-muted-foreground',
+  unknown: 'border border-warm-border bg-warm-bg text-muted-foreground',
+  failed: 'bg-danger-subtle text-warm-danger',
+  healthy: 'bg-success-subtle text-warm-success',
+};
+
+const statusChipDotClass: Record<StatusChipTone, string> = {
+  pending: 'bg-warm-warning',
+  stale: 'bg-warm-warning opacity-60',
+  unknown: 'bg-warm-muted',
+  failed: 'bg-warm-danger',
+  healthy: 'bg-warm-success',
+};
+
+export function StatusChip({ tone, label }: { tone: StatusChipTone; label: string }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase leading-tight tracking-wide ${statusChipClass[tone]}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${statusChipDotClass[tone]}`} aria-hidden="true" />
+      {label}
+    </span>
   );
 }
 
@@ -122,30 +157,47 @@ export function NeedsAttention() {
       isSnapshotStaleFor(pricingQuery.dataUpdatedAt, PRICING_STALE_AFTER_MS));
   const assessment = assessPricingCoverage(pricingQuery.data);
 
+  const chipLabel: Record<StatusChipTone, string> = {
+    pending: t('dashboard.needsAttention.chipPending'),
+    stale: t('dashboard.needsAttention.chipStale'),
+    unknown: t('dashboard.needsAttention.chipUnknown'),
+    failed: t('dashboard.needsAttention.chipFailed'),
+    healthy: t('dashboard.needsAttention.chipHealthy'),
+  };
+  const chip = (tone: StatusChipTone) => (
+    <StatusChip tone={tone} label={chipLabel[tone]} />
+  );
+  const withChip = (titleEl: ReactNode, chipEl?: ReactNode) => (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      {titleEl}
+      {chipEl}
+    </div>
+  );
+
   const heading = (
-    <div>
+    <div className="border-b border-warm-border px-4 py-3">
       <h2 id="needs-attention-heading" className={headingClass}>
         <span className="flex items-center gap-2">
-          <AlertTriangle size={14} className="text-warm-warning" aria-hidden="true" />
+          <AlertTriangle size={14} className="flex-shrink-0 text-warm-warning" aria-hidden="true" />
           {t('dashboard.needsAttention.title')}
         </span>
       </h2>
-      <p className="mt-1 text-sm text-warm-muted">{t('dashboard.needsAttention.subtitle')}</p>
+      <p className="mt-0.5 text-sm text-warm-muted">{t('dashboard.needsAttention.subtitle')}</p>
     </div>
   );
 
   const deliverySignal = (() => {
     const title = (
       <h3 className={signalTitleClass}>
-        <ShoppingBag size={15} className="text-warm-accent" aria-hidden="true" />
-        {t('dashboard.needsAttention.deliveryTitle')}
+        <ShoppingBag size={15} className="flex-shrink-0 text-warm-link" aria-hidden="true" />
+        <span className="min-w-0 break-words">{t('dashboard.needsAttention.deliveryTitle')}</span>
       </h3>
     );
 
     if (!hasSummary && summaryQuery.isLoading) {
       return (
-        <div className={compactSignalCardClass} aria-busy="true">
-          {title}
+        <div className={signalCardClass} aria-busy="true">
+          {withChip(title)}
           <div className="mt-2 flex items-center gap-2.5 text-sm text-warm-muted">
             <span
               className="h-4 w-4 animate-spin rounded-full border-2 border-warm-border border-t-warm-accent"
@@ -160,8 +212,8 @@ export function NeedsAttention() {
     if (!hasSummary) {
       return (
         <div className={signalCardClass}>
-          {title}
-          <div className="mt-2.5 flex items-start gap-2.5">
+          {withChip(title, chip('failed'))}
+          <div className="mt-2 flex items-start gap-2.5">
             <AlertTriangle
               size={18}
               className="mt-0.5 flex-shrink-0 text-warm-warning"
@@ -198,8 +250,8 @@ export function NeedsAttention() {
     if (staleSnapshot) {
       return (
         <div className={signalCardClass}>
-          {title}
-          <p className="mt-2.5 text-2xl font-semibold text-warm-fg font-display break-words" aria-live="polite">
+          {withChip(title, chip('stale'))}
+          <p className="mt-2 text-2xl font-semibold text-warm-fg font-display break-words" aria-live="polite">
             {countLabel}
           </p>
           <p className={whyClass}>{t('dashboard.needsAttention.deliveryWhy')}</p>
@@ -225,8 +277,8 @@ export function NeedsAttention() {
 
     if (summary.count === 0) {
       return (
-        <div className={compactSignalCardClass}>
-          {title}
+        <div className={signalCardClass}>
+          {withChip(title, chip('healthy'))}
           <div className="mt-2 flex items-start gap-2.5" aria-live="polite">
             <CheckCircle2
               size={18}
@@ -248,8 +300,8 @@ export function NeedsAttention() {
 
     return (
       <div className={signalCardClass}>
-        {title}
-        <div className="mt-2.5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        {withChip(title, chip('pending'))}
+        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0" aria-live="polite">
             <p className="text-2xl font-semibold text-warm-fg font-display break-words">
               {countLabel}
@@ -269,15 +321,15 @@ export function NeedsAttention() {
   const pricingSignal = (() => {
     const title = (
       <h3 className={signalTitleClass}>
-        <Tag size={15} className="text-warm-warning" aria-hidden="true" />
-        {t('dashboard.needsAttention.pricingTitle')}
+        <Tag size={15} className="flex-shrink-0 text-warm-warning" aria-hidden="true" />
+        <span className="min-w-0 break-words">{t('dashboard.needsAttention.pricingTitle')}</span>
       </h3>
     );
 
     if (!hasPricing && pricingQuery.isLoading) {
       return (
-        <div className={compactSignalCardClass} aria-busy="true">
-          {title}
+        <div className={signalCardClass} aria-busy="true">
+          {withChip(title)}
           <div className="mt-2 flex items-center gap-2.5 text-sm text-warm-muted">
             <span
               className="h-4 w-4 animate-spin rounded-full border-2 border-warm-border border-t-warm-accent"
@@ -292,8 +344,8 @@ export function NeedsAttention() {
     if (!hasPricing) {
       return (
         <div className={signalCardClass}>
-          {title}
-          <div className="mt-2.5 flex items-start gap-2.5">
+          {withChip(title, chip('failed'))}
+          <div className="mt-2 flex items-start gap-2.5">
             <AlertTriangle
               size={18}
               className="mt-0.5 flex-shrink-0 text-warm-warning"
@@ -318,8 +370,8 @@ export function NeedsAttention() {
 
     if (assessment.total === 0) {
       return (
-        <div className={compactSignalCardClass}>
-          {title}
+        <div className={signalCardClass}>
+          {withChip(title, chip(pricingStale ? 'stale' : 'healthy'))}
           <div className="mt-2 min-w-0">
             <p className="text-sm font-semibold text-warm-fg break-words">
               {t('dashboard.needsAttention.pricingNoItemsTitle')}
@@ -346,8 +398,8 @@ export function NeedsAttention() {
     if (assessment.known === 0) {
       return (
         <div className={signalCardClass}>
-          {title}
-          <div className="mt-2.5 flex items-start gap-2.5">
+          {withChip(title, chip(pricingStale ? 'stale' : 'unknown'))}
+          <div className="mt-2 flex items-start gap-2.5">
             <AlertTriangle
               size={18}
               className="mt-0.5 flex-shrink-0 text-warm-warning"
@@ -404,8 +456,8 @@ export function NeedsAttention() {
 
       return (
         <div className={signalCardClass}>
-          {title}
-          <div className="mt-2.5 min-w-0" aria-live="polite">
+          {withChip(title, chip(pricingStale ? 'stale' : 'pending'))}
+          <div className="mt-2 min-w-0" aria-live="polite">
             <p className="text-2xl font-semibold text-warm-fg font-display break-words">
               {countLabel}
             </p>
@@ -418,7 +470,7 @@ export function NeedsAttention() {
                 })}
               </p>
             )}
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-2.5 divide-y divide-warm-border rounded-lg border border-warm-border bg-warm-bg">
               {visible.map((item) => {
                 const updated = ageLabel(
                   item.last_updated,
@@ -428,10 +480,7 @@ export function NeedsAttention() {
                   { addSuffix: true },
                 );
                 return (
-                  <li
-                    key={item.id}
-                    className="min-w-0 rounded-lg border border-warm-border/70 bg-warm-bg/40 px-3 py-2"
-                  >
+                  <li key={item.id} className="min-w-0 px-3 py-2">
                     <p className="text-sm font-semibold text-warm-fg break-words">{item.name}</p>
                     <p className="mt-0.5 text-xs text-warm-muted break-words">
                       {t('dashboard.needsAttention.pricingItemDetail', {
@@ -482,8 +531,8 @@ export function NeedsAttention() {
     if (assessment.unknown > 0 || pricingStale) {
       return (
         <div className={signalCardClass}>
-          {title}
-          <div className="mt-2.5 flex items-start gap-2.5">
+          {withChip(title, chip(pricingStale ? 'stale' : 'unknown'))}
+          <div className="mt-2 flex items-start gap-2.5">
             <AlertTriangle
               size={18}
               className="mt-0.5 flex-shrink-0 text-warm-warning"
@@ -529,8 +578,8 @@ export function NeedsAttention() {
     }
 
     return (
-      <div className={compactSignalCardClass}>
-        {title}
+      <div className={signalCardClass}>
+        {withChip(title, chip('healthy'))}
         <div className="mt-2 flex items-start gap-2.5" aria-live="polite">
           <CheckCircle2
             size={18}
@@ -553,7 +602,7 @@ export function NeedsAttention() {
   return (
     <section className={cardClass} aria-labelledby="needs-attention-heading">
       {heading}
-      <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 divide-y divide-warm-border lg:grid-cols-2 lg:divide-x lg:divide-y-0">
         {deliverySignal}
         {pricingSignal}
       </div>
