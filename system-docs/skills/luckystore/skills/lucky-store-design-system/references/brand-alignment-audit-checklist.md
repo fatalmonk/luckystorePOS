@@ -2,22 +2,24 @@
 
 Reusable workflow for checking if any codebase/app aligns with the canonical brand guidelines.
 
-## Canonical Brand (from `lucky-store-brand-guidelines/`)
+## Surface-specific brand contract
+
+The live customer storefront and admin/POS UI are related but not interchangeable. Audit them separately. The values below are the **customer storefront** contract verified on 2026-12-18; use the repository's admin token files for `admin_web`.
 
 | Token | Hex | Role |
 |-------|-----|------|
-| `paper` | `#FDFBF7` | Canvas / Background |
-| `surface` | `#FFFFFF` | Primary Surface |
+| `paper` | `#F6F3EC` | Customer storefront canvas |
+| `surface` | `#FFFDF8` | Customer storefront surface |
 | `foreground` | `#0B0B0D` | Text Primary |
-| `muted` | `#6B6B6B` | Text Secondary |
+| `muted` | `#525252` | Customer storefront secondary text |
 | `accent` | `#f0c444` | Brand Saffron |
 | `accent-muted` | `#FFF8E1` | Soft yellow tints |
 | `accent-dark` | `#C79400` | High-contrast text on yellow |
-| `border` | `#E8E4DC` | Structural borders |
+| `border` | `#E1DACD` | Customer storefront structural borders |
 | `danger` | `#E34234` | Error / Alert |
 | `success` | `#16A34A` | Success |
 
-**Typography**: Geist (sans) + Geist Mono. **NO serif fonts.** Bengali: Noto Sans Bengali.
+**Customer storefront typography**: Manrope for body/UI + Bricolage Grotesque for display headings; Bengali: Noto Sans Bengali. Admin/POS typography must be checked from its own current token and font configuration.
 **Deprecated (banned)**: `#F5C518`, `#1A1A1A`, `#E8B84B`, `#D4941A`, `#0F172A`, `#F8FAFC`, `#15803D`, all Slate/Teal tokens.
 
 ## Audit Steps
@@ -26,7 +28,7 @@ Reusable workflow for checking if any codebase/app aligns with the canonical bra
 2. **Read all token CSS files** — find every `tokens.css`, `globals.css`, `index.css` in each app
 3. **Read all tailwind.config.js** — check color mappings and fontFamily declarations
 4. **Search for deprecated colors** — grep for banned hex values and `slate-*` / `teal-*` / `gray-*` Tailwind classes
-5. **Check typography** — verify Geist is primary; flag any serif fonts as CRITICAL violation
+5. **Check typography per surface** — verify Manrope/Bricolage Grotesque for the customer storefront and the separately documented admin/POS contract
 6. **Map findings per app** — green/yellow/red alignment status
 7. **Produce priority fix list** — typography violations = P1, color drift = P2, stale artifacts = P3
 
@@ -46,8 +48,8 @@ grep -r "slate-\|teal-\|cyan-\|sky-\|indigo-\|blue-\|navy-\|azure-\|royal-" \
 
 ## Common Drift Patterns
 
-- **admin_web**: Two competing token systems (old v1 semantic + new v2 warm). FontFamily.display often has serif fonts (Georgia/Iowan Old Style) — explicitly banned.
-- **customer_storefront**: `--color-dim` sometimes set equal to `--color-muted` — loses placeholder text distinction. Missing `--color-accent-dark`.
+- **admin_web**: Two competing token systems (old v1 semantic + new v2 warm). Inspect the target feature before choosing classes.
+- **customer_storefront**: Keep the live paper/surface/muted/border values and Manrope/Bricolage Grotesque pairing in sync with production; verify dark tokens separately.
 - **landing page**: Often completely misaligned with old v1 colors.
 - **dist_public/**: Stale build artifacts with pre-refactor token names.
 
@@ -55,7 +57,7 @@ grep -r "slate-\|teal-\|cyan-\|sky-\|indigo-\|blue-\|navy-\|azure-\|royal-" \
 
 | Priority | Issue | Example Fix |
 |----------|-------|-------------|
-| P1 | Serif fonts in tailwind config | Replace with Geist |
+| P1 | Font contract mismatch | Compare against the target surface's documented font contract |
 | P2 | Color token mismatch | Update tokens.css hex values |
 | P2 | Deprecated hex in source | Replace with brand hex |
 | P3 | Stale build artifacts | Regenerate after cleanup |

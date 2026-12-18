@@ -1,27 +1,27 @@
 # Customer Storefront Token Reality Check
 
-**Last updated:** 2026-07-27 after token alignment with design system v2.1.
+**Last updated:** 2026-12-18 after read-only verification of the live storefront.
 
-## The Current State (as of 2026-07-27)
+## The Current State (live storefront verification, 2026-12-18)
 
 The customer_storefront `tailwind.config.js` maps `warm.*` to CSS custom properties from `tokens.css`. The `warm-*` Tailwind classes ARE valid.
 
-### CSS Variables (current `app/tokens.css`):
+### CSS Variables (live light theme):
 ```css
 :root {
-  --color-paper: #FDFBF7;
-  --color-surface: #ffffff;
+  --color-paper: #F6F3EC;
+  --color-surface: #FFFDF8;
   --color-foreground: #0B0B0D;
-  --color-muted: #6B6B6B;
-  --color-dim: #9C958C;          /* Matches design system v2.1 */
-  --color-border: #E8E4DC;
+  --color-muted: #525252;
+  --color-dim: #B0A89E;          /* Verify per component before use */
+  --color-border: #E1DACD;
   --color-border-light: #F7F5F0; /* Was #FDFBF7 (invisible against paper) */
   --color-accent: #f0c444;       /* Brand Saffron */
   --color-accent-hover: #e0b434;
   --color-accent-ghost: rgba(240, 196, 68, 0.12); /* Was 0.08 */
   --color-accent-text: #0B0B0D;
   --color-accent-muted: #FFF8E1;
-  --color-accent-dark: #e0b434;  /* Added — was missing, referenced in Tailwind config */
+  --color-accent-dark: #C79400;
   --color-success: #16A34A;
   --color-danger: #E34234;
   --color-warning: #C79400;      /* Was #b45309 (orange-brown) */
@@ -33,8 +33,24 @@ The customer_storefront `tailwind.config.js` maps `warm.*` to CSS custom propert
 }
 ```
 
+### Live storefront dark theme
+
+Verified dark values:
+
+```css
+--color-paper: #0F0F0F;
+--color-surface: #121212;
+--color-foreground: #F5F0EB;
+--color-muted: #B0A89E;
+--color-border: rgba(245, 240, 235, 0.12);
+--color-success: #22C55E;
+--color-danger: #F87171;
+```
+
+The live typography is **Manrope** for body/UI and **Bricolage Grotesque** for display headings.
+
 ### ⚠️ `--color-dim` note
-`--color-dim` is `#9C958C` (~2.5:1 on white) — this is the design system canonical value. It is intended for **decorative/incidental text only** (placeholders, metadata, hints), not body text. For readable secondary text, use `--color-muted` (`#6B6B6B`, 4.05:1) or `text-warm-muted`. Do NOT use `text-warm-dim` for any text that needs to be read.
+`--color-dim` is `#B0A89E` in the verified dark theme and must be treated as **decorative/incidental text only** (placeholders, metadata, hints), not body text. For readable secondary text, use `--color-muted` / `text-warm-muted`. Do NOT use `text-warm-dim` for text that needs to be read.
 
 ### Valid Tailwind Classes (after config fix)
 ```tsx

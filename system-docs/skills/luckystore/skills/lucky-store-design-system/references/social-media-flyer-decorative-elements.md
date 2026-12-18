@@ -127,7 +127,7 @@ onclone: (clonedDoc) => {
 |------|-----|
 | Deep Night (text) | `#0B0B0D` |
 | Saffron (accent) | `#f0c444` |
-| Paper (bg) | `#FDFBF7` |
+| Paper (bg) | `#F6F3EC` |
 | Danger | `#E34234` |
 | Success | `#16A34A` |
 

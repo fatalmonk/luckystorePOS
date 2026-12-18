@@ -53,7 +53,7 @@ Meena Bazar Online is the incumbent online grocery player in Bangladesh. A compe
 ## Anti-Patterns to Avoid (Meena Bazar weaknesses)
 
 1. **Static design** — no hover states, no card reveals, no spring physics. Lucky Store wins here.
-2. **Basic typography** — generic sans-serif, no hierarchy. Lucky Store's Geist + tracking-tight is better.
+2. **Basic typography** — generic sans-serif, no hierarchy. Lucky Store's Manrope body/UI plus Bricolage Grotesque display hierarchy is better.
 3. **No trust signals** — no delivery guarantees, no "since 1947", no COD badge. Lucky Store's trust section is a strength.
 4. **Generic white/red palette** — no brand identity. Lucky Store's warm paper/saffron is distinctive.
 

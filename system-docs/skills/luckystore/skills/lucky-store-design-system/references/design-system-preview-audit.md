@@ -9,14 +9,14 @@ When asked to "polish" or "update" this file, systematically cross-reference eve
 ### 1. Palette Swatches
 - Compare each swatch's documented hex/rgba against the `:root` CSS variable it references
 - Common drift: old accent colors (`#ffe721`, `#ffe302`), old primary colors (`#0b4fd9` blue), old surface colors (`#faf8f5`, `#f5f3f0`)
-- Current canonical values (v2.1 Deep Night & Saffron):
-  - `--color-paper`: `#FDFBF7`
-  - `--color-surface`: `#ffffff`
+- Current live customer storefront values (verified 2026-12-18):
+  - `--color-paper`: `#F6F3EC`
+  - `--color-surface`: `#FFFDF8`
   - `--color-surface-hover`: `#f5f2eb`
   - `--color-foreground`: `#0B0B0D`
-  - `--color-muted`: `#6B6B6B`
-  - `--color-dim`: `#9C958C`
-  - `--color-border`: `#E8E4DC`
+  - `--color-muted`: `#525252`
+  - `--color-dim`: `#B0A89E`
+  - `--color-border`: `#E1DACD`
   - `--color-border-strong`: `#CDC8BC`
   - `--color-accent`: `#f0c444`
   - `--color-accent-hover`: `#e0b434`
@@ -25,7 +25,7 @@ When asked to "polish" or "update" this file, systematically cross-reference eve
   - `--color-primary`: `#0B0B0D` (NOT blue `#0b4fd9`)
   - `--color-primary-hover`: `#1a1a1a`
   - `--color-primary-ghost`: `rgba(11, 11, 13, 0.12)`
-  - `--color-primary-light`: `#FDFBF7`
+  - `--color-primary-light`: `#F6F3EC`
   - `--color-success`: `#16A34A`
   - `--color-warning`: `#C79400`
   - `--color-danger`: `#E34234`
@@ -33,7 +33,7 @@ When asked to "polish" or "update" this file, systematically cross-reference eve
 
 ### 2. Typography Table
 - Compare documented font names against `--font-display`, `--font-body`, `--font-bengali`, `--font-mono`
-- Current: Geist (display/body), Noto Sans Bengali (Bengali), Geist Mono (mono)
+- Current customer storefront: Manrope (body/UI), Bricolage Grotesque (display), Noto Sans Bengali (Bengali)
 - Old drift: "Inter", "Hind Siliguri", "JetBrains Mono"
 - Compare documented size values against `--text-h1` through `--text-xs` — these are `clamp()` expressions, not fixed px
 

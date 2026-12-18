@@ -1,7 +1,7 @@
 ---
 metadata:
-  version: "1.0.1"
-  verified_as_of: "2026-12-17"
+  version: "1.0.2"
+  verified_as_of: "2026-12-18"
   remediation_task: "LS-SKILL-REMEDIATION-20261217"
   verification_scope: "browser-computed admin palette and local pinned-renderer export qualification; independent acceptance pending"
 name: lucky-store-design-system
@@ -32,9 +32,8 @@ The PLAN.md incorrectly prescribed `warm-*` Tailwind classes that didn't exist. 
 
 ### When working on `customer_storefront`:
 - ✅ `bg-warm-bg` (after tailwind config fix)
-- ✅ `bg-[#faf8f5]` (always works, no config needed)
-- ✅ `text-[#1c1917]`
-- ✅ `bg-[#dc5f3b]`
+- ✅ Use the live storefront tokens documented in `references/customer-storefront-token-reality.md`
+- ✅ `bg-[#F6F3EC]` and `text-[#0B0B0D]` are safe explicit fallbacks when a token is unavailable
 - **Always check** `apps/customer_storefront/tailwind.config.js` BEFORE writing classes
 
 ### When working on `admin_web`:
@@ -404,18 +403,18 @@ This is the **current canonical brand palette** as of the v2.1 redesign. Use the
 
 | Role | Token | Hex | Usage |
 |------|-------|-----|-------|
-| Canvas / Background | `var(--color-paper)` | `#FDFBF7` | Warm bone white — main body bg |
-| Primary Surface | `var(--color-surface)` | `#FFFFFF` | Clean product cards, UI panels |
+| Canvas / Background | `var(--color-paper)` | `#F6F3EC` | Live storefront paper background |
+| Primary Surface | `var(--color-surface)` | `#FFFDF8` | Live storefront product cards and panels |
 | Text Primary | `var(--color-foreground)` | `#0B0B0D` | Deep Night — headlines, body |
-| Text Secondary | `var(--color-muted)` | `#6B6B6B` | Warm grey — metadata, secondary info |
+| Text Secondary | `var(--color-muted)` | `#525252` | Live storefront secondary text |
 | **Brand Saffron** | `var(--color-accent)` | **`#f0c444`** | **CTAs, badges, active states, brand dot** |
 | Saffron Light | `var(--color-accent-muted)` | `#FFF8E1` | Soft yellow tints, tags, highlights |
 | Saffron Dark | `var(--color-accent-dark)` | `#C79400` | High-contrast text on yellow |
-| Structural Borders | `var(--color-border)` | `#E8E4DC` | Warm grey dividers — never cold `#E5E7EB` |
+| Structural Borders | `var(--color-border)` | `#E1DACD` | Live storefront warm dividers |
 | Error / Alert | `var(--color-danger)` | `#E34234` | Red for out-of-stock and system alerts |
 | Success | `var(--color-success)` | `#16A34A` | Green for success checkmarks and delivery states |
 
-**Typography (v2.1)**: Geist (sans) + Geist Mono. **NO serif fonts.** Bengali: Noto Sans Bengali.
+**Typography is surface-specific.** The live `customer_storefront` uses **Manrope** for body/UI and **Bricolage Grotesque** for display headings, with Noto Sans Bengali for Bengali text. Do not apply these storefront fonts to `admin_web` automatically; inspect the target app's current font contract first.
 
 **Deprecated colors (banned)**: `#F5C518`, `#1A1A1A`, `#E8B84B`, `#D4941A`, `#0F172A`, `#F8FAFC`, `#15803D` and all Slate/Teal tokens are **removed** as of v2.1.
 
@@ -629,9 +628,9 @@ See `references/customer-storefront-cart-hydration.md` for full details.
 - `references/category-emoji-fallback.md` — cross-app category emoji alignment recipe
 - `references/brand-kit-structure.md` — brand kit directory layout
 - `references/brand-alignment-audit-checklist.md` — reusable workflow for checking if any codebase/app aligns with canonical brand guidelines (detection regex, drift patterns, fix priority)
-- `templates/social-media-kit.html` — live-editable HTML template kit for Instagram feed (4:5), Instagram story (9:16), and Facebook cover (1640 × 624 px). Geist + Noto Sans Bengali, brand colors, contenteditable text. Replace product-image placeholders with local or CORS-enabled images, then use Download All PNGs (pinned html2canvas 1.4.1); print is a separate PDF path.
+- `templates/social-media-kit.html` — live-editable HTML template kit for Instagram feed (4:5), Instagram story (9:16), and Facebook cover (1640 × 624 px). Manrope + Bricolage Grotesque + Noto Sans Bengali, brand colors, contenteditable text. Replace product-image placeholders with local or CORS-enabled images, then use Download All PNGs (pinned html2canvas 1.4.1); print is a separate PDF path.
 - `templates/weekly-deals-flyer.html` — Chaldal/Pandamart-style promotional flyer. 1080px wide, product grid (2×4), featured deals sidebar, Bengali discount badges (`৳ X ছাড়`), real product photo picker modal, html2canvas PNG export. See `references/social-media-post-creation.md` for workflow.
-- `templates/ice-cream-campaign-flyer.html` — Themed campaign variant of weekly-deals-flyer for Polar/Savoy ice cream products. Uses brand Deep Night + Saffron palette (`#0B0B0D` header, `#f0c444` accents, `#FDFBF7` paper). Features decorative elements: floating stars, glow orbs, dot patterns, corner bracket borders, wave dividers, gradient ribbons. Pre-loaded with real Polar + Savoy ice cream product catalog (28 items) and actual price/MRP data. Same html2canvas export and contenteditable fields. See `references/social-media-post-creation.md` for workflow.
+- `templates/ice-cream-campaign-flyer.html` — Themed campaign variant of weekly-deals-flyer for Polar/Savoy ice cream products. Uses the live storefront paper/surface palette (`#F6F3EC` / `#FFFDF8`) with Deep Night + Saffron accents. Features decorative elements: floating stars, glow orbs, dot patterns, corner bracket borders, wave dividers, gradient ribbons. Pre-loaded with real Polar + Savoy ice cream product catalog (28 items) and actual price/MRP data. Same html2canvas export and contenteditable fields. See `references/social-media-post-creation.md` for workflow.
 - `references/customer-storefront-dark-theme.md` — Full dark theme implementation pattern for customer_storefront: token layer, ThemeProvider, flash prevention, transition CSS, component fix patterns, Tailwind config, theme toggle, execution order, and pitfalls.
 - `references/customer-storefront-data-pipeline.md` — search_items_pos RPC params, p_limit tuning, category slug/name mismatch debugging, CATEGORY_GROUPS sync
 - `references/finance-dashboard-ui-patterns.md` — Deep Night + Saffron overlay treatment for the finance dashboard (tabbed workspace, double-bezel enclosures, Recharts tooltip safety, payment mini-bars)

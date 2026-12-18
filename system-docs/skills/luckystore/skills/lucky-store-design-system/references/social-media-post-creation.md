@@ -20,8 +20,8 @@ The user explicitly prefers Bangladeshi grocery promotional flyer format:
 
 Build as HTML with:
 - Canvas: 1080px wide (Facebook/Instagram feed)
-- Fonts: Geist + Noto Sans Bengali (Google Fonts)
-- Colors: Bone `#FDFBF7` bg, Saffron `#f0c444` header, Deep Night `#0B0B0D` text, Red `#E34234` discount badges
+- Fonts: Manrope for UI/body, Bricolage Grotesque for display, and Noto Sans Bengali
+- Colors: Storefront paper `#F6F3EC` bg, surface `#FFFDF8`, Saffron `#f0c444` header, Deep Night `#0B0B0D` text, Red `#E34234` discount badges
 - `contenteditable` text fields for live editing in browser
 - Product image picker modal — click any product photo to open a gallery of real catalog images
 - **PNG export via html2canvas** — pre-loads all images before capture, renders at 2× resolution (2160px)
@@ -29,16 +29,16 @@ Build as HTML with:
 ## Logo Format
 
 Match the storefront Logo component exactly:
-- `LUCKY STORE` — Geist Black, uppercase, tight tracking
+- `LUCKY STORE` — Manrope ExtraBold, uppercase, tight tracking
 - Saffron dot `●` (`#f0c444`) as the `O` replacement
-- `1947` — Geist Mono, warm grey `#6B6B6B`
+- `1947` — Manrope SemiBold, warm grey `#525252`
 
 Example HTML:
 ```html
 <div style="display:flex;align-items:center;gap:10px;">
-  <span style="font-size:48px;font-weight:900;letter-spacing:-0.04em;text-transform:uppercase;">LUCKY STORE</span>
+   <span style="font-family:'Manrope',sans-serif;font-size:48px;font-weight:800;letter-spacing:-0.04em;text-transform:uppercase;">LUCKY STORE</span>
   <span style="width:16px;height:16px;border-radius:50%;background:#f0c444;"></span>
-  <span style="font-family:'Geist Mono',monospace;font-size:28px;color:#6B6B6B;">1947</span>
+   <span style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:600;color:#525252;">1947</span>
 </div>
 ```
 
