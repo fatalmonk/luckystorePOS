@@ -497,20 +497,32 @@
     if (hasBytes(bytes, 'acTL') || hasBytes(bytes, 'ANIM') || hasBytes(bytes, 'ANMF'))
       throw new Error('Animated catalog images are not allowed.');
     const objectUrl = URL.createObjectURL(new Blob([bytes]));
-    const probe = new Image();
-    probe.src = objectUrl;
-    await probe.decode();
-    if (!probe.naturalWidth || !probe.naturalHeight
-      || probe.naturalWidth > MAX_CATALOG_DIMENSION || probe.naturalHeight > MAX_CATALOG_DIMENSION) {
+    try {
+      const probe = new Image();
+      probe.src = objectUrl;
+      await probe.decode();
+      if (!probe.naturalWidth || !probe.naturalHeight
+        || probe.naturalWidth > MAX_CATALOG_DIMENSION || probe.naturalHeight > MAX_CATALOG_DIMENSION) {
+        throw new Error('Catalog image dimensions exceed the 4096px limit.');
+      }
+      img.crossOrigin = 'anonymous';
+      img.dataset.catalogUrl = check.url;
+      img.src = objectUrl;
+      img.dataset.catalogObjectUrl = objectUrl;
+      await img.decode();
+      delete img.dataset.catalogError;
+    } catch (error) {
+      if (img.dataset.catalogObjectUrl === objectUrl) delete img.dataset.catalogObjectUrl;
       URL.revokeObjectURL(objectUrl);
-      throw new Error('Catalog image dimensions exceed the 4096px limit.');
+      throw error;
     }
-    img.crossOrigin = 'anonymous';
-    img.dataset.catalogUrl = check.url;
-    img.src = objectUrl;
-    img.dataset.catalogObjectUrl = objectUrl;
-    await img.decode();
-    delete img.dataset.catalogError;
+  }
+
+  function revokeCatalogObjectUrls() {
+    document.querySelectorAll('img[data-catalog-object-url]').forEach(function (img) {
+      URL.revokeObjectURL(img.dataset.catalogObjectUrl);
+      delete img.dataset.catalogObjectUrl;
+    });
   }
 
   function exportBlockers() {
@@ -583,10 +595,6 @@
       logging: false,
       letterRendering: 1,
       });
-      document.querySelectorAll('img[data-catalog-object-url]').forEach(img => {
-        URL.revokeObjectURL(img.dataset.catalogObjectUrl);
-        delete img.dataset.catalogObjectUrl;
-      });
       const link = document.createElement('a');
       link.download = 'lucky-store-ice-cream-campaign-flyer.png';
       link.href = rendered.toDataURL('image/png');
@@ -594,6 +602,8 @@
     } catch (error) {
       alert('Export failed: check that catalog images load with CORS access and the pinned renderer is available, then retry. ' + error.message);
       throw error;
+    } finally {
+      revokeCatalogObjectUrls();
     }
   }
 </script>
