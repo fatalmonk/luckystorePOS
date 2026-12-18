@@ -43,7 +43,7 @@ The admin_web has TWO token families in use. Older screens use semantic tokens; 
   - ✅ `bg-surface` — NOT `bg-warm-surface`
   - ✅ `text-text-primary` — NOT `text-warm-fg`
   - ✅ `bg-primary` — NOT `bg-warm-accent`
-  - ✅ `border-border-default` — default borders
+  - ✅ `border-border` — default borders
   - ✅ `shadow-level-1`, `shadow-level-2`, `shadow-level-3` — elevation
   - ✅ `rounded-md` (12px), `rounded-lg` (16px), `rounded-xl` (24px) — radius tokens
   - ⚠️ `var(--color-primary)` is NOT a standard semantic token — the project uses `bg-primary` / `text-primary` Tailwind classes or raw CSS vars from `tokens.css`. Always verify the actual variable name before using `var(--color-*)` in inline styles.
@@ -56,7 +56,7 @@ The admin_web has TWO token families in use. Older screens use semantic tokens; 
 
 ### Recharts / Chart Token Pitfalls
 When adding charts (Recharts) in admin_web:
-- ⚠️ `var(--color-surface)`, `var(--color-primary)`, and `var(--color-border-default)` ARE defined in `apps/admin_web/src/styles/tokens.css` (light and dark mode), but they are NOT part of the semantic Tailwind token class system (which uses bare `--primary`, `--surface`, `--border` via `bg-primary`, `bg-surface`, `border-border-default`). In Recharts `contentStyle`, `labelStyle`, or `CartesianGrid stroke` props, prefer hardcoded dark-theme hex values for guaranteed resolution; `var(--color-*)` refs may work but are not part of the semantic contract.
+- ⚠️ `var(--color-surface)`, `var(--color-primary)`, and `var(--color-border-default)` ARE defined in `apps/admin_web/src/styles/tokens.css` (light and dark mode), but they are NOT part of the semantic Tailwind token class system (which uses bare `--primary`, `--surface`, `--border` via `bg-primary`, `bg-surface`, `border-border`). In Recharts `contentStyle`, `labelStyle`, or `CartesianGrid stroke` props, prefer hardcoded dark-theme hex values for guaranteed resolution; `var(--color-*)` refs may work but are not part of the semantic contract.
 - ✅ Use hardcoded dark-theme hex values that match the Deep Night palette:
   ```tsx
   contentStyle={{ backgroundColor: '#0B0B0D', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: '#fff' }}
@@ -65,7 +65,7 @@ When adding charts (Recharts) in admin_web:
 - ✅ For grid lines: `stroke="rgba(255,255,255,0.05)"`
 - ✅ For axis text: `stroke="rgba(255,255,255,0.3)"` or `tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 12 }}`
 - ✅ For bar/pie fills: reference the app's semantic status colors via `var(--color-success-default)`, `var(--color-danger-default)`, etc. ONLY in `fill` / `stroke` props — these are passed through SVG `fill`/`stroke` attributes which handle CSS vars correctly.
-- ⚠️ The `MetricCard` component uses semantic token Tailwind classes (`bg-surface`, `border-border-default`, `shadow-level-1`) and renders correctly in the light theme. For dark overlay contexts (finance dashboard), wrap it or create a `FinanceMetricCard` variant instead of mutating the global component.
+- ⚠️ The `MetricCard` component uses semantic token Tailwind classes (`bg-surface`, `border-border-default`, `shadow-level-1`); note `border-border-default` is a dead class under Tailwind 3.x `DEFAULT` keys (see Color Tokens caution) — prefer `border-border` in new code. For dark overlay contexts (finance dashboard), wrap it or create a `FinanceMetricCard` variant instead of mutating the global component.
 
 ---
 
@@ -86,57 +86,59 @@ When adding charts (Recharts) in admin_web:
 
 Admin light theme only. Source: `apps/admin_web/src/styles/tokens.css` at the candidate being qualified. Storefront and legacy brand palettes are separate. Verify browser-computed values, not just the first declaration of a CSS alias.
 
+> ⚠️ **Tailwind class names:** `apps/admin_web/tailwind.config.js` (Tailwind 3.x) defines these colors with `DEFAULT` keys, which generate the **bare** class (`bg-background`, `bg-success`, `border-border`). Forms like `bg-background-default` or `border-border-default` generate **no CSS** — they appear in some existing app code as dead classes; do not copy them. Always use the class in the Tailwind column above.
+
 ### Backgrounds
-| Token | Resolved value | Usage |
+| CSS variable | Tailwind class | Resolved value | Usage |
 |---|---|---|
-| `bg-background-default` | `#FDFBF7` | Main page background |
-| `bg-background-subtle` | `#f5f5f4` | Subtle sections |
-| `bg-surface-default` | `#ffffff` | Cards |
-| `bg-surface-raised` | `#ffffff` | Modals, popovers |
+| `--color-background-default` | `bg-background` | `#FDFBF7` | Main page background |
+| `--color-background-subtle` | `bg-background-subtle` | `#f5f5f4` | Subtle sections |
+| `--color-surface-default` | `bg-surface` | `#ffffff` | Cards |
+| `--color-surface-raised` | `bg-surface-raised` | `#ffffff` | Modals, popovers |
 
 ### Text Colors
-| Token | Resolved value | Usage |
+| CSS variable | Tailwind class | Resolved value | Usage |
 |---|---|---|
-| `text-text-primary` | `#0B0B0D` | Headings |
-| `text-text-secondary` | `#78716c` | Body text |
-| `text-text-muted` | `#a8a29e` | Hints |
-| `text-text-inverse` | `#ffffff` | Inverse text |
-| `text-text-link` | `#f0c444` | Links |
+| `--color-text-primary` | `text-text-primary` | `#0B0B0D` | Headings |
+| `--color-text-secondary` | `text-text-secondary` | `#78716c` | Body text |
+| `--color-text-muted` | `text-text-muted` | `#a8a29e` | Hints |
+| `--color-text-inverse` | `text-text-inverse` | `#ffffff` | Inverse text |
+| `--color-text-link` | `text-text-link` | `#f0c444` | Links |
 
 ### Primary (Saffron)
-| Token | Resolved value | Usage |
+| CSS variable | Tailwind class | Resolved value | Usage |
 |---|---|---|
-| `bg-primary-default` | `#f0c444` | Primary actions |
-| `bg-primary-hover` | `#FBEF51` | Hover |
-| `bg-primary-pressed` | `#FBEF51` | Pressed |
-| `bg-primary-subtle` | `rgba(240, 196, 68, 0.12)` | Accent background |
-| `text-primary-on` | `#000000` | Text on primary |
+| `--color-primary-default` | `bg-primary` | `#f0c444` | Primary actions |
+| `--color-primary-hover` | `bg-primary-hover` | `#FBEF51` | Hover |
+| `--color-primary-pressed` | `bg-primary-pressed` | `#FBEF51` | Pressed |
+| `--color-primary-subtle` | `bg-primary-subtle` | `rgba(240, 196, 68, 0.12)` | Accent background |
+| `--color-primary-on` | `text-primary-on` | `#000000` | Text on primary |
 
 ### Secondary (Teal)
-| Token | Resolved value | Usage |
+| CSS variable | Tailwind class | Resolved value | Usage |
 |---|---|---|
-| `bg-secondary-default` | `#0d9488` | Secondary actions |
-| `bg-secondary-hover` | `#0f766e` | Hover |
-| `bg-secondary-subtle` | `#f0fdfa` | Subtle background |
-| `text-secondary-on` | `#ffffff` | Text on secondary |
+| `--color-secondary-default` | `bg-secondary` | `#0d9488` | Secondary actions |
+| `--color-secondary-hover` | `bg-secondary-hover` | `#0f766e` | Hover |
+| `--color-secondary-subtle` | `bg-secondary-subtle` | `#f0fdfa` | Subtle background |
+| `--color-secondary-on` | `text-secondary-on` | `#ffffff` | Text on secondary |
 
 ### Semantic Status
-| Token | Resolved value | Usage |
+| CSS variable | Tailwind class | Resolved value | Usage |
 |---|---|---|
-| `bg-success-default` | `#1e5c3a` | Success default |
-| `bg-success-subtle` | `rgba(30, 92, 58, 0.08)` | Success subtle |
-| `bg-danger-default` | `#a32624` | Danger default |
-| `bg-danger-subtle` | `rgba(163, 38, 36, 0.07)` | Danger subtle |
-| `bg-warning-default` | `#8c4200` | Warning default |
-| `bg-warning-subtle` | `rgba(140, 66, 0, 0.08)` | Warning subtle |
-| `bg-info-default` | `#3b82f6` | Info default |
-| `bg-info-subtle` | `#eff6ff` | Info subtle |
+| `--color-success-default` | `bg-success` | `#1e5c3a` | Success default |
+| `--color-success-subtle` | `bg-success-subtle` | `rgba(30, 92, 58, 0.08)` | Success subtle |
+| `--color-danger-default` | `bg-danger` | `#a32624` | Danger default |
+| `--color-danger-subtle` | `bg-danger-subtle` | `rgba(163, 38, 36, 0.07)` | Danger subtle |
+| `--color-warning-default` | `bg-warning` | `#8c4200` | Warning default |
+| `--color-warning-subtle` | `bg-warning-subtle` | `rgba(140, 66, 0, 0.08)` | Warning subtle |
+| `--color-info-default` | `bg-info` | `#3b82f6` | Info default |
+| `--color-info-subtle` | `bg-info-subtle` | `#eff6ff` | Info subtle |
 
 ### Borders
-| Token | Resolved value | Usage |
+| CSS variable | Tailwind class | Resolved value | Usage |
 |---|---|---|
-| `border-border-default` | `#e7e5e4` | Default borders |
-| `border-border-strong` | `#d6d3d1` | Stronger borders |
+| `--color-border-default` | `border-border` | `#e7e5e4` | Default borders |
+| `--color-border-strong` | `border-border-strong` | `#d6d3d1` | Stronger borders |
 
 ---
 
@@ -209,10 +211,9 @@ Tailwind classes: `rounded-none`, `rounded-xs`, `rounded-sm`, `rounded-md`, `rou
 
 ### Backgrounds
 ```
-bg-background-default      // Main page bg (cream)
+bg-background              // Main page bg (cream) — DEFAULT key generates the bare class
 bg-background-subtle       // Subtle sections
 bg-surface                 // Cards (default)
-bg-surface-default         // Same as bg-surface
 bg-surface-raised          // Elevated surfaces
 bg-primary                 // Saffron CTA
 bg-secondary               // Teal
@@ -234,7 +235,7 @@ text-primary-on            // On primary buttons
 
 ### Borders
 ```
-border-border-default      // Default border
+border-border              // Default border — DEFAULT key generates the bare class
 border-border-strong       // Strong/focus border
 ```
 
@@ -265,10 +266,10 @@ The project has UI components in `src/components/ui/`:
 ### Dashboard Shell
 ```tsx
 // Main layout structure
-<div className="min-h-screen bg-background-default">
-  <header className="h-16 bg-surface border-b border-border-default">...  </header>
+<div className="min-h-screen bg-background">
+  <header className="h-16 bg-surface border-b border-border">...  </header>
   <div className="flex">
-    <aside className="w-64 bg-surface border-r border-border-default">...  </aside>
+    <aside className="w-64 bg-surface border-r border-border">...  </aside>
     <main className="flex-1 p-6">{content}</main>
   </div>
 </div>
@@ -276,7 +277,7 @@ The project has UI components in `src/components/ui/`:
 
 ### Card Pattern
 ```tsx
-<Card className="bg-surface border border-border-default rounded-md shadow-level-1">
+<Card className="bg-surface border border-border rounded-md shadow-level-1">
   <CardHeader>...</CardHeader>
   <CardContent>...</CardContent>
 </Card>
@@ -352,7 +353,7 @@ import { Badge } from '../ui/Badge';
 
 function ProductCard({ product }: { product: Product }) {
   return (
-    <Card className="bg-surface border border-border-default rounded-md shadow-level-1 hover:shadow-level-2 transition-shadow">
+    <Card className="bg-surface border border-border rounded-md shadow-level-1 hover:shadow-level-2 transition-shadow">
       <div className="p-4">
         <h3 className="text-heading-md text-text-primary truncate">{product.name}</h3>
         <p className="text-body-sm text-text-muted">{product.sku}</p>
@@ -552,7 +553,7 @@ Prompt structure for AI image generation of grocery/lifestyle posts:
 - **DON'T use** hardcoded colors like `bg-gray-50`, `text-gray-900`
 - **DON'T use** `bg-white` — use `bg-surface`
 - **DON'T use** `slate-*` — use project's semantic tokens
-- **DON'T skip** `border-border-default` on cards
+- **DON'T skip** `border-border` on cards
 - **DON'T forget** the `categories` table has a dual-name quirk: `category` (historical, non-null) and `name` (newer, nullable). When creating or updating via Supabase, set **both** fields to the same value: `{ name: 'Ice Cream', category: 'Ice Cream', ... }`. If you only set `name`, the row may fail validation or show as untitled in legacy consumers. See `references/category-management-page-pattern.md`.
 - **DON'T create** new UI components if existing ones in `components/ui/` work
 - **DON'T mix** app UI terracotta (`#dc5f3b`) with brand logo terracotta (`#C75B3A`) on the same asset
@@ -608,7 +609,7 @@ See `references/customer-storefront-cart-hydration.md` for full details.
 | `text-gray-900` | `text-text-primary` |
 | `text-gray-600` | `text-text-secondary` |
 | `text-gray-400` | `text-text-muted` |
-| `border-gray-200` | `border-border-default` |
+| `border-gray-200` | `border-border` |
 | `bg-warm-accent` | `bg-primary` |
 | `bg-warm-surface` | `bg-surface` |
 | `text-warm-fg` | `text-text-primary` |

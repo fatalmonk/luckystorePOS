@@ -16,7 +16,7 @@
   No PNG assets modified by this remediation.
 -->
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;700;900&family=Geist+Mono:wght@400;700&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
 <style>
   :root {
     /* Verified against apps/customer_storefront/app/tokens.css (light mode) */
@@ -77,6 +77,7 @@
     color: var(--warm-gray);
   }
   .flyer-title {
+    margin: 0;
     contenteditable: "true";
     font-family: 'Noto Sans Bengali', 'Geist', sans-serif;
     font-weight: 700;
@@ -108,7 +109,7 @@
     position: absolute;
     top: -10px;
     right: -10px;
-    background: var(--discount-red);
+    background: #B91C1C; /* darkened from --discount-red for WCAG AA white-text contrast */
     color: #ffffff;
     font-family: 'Geist Mono', monospace;
     font-weight: 700;
@@ -141,7 +142,7 @@
   .featured-price {
     font-family: 'Geist Mono', monospace;
     font-size: 18px;
-    color: var(--discount-red);
+    color: #B91C1C; /* darkened from --discount-red for WCAG AA contrast on white */
     font-weight: 700;
   }
   .featured-old {
@@ -167,7 +168,7 @@
     position: absolute;
     top: 10px;
     left: 10px;
-    background: var(--discount-red);
+    background: #B91C1C; /* darkened from --discount-red for WCAG AA white-text contrast */
     color: #ffffff;
     font-family: 'Geist Mono', monospace;
     font-weight: 700;
@@ -200,7 +201,7 @@
   .product-price {
     font-family: 'Geist Mono', monospace;
     font-size: 17px;
-    color: var(--discount-red);
+    color: #B91C1C; /* darkened for WCAG AA contrast on white */
     font-weight: 700;
   }
   /* Footer — Deep Night */
@@ -279,6 +280,8 @@
     .flyer-canvas { margin: 0; box-shadow: none; width: 100%; }
     .export-controls { display: none; }
   }
+  button.featured-img, button.product-img { border: 0; padding: 0; font: inherit; }
+  button.featured-img:focus-visible, button.product-img:focus-visible, .gallery-item:focus-visible { outline: 3px solid #0B0B0D; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -290,25 +293,25 @@
       <span class="logo-dot"></span>
       <span class="logo-year" contenteditable="true">1947</span>
     </div>
-    <div class="flyer-title" contenteditable="true">এই সপ্তাহের সেরা ডিল</div>
+    <h1 class="flyer-title" lang="bn" contenteditable="true">এই সপ্তাহের সেরা ডিল</h1>
   </div>
 
   <div class="flyer-body">
     <div class="featured-deals">
       <div class="featured-card">
-        <span class="discount-ribbon" contenteditable="true">৫০ ছাড়</span>
-        <div class="featured-img" onclick="openPicker(this)">
+        <span class="discount-ribbon" lang="bn" contenteditable="true">৫০ ছাড়</span>
+        <button type="button" class="featured-img" onclick="openPicker(this)" aria-label="Choose featured product image">
           <img src="" alt="Featured product" id="featuredImg">
-        </div>
+        </button>
         <div class="featured-name" contenteditable="true">ACI Chinigura Rice 1kg</div>
         <div class="featured-price" contenteditable="true">৳৩৬০</div>
         <span class="featured-old" contenteditable="true">(was ৳৪২০)</span>
       </div>
       <div class="featured-card">
-        <span class="discount-ribbon" contenteditable="true">৩০ ছাড়</span>
-        <div class="featured-img" onclick="openPicker(this)">
+        <span class="discount-ribbon" lang="bn" contenteditable="true">৩০ ছাড়</span>
+        <button type="button" class="featured-img" onclick="openPicker(this)" aria-label="Choose featured product image">
           <img src="" alt="Featured product" id="featuredImg2">
-        </div>
+        </button>
         <div class="featured-name" contenteditable="true">Dano Milk Powder 400g</div>
         <div class="featured-price" contenteditable="true">৳২৮০</div>
         <span class="featured-old" contenteditable="true">(was ৳৪০০)</span>
@@ -317,34 +320,34 @@
 
     <div class="product-grid">
       <div class="product-card">
-        <span class="discount-badge" contenteditable="true">৪০ ছাড়</span>
-        <div class="product-img" onclick="openPicker(this)">
+        <span class="discount-badge" lang="bn" contenteditable="true">৪০ ছাড়</span>
+        <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
           <img src="" alt="Product" id="gridImg1">
-        </div>
+        </button>
         <div class="product-name" contenteditable="true">Pran Soybean Oil 1L</div>
         <div class="product-price" contenteditable="true">৳১৮৫</div>
       </div>
       <div class="product-card">
-        <span class="discount-badge" contenteditable="true">২৫ ছাড়</span>
-        <div class="product-img" onclick="openPicker(this)">
+        <span class="discount-badge" lang="bn" contenteditable="true">২৫ ছাড়</span>
+        <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
           <img src="" alt="Product" id="gridImg2">
-        </div>
+        </button>
         <div class="product-name" contenteditable="true">Bashundhara Toilet Tissue</div>
         <div class="product-price" contenteditable="true">৳১৩৫</div>
       </div>
       <div class="product-card">
-        <span class="discount-badge" contenteditable="true">৩৫ ছাড়</span>
-        <div class="product-img" onclick="openPicker(this)">
+        <span class="discount-badge" lang="bn" contenteditable="true">৩৫ ছাড়</span>
+        <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
           <img src="" alt="Product" id="gridImg3">
-        </div>
+        </button>
         <div class="product-name" contenteditable="true">Acme Sugar 1kg</div>
         <div class="product-price" contenteditable="true">৳৬৫</div>
       </div>
       <div class="product-card">
-        <span class="discount-badge" contenteditable="true">২০ ছাড়</span>
-        <div class="product-img" onclick="openPicker(this)">
+        <span class="discount-badge" lang="bn" contenteditable="true">২০ ছাড়</span>
+        <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
           <img src="" alt="Product" id="gridImg4">
-        </div>
+        </button>
         <div class="product-name" contenteditable="true">Rangpur Potato 1kg</div>
         <div class="product-price" contenteditable="true">৳২৮</div>
       </div>
@@ -353,7 +356,7 @@
 
   <div class="flyer-footer">
     <span class="footer-delivery" contenteditable="true">🛵 Same Day Delivery</span>
-    <span class="footer-whatsapp" contenteditable="true">📞 WhatsApp: +8801700000000</span>
+    <span class="footer-whatsapp" contenteditable="true">📞 WhatsApp: [set store number]</span>
   </div>
 </div>
 
@@ -361,10 +364,10 @@
   <button class="btn-export" onclick="exportPNG()">Download as PNG</button>
 </div>
 
-<div class="modal" id="imagePicker">
+<div class="modal" id="imagePicker" role="dialog" aria-modal="true" aria-labelledby="imagePickerTitle">
   <div class="modal-content">
-    <button class="close-modal" onclick="closePicker()">×</button>
-    <h3>Select Product Image</h3>
+    <button type="button" class="close-modal" onclick="closePicker()" aria-label="Close image picker">×</button>
+    <h2 id="imagePickerTitle">Select Product Image</h2>
     <div class="gallery" id="gallery">
       <!-- Images injected via JS from catalog-images/ -->
     </div>
@@ -373,11 +376,15 @@
 
 <script>
   let activeTarget = null;
+  let lastFocused = null;
 
   function openPicker(element) {
     activeTarget = element;
+    lastFocused = document.activeElement;
     const modal = document.getElementById('imagePicker');
     modal.style.display = 'flex';
+    const closeBtn = modal.querySelector('.close-modal');
+    if (closeBtn) closeBtn.focus();
     const gallery = document.getElementById('gallery');
     gallery.innerHTML = '';
     // Placeholder gallery — replace with real catalog-images/ paths
@@ -390,7 +397,9 @@
       'https://via.placeholder.com/150/98D8C8/FFFFFF?text=Product+6',
     ];
     placeholders.forEach((src, i) => {
-      const item = document.createElement('div');
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.setAttribute('aria-label', 'Select option ' + (i + 1) + ' image');
       item.className = 'gallery-item';
       item.innerHTML = `<img src="${src}" alt="Option ${i+1}">`;
       item.onclick = () => selectImage(src);
@@ -401,7 +410,22 @@
   function closePicker() {
     document.getElementById('imagePicker').style.display = 'none';
     activeTarget = null;
+    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+    lastFocused = null;
   }
+
+  document.addEventListener('keydown', function (event) {
+    const modal = document.getElementById('imagePicker');
+    if (!modal || modal.style.display !== 'flex') return;
+    if (event.key === 'Escape') { closePicker(); return; }
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(modal.querySelectorAll('button, [href], input, [tabindex]:not([tabindex="-1"])'))
+      .filter(el => el.offsetParent !== null && !el.disabled);
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
 
   function selectImage(src) {
     if (!activeTarget) return;
@@ -411,7 +435,27 @@
     closePicker();
   }
 
+  function exportBlockers() {
+    const problems = [];
+    document.querySelectorAll('#flyerCanvas img').forEach(function (img) {
+      const src = img.getAttribute('src') || '';
+      if (!src) problems.push('A product image is still empty \u2014 pick a catalog image for every card.');
+      else if (src.indexOf('via.placeholder.com') !== -1) problems.push('A product image is still a placeholder graphic \u2014 pick a real catalog photo.');
+    });
+    const wa = document.querySelector('.footer-whatsapp');
+    if (wa && (/\[set/i.test(wa.textContent) || /0{6,}/.test(wa.textContent.replace(/\s/g, '')))) {
+      problems.push('Set the real store WhatsApp number in the footer before exporting.');
+    }
+    return problems;
+  }
+
   function exportPNG() {
+    const problems = exportBlockers();
+    if (problems.length) {
+      const message = 'Cannot export yet:\n' + problems.join('\n');
+      alert(message);
+      return Promise.reject(new Error(message));
+    }
     const canvas = document.getElementById('flyerCanvas');
     html2canvas(canvas, {
       scale: 2,

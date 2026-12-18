@@ -50,7 +50,8 @@ installation on `NODE_PATH` and Chrome executable on `CHROME_PATH`. Use
 - `SKILL_UNDER_TEST=<branch-cleanup-SKILL.md> python3 qualification/branch-cleanup-acceptance.py`
   exercises the separate branch-cleanup test dependency.
 - `python3 qualification/assets.py` checks source hashes and PNG assets.
-- Set `HTML2CANVAS_PATH` to a local copy of the pinned 1.4.1 CDN script
+- Set `HTML2CANVAS_PATH` to the pinned 1.4.1 CDN script vendored at
+  `qualification/html2canvas.min.js`
   (SHA-256 e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb).
   Run `node qualification/templates.cjs` for real renderer PNG exports
   (all three social formats, both flyers, edits, image crop, failure recovery).

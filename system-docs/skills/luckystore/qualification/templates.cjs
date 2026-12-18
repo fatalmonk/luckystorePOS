@@ -33,6 +33,9 @@ async function fixture(page) {
       img.src = url;
       await img.decode();
     }));
+    // Simulate an operator-configured flyer: interior fixture only, never shipped copy.
+    const wa = document.querySelector('.footer-whatsapp');
+    if (wa) wa.textContent = 'WhatsApp: +880 1712-345678';
   });
 }
 async function capture(page, action, name, w, h) {

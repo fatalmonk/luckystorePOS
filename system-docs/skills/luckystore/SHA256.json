@@ -5,7 +5,7 @@
   "artifact-template-lucky-store-monthly-flyer/assets/preview.png": "7968c83465030c659df7ff354d078146f133fd52d343d28e8789fa2cec4cb873",
   "artifact-template-lucky-store-monthly-flyer/assets/reference.png": "7968c83465030c659df7ff354d078146f133fd52d343d28e8789fa2cec4cb873",
   "lucky-store-deploy-pipeline/SKILL.md": "4bf0e4ce29aca3c6557eeeedf741c406d852dd406361f874a4a77ef4050cf5c8",
-  "lucky-store-design-system/SKILL.md": "d7211d39ace73f997005e196cea09e40843e3dd9431151caca430ece0fb3a5a3",
+  "lucky-store-design-system/SKILL.md": "236c39a8fb49f86c5d6c49a486aa5add215376e71fa295f54a5969590c54def9",
   "lucky-store-design-system/references/banner-image-generation-r2-upload.md": "f265c73b410bb1848f015a39048387142af18169e524477418e02d52770e7fe1",
   "lucky-store-design-system/references/brand-alignment-audit-checklist.md": "0ce7f9ead6c0cd2cd857ac54e61515bdccdfb84f9b2eb8ee6e0c1b44a0ca1075",
   "lucky-store-design-system/references/brand-kit-structure.md": "2623883205b8cf31ce2617c30edbfc59f07536c5498f52450e071efefe740837",
@@ -38,8 +38,8 @@
   "lucky-store-design-system/references/social-media-flyer-decorative-elements.md": "11fb5789b78040649d492da58663eb892b06b9a3f70cb4b0acd268e9fa955f89",
   "lucky-store-design-system/references/social-media-post-creation.md": "84b3c21a524a1b5c3da4790bb06d3c1ba36c7b7ab9e0126af9c95dfabb83415f",
   "lucky-store-design-system/references/stone-gray-to-warm-token-migration.md": "404810bf242d6c7f7503da90bd967992be44d022348519029ad0b0547834cc75",
-  "lucky-store-design-system/templates/ice-cream-campaign-flyer.html": "58c7cb149538f93d63aff8374c57190877333ee6d26a6a76d3388682a7415102",
+  "lucky-store-design-system/templates/ice-cream-campaign-flyer.html": "26268309178083794b5c2096cce05be39f5ca64bf0605ee51d87b196840c1a76",
   "lucky-store-design-system/templates/social-media-kit.html": "fd8aed6cdd557202d2bd754cc8d11cf5faf6f30d0e8a58c08186e958f2de47fb",
-  "lucky-store-design-system/templates/weekly-deals-flyer.html": "f5d7108ed4da7415ef0720843397362cb2dcc6020c02c0789354360122445c17",
+  "lucky-store-design-system/templates/weekly-deals-flyer.html": "3fbf50fe9c3814d39c6277194b01d59030e64a4f9ee977b7ac06c7c9c693c98b",
   "lucky-store-design-system/tests/skill_remediation.py": "3cadc150c77ef29e21d3118cc28b844a1bc911bec34a2db2324f127f2274d752"
 }

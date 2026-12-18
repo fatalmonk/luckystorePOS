@@ -1,4 +1,17 @@
 # Lucky Store Browser-Qualification Acceptance Review
+
+> **Addendum (2026-12-17) — superseded in part:** This review covers commit
+> `c1d02c2a3416e3441454d9d437ea10a9d01abd7f` only. PR #679 has since advanced
+> to `2604506c0017c38d3dbcd6920d1e5b3bee6d969a` ("install Playwright headless
+> shell & complete palette/templates qualification") and a follow-up commit
+> addressing review items 4–8 (flyer export guards/sample placeholders,
+> SKILL.md Tailwind `DEFAULT`-key class names, flyer picker
+> dialog/keyboard/contrast accessibility, relocating the vendored
+> `html2canvas.min.js` into `qualification/`, and this addendum). Treat the
+> Executive Summary below as applying to `c1d02c2a` only; re-run
+> `palette.cjs` / `templates.cjs` at the current head before relying on a
+> PASS verdict for the branch as a whole.
+
 ## Commit: c1d02c2a3416e3441454d9d437ea10a9d01abd7f
 
 **Date:** 2026-12-17

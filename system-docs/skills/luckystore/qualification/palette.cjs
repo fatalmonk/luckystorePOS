@@ -13,8 +13,8 @@ const css = revision
   : fs.readFileSync(path.join(repo, cssPath), 'utf8');
 const skill = fs.readFileSync(path.join(__dirname, '../skills/lucky-store-design-system/SKILL.md'), 'utf8');
 const section = skill.split('## Color Tokens (Semantic)')[1].split('## Typography')[0];
-const rows = [...section.matchAll(/\| `(?:bg|text|border)-([\w-]+)` \| `([^`]+)` \|/g)]
-  .map(([, name, value]) => ['--color-' + name, value]);
+const rows = [...section.matchAll(/\| `(--color-[\w-]+)` \| `(?:bg|text|border)-[\w-]+` \| `([^`]+)` \|/g)]
+  .map(([, name, value]) => [name, value]);
 assert.equal(rows.length, 28);
 assert.equal(new Set(rows.map(([name]) => name)).size, 28);
 const dark = [
