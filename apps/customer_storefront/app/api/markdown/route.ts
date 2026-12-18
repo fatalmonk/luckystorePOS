@@ -1,3 +1,5 @@
+import type { Product } from '../../lib/products/types';
+import { getDisplayProductUnit } from '../../lib/products/displayProductUnit';
 import { NextRequest, NextResponse } from 'next/server';
 import { PRIVATE_CACHE_CONTROL } from '../../../security-headers.cjs';
 import { createAnonymousStorefrontProductRepository, createProductId } from '../../lib/products/index';
@@ -36,7 +38,7 @@ function mdHeader(title: string, subtitle?: string): string {
   return md;
 }
 
-function mdProduct(p: any): string {
+function mdProduct(p: Product & { slug?: string }): string {
   let md = `### ${p.emoji || '📦'} ${p.name}\n\n`;
   const lines: string[] = [];
   if (p.price != null) {
@@ -49,7 +51,7 @@ function mdProduct(p: any): string {
     lines.push(`- **Badge:** ${p.badge}`);
   }
   if (p.unit) {
-    lines.push(`- **Unit:** ${p.unit}`);
+    lines.push(`- **Unit:** ${getDisplayProductUnit(p.name, p.unit)}`);
   }
   if (p.category) {
     lines.push(`- **Category:** [${p.category}](${BASE_URL}/category/${p.slug || ''})`);
@@ -234,18 +236,18 @@ function mdTermsPage(isBn = false): string {
   if (isBn) {
     let md = mdHeader('কেনাকাটার শর্তাবলী', 'চকবাজারের লাকি স্টোর থেকে মুদি ও দৈনন্দিন বাজারের পণ্য অর্ডারের শর্ত।');
     md += `*কার্যকর তারিখ: ৪ নভেম্বর ২০২৬*\n\n`;
-    md += `লাকি স্টোর ${DELIVERY_POLICY.establishedYear} সাল থেকে চকবাজারের একটি মুদি ও দৈনন্দিন বাজারের দোকান। ঠিকানা: ${DELIVERY_POLICY.hubAddress}।\n\n`;
+    md += `লাকি স্টোর ${DELIVERY_POLICY.establishedYear} সালে প্রতিষ্ঠিত এবং ${DELIVERY_POLICY.reestablishedYear} সালে পুনঃপ্রতিষ্ঠিত। ঠিকানা: ${DELIVERY_POLICY.hubAddress}।\n\n`;
     md += `## অর্ডার\n\n`;
     md += `এই ওয়েবসাইটে মুদি ও দৈনন্দিন বাজারের পণ্য অর্ডার করা যায়। অর্ডার মানে দোকান থেকে সেই পণ্য গুছিয়ে পাঠানোর অনুরোধ। ডেলিভারি দেন আমাদের নিজস্ব কর্মীরা; বাইরের কুরিয়ার ব্যবহার করা হয় না।\n\n`;
-    md += `কাছের একটি পরিচিত স্থানসহ পুরো ঠিকানা দিন। নিচে উল্লেখ করা এলাকার বাইরে ডেলিভারি হয় না।\n\n`;
+    md += `কাছের একটি পরিচিত স্থানসহ পুরো ঠিকানা দিন। স্ট্যান্ডার্ড অনলাইন ডেলিভারি নিচের এলাকার সাপেক্ষে করা হয়।\n\n`;
     md += `## দাম ও স্টক\n\n`;
     md += `দাম টাকায় (৳) দেখানো হয়। পণ্যের পাতায় যে দাম আছে, সেটিই সেই পণ্যের দাম। দোকানে স্টক থাকলে তবেই পণ্য প্যাক করা হয়। কোনো পণ্য দিতে না পারলে সেটি অর্ডার থেকে বাদ যায়। আপনি যা পাননি, তার জন্য চার্জ হয় না; যা পেয়েছেন এবং রেখেছেন, শুধু তার জন্যই টাকা দেন।\n\n`;
     md += `## পেমেন্ট\n\n`;
     md += `পণ্য দেখে নেওয়ার পর দরজায় পেমেন্ট করেন। আমরা ক্যাশ অন ডেলিভারি এবং ${DELIVERY_POLICY.paymentMethods.bkashNumber} নম্বরে দরজায় bKash নিই। অর্ডার পৌঁছানোর আগে টাকা চাওয়া হয় না।\n\n`;
     md += `## ডেলিভারি\n\n`;
-    md += `- আমাদের নিজস্ব কর্মীরা শুধু এমদাদ পার্ক, চকবাজারের দোকান থেকে ${DELIVERY_POLICY.radiusKm} কিমির মধ্যে ডেলিভারি দেন\n`;
-    md += `- ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} বা তার বেশি অর্ডারে ফ্রি; এর কম হলে ৳${DELIVERY_POLICY.standardDeliveryFeeBdt}\n`;
-    md += `- খোলা থাকে ${DELIVERY_POLICY.deliveryHours.display}; এই সময়ে দেওয়া অর্ডার সেই দিনেই পাঠানো হয়\n\n`;
+    md += `- এমদাদ পার্ক, চকবাজারের দোকান থেকে ${DELIVERY_POLICY.radiusKm} কিমির মধ্যে স্ট্যান্ডার্ড ডেলিভারি। ${DELIVERY_POLICY.extendedDeliveryCopy.bn}\n`;
+    md += `- স্ট্যান্ডার্ড এলাকার মধ্যে ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} বা তার বেশি অর্ডারে ফ্রি; এর কম হলে ৳${DELIVERY_POLICY.standardDeliveryFeeBdt}\n`;
+    md += `- ডেলিভারি সময়: ${DELIVERY_POLICY.deliveryHours.displayBn}। ডেলিভারির সময় নিশ্চিত করতে হবে।\n\n`;
     md += `## পণ্য দেখে নেওয়া ও ফেরত\n\n`;
     md += `${RETURN_RULES.bn.doorstep} ${RETURN_RULES.bn.defective} ক্যাশ ও bKash-এ টাকা ফেরতের বিস্তারিত [ফেরত নীতিতে](${BASE_URL}/bn/return-policy) আছে।\n\n`;
     md += `## প্রযোজ্য আইন\n\n`;
@@ -267,9 +269,9 @@ function mdTermsPage(isBn = false): string {
   md += `## Payment\n\n`;
   md += `Pay at the door after you check the order: cash on delivery, or bKash to ${DELIVERY_POLICY.paymentMethods.bkashNumber}.\n\n`;
   md += `## Delivery\n\n`;
-  md += `- Only within ${DELIVERY_POLICY.radiusKm} km of the Emdad Park shop\n`;
-  md += `- Free on orders of ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} or more; ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} below that\n`;
-  md += `- Open ${DELIVERY_POLICY.deliveryHours.display}, with same-day dispatch\n\n`;
+  md += `- Standard zone within ${DELIVERY_POLICY.radiusKm} km of the Emdad Park shop. ${DELIVERY_POLICY.extendedDeliveryCopy.en}\n`;
+  md += `- Within the standard zone, free on orders of ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} or more; ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} below that\n`;
+  md += `- Delivery hours: ${DELIVERY_POLICY.deliveryHours.display}. Delivery timing is subject to confirmation.\n\n`;
   md += `## Returns\n\n`;
   md += `${RETURN_RULES.en.doorstep} ${RETURN_RULES.en.defective} See the [return policy](${BASE_URL}/return-policy).\n\n`;
   md += `## Governing law\n\n`;
@@ -286,11 +288,11 @@ function mdAboutPage(isBn = false): string {
     let md = mdHeader('লাকি স্টোর সম্পর্কে', `এমদাদ পার্ক, চকবাজারের মুদি ও দৈনন্দিন বাজারের দোকান। ${DELIVERY_POLICY.establishedYear} সাল থেকে।`);
     md += `লাকি স্টোরের ঠিকানা ${DELIVERY_POLICY.hubAddress}। দোকানটি চট্টগ্রামের চকবাজার এলাকায়, এমদাদ পার্কে।\n\n`;
     md += `## ১৯৪৭ সাল থেকে\n\n`;
-    md += `দোকানটি ${DELIVERY_POLICY.establishedYear} সাল থেকে এই জায়গায় আছে। চকবাজারের পরিবারেরা বহু বছর ধরে এই কাউন্টার থেকে দৈনন্দিন বাজার কিনে আসছেন। এখন একই দোকানে এই ওয়েবসাইট থেকেও অর্ডার করা যায়।\n\n`;
+    md += `লাকি স্টোর ${DELIVERY_POLICY.establishedYear} সালে প্রতিষ্ঠিত এবং ${DELIVERY_POLICY.reestablishedYear} সালে পুনঃপ্রতিষ্ঠিত। দোকানে এসে বা ওয়েবসাইট থেকে কেনাকাটা করা যায়।\n\n`;
     md += `## কী বিক্রি হয়\n\n`;
     md += `আমরা মুদি ও দৈনন্দিন বাজারের পণ্য বিক্রি করি: চাল, রান্নার তেল, চা, মসলা, নাস্তা, এবং রান্নাঘর ও ঘরের নিত্যপ্রয়োজনীয় জিনিস।\n\n`;
     md += `## ডেলিভারি\n\n`;
-    md += `আমাদের নিজস্ব কর্মীরা দোকান থেকে ${DELIVERY_POLICY.radiusKm} কিমির মধ্যে ডেলিভারি দেন। ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} বা তার বেশি অর্ডারে ডেলিভারি ফ্রি, তার কম হলে ৳${DELIVERY_POLICY.standardDeliveryFeeBdt}। দোকান খোলা থাকে ${DELIVERY_POLICY.deliveryHours.display}। এই সময়ে দেওয়া অর্ডার সেই দিনেই পাঠানো হয়।\n\n`;
+    md += `দোকান থেকে ${DELIVERY_POLICY.radiusKm} কিমির মধ্যে স্ট্যান্ডার্ড ডেলিভারি। এই এলাকায় ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} বা তার বেশি অর্ডারে ফ্রি, এর কম হলে ৳${DELIVERY_POLICY.standardDeliveryFeeBdt}। ${DELIVERY_POLICY.extendedDeliveryCopy.bn} ডেলিভারি সময়: ${DELIVERY_POLICY.deliveryHours.displayBn}। ডেলিভারির সময় নিশ্চিত করতে হবে।\n\n`;
     md += `পণ্য দেখে নেওয়ার পর ক্যাশ অন ডেলিভারি বা দরজায় bKash-এ টাকা দিতে পারেন।\n\n`;
     md += `এলাকা, চার্জ ও সময়ের বিস্তারিত [ডেলিভারি পাতায়](${BASE_URL}/bn/delivery) আছে।\n\n`;
     md += `## যোগাযোগ\n\n`;
@@ -302,8 +304,8 @@ function mdAboutPage(isBn = false): string {
 
   let md = mdHeader('About Lucky Store', `Grocery and daily bazaar shop in Emdad Park, Chawkbazar, since ${DELIVERY_POLICY.establishedYear}.`);
   md += `Lucky Store is at ${DELIVERY_POLICY.hubAddress}.\n\n`;
-  md += `The shop has sold daily groceries in Chawkbazar since ${DELIVERY_POLICY.establishedYear}. It sells rice, cooking oil, tea, spices, snacks, and household essentials.\n\n`;
-  md += `Our own staff deliver within ${DELIVERY_POLICY.radiusKm} km. Delivery is free on orders of ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} or more, and ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} below that. The shop is open ${DELIVERY_POLICY.deliveryHours.display}, and orders placed in those hours are dispatched the same day.\n\n`;
+  md += `Lucky Store was established in ${DELIVERY_POLICY.establishedYear} and re-established in ${DELIVERY_POLICY.reestablishedYear}. It sells rice, cooking oil, tea, spices, snacks, and household essentials.\n\n`;
+  md += `Standard delivery is within ${DELIVERY_POLICY.radiusKm} km. Within that zone, delivery is free on orders of ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} or more, and ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} below that. ${DELIVERY_POLICY.extendedDeliveryCopy.en} Delivery hours: ${DELIVERY_POLICY.deliveryHours.display}. Delivery timing is subject to confirmation.\n\n`;
   md += `Pay cash on delivery or by bKash at the door after you check the order.\n\n`;
   md += `- **Phone / WhatsApp:** [01731944544](tel:+8801731944544)\n`;
   md += `- **Email:** [hello@luckystore1947.com](mailto:hello@luckystore1947.com)\n`;
@@ -427,22 +429,22 @@ function mdDeliveryPage(): string {
   );
 
   md += `## 📍 Delivery Coverage & Boundaries\n\n`;
-  md += `${DELIVERY_POLICY.storeName} provides local grocery delivery strictly within a verified **${DELIVERY_POLICY.radiusLabel}** (${DELIVERY_POLICY.radiusMeters} m GeoCircle) centered at our store:\n\n`;
+  md += `${DELIVERY_POLICY.storeName} provides standard-zone local grocery delivery within a verified **${DELIVERY_POLICY.radiusLabel}** (${DELIVERY_POLICY.radiusMeters} m GeoCircle) centered at our store:\n\n`;
   md += `- **Central Hub:** ${DELIVERY_POLICY.hubAddress}\n`;
   md += `- **GPS Coordinates:** ${DELIVERY_POLICY.hubCoordinates.display}\n`;
   md += `- **Areas & Nearby Parts Served Within 1 km:** Nearby parts of Chawkbazar, Parade Ground, Chittagong College area, Government Mohsin College area, Siraj-ud-Daula Road, Chandanpura, Gani Bakery circle, Jamal Khan (accessible north parts), and Subash Bose Road / Emdad Park.\n\n`;
-  md += `*Note: Coverage is strictly defined by the ${DELIVERY_POLICY.radiusLabel} GeoCircle; portions outside 1 km are not covered. Fulfillment is handled directly by in-store staff to guarantee freshness and intact seals.*\n\n`;
+  md += `*Note: Standard-zone fees apply within the ${DELIVERY_POLICY.radiusLabel}. ${DELIVERY_POLICY.extendedDeliveryCopy.en}*\n\n`;
 
   md += `## 💰 Delivery Fees & Thresholds\n\n`;
   md += `| Order Subtotal | Delivery Fee | Conditions |\n`;
   md += `| --- | --- | --- |\n`;
   md += `| **৳${DELIVERY_POLICY.freeDeliveryThresholdBdt} and above** | **FREE (৳0)** | Applies across entire 1 km delivery radius |\n`;
-  md += `| **Under ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}** | **৳${DELIVERY_POLICY.standardDeliveryFeeBdt}** | Flat fee, no minimum basket restriction |\n\n`;
+  md += `| **Under ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}** | **৳${DELIVERY_POLICY.standardDeliveryFeeBdt}** | Within the standard 1 km zone, no minimum basket restriction |\n\n`;
 
   md += `## 🕐 Delivery Hours & Schedule\n\n`;
   md += `- **Delivery Hours:** ${DELIVERY_POLICY.deliveryHours.display}\n`;
   md += `- **Schedule Type:** ${DELIVERY_POLICY.deliveryHours.scheduleType}\n`;
-  md += `- **Dispatch:** Orders placed during active delivery hours are dispatched same-day directly from our Chawkbazar shelves.\n\n`;
+  md += `- **Dispatch:** Delivery timing is subject to confirmation; orders are prepared at our Chawkbazar store.\n\n`;
 
   md += `## 💳 Payment Options & Doorstep Inspection\n\n`;
   md += `- **Cash on Delivery (COD):** 100% supported. Pay the delivery partner upon arrival.\n`;
@@ -450,9 +452,9 @@ function mdDeliveryPage(): string {
   md += `- **Doorstep inspection and returns:** ${RETURN_RULES.en.doorstep} ${RETURN_RULES.en.defective}\n\n`;
 
   md += `## ❓ Frequently Asked Questions\n\n`;
-  md += `1. **What areas are covered?** Areas and nearby parts of neighborhoods within 1 km of Chawkbazar, Chattogram.\n`;
-  md += `2. **Is delivery free?** Yes, completely free on orders ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}+.\n`;
-  md += `3. **What is the fee below ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}?** A flat fee of ৳${DELIVERY_POLICY.standardDeliveryFeeBdt}.\n`;
+  md += `1. **What areas are covered?** Standard-zone addresses within 1 km of Chawkbazar, Chattogram. ${DELIVERY_POLICY.extendedDeliveryCopy.en}\n`;
+  md += `2. **Is delivery free?** Yes, on orders ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}+ within the standard 1 km zone.\n`;
+  md += `3. **What is the fee below ৳${DELIVERY_POLICY.freeDeliveryThresholdBdt}?** A flat fee of ৳${DELIVERY_POLICY.standardDeliveryFeeBdt} within the standard 1 km zone.\n`;
   md += `4. **What are delivery hours?** ${DELIVERY_POLICY.deliveryHours.display}.\n`;
   md += `5. **Can I inspect items?** Yes, full doorstep inspection is guaranteed before payment.\n`;
   md += `6. **Customer Support:** Call or WhatsApp ${DELIVERY_POLICY.supportPhone}.\n\n`;
@@ -598,7 +600,7 @@ export async function GET(req: NextRequest) {
 
         const perTermResults = await Promise.all(
           searchTerms.map(async (term) => {
-            const termProducts: any[] = [];
+            const termProducts: Product[] = [];
             let page = 0;
             let hasMore = true;
             const maxPages = 10;
@@ -612,7 +614,7 @@ export async function GET(req: NextRequest) {
           })
         );
 
-        const rawProductsMap = new Map<string, any>();
+        const rawProductsMap = new Map<string, Product>();
         for (const termProducts of perTermResults) {
           for (const p of termProducts) {
             if (!rawProductsMap.has(p.id)) {
@@ -716,9 +718,9 @@ requests because registration can create an account and send email.
       markdown += `Visit [${path}](${BASE_URL}${path}) in your browser.\n\n`;
       markdown += mdSiteMap();
     }
-  } catch (e: any) {
+  } catch (e: unknown) {
     markdown = mdHeader('Lucky Store');
-    markdown += `*Error generating markdown: ${e?.message || 'unknown error'}*\n\n`;
+    markdown += `*Error generating markdown: ${e instanceof Error ? e.message : 'unknown error'}*\n\n`;
     markdown += `Visit [${BASE_URL}](${BASE_URL}) in your browser.\n`;
   }
 

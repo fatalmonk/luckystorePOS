@@ -127,7 +127,7 @@ function ProductContent({
         : [];
 
   // Canonical identifiers and package units remain unchanged in both locales.
-  const displayUnit = getDisplayProductUnit(displayName, isBn ? product.unit : displayEnrichment?.netQuantity || product.unit);
+  const displayUnit = getDisplayProductUnit(isBn ? product.name : displayName, isBn ? product.unit : displayEnrichment?.netQuantity || product.unit);
   const genericUnit = /^(?:pc|pcs|piece|pieces)$/i.test(product.unit?.trim() || '');
   const reservedLocalizedLabels = new Set([
     'brand', 'ব্র্যান্ড',

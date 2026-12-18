@@ -71,7 +71,7 @@ export default function TermsOfServicePage() {
                 Our own staff deliver orders. We do not use an outside courier.
               </p>
               <p>
-                Please give a complete address with a nearby landmark. We deliver only inside the area described below.
+                Please give a complete address with a nearby landmark. Standard online delivery is subject to the coverage described below.
               </p>
             </PolicySection>
 
@@ -98,14 +98,14 @@ export default function TermsOfServicePage() {
 
             <PolicySection icon="🚚" title="Delivery">
               <p>
-                Our own staff deliver only within {DELIVERY_POLICY.radiusKm} km of the shop at Emdad Park, Chawkbazar.
-                Addresses outside that radius are not covered. The streets we serve are listed on the <Link href="/delivery" className={linkClass}>delivery page</Link>.
+                Our standard delivery zone is within {DELIVERY_POLICY.radiusKm} km of the shop at Emdad Park, Chawkbazar.
+                {DELIVERY_POLICY.extendedDeliveryCopy.en} The standard-zone streets are listed on the <Link href="/delivery" className={linkClass}>delivery page</Link>.
               </p>
               <ul className="list-disc pl-4 space-y-1">
-                <li>Free on orders of ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt} or more</li>
-                <li>৳{DELIVERY_POLICY.standardDeliveryFeeBdt} on orders below ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt}</li>
-                <li>Open {DELIVERY_POLICY.deliveryHours.display}</li>
-                <li>Orders placed during those hours are dispatched the same day</li>
+                <li>Within the standard zone, free on orders of ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt} or more</li>
+                <li>Within the standard zone, ৳{DELIVERY_POLICY.standardDeliveryFeeBdt} on orders below ৳{DELIVERY_POLICY.freeDeliveryThresholdBdt}</li>
+                <li>Delivery hours: {DELIVERY_POLICY.deliveryHours.display}</li>
+                <li>Delivery timing is subject to confirmation</li>
               </ul>
             </PolicySection>
 

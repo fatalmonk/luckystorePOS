@@ -39,6 +39,9 @@ VALUES
   ('c0000000-0000-0000-0000-000000000005', '4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', '00000000-0000-0000-0000-000000000001', 'Cooking Essentials', 'Cooking Essentials', 'cooking-essentials', '🌾', true, 5),
   ('c0000000-0000-0000-0000-000000000006', '4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', '00000000-0000-0000-0000-000000000001', 'Beverages', 'Beverages', 'beverages', '🧃', true, 6),
   ('c0000000-0000-0000-0000-000000000007', '4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', '00000000-0000-0000-0000-000000000001', 'Personal Care', 'Personal Care', 'personal-care', '🧺', true, 7),
+  ('c0000000-0000-0000-0000-000000000009', '4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', '00000000-0000-0000-0000-000000000001', 'Tea', 'Tea', 'tea-and-coffee', '🍵', true, 9),
+  ('c0000000-0000-0000-0000-000000000010', '4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', '00000000-0000-0000-0000-000000000001', 'Biscuits', 'Biscuits', 'biscuits-and-cookies', '🍪', true, 10),
+  ('c0000000-0000-0000-0000-000000000011', '4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', '00000000-0000-0000-0000-000000000001', 'Oil & Ghee', 'Oil & Ghee', 'oil-and-ghee', '🫗', true, 11),
   ('c0000000-0000-0000-0000-000000000008', '4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', '00000000-0000-0000-0000-000000000001', 'Frozen Desserts', 'Frozen Desserts', 'frozen-desserts', '🍦', true, 8)
 ON CONFLICT (id) DO UPDATE SET
   store_id = EXCLUDED.store_id,
@@ -194,6 +197,38 @@ VALUES
     'Deterministic storefront E2E fixture.'
   ),
   (
+    'a0740010-0000-0000-0000-000000000010',
+    '00000000-0000-0000-0000-000000000001',
+    'Black Tea', 'Lucky Store', 80, 80, 1,
+    'c0000000-0000-0000-0000-000000000009',
+    'VISUAL-E2E-10', NULL, true, '/banners/promo_welcome_v2_400.webp',
+    'Deterministic storefront visual bundle fixture.'
+  ),
+  (
+    'a0740011-0000-0000-0000-000000000011',
+    '00000000-0000-0000-0000-000000000001',
+    'Butter Biscuits', 'Lucky Store', 45, 45, 1,
+    'c0000000-0000-0000-0000-000000000010',
+    'VISUAL-E2E-11', NULL, true, '/banners/promo_welcome_v2_400.webp',
+    'Deterministic storefront visual bundle fixture.'
+  ),
+  (
+    'a0740012-0000-0000-0000-000000000012',
+    '00000000-0000-0000-0000-000000000001',
+    'Nazirshail (Rahman) Loose', 'Lucky Store', 92, 92, 1,
+    'c0000000-0000-0000-0000-000000000001',
+    'VISUAL-E2E-12', NULL, true, '/banners/promo_welcome_v2_400.webp',
+    'Deterministic storefront visual bundle fixture.'
+  ),
+  (
+    'a0740013-0000-0000-0000-000000000013',
+    '00000000-0000-0000-0000-000000000001',
+    'Fortified Soybean Oil 2L', 'Lucky Store', 250, 250, 1,
+    'c0000000-0000-0000-0000-000000000011',
+    'VISUAL-E2E-13', NULL, true, '/banners/promo_welcome_v2_400.webp',
+    'Deterministic storefront visual bundle fixture.'
+  ),
+  (
     '79e0ece1-0c5e-4e2f-a003-d2f37b73fafb',
     '00000000-0000-0000-0000-000000000001',
     'Polar Kheer 1/2 Liter',
@@ -251,6 +286,10 @@ VALUES
   ('4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', 'a0740006-0000-0000-0000-000000000006', 50, 0, 0),
   ('4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', 'a0740099-0000-0000-0000-000000000099', 50, 0, 0),
   ('4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', 'a0740007-0000-0000-0000-000000000007', 0, 0, 0), -- out of stock item
+  ('4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', 'a0740010-0000-0000-0000-000000000010', 50, 0, 0),
+  ('4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', 'a0740011-0000-0000-0000-000000000011', 50, 0, 0),
+  ('4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', 'a0740012-0000-0000-0000-000000000012', 50, 0, 0),
+  ('4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', 'a0740013-0000-0000-0000-000000000013', 50, 0, 0),
   ('4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd', '79e0ece1-0c5e-4e2f-a003-d2f37b73fafb', 50, 0, 0)
 ON CONFLICT (store_id, item_id) DO UPDATE SET
   qty = EXCLUDED.qty,

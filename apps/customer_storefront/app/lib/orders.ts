@@ -45,7 +45,7 @@ export async function createOrder(input: OrderInput, rpcClient = supabase): Prom
   }
   const data = parsed.data;
 
-  const { data: result, error } = await rpcClient.rpc('create_order_with_stock_idempotent', {
+  const rpcArgs = {
     p_order_number: data.orderNumber,
     p_tenant_id: TENANT_ID,
     p_store_id: STORE_ID,
@@ -60,8 +60,22 @@ export async function createOrder(input: OrderInput, rpcClient = supabase): Prom
     p_payment_method: data.paymentMethod,
     p_delivery_slot: data.deliverySlot ?? null,
     p_idempotency_key: data.idempotencyKey ?? null,
-  });
+  };
+  let { data: result, error } = await rpcClient.rpc('create_order_with_stock_idempotent', rpcArgs);
 
+  // Prior releases accepted +880 and local forms verbatim. A committed legacy
+  // order may have hashed +880; only the database's exact mismatch error allows
+  // one retry with that equivalent spelling, the SAME key and unchanged payload.
+  // SQL retains its full hash/ownership checks. No retry on an ambiguous failure.
+  if (error?.code === 'P0001' && error.message === 'Idempotency key replay payload mismatch') {
+    const phone = data.customerPhone.startsWith('+880')
+      ? '0' + data.customerPhone.slice(4)
+      : '+880' + data.customerPhone.replace(/^0+/, '');
+    ({ data: result, error } = await rpcClient.rpc('create_order_with_stock_idempotent', {
+      ...rpcArgs,
+      p_customer_phone: phone,
+    }));
+  }
   if (error) throw error;
 
   const rpcResult = result as RpcOrderResult;

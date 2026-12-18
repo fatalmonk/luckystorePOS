@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normalizeBangladeshPhone } from './phone';
 
 // Zod 4 z.string().uuid() enforces RFC 4122 versions 1-8; our internal tenant ID
 // uses version-nibble 0 (00000000-0000-0000-0000-000000000001). Use a relaxed
@@ -14,7 +15,14 @@ export const checkoutSchema = z.object({
   tenantId: uuidLike,
   storeId: uuidLike,
   customerName: z.string().trim().min(2).max(100),
-  customerPhone: z.string().regex(/^(?:\+880|0)1\d{9}$/, 'Enter a valid Bangladeshi phone number'),
+  customerPhone: z.string().transform((value, ctx) => {
+    const normalized = normalizeBangladeshPhone(value);
+    if (normalized === null) {
+      ctx.addIssue({ code: 'custom', message: 'Enter a valid Bangladeshi phone number' });
+      return z.NEVER;
+    }
+    return normalized;
+  }),
   customerAddress: z.string().trim().min(10).max(300),
   notes: z.string().trim().max(300).optional(),
   deliverySlot: z.enum(['morning', 'evening']).optional(),

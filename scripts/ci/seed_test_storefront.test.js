@@ -52,3 +52,18 @@ test('SEO response fixture seeds only a Bengali draft in every seed path', () =>
     /supabase\s*\.from\('item_translations'\)\s*\.upsert\(itemTranslations, \{ onConflict: 'item_id,locale' \}\)/,
   );
 });
+
+test('visual bundle fixtures exist in both seed paths with stock', () => {
+  for (const [number, name] of [
+    [10, 'Black Tea'],
+    [11, 'Butter Biscuits'],
+    [12, 'Nazirshail (Rahman) Loose'],
+    [13, 'Fortified Soybean Oil 2L'],
+  ]) {
+    const suffix = String(number).padStart(12, '0');
+    const id = `a074${String(number).padStart(4, '0')}-0000-0000-0000-${suffix}`;
+    assert.ok(seedSource.includes(`id: '${id}'`) && seedSource.includes(`name: '${name}'`));
+    assert.ok(sqlFixture.includes(`'${id}'`) && sqlFixture.includes(`'${name}'`));
+    assert.ok(sqlFixture.includes(`'${id}', 50, 0, 0`));
+  }
+});

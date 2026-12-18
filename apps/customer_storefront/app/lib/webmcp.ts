@@ -1,3 +1,4 @@
+import { normalizeBangladeshPhone } from './phone';
 /**
  * WebMCP Client — exposes site tools to AI agents via the browser.
  * https://webmachinelearning.github.io/webmcp/
@@ -144,6 +145,19 @@ function rememberPendingQuote(
   }
 }
 
+function sameCheckoutSignature(previous: unknown, current: string): boolean {
+  if (previous === current) return true;
+  if (typeof previous !== 'string') return false;
+  try {
+    const payload = JSON.parse(previous);
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
+    const phone = normalizeBangladeshPhone(payload.customerPhone);
+    return phone !== null && JSON.stringify({ ...payload, customerPhone: phone }) === current;
+  } catch {
+    return false;
+  }
+}
+
 function getCheckoutIdentity(payloadSignature: string) {
   let stored: string | null = null;
   try {
@@ -164,14 +178,14 @@ function getCheckoutIdentity(payloadSignature: string) {
       return null;
     }
 
-    if (identity.payloadSignature === payloadSignature) {
+    if (sameCheckoutSignature(identity.payloadSignature, payloadSignature)) {
       if (typeof identity.idempotencyKey === 'string' && UUID_V4.test(identity.idempotencyKey)) {
         if (typeof identity.orderNumber !== 'string' || !identity.orderNumber.trim()) {
           _invalidStoredIdentity = true;
           return null;
         }
         _invalidStoredIdentity = false;
-        Object.assign(_memoryIdentity, identity);
+        Object.assign(_memoryIdentity, identity, { payloadSignature });
         restorePendingQuote({ payloadSignature, pendingQuote: identity.pendingQuote });
         return {
           payloadSignature,
@@ -188,13 +202,14 @@ function getCheckoutIdentity(payloadSignature: string) {
 
   // When storage is denied, retain the exact in-memory retry identity.
   if (
-    _memoryIdentity.payloadSignature === payloadSignature
+    sameCheckoutSignature(_memoryIdentity.payloadSignature, payloadSignature)
     && typeof _memoryIdentity.orderNumber === 'string'
     && _memoryIdentity.orderNumber.trim().length > 0
     && typeof _memoryIdentity.idempotencyKey === 'string'
     && UUID_V4.test(_memoryIdentity.idempotencyKey)
   ) {
     _invalidStoredIdentity = false;
+    _memoryIdentity.payloadSignature = payloadSignature;
     restorePendingQuote({
       payloadSignature,
       pendingQuote: _memoryIdentity.pendingQuote,
@@ -461,6 +476,8 @@ export const WEBMCP_TOOLS: Record<string, WebMCPTool> = {
       if (!bridge) return { error: 'Storefront cart is not ready. Try again after the page loads.' };
       const cart = bridge.snapshot();
       if (!cart.items.length) return { error: 'Cart is empty' };
+      const customerPhone = normalizeBangladeshPhone(input.customerPhone);
+      if (!customerPhone) return { error: 'Enter a valid Bangladeshi phone number' };
 
       // Canonicalize the transmitted item sequence, not only its fingerprint.
       // PostgreSQL binds an idempotency key to the ordered items payload:
@@ -473,7 +490,7 @@ export const WEBMCP_TOOLS: Record<string, WebMCPTool> = {
       const payloadSignature = JSON.stringify({
         items: itemsForRequest.map(({ id, qty }) => ({ id, qty })),
         customerName: input.customerName,
-        customerPhone: input.customerPhone,
+        customerPhone,
         customerAddress: input.customerAddress,
         notes: input.notes,
         paymentMethod: input.paymentMethod,
@@ -596,7 +613,7 @@ export const WEBMCP_TOOLS: Record<string, WebMCPTool> = {
           deliveryFee,
           total,
           customerName: input.customerName,
-          customerPhone: input.customerPhone,
+          customerPhone,
           customerAddress: input.customerAddress,
           notes: input.notes,
           paymentMethod: input.paymentMethod,

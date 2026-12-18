@@ -8,6 +8,7 @@ import { useCartContext } from './CartProvider';
 import { useToast } from './Toast';
 import { Button } from './ui/Button';
 import { QtyNumber } from './ui/QtyNumber';
+import { DELIVERY_POLICY } from '../lib/deliveryData';
 import { formatBdt } from '../lib/formatPrice';
 import { ProductImage } from './product/ProductImage';
 import { getLocaleFromPathname, withLocale } from '../lib/i18n/config';
@@ -26,6 +27,9 @@ export function CartSheet({ open, onClose }: CartSheetProps) {
   const dict = getDictionary(locale);
   const { showToast } = useToast();
   const { cart, updateQty, removeFromCart, undoRemove, totalItems, subtotal, deliveryFee, total, effectivePrice } = useCartContext();
+  const threshold = DELIVERY_POLICY.freeDeliveryThresholdBdt;
+  const remaining = Math.max(0, threshold - subtotal);
+  const savings = Math.round(cart.reduce((sum, item) => sum + Math.max(0, (item.originalPrice ?? item.price) - effectivePrice(item)) * item.qty, 0) * 100) / 100;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [closing, setClosing] = useState(false);
 
@@ -151,7 +155,7 @@ export function CartSheet({ open, onClose }: CartSheetProps) {
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-[13px] truncate text-warm-fg">{item.name}</p>
                     <p className="text-xs text-warm-muted">
-                      {formatBdt(price)} / {getDisplayProductUnit(item.name, item.unit)}
+                      {formatBdt(price)} / {getDisplayProductUnit(item.originalName ?? item.name, item.unit)}
                       {price < item.price && <span className="ml-1 line-through">{formatBdt(item.price)}</span>}
                     </p>
                     <button
@@ -194,6 +198,15 @@ export function CartSheet({ open, onClose }: CartSheetProps) {
           )}
         </div>
 
+        {cart.length > 0 && (
+          <div className="px-5 py-2 text-sm font-semibold" aria-live="polite">
+            {remaining > 0 && (locale === 'bn' ? `ফ্রি ডেলিভারির জন্য আরও ${formatBdt(remaining)} যোগ করুন` : `Add ${formatBdt(remaining)} more for Free Delivery`)}
+            {remaining === 0 && (locale === 'bn' ? 'ফ্রি ডেলিভারির অর্ডারের সীমা পূরণ হয়েছে' : 'Free-delivery order threshold reached')}
+            <p className="mt-1 text-xs font-normal text-warm-muted">{locale === 'bn' ? 'দোকানের ১ কিমির মধ্যে প্রযোজ্য।' : `Applies within ${DELIVERY_POLICY.radiusKm} km of our store.`}</p>
+            <progress aria-label={dict.cartSheet.freeDelivery} className="my-2 block h-2 w-full accent-warm-accent" max={threshold} value={Math.min(subtotal, threshold)} />
+            {savings > 0 && (locale === 'bn' ? `সাশ্রয় ${formatBdt(savings)}` : `You saved ${formatBdt(savings)}`)}
+          </div>
+        )}
         {/* Footer */}
         {cart.length > 0 && (
           <div className="border-t border-warm-border-light px-5 py-4 flex items-center gap-4">

@@ -134,7 +134,7 @@ test.describe('Storefront homepage shell audit', () => {
     const mobileSearch = page
       .getByRole('main')
       .getByRole('search', { name: 'Search groceries' });
-    await expect(mobileSearch.getByPlaceholder('Search rice, milk, oil, snacks...')).toBeVisible();
+    await expect(mobileSearch.getByPlaceholder('Quick search: rice, milk, oil...')).toBeVisible();
     const searchBox = await mobileSearch.boundingBox();
     expect(searchBox?.width).toBeGreaterThanOrEqual(44);
     expect(searchBox?.height).toBeGreaterThanOrEqual(44);

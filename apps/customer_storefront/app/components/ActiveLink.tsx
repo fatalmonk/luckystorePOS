@@ -55,7 +55,7 @@ export function ActiveLink({
       {isActive && !emphasized && (
         <span
           className={`absolute left-1/2 -translate-x-1/2 rounded-full bg-warm-accent transition-[bottom,width,height] duration-300 ${
-            hideLabel ? 'bottom-1 h-1 w-1' : 'bottom-1 h-1 w-3'
+            hideLabel ? 'bottom-1 h-1 w-1' : '-bottom-0.5 h-1 w-3'
           }`}
         />
       )}

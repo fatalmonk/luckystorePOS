@@ -1,0 +1,64 @@
+[
+  {
+    "file": "en-light-desktop.png",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "cardWidths": [606, 606],
+    "sideBySide": true,
+    "buttonHeights": [44, 44],
+    "consentCount": 1,
+    "triggerCount": 1,
+    "errors": []
+  },
+  {
+    "file": "en-light-mobile.png",
+    "width": 390,
+    "scrollWidth": 390,
+    "cardWidths": [175, 175],
+    "sideBySide": true,
+    "buttonHeights": [44, 44],
+    "consentCount": 1,
+    "triggerCount": 1,
+    "errors": []
+  },
+  {
+    "file": "en-light-tablet.png",
+    "width": 820,
+    "scrollWidth": 820,
+    "cardWidths": [344, 344],
+    "sideBySide": true,
+    "buttonHeights": [44, 44],
+    "consentCount": 1,
+    "triggerCount": 1,
+    "errors": []
+  },
+  {
+    "file": "bn-light-small.png",
+    "width": 320,
+    "scrollWidth": 320,
+    "cardWidths": [140, 140],
+    "sideBySide": true,
+    "buttonHeights": [44, 44],
+    "consentCount": 1,
+    "triggerCount": 1,
+    "errors": []
+  },
+  {
+    "file": "en-welcome-open-desktop.png",
+    "width": 1440,
+    "scrollWidth": 1440,
+    "cardWidths": [606, 606],
+    "sideBySide": true,
+    "buttonHeights": [44, 44],
+    "consentCount": 1,
+    "triggerCount": 1,
+    "errors": []
+  },
+  {
+    "file": "en-bundles-mobile.png",
+    "captureKind": "cropped-detail",
+    "imagePixelWidth": 358,
+    "imagePixelHeight": 245,
+    "measurementStatus": "not-recorded"
+  }
+]

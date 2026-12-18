@@ -6,6 +6,7 @@ import './globals.css';
 import { PullToRefresh } from './components/PullToRefresh';
 import { DeferredClientWidgets } from './components/DeferredClientWidgets';
 import { WebMCPInit } from './components/WebMCPInit';
+import { ShieldCheck } from '@phosphor-icons/react/dist/ssr/ShieldCheck';
 import { ToastProvider } from './components/Toast';
 import { CartProvider } from './components/CartProvider';
 import { CartSheetProvider } from './components/providers/CartSheetProvider';
@@ -227,7 +228,7 @@ export default function RootLayoutDocument({
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-warm-control focus:bg-warm-accent focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-black focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-warm-fg"
         >
-          Skip to main content
+          {lang === 'bn' ? 'মূল বিষয়বস্তুতে যান' : 'Skip to main content'}
         </a>
         <Script id="google-consent-default" strategy="beforeInteractive" data-cfasync="false">
           {`
@@ -293,45 +294,49 @@ export default function RootLayoutDocument({
             }
           `}
         </Script>
+        <button type="button" popoverTarget="lucky-consent-banner"
+          className="home-privacy-toggle fixed bottom-4 left-1 z-[51] hidden min-h-14 w-16 flex-col items-center justify-center gap-1 rounded-xl bg-warm-surface text-xs font-semibold text-warm-fg hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-warm-fg">
+          <ShieldCheck size={20} aria-hidden="true" />
+          {lang === 'bn' ? 'গোপনীয়তা' : 'Privacy'}
+        </button>
         <div
           id="lucky-consent-banner"
           role="region"
           aria-labelledby="lucky-consent-title"
           aria-describedby="lucky-consent-description"
           hidden
-          className="fixed inset-x-3 bottom-20 z-[80] mx-auto max-w-xl rounded-[var(--radius-md)] border border-warm-border bg-warm-surface p-4 text-warm-fg shadow-2xl sm:bottom-6 sm:p-5"
+          className="fixed inset-x-3 bottom-20 z-[80] mx-auto max-w-xl rounded-[var(--radius-md)] border border-warm-border bg-warm-surface p-3 text-warm-fg sm:bottom-6 sm:p-4"
         >
-          <p id="lucky-consent-title" className="text-base font-bold">
-            Your privacy choices
+          <p id="lucky-consent-title" className="sr-only">
+            {lang === 'bn' ? 'গোপনীয়তা সংক্রান্ত পছন্দ' : 'Your privacy choices'}
           </p>
-          <p id="lucky-consent-description" className="mt-1 text-sm leading-relaxed text-warm-muted">
-            We use optional analytics (Google Analytics & Meta Pixel) to understand site traffic and improve our services. Advertising personalization remains disabled.
+          <p id="lucky-consent-description" className="text-sm leading-5 text-warm-muted">
+            {lang === 'bn'
+              ? 'আপনার অনুমতি পেলে Google Analytics ও Meta Pixel দিয়ে সাইটের ব্যবহার বিশ্লেষণ করি। ব্যক্তিগত পছন্দ অনুযায়ী বিজ্ঞাপন বন্ধ থাকে।'
+              : 'With your permission, we use Google Analytics and Meta Pixel to measure site traffic. Ad personalization stays off.'}
           </p>
-          <p className="mt-2 text-xs leading-5 text-warm-muted">
-            Read our{' '}
-            <a href="/privacy" className="font-semibold text-warm-fg underline underline-offset-2 hover:no-underline">
-              Privacy Policy
-            </a>{' '}
-            and{' '}
-            <a href="/terms" className="font-semibold text-warm-fg underline underline-offset-2 hover:no-underline">
-              Terms
+          <div className="flex gap-4 text-sm font-semibold underline underline-offset-2">
+            <a href="/privacy" className="inline-flex min-h-11 items-center">
+              {lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy policy'}
             </a>
-            .
-          </p>
-          <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <a href={lang === 'bn' ? '/bn/terms' : '/terms'} className="inline-flex min-h-11 items-center">
+              {lang === 'bn' ? 'শর্তাবলি' : 'Terms'}
+            </a>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
             <button
               id="lucky-consent-reject"
               type="button"
-              className="min-h-11 rounded-full border border-warm-border px-4 py-2 text-sm font-semibold hover:bg-warm-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+              className="min-h-11 rounded-full border border-warm-muted px-2 py-2 text-sm font-semibold hover:bg-warm-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-fg"
             >
-              Reject analytics
+              {lang === 'bn' ? 'অনুমতি দেব না' : 'Reject analytics'}
             </button>
             <button
               id="lucky-consent-accept"
               type="button"
-              className="min-h-11 rounded-full bg-warm-accent px-4 py-2 text-sm font-bold text-black hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-fg"
+              className="min-h-11 rounded-full border border-warm-muted px-2 py-2 text-sm font-semibold hover:bg-warm-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-fg"
             >
-              Accept analytics
+              {lang === 'bn' ? 'অনুমতি দিন' : 'Accept analytics'}
             </button>
           </div>
         </div>

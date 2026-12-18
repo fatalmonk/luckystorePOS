@@ -1,3 +1,5 @@
+import { normalizeBangladeshPhone } from '../phone';
+
 export interface MobileCheckoutItem {
   id: string;
   name: string;
@@ -32,8 +34,7 @@ export function calculateOrderTotals(items: { price: number; qty: number }[]) {
 }
 
 export function validatePhone(phone: string): boolean {
-  const clean = phone.replace(/[\s-]/g, '');
-  return /^(?:\+880|0)1\d{9}$/.test(clean);
+  return normalizeBangladeshPhone(phone) !== null;
 }
 
 export function generateOrderNumber(): string {
