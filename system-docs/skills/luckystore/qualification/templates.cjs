@@ -158,7 +158,7 @@ async function capture(page, action, name, w, h) {
       await page.locator('#flyerCanvas img').first().evaluate(el => el.src = 'https://images.luckystore1947.com/qualification/catalog-product.png');
       await page.locator('#flyerCanvas img').first().evaluate(el => el.decode());
       await page.locator('#flyerCanvas img').first().evaluate(el => el.src = 'https://images.luckystore1947.com/qualification/missing.png');
-      await assert.rejects(page.evaluate(() => exportPNG()), /Cannot export yet|The source image cannot be decoded/);
+       await assert.rejects(page.evaluate(() => exportPNG()), /Cannot export yet|source image could not be decoded|source image cannot be decoded/i);
       await page.locator('#flyerCanvas img').first().evaluate(el => el.src = 'https://images.luckystore1947.com/qualification/catalog-product.png');
       await page.locator('#flyerCanvas img').first().evaluate(el => el.decode());
       await page.evaluate(() => { window.__savedRenderer = window.html2canvas; window.html2canvas = async () => { throw new Error('synthetic renderer failure'); }; });

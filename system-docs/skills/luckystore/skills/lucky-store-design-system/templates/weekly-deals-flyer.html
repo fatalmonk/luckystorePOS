@@ -301,7 +301,7 @@
       <div class="featured-card">
         <span class="discount-ribbon" lang="bn" contenteditable="true">৳৬০ ছাড়</span>
         <button type="button" class="featured-img" onclick="openPicker(this)" aria-label="Choose featured product image">
-          <img src="" alt="Featured product" id="featuredImg">
+          <img src="" crossorigin="anonymous" alt="Featured product" id="featuredImg">
         </button>
         <div class="featured-name" contenteditable="true">ACI Chinigura Rice 1kg</div>
         <div class="featured-price" contenteditable="true">৳৩৬০</div>
@@ -310,7 +310,7 @@
       <div class="featured-card">
         <span class="discount-ribbon" lang="bn" contenteditable="true">৳১২০ ছাড়</span>
         <button type="button" class="featured-img" onclick="openPicker(this)" aria-label="Choose featured product image">
-          <img src="" alt="Featured product" id="featuredImg2">
+          <img src="" crossorigin="anonymous" alt="Featured product" id="featuredImg2">
         </button>
         <div class="featured-name" contenteditable="true">Dano Milk Powder 400g</div>
         <div class="featured-price" contenteditable="true">৳২৮০</div>
@@ -322,7 +322,7 @@
       <div class="product-card">
         <span class="discount-badge" lang="bn" contenteditable="true">[set ৳ discount]</span>
         <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
-          <img src="" alt="Product" id="gridImg1">
+          <img src="" crossorigin="anonymous" alt="Product" id="gridImg1">
         </button>
         <div class="product-name" contenteditable="true">Pran Soybean Oil 1L</div>
         <div class="product-price" contenteditable="true">৳১৮৫</div>
@@ -331,7 +331,7 @@
       <div class="product-card">
         <span class="discount-badge" lang="bn" contenteditable="true">[set ৳ discount]</span>
         <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
-          <img src="" alt="Product" id="gridImg2">
+          <img src="" crossorigin="anonymous" alt="Product" id="gridImg2">
         </button>
         <div class="product-name" contenteditable="true">Bashundhara Toilet Tissue</div>
         <div class="product-price" contenteditable="true">৳১৩৫</div>
@@ -340,7 +340,7 @@
       <div class="product-card">
         <span class="discount-badge" lang="bn" contenteditable="true">[set ৳ discount]</span>
         <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
-          <img src="" alt="Product" id="gridImg3">
+          <img src="" crossorigin="anonymous" alt="Product" id="gridImg3">
         </button>
         <div class="product-name" contenteditable="true">Acme Sugar 1kg</div>
         <div class="product-price" contenteditable="true">৳৬৫</div>
@@ -349,7 +349,7 @@
       <div class="product-card">
         <span class="discount-badge" lang="bn" contenteditable="true">[set ৳ discount]</span>
         <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
-          <img src="" alt="Product" id="gridImg4">
+          <img src="" crossorigin="anonymous" alt="Product" id="gridImg4">
         </button>
         <div class="product-name" contenteditable="true">Rangpur Potato 1kg</div>
         <div class="product-price" contenteditable="true">৳২৮</div>
@@ -419,7 +419,10 @@
     const check = validateImageUrl(src);
     if (!check.valid) { alert('Invalid catalog image URL: ' + check.reason); return; }
     const img = activeTarget.querySelector('img');
-    if (img) img.src = check.url;
+    if (img) {
+      img.crossOrigin = 'anonymous';
+      img.src = check.url;
+    }
     activeTarget.classList.add('selected');
     closePicker();
   }

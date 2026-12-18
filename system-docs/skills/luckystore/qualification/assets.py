@@ -11,6 +11,9 @@ def validate_png(data, key):
         raise RuntimeError(f"Invalid PNG signature for {key}")
     pos, compressed, ended = 8, bytearray(), False
     dimensions = None
+    saw_idat = False
+    idat_closed = False
+    known_critical = {b"IHDR", b"PLTE", b"IDAT", b"IEND"}
     while pos < len(data):
         if pos + 12 > len(data):
             raise RuntimeError(f"Malformed PNG chunk table: {key}")
@@ -22,6 +25,10 @@ def validate_png(data, key):
         crc = struct.unpack_from(">I", data, pos + 8 + length)[0]
         if zlib.crc32(kind + body) & 0xffffffff != crc:
             raise RuntimeError(f"PNG chunk CRC mismatch for {key}")
+        if len(kind) != 4 or any(byte < 65 or (byte > 90 and byte < 97) or byte > 122 for byte in kind):
+            raise RuntimeError(f"Invalid PNG chunk type for {key}")
+        if 65 <= kind[0] <= 90 and kind not in known_critical:
+            raise RuntimeError(f"Unknown critical PNG chunk for {key}: {kind.decode('ascii')}")
         if kind == b"IHDR":
             if dimensions is not None or pos != 8 or length != 13:
                 raise RuntimeError(f"Invalid PNG IHDR order or length for {key}")
@@ -31,7 +38,12 @@ def validate_png(data, key):
         elif kind == b"IDAT":
             if dimensions is None:
                 raise RuntimeError(f"PNG IDAT before IHDR for {key}")
+            if idat_closed:
+                raise RuntimeError(f"Non-consecutive PNG IDAT chunks for {key}")
+            saw_idat = True
             compressed.extend(body)
+        elif saw_idat:
+            idat_closed = True
         pos += length + 12
         if kind == b"IEND":
             if length != 0:
@@ -42,7 +54,10 @@ def validate_png(data, key):
         raise RuntimeError(f"Malformed PNG structure (missing IHDR, IDAT or IEND) for {key}")
     try:
         decoder = zlib.decompressobj()
-        pixels = decoder.decompress(compressed)
+        expected_size = (1600 * 3 + 1) * 2000
+        pixels = decoder.decompress(compressed, expected_size + 1)
+        if decoder.unconsumed_tail:
+            raise RuntimeError("PNG decompressed data exceeds declared dimensions")
         pixels += decoder.flush()
         if not decoder.eof or decoder.unused_data:
             raise RuntimeError("Incomplete or trailing compressed stream")
@@ -81,7 +96,7 @@ def check_assets():
             raise RuntimeError(f"Hash mismatch for {name}: expected {digest}, got {computed}")
 
     for skill in root.glob("*/SKILL.md"):
-        refs = set(re.findall(r"(?:references|templates)/[\w./-]+", skill.read_text()))
+        refs = set(re.findall(r"(?<![\w./-])((?:\.\./)*(?:references|templates)/[\w./-]+)", skill.read_text()))
         for ref in refs:
             # 2. Reject path traversal/escaping attempts
             ref_path = (skill.parent / ref.rstrip(".")).resolve()

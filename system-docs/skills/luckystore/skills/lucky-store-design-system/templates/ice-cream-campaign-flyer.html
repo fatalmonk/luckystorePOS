@@ -323,7 +323,7 @@
       <div class="featured-card">
         <span class="discount-ribbon" lang="bn" contenteditable="true">৳২০ ছাড়</span>
         <button type="button" class="featured-img" onclick="openPicker(this)" aria-label="Choose featured product image">
-          <img src="" alt="Polar Robusto Vanilla" id="featuredImg1">
+          <img src="" crossorigin="anonymous" alt="Polar Robusto Vanilla" id="featuredImg1">
         </button>
         <div class="featured-name" contenteditable="true">Polar Robusto Vanilla 92ml</div>
         <div class="featured-price" contenteditable="true">৳৪০</div>
@@ -332,7 +332,7 @@
       <div class="featured-card">
         <span class="discount-ribbon" lang="bn" contenteditable="true">৳১০ ছাড়</span>
         <button type="button" class="featured-img" onclick="openPicker(this)" aria-label="Choose featured product image">
-          <img src="" alt="Savoy Discone" id="featuredImg2">
+          <img src="" crossorigin="anonymous" alt="Savoy Discone" id="featuredImg2">
         </button>
         <div class="featured-name" contenteditable="true">Savoy Discone Ice Cream</div>
         <div class="featured-price" contenteditable="true">৳৩৫</div>
@@ -344,7 +344,7 @@
       <div class="product-card">
         <span class="discount-badge" lang="bn" contenteditable="true">[set ৳ discount]</span>
         <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
-          <img src="" alt="Polar Chocobar" id="gridImg1">
+          <img src="" crossorigin="anonymous" alt="Polar Chocobar" id="gridImg1">
         </button>
         <div class="product-name" contenteditable="true">Polar Chocobar Vanilla</div>
         <div class="product-price" contenteditable="true">৳২৮</div>
@@ -353,7 +353,7 @@
       <div class="product-card">
         <span class="discount-badge" lang="bn" contenteditable="true">[set ৳ discount]</span>
         <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
-          <img src="" alt="Polar Carnival Vanilla" id="gridImg2">
+          <img src="" crossorigin="anonymous" alt="Polar Carnival Vanilla" id="gridImg2">
         </button>
         <div class="product-name" contenteditable="true">Polar Carnival Vanilla Cone</div>
         <div class="product-price" contenteditable="true">৳৩২</div>
@@ -362,7 +362,7 @@
       <div class="product-card">
         <span class="discount-badge" lang="bn" contenteditable="true">[set ৳ discount]</span>
         <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
-          <img src="" alt="Polar Ice Lolly Orange" id="gridImg3">
+          <img src="" crossorigin="anonymous" alt="Polar Ice Lolly Orange" id="gridImg3">
         </button>
         <div class="product-name" contenteditable="true">Polar Ice Lolly Orange</div>
         <div class="product-price" contenteditable="true">৳১৫</div>
@@ -371,7 +371,7 @@
       <div class="product-card">
         <span class="discount-badge" lang="bn" contenteditable="true">[set ৳ discount]</span>
         <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
-          <img src="" alt="Savoy Lolly" id="gridImg4">
+          <img src="" crossorigin="anonymous" alt="Savoy Lolly" id="gridImg4">
         </button>
         <div class="product-name" contenteditable="true">Savoy Lolly</div>
         <div class="product-price" contenteditable="true">৳১৮</div>
@@ -441,7 +441,12 @@
     const check = validateImageUrl(src);
     if (!check.valid) { alert('Invalid catalog image URL: ' + check.reason); return; }
     const img = activeTarget.querySelector('img');
-    if (img) img.src = check.url;
+    if (img) {
+      img.crossOrigin = 'anonymous';
+      img.dataset.catalogUrl = check.url;
+      delete img.dataset.catalogError;
+      img.src = check.url;
+    }
     activeTarget.classList.add('selected');
     closePicker();
   }
@@ -462,6 +467,46 @@
     }
   }
 
+  const MAX_CATALOG_BYTES = 8 * 1024 * 1024;
+  const MAX_CATALOG_DIMENSION = 4096;
+  const hasBytes = (bytes, text) => new TextDecoder().decode(bytes).includes(text);
+
+  async function loadBoundedCatalogImage(img) {
+    const currentSrc = img.getAttribute('src') || '';
+    const source = /^https?:/i.test(currentSrc) ? currentSrc : (img.dataset.catalogUrl || currentSrc);
+    const check = validateImageUrl(source);
+    if (!check.valid) throw new Error('Invalid catalog image URL (' + check.reason + ').');
+    const response = await fetch(check.url, { mode: 'cors', cache: 'no-store' });
+    if (!response.ok) throw new Error('Catalog image request failed (' + response.status + ').');
+    const declaredLength = Number(response.headers.get('content-length') || 0);
+    if (declaredLength > MAX_CATALOG_BYTES) throw new Error('Catalog image exceeds the 8 MB limit.');
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.byteLength > MAX_CATALOG_BYTES) throw new Error('Catalog image exceeds the 8 MB limit.');
+    const isPng = bytes.length >= 8 && bytes.slice(0, 8).every((value, index) =>
+      value === [137, 80, 78, 71, 13, 10, 26, 10][index]);
+    const isJpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const isWebp = bytes.length >= 12 && new TextDecoder().decode(bytes.slice(0, 4)) === 'RIFF'
+      && new TextDecoder().decode(bytes.slice(8, 12)) === 'WEBP';
+    if (!isPng && !isJpeg && !isWebp) throw new Error('Unsupported or malformed catalog image.');
+    if (hasBytes(bytes, 'acTL') || hasBytes(bytes, 'ANIM') || hasBytes(bytes, 'ANMF'))
+      throw new Error('Animated catalog images are not allowed.');
+    const objectUrl = URL.createObjectURL(new Blob([bytes]));
+    const probe = new Image();
+    probe.src = objectUrl;
+    await probe.decode();
+    if (!probe.naturalWidth || !probe.naturalHeight
+      || probe.naturalWidth > MAX_CATALOG_DIMENSION || probe.naturalHeight > MAX_CATALOG_DIMENSION) {
+      URL.revokeObjectURL(objectUrl);
+      throw new Error('Catalog image dimensions exceed the 4096px limit.');
+    }
+    img.crossOrigin = 'anonymous';
+    img.dataset.catalogUrl = check.url;
+    img.src = objectUrl;
+    img.dataset.catalogObjectUrl = objectUrl;
+    await img.decode();
+    delete img.dataset.catalogError;
+  }
+
   function exportBlockers() {
     const problems = [];
     if (!document.getElementById('catalogVerified').checked)
@@ -478,7 +523,9 @@
         problems.push('Set an explicit ৳ discount equal to the verified old price minus the current price on every card.');
     });
     document.querySelectorAll('#flyerCanvas img').forEach(function (img) {
-      const src = img.getAttribute('src') || '';
+       const src = img.dataset.catalogUrl || img.getAttribute('src') || '';
+       if (img.dataset.catalogError && img.complete && img.naturalWidth > 0)
+         delete img.dataset.catalogError;
       if (!src) {
         problems.push('A product image slot is unconfigured — select a valid catalog image before export.');
       } else {
@@ -486,7 +533,8 @@
         if (!check.valid) {
           problems.push('Invalid image URL (' + check.reason + ').');
         }
-        if (img.complete && img.naturalWidth === 0) problems.push('A catalog image failed to load — check its URL and CORS access.');
+         if (img.dataset.catalogError || (img.complete && img.naturalWidth === 0))
+           problems.push('A catalog image failed bounded validation — check its URL, size, format and CORS access.');
       }
     });
     // Verify product names, prices, and discounts don't contain unverified placeholder or default text
@@ -514,12 +562,24 @@
     const canvas = document.getElementById('flyerCanvas');
     try {
       if (typeof html2canvas !== 'function') throw new Error('Renderer unavailable');
-      await Promise.all([...canvas.querySelectorAll('img')].map(img => img.decode()));
+      await Promise.all([...canvas.querySelectorAll('img')].map(async img => {
+        try { await loadBoundedCatalogImage(img); }
+        catch (error) {
+          img.dataset.catalogError = error.message;
+          throw new Error('Cannot export yet: ' + error.message);
+        }
+      }));
+      const validatedProblems = exportBlockers();
+      if (validatedProblems.length) throw new Error(validatedProblems.join('\n'));
       const rendered = await html2canvas(canvas, {
       scale: 2,
       useCORS: true,
       logging: false,
       letterRendering: 1,
+      });
+      document.querySelectorAll('img[data-catalog-object-url]').forEach(img => {
+        URL.revokeObjectURL(img.dataset.catalogObjectUrl);
+        delete img.dataset.catalogObjectUrl;
       });
       const link = document.createElement('a');
       link.download = 'lucky-store-ice-cream-campaign-flyer.png';
