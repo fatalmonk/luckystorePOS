@@ -59,6 +59,7 @@ async function mismatches(page, rows, theme) {
     // Verify the aliases used by existing components, not only the documented names.
     const aliases = [
       ['--color-success','#1e5c3a'], ['--warm-success','#1e5c3a'],
+      ['--color-success-dark','#1e5c3a'],
       ['--color-danger','#a32624'], ['--warm-danger','#a32624'],
       ['--color-warning','#8c4200'], ['--warm-warning','#8c4200'],
       ['--warm-border-strong','#d6d3d1']
