@@ -1,19 +1,7 @@
-import { createContext, useContext, type ReactNode } from 'react';
-
-const previewUser = { name: 'Preview Manager', role: 'admin' };
-
-const AuthContext = createContext({
-  user: previewUser,
-  storeId: 'preview-store',
-  signOut: () => undefined,
-});
-
-export function AuthProvider({ children }: { children: ReactNode }) {
-  return <AuthContext.Provider value={{ user: previewUser, storeId: 'preview-store', signOut: () => undefined }}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
-}
-
-export default AuthContext;
+// Preview-only shim: the shell-preview Vite alias swaps the whole
+// AuthContext module for this file, so it must re-export both the provider
+// component and the useAuth hook, mirroring AuthContext.tsx.
+/* eslint-disable react-refresh/only-export-components */
+export { AuthProvider } from './AuthContext.preview-provider';
+export { useAuth } from './AuthContext.preview-context';
+export { default } from './AuthContext.preview-context';
