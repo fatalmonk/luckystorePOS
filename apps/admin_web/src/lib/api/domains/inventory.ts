@@ -22,11 +22,12 @@ export const inventory = {
    * reports `total_count` on every row). The unpaginated `get_inventory_list`
    * RPC can be capped by Supabase's row limit, which would silently truncate
    * coverage and produce a false all-clear; collected rows are verified
-   * against the reported total before returning.
+   * against the reported total and for duplicate ids before returning.
    */
   listForPricing: async (storeId: string) => {
     const PAGE_SIZE = 1000;
     const rows: Array<Record<string, unknown>> = [];
+    const seenIds = new Set<string>();
     let expectedTotal: number | null = null;
     for (let offset = 0; ; offset += PAGE_SIZE) {
       const { data, error } = await supabase.rpc('get_inventory_list_v2', {
@@ -39,6 +40,20 @@ export const inventory = {
       });
       if (error) throw error;
       const page = (data ?? []) as Array<Record<string, unknown>>;
+      for (const row of page) {
+        // A repeated id means pages overlapped (unstable RPC ordering), so
+        // another row was necessarily skipped even if the count still
+        // matches total_count. Refuse the coverage instead of all-clearing.
+        if (row.id !== null && row.id !== undefined) {
+          const id = String(row.id);
+          if (seenIds.has(id)) {
+            throw new Error(
+              `Pricing inventory coverage incomplete: duplicate item ${id} across pages`,
+            );
+          }
+          seenIds.add(id);
+        }
+      }
       rows.push(...page);
       const pageTotal = Number(page[0]?.total_count);
       if (Number.isFinite(pageTotal)) expectedTotal = pageTotal;

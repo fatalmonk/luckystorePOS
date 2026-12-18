@@ -93,6 +93,54 @@ describe('inventory API', () => {
     );
   });
 
+  it('collects duplicate item names across pages with no row repeated or lost', async () => {
+    const rice = (count: number, from: number, total: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `item-${from + i}`,
+        name: 'Rice',
+        total_count: total,
+      }));
+    rpc
+      .mockResolvedValueOnce({ data: rice(1000, 0, 1001), error: null })
+      .mockResolvedValueOnce({ data: rice(1, 1000, 1001), error: null });
+
+    const rows = await inventory.listForPricing('store-1');
+
+    expect(rows).toHaveLength(1001);
+    expect(new Set(rows.map((row) => row.id)).size).toBe(1001);
+    expect(rows.at(-1)).toMatchObject({ id: 'item-1000', name: 'Rice' });
+  });
+
+  it('rejects overlapping pages that repeat an item id', async () => {
+    rpc.mockResolvedValueOnce({
+      data: [
+        { id: 'item-1', name: 'Rice', total_count: 2 },
+        { id: 'item-1', name: 'Rice', total_count: 2 },
+      ],
+      error: null,
+    });
+
+    await expect(inventory.listForPricing('store-1')).rejects.toThrow(
+      'Pricing inventory coverage incomplete: duplicate item item-1 across pages',
+    );
+  });
+
+  it('rejects a repeated id on a later page even when the count matches the total', async () => {
+    const firstPage = Array.from({ length: 1000 }, (_, i) => ({
+      id: `item-${i}`,
+      name: 'Rice',
+      total_count: 1001,
+    }));
+    const secondPage = [{ id: 'item-0', name: 'Rice', total_count: 1001 }];
+    rpc
+      .mockResolvedValueOnce({ data: firstPage, error: null })
+      .mockResolvedValueOnce({ data: secondPage, error: null });
+
+    await expect(inventory.listForPricing('store-1')).rejects.toThrow(
+      'Pricing inventory coverage incomplete: duplicate item item-0 across pages',
+    );
+  });
+
   it('propagates a pricing page failure', async () => {
     rpc.mockResolvedValueOnce({ data: null, error: new Error('rpc failed') });
 
