@@ -1,0 +1,7 @@
+interface:
+  display_name: "Lucky Store Monthly Flyer"
+  short_description: "Create images with the Lucky Store Monthly Flyer template"
+  icon_large: "./assets/preview.png"
+  default_prompt: "Use $artifact-template-lucky-store-monthly-flyer to create an image with this template."
+policy:
+  allow_implicit_invocation: true
