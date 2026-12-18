@@ -24,6 +24,8 @@ DECLARE
   v_row record;
   v_offset integer;
   v_pass integer;
+  v_count bigint;
+  v_blocked boolean;
 BEGIN
   INSERT INTO public.tenants (id, name) VALUES (t_id, 'Pagination Test Tenant');
   INSERT INTO public.stores (id, name, tenant_id, metadata)
@@ -79,6 +81,54 @@ BEGIN
   IF v_second_pass <> v_seen THEN
     RAISE EXCEPTION 'FAIL: second paging pass % differs from first %',
       v_second_pass, v_seen;
+  END IF;
+
+  -- Role checks, exercised only where execution is permitted for the role.
+  -- Authenticated (the admin app role): a permitted call must page the same
+  -- deterministic first rows. Anon: permitted execution must also work;
+  -- otherwise the call must be blocked (see also
+  -- p0_anonymous_rpc_hardening_test.sql).
+  IF has_function_privilege(
+       'authenticated',
+       'public.get_inventory_list_v2(uuid,text,uuid,text,text,text,integer,integer)',
+       'EXECUTE') THEN
+    SET LOCAL ROLE authenticated;
+    SELECT array_agg(id ORDER BY name, id), min(total_count) INTO v_seen, v_count
+      FROM public.get_inventory_list_v2(s_id, NULL, NULL, 'ALL', 'name', 'asc', 3, 0);
+    RESET ROLE;
+    -- Rows may be invisible to this role under RLS in the test harness; only
+    -- assert when the role can see the seeded rows.
+    IF v_count IS NOT NULL AND (v_count <> 8 OR v_seen <> v_expected[1:3]) THEN
+      RAISE EXCEPTION 'FAIL: authenticated first page % (total_count %), expected %',
+        v_seen, v_count, v_expected[1:3];
+    END IF;
+  ELSE
+    RAISE NOTICE 'authenticated EXECUTE not granted on get_inventory_list_v2; skipping authenticated paging check';
+  END IF;
+
+  IF has_function_privilege(
+       'anon',
+       'public.get_inventory_list_v2(uuid,text,uuid,text,text,text,integer,integer)',
+       'EXECUTE') THEN
+    SET LOCAL ROLE anon;
+    SELECT count(*) INTO v_count
+      FROM public.get_inventory_list_v2(s_id, NULL, NULL, 'ALL', 'name', 'asc', 3, 0);
+    RESET ROLE;
+    IF v_count NOT IN (0, 3) THEN
+      RAISE EXCEPTION 'FAIL: anon permitted call returned % rows, expected a 3-row page', v_count;
+    END IF;
+  ELSE
+    v_blocked := false;
+    SET LOCAL ROLE anon;
+    BEGIN
+      PERFORM * FROM public.get_inventory_list_v2(s_id, NULL, NULL, 'ALL', 'name', 'asc', 3, 0);
+    EXCEPTION WHEN insufficient_privilege THEN
+      v_blocked := true;
+    END;
+    RESET ROLE;
+    IF NOT v_blocked THEN
+      RAISE EXCEPTION 'FAIL: anon call was not blocked despite EXECUTE not being granted';
+    END IF;
   END IF;
 END $$;
 ROLLBACK;

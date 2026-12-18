@@ -8,13 +8,13 @@
 -- sort behaviour, filters, return types and SECURITY INVOKER are unchanged;
 -- CREATE OR REPLACE preserves the existing EXECUTE grants.
 --
--- Also sets `plpgsql.variable_conflict = 'use_column'` on the function: the
--- RETURNS TABLE OUT params (available_qty, min_qty, ...) share names with
--- CTE columns referenced unqualified in the body, which raises an ambiguity
--- error at execution under PL/pgSQL's default variable_conflict=error
--- (verified against the previous definition). use_column resolves those
--- references to the CTE columns the query intends; p_* parameters have no
--- same-named columns and are unaffected.
+-- Also explicitly qualifies the CTE column references (available_qty,
+-- min_qty) in status_filtered/final_filtered: the RETURNS TABLE OUT params
+-- share those names, so the previous unqualified references raise an
+-- ambiguity error at execution under PL/pgSQL's default
+-- variable_conflict=error (verified against the previous definition).
+-- Qualification resolves them to the CTE columns the query intends, with
+-- no variable_conflict setting involved.
 
 CREATE OR REPLACE FUNCTION public.get_inventory_list_v2(
     p_store_id uuid,
@@ -48,7 +48,6 @@ RETURNS TABLE (
 LANGUAGE plpgsql
 SECURITY INVOKER
 SET search_path TO 'public', 'pg_temp'
-SET plpgsql.variable_conflict = 'use_column'
 AS $$
 BEGIN
     RETURN QUERY
@@ -88,19 +87,19 @@ BEGIN
     status_filtered AS (
         SELECT *,
             CASE
-                WHEN available_qty <= 0 THEN 'OUT_OF_STOCK'
-                WHEN available_qty <= min_qty THEN 'LOW_STOCK'
+                WHEN base_data.available_qty <= 0 THEN 'OUT_OF_STOCK'
+                WHEN base_data.available_qty <= base_data.min_qty THEN 'LOW_STOCK'
                 ELSE 'IN_STOCK'
             END AS reorder_status
         FROM base_data
     ),
     final_filtered AS (
-        SELECT * FROM status_filtered
+        SELECT * FROM status_filtered sf
         WHERE
             p_status = 'ALL'
-            OR (p_status = 'IN_STOCK' AND available_qty > min_qty)
-            OR (p_status = 'LOW_STOCK' AND available_qty <= min_qty AND available_qty > 0)
-            OR (p_status = 'OUT_OF_STOCK' AND available_qty <= 0)
+            OR (p_status = 'IN_STOCK' AND sf.available_qty > sf.min_qty)
+            OR (p_status = 'LOW_STOCK' AND sf.available_qty <= sf.min_qty AND sf.available_qty > 0)
+            OR (p_status = 'OUT_OF_STOCK' AND sf.available_qty <= 0)
     ),
     counted AS (
         SELECT count(*) AS total_count FROM final_filtered
