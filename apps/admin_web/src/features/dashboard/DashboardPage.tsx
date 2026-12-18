@@ -367,11 +367,12 @@ export function DashboardPage() {
 
   // Show loading if any source is still loading and no activities are available yet.
   // This prevents "No recent activity" from appearing while sources are pending.
-  const anySourceLoading =
-    deliveryOrdersQuery.isLoading ||
-    expensesQuery.isLoading ||
-    dailySalesQuery.isLoading;
-  const showActivityLoading = anySourceLoading && recentActivities.length === 0;
+  // activityState from deriveRecentActivityState already gives correct precedence:
+  // - 'partial' (errors > 0) → show available rows + partial indicator
+  // - 'unavailable' (all failed) → show error state
+  // - 'loading' (no errors, no successes, some loading) → show loading if no rows
+  // - 'ready' (no errors, at least one success) → show available rows
+  const showActivityLoading = activityState === 'loading' && recentActivities.length === 0;
 
   const secondaryActionClass =
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border bg-warm-surface px-4 text-sm font-medium text-warm-fg transition-colors hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';

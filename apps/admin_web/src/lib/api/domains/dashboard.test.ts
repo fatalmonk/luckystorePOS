@@ -139,6 +139,42 @@ describe('manager dashboard stats', () => {
   it('never substitutes an all-time total_sales field for the daily figure', async () => {
     mocks.rpc.mockResolvedValue({ data: { total_sales: 999999 }, error: null });
 
+    await expect(dashboard.getStats('store-1')).resolves.toMatchObject({ today_sales: null });
+  });
+
+  it('returns null when today_sales key is missing', async () => {
+    mocks.rpc.mockResolvedValue({ data: {}, error: null });
+
+    await expect(dashboard.getStats('store-1')).resolves.toMatchObject({ today_sales: null });
+  });
+
+  it('returns null when today_sales is explicitly null', async () => {
+    mocks.rpc.mockResolvedValue({ data: { today_sales: null }, error: null });
+
+    await expect(dashboard.getStats('store-1')).resolves.toMatchObject({ today_sales: null });
+  });
+
+  it('returns null for NaN', async () => {
+    mocks.rpc.mockResolvedValue({ data: { today_sales: NaN }, error: null });
+
+    await expect(dashboard.getStats('store-1')).resolves.toMatchObject({ today_sales: null });
+  });
+
+  it('returns null for Infinity', async () => {
+    mocks.rpc.mockResolvedValue({ data: { today_sales: Infinity }, error: null });
+
+    await expect(dashboard.getStats('store-1')).resolves.toMatchObject({ today_sales: null });
+  });
+
+  it('returns null for -Infinity', async () => {
+    mocks.rpc.mockResolvedValue({ data: { today_sales: -Infinity }, error: null });
+
+    await expect(dashboard.getStats('store-1')).resolves.toMatchObject({ today_sales: null });
+  });
+
+  it('returns 0 when today_sales is explicitly zero', async () => {
+    mocks.rpc.mockResolvedValue({ data: { today_sales: 0 }, error: null });
+
     await expect(dashboard.getStats('store-1')).resolves.toMatchObject({ today_sales: 0 });
   });
 

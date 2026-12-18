@@ -247,7 +247,7 @@ describe('DashboardPage retail command centre', () => {
     expect(activity).toHaveAttribute('data-activity-count', '0');
   });
 
-  it('shows loading when one source succeeds empty and others are pending', async () => {
+  it('shows no-activity when one source succeeds empty and others are pending (partial success = ready)', async () => {
     let resolveExpenses: (value: unknown[]) => void;
     const expensesPromise = new Promise<unknown[]>((resolve) => {
       resolveExpenses = resolve;
@@ -264,10 +264,13 @@ describe('DashboardPage retail command centre', () => {
       expect(state?.status).toBe('pending');
     });
 
+    // With one success (empty) and one loading, activityState = 'ready' (not loading)
+    // Should show "No recent activity" not loading spinner
     const activity = await utils.findByTestId('recent-activity');
-    expect(activity).toHaveAttribute('data-loading', 'true');
+    expect(activity).toHaveAttribute('data-loading', 'false');
     expect(activity).toHaveAttribute('data-error', 'false');
     expect(activity).toHaveAttribute('data-partial', 'false');
+    expect(activity).toHaveAttribute('data-activity-count', '0');
 
     // Clean up
     resolveExpenses!([]);
@@ -304,6 +307,36 @@ describe('DashboardPage retail command centre', () => {
     const activity = await utils.findByTestId('recent-activity');
     expect(activity).toHaveAttribute('data-loading', 'false');
     expect(activity).toHaveAttribute('data-activity-count', '1');
+
+    // Clean up
+    resolveExpenses!([]);
+  });
+
+  it('shows partial state (not loading) when a source fails and another is pending', async () => {
+    let resolveExpenses: (value: unknown[]) => void;
+    const expensesPromise = new Promise<unknown[]>((resolve) => {
+      resolveExpenses = resolve;
+    });
+    apiMocks.dashboard.getDeliveryOrders.mockRejectedValue(new Error('delivery failed'));
+    apiMocks.dashboard.getDailySales.mockResolvedValue([]);
+    apiMocks.dashboard.getExpenses.mockReturnValue(expensesPromise);
+
+    const { queryClient, ...utils } = renderPage();
+
+    // Wait for delivery to fail and expenses to be pending
+    await waitFor(() => {
+      const deliveryState = queryClient.getQueryState(['dashboard-delivery-orders', 'store-1']);
+      const expensesState = queryClient.getQueryState(['expenses-dashboard', 'store-1']);
+      expect(deliveryState?.status).toBe('error');
+      expect(expensesState?.status).toBe('pending');
+    });
+
+    // activityState = 'partial' (error > 0), NOT 'loading'
+    // Should show partial indicator + available rows (empty in this case), NOT loading spinner
+    const activity = await utils.findByTestId('recent-activity');
+    expect(activity).toHaveAttribute('data-loading', 'false');
+    expect(activity).toHaveAttribute('data-partial', 'true');
+    expect(activity).toHaveAttribute('data-error', 'false');
 
     // Clean up
     resolveExpenses!([]);

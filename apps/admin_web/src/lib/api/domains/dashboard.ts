@@ -2,8 +2,8 @@ import { supabase } from "@/lib/supabase";
 import type { Json } from "@/lib/database.types";
 
 interface DashboardStats {
-  /** Completed sales from CURRENT_DATE, as returned by the RPC. */
-  today_sales: number;
+  /** Completed sales from CURRENT_DATE, as returned by the RPC. null means the RPC returned no value (no sales today). */
+  today_sales: number | null;
   user?: { name: string };
   [key: string]: Json | undefined;
 }
@@ -194,8 +194,14 @@ export const dashboard = {
     // emits `today_sales` (CURRENT_DATE); it never emits an all-time
     // `total_sales`, so reading that field here would always render 0.
     const row = (data as any) || {};
+    const raw = row.today_sales;
+    // Preserve null for missing/no-sales-today; reject NaN/Infinity.
+    const today_sales =
+      raw === null || raw === undefined || !Number.isFinite(raw)
+        ? null
+        : Number(raw);
     return {
-      today_sales: Number(row.today_sales ?? 0),
+      today_sales,
       user: row.user ?? undefined,
     };
   },
