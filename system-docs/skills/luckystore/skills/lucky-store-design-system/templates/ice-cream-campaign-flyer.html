@@ -456,12 +456,37 @@
     closePicker();
   }
 
+  function validateImageUrl(urlStr) {
+    try {
+      const parsed = new URL(urlStr, window.location.origin);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return { valid: false, reason: 'Only HTTP/HTTPS allowed' };
+      if (parsed.username || parsed.password) return { valid: false, reason: 'Credentials not allowed' };
+      const hostname = parsed.hostname;
+      const approved = hostname === 'via.placeholder.com' || hostname.endsWith('.luckystore1947.com') || hostname === window.location.hostname;
+      if (!approved) return { valid: false, reason: 'Domain not allowed: ' + hostname };
+      if (hostname === 'via.placeholder.com' && urlStr.indexOf('via.placeholder.com') !== 0 && !urlStr.startsWith('https://via.placeholder.com/') && !urlStr.startsWith('http://via.placeholder.com/')) {
+        return { valid: false, reason: 'Malformed placeholder URL' };
+      }
+      return { valid: true };
+    } catch (e) {
+      return { valid: false, reason: e.message };
+    }
+  }
+
   function exportBlockers() {
     const problems = [];
     document.querySelectorAll('#flyerCanvas img').forEach(function (img) {
       const src = img.getAttribute('src') || '';
-      if (!src) problems.push('A product image is still empty \u2014 pick a catalog image for every card.');
-      else if (src.indexOf('via.placeholder.com') !== -1) problems.push('A product image is still a placeholder graphic \u2014 pick a real catalog photo.');
+      if (!src) {
+        problems.push('A product image is still empty — pick a catalog image for every card.');
+      } else {
+        const check = validateImageUrl(src);
+        if (!check.valid) {
+          problems.push('Invalid image URL (' + check.reason + ').');
+        } else if (src.indexOf('via.placeholder.com') !== -1) {
+          problems.push('A product image is still a placeholder graphic — pick a real catalog photo.');
+        }
+      }
     });
     const wa = document.querySelector('.footer-whatsapp');
     if (wa && (/\[set/i.test(wa.textContent) || /0{6,}/.test(wa.textContent.replace(/\s/g, '')))) {
