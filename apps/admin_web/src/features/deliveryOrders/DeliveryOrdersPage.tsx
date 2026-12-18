@@ -66,19 +66,22 @@ export function DeliveryOrdersPage() {
   const { status: statusFilter, sort, isStrict } = queue;
   const [expandedOrders, setExpandedOrders] = useState<Record<string, boolean>>({});
   const [customerUpdates, setCustomerUpdates] = useState<Record<string, OrderStatus>>({});
+  
+  // Pagination state for cursor-based loading
+  const [cursor, setCursor] = useState<{ created_at: string; id: string } | null>(null);
 
   // Fetch Delivery Orders. Strict mode (URL pins one exact status) reads only
   // that status from the server with a deterministic order; the default view
   // keeps its existing unfiltered read.
   const { data: orders = [], isLoading, isError, refetch } = useQuery<Order[]>({
-    queryKey: [...deliveryOrderQueryKeys.list(storeId), statusFilter, isStrict ? sort : 'newest'],
+    queryKey: [...deliveryOrderQueryKeys.list(storeId), statusFilter, isStrict ? sort : 'newest', cursor],
     queryFn: async () => {
       if (!storeId) return [];
       const data = await api.dashboard.getDeliveryOrdersForQueue(
         storeId,
         isStrict
-          ? { status: statusFilter as DeliveryOrderStatus, sort }
-          : { sort: 'newest' },
+          ? { status: statusFilter as DeliveryOrderStatus, sort, cursor, limit: 50 }
+          : { sort: 'newest', cursor, limit: 50 },
       );
       // Transform Json items to OrderItem[]
       return (data || []).map(order => ({
@@ -88,6 +91,18 @@ export function DeliveryOrdersPage() {
     },
     enabled: !!storeId,
   });
+
+  // Derive pagination state from orders
+  const lastOrder = orders[orders.length - 1];
+  const hasMore = !!(lastOrder && orders.length >= 50);
+
+  const handleLoadMore = async () => {
+    const last = orders[orders.length - 1];
+    if (!last) return;
+    setCursor({ created_at: last.created_at, id: last.id });
+    // refetch will trigger with the new cursor in the query key
+    await refetch();
+  };
 
   // Realtime subscription for changes on the orders table
   useRealtimeSubscription({
@@ -282,8 +297,9 @@ export function DeliveryOrdersPage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {filteredOrders.map((order) => {
+        <>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {filteredOrders.map((order) => {
             const isExpanded = !!expandedOrders[order.id];
             const timeAgo = formatDistanceToNow(parseISO(order.created_at), { addSuffix: true });
 
@@ -468,7 +484,33 @@ export function DeliveryOrdersPage() {
             );
           })}
         </div>
-      )}
+        <>
+        {hasMore && (
+          <div className="text-center mt-6">
+            <button
+              type="button"
+              onClick={handleLoadMore}
+              disabled={isLoading}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border bg-warm-surface px-6 text-sm font-medium text-warm-fg transition-colors hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              {isLoading ? (
+                <>
+                  <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>
+                  Loading more...
+                </>
+              ) : (
+                <>
+                  <ChevronDown size={18} />
+                  Load More
+                </>
+              )}
+            </button>
+          </div>
+        )}
+      </>
+      </>
+    )
+    }
     </div>
   );
 }

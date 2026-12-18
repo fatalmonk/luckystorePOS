@@ -108,7 +108,9 @@ export function InventoryListPage() {
 
   const { data: inventory, isLoading, error, refetch } = useQuery({
     queryKey: ['inventory', storeId],
-    queryFn: () => api.inventory.list(storeId!),
+    // Use listForPricing which paginates through get_inventory_list_v2 with total_count
+    // verification to avoid the 1000-row cap that silently truncates coverage.
+    queryFn: () => api.inventory.listForPricing(storeId!),
     enabled: !!storeId,
   });
 

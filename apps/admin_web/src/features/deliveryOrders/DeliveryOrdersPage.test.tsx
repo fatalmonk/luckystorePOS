@@ -127,7 +127,7 @@ describe('DeliveryOrdersPage strict queue', () => {
     renderPage('/delivery-orders?status=pending&sort=oldest');
 
     expect(await screen.findByText('LS-1001')).toBeInTheDocument();
-    expect(state.getQueue).toHaveBeenCalledWith('store-1', { status: 'pending', sort: 'oldest' });
+    expect(state.getQueue).toHaveBeenCalledWith('store-1', { status: 'pending', sort: 'oldest', cursor: null, limit: 50 });
     expect(
       screen.getByText('Showing pending delivery orders, oldest first.'),
     ).toBeInTheDocument();
@@ -154,7 +154,7 @@ describe('DeliveryOrdersPage strict queue', () => {
 
     expect(await screen.findByText('LS-1001')).toBeInTheDocument();
     expect(screen.getByText('CONFIRMED')).toBeInTheDocument();
-    expect(state.getQueue).toHaveBeenLastCalledWith('store-1', { sort: 'newest' });
+    expect(state.getQueue).toHaveBeenLastCalledWith('store-1', { sort: 'newest', cursor: null, limit: 50 });
   });
 
   it('shows a retryable error instead of an empty queue when the strict read fails', async () => {
@@ -163,7 +163,7 @@ describe('DeliveryOrdersPage strict queue', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Failed to load delivery orders.');
     expect(screen.queryByText('No pending delivery orders right now.')).not.toBeInTheDocument();
-    expect(state.getQueue).toHaveBeenCalledWith('store-1', { status: 'pending', sort: 'oldest' });
+    expect(state.getQueue).toHaveBeenCalledWith('store-1', { status: 'pending', sort: 'oldest', cursor: null, limit: 50 });
 
     state.getQueue.mockImplementation(async () => [{ ...order, status: 'pending' }]);
     await userEvent.setup().click(screen.getByRole('button', { name: 'Retry' }));
