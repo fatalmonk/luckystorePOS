@@ -6,7 +6,16 @@ import type { InventoryItem } from '@/types/inventory';
  * values are treated as unknown pricing rather than as a zero, a healthy
  * margin or a below-cost flag.
  */
-export type PricingItem = Pick<InventoryItem, 'cost' | 'price'>;
+export type PricingItem = Pick<InventoryItem, 'cost' | 'price'> & {
+  /** Inactive rows must never enter the assessment; undefined means the source already filtered to active items. */
+  is_active?: boolean;
+  /** Legacy `get_inventory_list` exposes the same flag as `active`. */
+  active?: boolean;
+};
+
+function isInactiveItem(item: PricingItem): boolean {
+  return item.is_active === false || item.active === false;
+}
 
 export interface PricingAssessment<T extends PricingItem = InventoryItem> {
   total: number;
@@ -36,7 +45,7 @@ export function isBelowCostItem(item: PricingItem): boolean {
 export function assessPricingCoverage<T extends PricingItem>(
   items: readonly T[] | null | undefined,
 ): PricingAssessment<T> {
-  const list = items ?? [];
+  const list = (items ?? []).filter((item) => !isInactiveItem(item));
   const belowCost: T[] = [];
   let known = 0;
 

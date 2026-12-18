@@ -15,7 +15,7 @@ const apiMocks = vi.hoisted(() => ({
 vi.mock('../../lib/api', () => ({
   api: {
     dashboard: { getPendingDeliverySummary: apiMocks.summary },
-    inventory: { list: apiMocks.list },
+    inventory: { listForPricing: apiMocks.list },
   },
 }));
 
@@ -299,6 +299,22 @@ describe('NeedsAttention', () => {
     expect(screen.queryByText(/not included in this check/)).not.toBeInTheDocument();
   });
 
+  it('excludes inactive items from the pricing assessment', async () => {
+    apiMocks.list.mockResolvedValue([
+      priced({ id: 'a', name: 'Healthy', price: 120, cost: 100 }),
+      priced({ id: 'b', name: 'Retired below-cost', price: 50, cost: 100, is_active: false }),
+      priced({ id: 'c', name: 'Retired unknown', price: 0, cost: 100, active: false }),
+    ]);
+    renderCard();
+
+    expect(await screen.findByText('No below-cost items found')).toBeInTheDocument();
+    expect(
+      screen.getByText('All 1 items with usable price and cost are priced at or above cost.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Retired below-cost')).not.toBeInTheDocument();
+    expect(screen.queryByText(/not included in this check/)).not.toBeInTheDocument();
+  });
+
   it('shows pricing unavailable with retry and does not sound an all-clear', async () => {
     apiMocks.list.mockRejectedValueOnce(new Error('rpc failed'));
     renderCard();
@@ -319,7 +335,7 @@ describe('NeedsAttention', () => {
       defaultOptions: { queries: { retry: false, gcTime: Infinity } },
     });
     queryClient.setQueryData(
-      ['inventory', 'store-1'],
+      ['dashboard-pricing-inventory', 'store-1'],
       [priced({ id: 'a', name: 'Flagged', price: 50, cost: 100 })],
       { updatedAt: Date.now() - PRICING_STALE_AFTER_MS - 1000 },
     );

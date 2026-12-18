@@ -41,6 +41,64 @@ describe('inventory API', () => {
     await expect(inventory.hasAny('store-1')).resolves.toBe(false);
   });
 
+  it('pages through every active pricing row via the v2 RPC', async () => {
+    const page = (count: number, from: number, total: number) =>
+      Array.from({ length: count }, (_, i) => ({ id: `item-${from + i}`, total_count: total }));
+    rpc
+      .mockResolvedValueOnce({ data: page(1000, 0, 1001), error: null })
+      .mockResolvedValueOnce({ data: page(1, 1000, 1001), error: null });
+
+    const rows = await inventory.listForPricing('store-1');
+
+    expect(rows).toHaveLength(1001);
+    expect(rpc).toHaveBeenCalledTimes(2);
+    expect(rpc).toHaveBeenNthCalledWith(1, 'get_inventory_list_v2', {
+      p_store_id: 'store-1',
+      p_status: 'ALL',
+      p_sort_by: 'name',
+      p_sort_order: 'asc',
+      p_limit: 1000,
+      p_offset: 0,
+    });
+    expect(rpc).toHaveBeenNthCalledWith(2, 'get_inventory_list_v2', {
+      p_store_id: 'store-1',
+      p_status: 'ALL',
+      p_sort_by: 'name',
+      p_sort_order: 'asc',
+      p_limit: 1000,
+      p_offset: 1000,
+    });
+  });
+
+  it('returns one short page without a second request', async () => {
+    rpc.mockResolvedValueOnce({ data: [{ id: 'item-1', total_count: 1 }], error: null });
+
+    await expect(inventory.listForPricing('store-1')).resolves.toEqual([
+      { id: 'item-1', total_count: 1 },
+    ]);
+    expect(rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects truncated coverage instead of returning a partial all-clear', async () => {
+    rpc.mockResolvedValueOnce({
+      data: [
+        { id: 'item-1', total_count: 3 },
+        { id: 'item-2', total_count: 3 },
+      ],
+      error: null,
+    });
+
+    await expect(inventory.listForPricing('store-1')).rejects.toThrow(
+      'Pricing inventory coverage incomplete: fetched 2 of 3 items',
+    );
+  });
+
+  it('propagates a pricing page failure', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: new Error('rpc failed') });
+
+    await expect(inventory.listForPricing('store-1')).rejects.toThrow('rpc failed');
+  });
+
   it('sends only supported item fields to the database update', async () => {
     const updates = {
       name: 'Rice',

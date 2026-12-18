@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/AuthContext';
-import { AlertTriangle, Package, Bell, Zap, PlusCircle, ShoppingBag, Receipt } from 'lucide-react';
+import { AlertTriangle, Package, Bell, Zap, PlusCircle, ShoppingBag, Receipt, RefreshCw } from 'lucide-react';
 import { supabase } from "@/lib/supabase";
 import { SkeletonCard, ErrorState } from '@/components';
 import { useRealtimeSubscription } from '@/hooks';
@@ -242,22 +242,22 @@ export function DashboardPage() {
   const hasStaff = usersList.some((u: { role?: string }) => ['cashier', 'staff', 'manager'].includes(u.role?.toLowerCase() || ''));
   const isStoreConfigured = Boolean(receiptConfig?.store_name && receiptConfig.store_name.trim().length > 0);
 
+  // Reminders are an Operations-tab concern only: they must never gate the
+  // finance loading/error states or the finance retry action.
   const financeLoading =
     statsQuery.isLoading ||
     dailySalesQuery.isLoading ||
     expensesQuery.isLoading ||
     monthlyTrendQuery.isLoading ||
     retailKpisQuery.isLoading ||
-    missingMetricsQuery.isLoading ||
-    remindersQuery.isLoading;
+    missingMetricsQuery.isLoading;
   const financeError =
     statsQuery.isError ||
     dailySalesQuery.isError ||
     expensesQuery.isError ||
     monthlyTrendQuery.isError ||
     retailKpisQuery.isError ||
-    missingMetricsQuery.isError ||
-    remindersQuery.isError;
+    missingMetricsQuery.isError;
   const retryFinance = () => {
     statsQuery.refetch();
     dailySalesQuery.refetch();
@@ -265,7 +265,6 @@ export function DashboardPage() {
     monthlyTrendQuery.refetch();
     retailKpisQuery.refetch();
     missingMetricsQuery.refetch();
-    remindersQuery.refetch();
   };
 
   const [activeTab, setActiveTab] = useState<'overview' | 'financials' | 'operations'>('overview');
@@ -931,7 +930,23 @@ export function DashboardPage() {
                     Upcoming Reminders
                   </h3>
                 </div>
-                {reminders && reminders.length > 0 ? (
+                {remindersQuery.isLoading ? (
+                  <div className="px-6 py-8 text-center text-warm-muted" aria-busy="true">
+                    <p>{t('dashboard.remindersLoading')}</p>
+                  </div>
+                ) : remindersQuery.isError ? (
+                  <div className="px-6 py-8 text-center">
+                    <p className="text-sm text-warm-muted">{t('dashboard.remindersUnavailable')}</p>
+                    <button
+                      type="button"
+                      onClick={() => remindersQuery.refetch()}
+                      className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border-warm px-3 text-xs font-bold text-warm-fg hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                    >
+                      <RefreshCw size={14} aria-hidden="true" />
+                      {t('dashboard.needsAttention.retry')}
+                    </button>
+                  </div>
+                ) : reminders && reminders.length > 0 ? (
                   <ul className="divide-y divide-warm-border">
                     {reminders.slice(0, 5).map((reminder: { id: string, title: string, reminderDate: string, description: string | null }) => (
                       <li key={reminder.id} className="flex flex-col gap-1 px-6 py-3">

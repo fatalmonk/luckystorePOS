@@ -43,6 +43,22 @@ describe('below-cost pricing signals', () => {
     expect(assessment.belowCost.map((item) => item.id)).toEqual(['b', 'a']);
   });
 
+  it('excludes inactive items from totals, coverage and below-cost flags', () => {
+    const items = [
+      { id: 'a', name: 'Active healthy', price: 120, cost: 100, is_active: true },
+      { id: 'b', name: 'Inactive below-cost', price: 50, cost: 100, is_active: false },
+      { id: 'c', name: 'Legacy inactive unknown', price: 0, cost: 100, active: false },
+      { id: 'd', name: 'Unflagged active', price: 90, cost: 100 },
+    ];
+
+    const assessment = assessPricingCoverage(items);
+
+    expect(assessment.total).toBe(2);
+    expect(assessment.known).toBe(2);
+    expect(assessment.unknown).toBe(0);
+    expect(assessment.belowCost.map((item) => item.id)).toEqual(['d']);
+  });
+
   it('treats null and undefined sources as empty coverage', () => {
     expect(assessPricingCoverage(null)).toEqual({
       total: 0,

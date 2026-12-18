@@ -22,7 +22,7 @@ const apiMocks = vi.hoisted(() => ({
     getPendingDeliverySummary: vi.fn(),
   },
   reminders: { list: vi.fn() },
-  inventory: { hasAny: vi.fn(), list: vi.fn() },
+  inventory: { hasAny: vi.fn(), list: vi.fn(), listForPricing: vi.fn() },
   settings: {
     getReceiptConfig: vi.fn(),
     getPaymentMethods: vi.fn(),
@@ -117,6 +117,7 @@ describe('DashboardPage retail command centre', () => {
     apiMocks.reminders.list.mockResolvedValue([]);
     apiMocks.inventory.hasAny.mockResolvedValue(false);
     apiMocks.inventory.list.mockResolvedValue([]);
+    apiMocks.inventory.listForPricing.mockResolvedValue([]);
     apiMocks.settings.getReceiptConfig.mockResolvedValue({ store_name: 'Lucky Store' });
     apiMocks.settings.getPaymentMethods.mockResolvedValue([]);
     apiMocks.settings.getUsers.mockResolvedValue([]);
@@ -157,9 +158,27 @@ describe('DashboardPage retail command centre', () => {
 
     renderPage();
 
-    expect(await screen.findByText('৳1250')).toBeInTheDocument();
+    expect(await screen.findByText('৳1250.00')).toBeInTheDocument();
     expect(await screen.findByText('Overview metrics are unavailable.')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: /Today Sales/i })).toBeInTheDocument();
+  });
+
+  it('does not let a reminders failure gate the finance overview', async () => {
+    apiMocks.reminders.list.mockRejectedValue(new Error('reminders unavailable'));
+    renderPage();
+
+    // Finance content renders (no overview error state) despite reminders failing.
+    expect(await screen.findByText('৳1250.00')).toBeInTheDocument();
+    expect(screen.queryByText('Overview metrics are unavailable.')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Financials' }));
+    expect((await screen.findAllByText('To Receive')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Financial metrics are unavailable.')).not.toBeInTheDocument();
+
+    // The failure surfaces only inside the Operations reminders section.
+    fireEvent.click(screen.getByRole('button', { name: 'Operations' }));
+    expect(await screen.findByText('Reminders are unavailable. Try again.')).toBeInTheDocument();
+    expect(screen.queryByText('No upcoming reminders')).not.toBeInTheDocument();
   });
 
   it('keeps the pending-delivery attention card available when finance queries fail', async () => {

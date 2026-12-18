@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import type { InventoryItem } from "@/types/inventory";
 
 export const inventory = {
   hasAny: async (storeId: string): Promise<boolean> => {
@@ -14,6 +15,42 @@ export const inventory = {
     const { data, error } = await supabase.rpc('get_inventory_list', { p_store_id: storeId });
     if (error) throw error;
     return data;
+  },
+  /**
+   * Every active inventory row for the dashboard pricing check, paginated
+   * through `get_inventory_list_v2` (which filters to active items and
+   * reports `total_count` on every row). The unpaginated `get_inventory_list`
+   * RPC can be capped by Supabase's row limit, which would silently truncate
+   * coverage and produce a false all-clear; collected rows are verified
+   * against the reported total before returning.
+   */
+  listForPricing: async (storeId: string) => {
+    const PAGE_SIZE = 1000;
+    const rows: Array<Record<string, unknown>> = [];
+    let expectedTotal: number | null = null;
+    for (let offset = 0; ; offset += PAGE_SIZE) {
+      const { data, error } = await supabase.rpc('get_inventory_list_v2', {
+        p_store_id: storeId,
+        p_status: 'ALL',
+        p_sort_by: 'name',
+        p_sort_order: 'asc',
+        p_limit: PAGE_SIZE,
+        p_offset: offset,
+      });
+      if (error) throw error;
+      const page = (data ?? []) as Array<Record<string, unknown>>;
+      rows.push(...page);
+      const pageTotal = Number(page[0]?.total_count);
+      if (Number.isFinite(pageTotal)) expectedTotal = pageTotal;
+      if (page.length < PAGE_SIZE) {
+        if (expectedTotal !== null && rows.length !== expectedTotal) {
+          throw new Error(
+            `Pricing inventory coverage incomplete: fetched ${rows.length} of ${expectedTotal} items`,
+          );
+        }
+        return rows as unknown as InventoryItem[];
+      }
+    }
   },
   create: async (
     tenantId: string,

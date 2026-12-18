@@ -99,7 +99,7 @@ export function NeedsAttention() {
 
   const pricingQuery = useQuery<InventoryItem[]>({
     queryKey: dashboardQueryKeys.pricingInventory(storeId),
-    queryFn: () => api.inventory.list(storeId) as Promise<InventoryItem[]>,
+    queryFn: () => api.inventory.listForPricing(storeId),
     enabled: canView,
     staleTime: PRICING_REFETCH_INTERVAL_MS,
     refetchInterval: PRICING_REFETCH_INTERVAL_MS,

@@ -73,6 +73,8 @@
     "todaySalesUnavailable": "Today's sales are unavailable.",
     "overviewUnavailable": "Overview metrics are unavailable.",
     "financialsUnavailable": "Financial metrics are unavailable.",
+    "remindersLoading": "Checking reminders…",
+    "remindersUnavailable": "Reminders are unavailable. Try again.",
     "actions": {
       "newSale": "New Sale",
       "recordPurchase": "Record Purchase",

@@ -218,7 +218,7 @@ describe('pending delivery summary', () => {
 describe('strict delivery queue', () => {
   function installBuilder(response: { data: unknown; error?: unknown }) {
     const builder: any = {};
-    for (const method of ['select', 'eq', 'order']) {
+    for (const method of ['select', 'eq', 'order', 'limit', 'or']) {
       builder[method] = vi.fn(() => builder);
     }
     builder.then = (resolve: (value: typeof response) => unknown, reject?: (reason: unknown) => unknown) =>
@@ -240,6 +240,7 @@ describe('strict delivery queue', () => {
     expect(builder.eq).toHaveBeenNthCalledWith(2, 'status', 'pending');
     expect(builder.order).toHaveBeenNthCalledWith(1, 'created_at', { ascending: true });
     expect(builder.order).toHaveBeenNthCalledWith(2, 'id', { ascending: true });
+    expect(builder.limit).toHaveBeenCalledWith(1000);
   });
 
   it('keeps the default view unfiltered and newest-first', async () => {
@@ -251,5 +252,20 @@ describe('strict delivery queue', () => {
     expect(builder.eq).toHaveBeenCalledWith('store_id', 'store-1');
     expect(builder.order).toHaveBeenNthCalledWith(1, 'created_at', { ascending: false });
     expect(builder.order).toHaveBeenNthCalledWith(2, 'id', { ascending: false });
+    expect(builder.limit).toHaveBeenCalledWith(1000);
+  });
+
+  it('constrains the page size when a cursor limit is supplied', async () => {
+    const builder = installBuilder({ data: [{ id: 'order-9' }], error: null });
+    const cursor = { created_at: '2026-12-01T08:00:00Z', id: 'order-8' };
+
+    await expect(
+      dashboard.getDeliveryOrdersForQueue('store-1', { cursor, limit: 25 }),
+    ).resolves.toEqual([{ id: 'order-9' }]);
+
+    expect(builder.or).toHaveBeenCalledWith(
+      'created_at.lt.2026-12-01T08:00:00Z,and(created_at.eq.2026-12-01T08:00:00Z,id.lt.order-8)',
+    );
+    expect(builder.limit).toHaveBeenCalledWith(25);
   });
 });
