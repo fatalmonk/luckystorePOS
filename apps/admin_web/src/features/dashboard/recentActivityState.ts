@@ -56,8 +56,12 @@ export function deriveRecentActivityState(
   const loading = sources.filter((s) => s === 'loading').length;
   const success = sources.length - errors - loading;
   if (errors === sources.length) return 'unavailable';
-  if (success === 0 && loading > 0) return 'loading';
+  // Any error (with successes or still-loading sources) = partial.
+  // This ensures we never show "loading" when some sources have definitively failed.
   if (errors > 0) return 'partial';
+  // No errors, but nothing succeeded yet and something is still loading = loading.
+  if (success === 0 && loading > 0) return 'loading';
+  // No errors, at least one success = ready (show available data).
   return 'ready';
 }
 

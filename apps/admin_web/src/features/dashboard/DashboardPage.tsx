@@ -683,7 +683,7 @@ export function DashboardPage() {
                   </div>
                   <Link
                     to={ADMIN_ROUTE_PATHS.quickPos}
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0B0B0D] px-4 py-2 text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#0B0B0D]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-on px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-on/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                   >
                     Launch
                   </Link>

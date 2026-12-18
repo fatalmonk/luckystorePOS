@@ -29,16 +29,21 @@ describe('deriveRecentActivityState', () => {
     expect(deriveRecentActivityState(all('error'))).toBe('unavailable');
   });
 
-  it('reports partial when some sources failed and at least one succeeded', () => {
+  it('reports partial when any source failed and not all failed', () => {
+    // Error + loading = partial (some sources definitively failed).
+    expect(deriveRecentActivityState(['error', 'error', 'loading'])).toBe('partial');
+    expect(deriveRecentActivityState(['error', 'loading', 'loading'])).toBe('partial');
+    // Error + success = partial.
     expect(deriveRecentActivityState(['error', 'success', 'success'])).toBe('partial');
     expect(deriveRecentActivityState(['success', 'error', 'success'])).toBe('partial');
     expect(deriveRecentActivityState(['success', 'success', 'error'])).toBe('partial');
   });
 
-  it('reports loading while nothing has failed and nothing has succeeded yet', () => {
+  it('reports loading only when no source has failed and nothing has succeeded yet', () => {
     expect(deriveRecentActivityState(all('loading'))).toBe('loading');
-    // Failures alongside still-loading sources are not yet a partial result.
-    expect(deriveRecentActivityState(['error', 'error', 'loading'])).toBe('loading');
+    // No failures, some loading, no successes = loading.
+    expect(deriveRecentActivityState(['loading', 'loading', 'success'])).toBe('ready');
+    expect(deriveRecentActivityState(['loading', 'success', 'loading'])).toBe('ready');
   });
 
   it('reports ready when no source failed', () => {
