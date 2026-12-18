@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '../../lib/AuthContext';
@@ -66,22 +66,40 @@ export function DeliveryOrdersPage() {
   const { status: statusFilter, sort, isStrict } = queue;
   const [expandedOrders, setExpandedOrders] = useState<Record<string, boolean>>({});
   const [customerUpdates, setCustomerUpdates] = useState<Record<string, OrderStatus>>({});
-  
-  // Pagination state for cursor-based loading
-  const [cursor, setCursor] = useState<{ created_at: string; id: string } | null>(null);
 
-  // Fetch Delivery Orders. Strict mode (URL pins one exact status) reads only
-  // that status from the server with a deterministic order; the default view
-  // keeps its existing unfiltered read.
-  const { data: orders = [], isLoading, isError, refetch } = useQuery<Order[]>({
-    queryKey: [...deliveryOrderQueryKeys.list(storeId), statusFilter, isStrict ? sort : 'newest', cursor],
-    queryFn: async () => {
-      if (!storeId) return [];
+  // Build the base query options that change when filters change
+  const baseQueryOptions = useMemo(() => {
+    if (!storeId) return null;
+    const isStrictMode = isStrict;
+    const status = isStrictMode ? (statusFilter as DeliveryOrderStatus) : undefined;
+    const sortOrder = isStrictMode ? sort : 'newest';
+    return {
+      storeId,
+      options: {
+        status,
+        sort: sortOrder,
+        limit: 50,
+      },
+    };
+  }, [storeId, statusFilter, sort, isStrict]);
+
+  // Fetch Delivery Orders with infinite scrolling.
+  // useInfiniteQuery accumulates pages and resets when baseQueryOptions changes.
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isError,
+    refetch,
+  } = useInfiniteQuery<Order[], Error>({
+    queryKey: [...deliveryOrderQueryKeys.list(storeId), baseQueryOptions],
+    queryFn: async ({ pageParam }) => {
+      if (!baseQueryOptions) return [];
       const data = await api.dashboard.getDeliveryOrdersForQueue(
-        storeId,
-        isStrict
-          ? { status: statusFilter as DeliveryOrderStatus, sort, cursor, limit: 50 }
-          : { sort: 'newest', cursor, limit: 50 },
+        baseQueryOptions.storeId,
+        { ...baseQueryOptions.options, cursor: pageParam as { created_at: string; id: string } | undefined },
       );
       // Transform Json items to OrderItem[]
       return (data || []).map(order => ({
@@ -89,19 +107,20 @@ export function DeliveryOrdersPage() {
         items: (Array.isArray(order.items) ? order.items : []) as unknown as OrderItem[]
       })) as Order[];
     },
-    enabled: !!storeId,
+    getNextPageParam: (lastPage) => {
+      const lastOrder = lastPage[lastPage.length - 1];
+      if (!lastOrder || lastPage.length < 50) return undefined;
+      return { created_at: lastOrder.created_at, id: lastOrder.id };
+    },
+    initialPageParam: undefined,
+    enabled: !!baseQueryOptions,
   });
 
-  // Derive pagination state from orders
-  const lastOrder = orders[orders.length - 1];
-  const hasMore = !!(lastOrder && orders.length >= 50);
+  // Flatten all pages into a single orders array for rendering
+  const orders = data?.pages.flat() ?? [];
 
-  const handleLoadMore = async () => {
-    const last = orders[orders.length - 1];
-    if (!last) return;
-    setCursor({ created_at: last.created_at, id: last.id });
-    // refetch will trigger with the new cursor in the query key
-    await refetch();
+  const handleLoadMore = () => {
+    fetchNextPage();
   };
 
   // Realtime subscription for changes on the orders table
@@ -485,15 +504,15 @@ export function DeliveryOrdersPage() {
           })}
         </div>
         <>
-        {hasMore && (
+        {hasNextPage && (
           <div className="text-center mt-6">
             <button
               type="button"
               onClick={handleLoadMore}
-              disabled={isLoading}
+              disabled={isFetchingNextPage}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border bg-warm-surface px-6 text-sm font-medium text-warm-fg transition-colors hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              {isLoading ? (
+              {isFetchingNextPage ? (
                 <>
                   <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/></svg>
                   Loading more...
