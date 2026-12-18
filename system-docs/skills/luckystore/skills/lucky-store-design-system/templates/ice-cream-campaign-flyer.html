@@ -478,19 +478,26 @@
     document.querySelectorAll('#flyerCanvas img').forEach(function (img) {
       const src = img.getAttribute('src') || '';
       if (!src) {
-        problems.push('A product image is still empty — pick a catalog image for every card.');
+        problems.push('A product image slot is unconfigured — select a valid catalog image before export.');
       } else {
         const check = validateImageUrl(src);
         if (!check.valid) {
           problems.push('Invalid image URL (' + check.reason + ').');
         } else if (src.indexOf('via.placeholder.com') !== -1) {
-          problems.push('A product image is still a placeholder graphic — pick a real catalog photo.');
+          problems.push('Default placeholder sample detected — configure an approved catalog product image before export.');
         }
       }
     });
+    // Verify product names, prices, and discounts don't contain unverified placeholder or default text
+    document.querySelectorAll('#flyerCanvas [contenteditable]').forEach(function (el) {
+      const text = el.textContent.trim();
+      if (/placeholder|sample|unverified|\[set/i.test(text)) {
+        problems.push('Unverified field detected ("' + text.substring(0, 30) + '") — verify or update against approved source.');
+      }
+    });
     const wa = document.querySelector('.footer-whatsapp');
-    if (wa && (/\[set/i.test(wa.textContent) || /0{6,}/.test(wa.textContent.replace(/\s/g, '')))) {
-      problems.push('Set the real store WhatsApp number in the footer before exporting.');
+    if (wa && (/\[set/i.test(wa.textContent) || /0{6,}/.test(wa.textContent.replace(/\s/g, '')) || wa.textContent.trim().length < 15)) {
+      problems.push('Set the verified store WhatsApp number in the footer before exporting.');
     }
     return problems;
   }
