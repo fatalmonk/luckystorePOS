@@ -14,7 +14,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import https from 'node:https';
-import { formatUploadResponseFailure, isTransientUploadFailure } from './hostinger-upload-diagnostics.mjs';
+import {
+  createTusRequestOptions,
+  formatUploadResponseFailure,
+  isTransientUploadFailure,
+} from './hostinger-upload-diagnostics.mjs';
 
 const archivePath = process.argv[2];
 const token = process.env.HOSTINGER_API_TOKEN;
@@ -121,17 +125,12 @@ function uploadTusOnce(uploadUrl, authKey, restAuth, filePath, fileSize) {
     const uploadSecrets = [token, authKey, restAuth, uploadUrl, uploadEndpoint];
     console.log(`   Upload endpoint host: ${targetUrl.host}; archive size: ${fileSize} bytes`);
 
-    const postReq = https.request(uploadEndpoint, {
+    const postReq = https.request(uploadEndpoint, createTusRequestOptions({
       method: 'POST',
-      headers: {
-        'User-Agent': 'LuckyStore-Deploy/1.0',
-        'X-Auth': authKey,
-        'X-Auth-Rest': restAuth,
-        'Tus-Resumable': '1.0.0',
-        'Upload-Length': String(fileSize),
-        'Upload-Offset': '0'
-      }
-    }, (postRes) => {
+      authKey,
+      restAuth,
+      fileSize,
+    }), (postRes) => {
       if (postRes.statusCode !== 201 && postRes.statusCode !== 200) {
         readResponseText(postRes).then((body) => {
           const formatted = formatUploadResponseFailure({
@@ -151,18 +150,12 @@ function uploadTusOnce(uploadUrl, authKey, restAuth, filePath, fileSize) {
 
       postRes.resume();
       console.log('Streaming archive via TUS PATCH...');
-      const patchReq = https.request(uploadEndpoint, {
+      const patchReq = https.request(uploadEndpoint, createTusRequestOptions({
         method: 'PATCH',
-        headers: {
-          'User-Agent': 'LuckyStore-Deploy/1.0',
-          'X-Auth': authKey,
-          'X-Auth-Rest': restAuth,
-          'Tus-Resumable': '1.0.0',
-          'Content-Type': 'application/offset+octet-stream',
-          'Upload-Offset': '0',
-          'Content-Length': String(fileSize)
-        }
-      }, (patchRes) => {
+        authKey,
+        restAuth,
+        fileSize,
+      }), (patchRes) => {
         if (patchRes.statusCode === 204 || patchRes.statusCode === 200) {
           patchRes.resume();
           resolve();
