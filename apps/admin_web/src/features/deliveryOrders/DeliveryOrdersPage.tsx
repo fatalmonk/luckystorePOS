@@ -253,7 +253,7 @@ export function DeliveryOrdersPage() {
       </div>
 
       {isStrict && (
-        <div className="flex flex-col gap-2 rounded-xl border border-warm-border-warm bg-warm-bg/40 px-4 py-3 text-sm text-warm-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-xl border border-warm-border bg-warm-bg/40 px-4 py-3 text-sm text-warm-muted sm:flex-row sm:items-center sm:justify-between">
           <p className="min-w-0 break-words">
             {t('deliveryOrders.strictBanner', {
               status: strictStatusLabel,
@@ -263,7 +263,7 @@ export function DeliveryOrdersPage() {
           <button
             type="button"
             onClick={clearStrictFilter}
-            className="inline-flex min-h-11 items-center justify-center self-start rounded-lg border border-warm-border-warm px-3 text-xs font-bold text-warm-fg hover:bg-warm-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent sm:self-auto"
+            className="inline-flex min-h-11 items-center justify-center self-start rounded-lg border border-warm-border bg-warm-surface px-3 text-xs font-bold text-warm-fg hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:self-auto"
           >
             {t('deliveryOrders.showAll')}
           </button>

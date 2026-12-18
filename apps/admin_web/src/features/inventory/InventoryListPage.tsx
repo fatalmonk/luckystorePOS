@@ -473,7 +473,7 @@ export function InventoryListPage() {
           <button
             type="button"
             onClick={clearBelowCostFilter}
-            className="inline-flex min-h-11 items-center justify-center self-start rounded-lg border border-warm-border-warm bg-warm-surface px-3 text-xs font-bold text-warm-fg hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent sm:self-auto"
+            className="inline-flex min-h-11 items-center justify-center self-start rounded-lg border border-warm-border bg-warm-surface px-3 text-xs font-bold text-warm-fg hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:self-auto"
           >
             {t('inventory.clearBelowCost')}
           </button>

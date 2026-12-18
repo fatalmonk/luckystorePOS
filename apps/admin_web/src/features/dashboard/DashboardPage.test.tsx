@@ -125,18 +125,24 @@ describe('DashboardPage retail command centre', () => {
 
   afterEach(() => cleanup());
 
-  it('offers direct Sale, Purchase and Expense paths for authorised roles', async () => {
+  it('offers direct Sale, Purchase and Expense paths with accessible button hierarchy', async () => {
     renderPage();
 
-    expect(await screen.findByRole('link', { name: /New Sale/ })).toHaveAttribute('href', '/pos');
-    expect(screen.getByRole('link', { name: /Record Purchase/ })).toHaveAttribute(
-      'href',
-      '/purchase',
-    );
-    expect(screen.getByRole('link', { name: /Record Expense/ })).toHaveAttribute(
-      'href',
-      '/finance?tab=expenses&action=new',
-    );
+    const newSaleLink = await screen.findByRole('link', { name: /New Sale/ });
+    const purchaseLink = screen.getByRole('link', { name: /Record Purchase/ });
+    const expenseLink = screen.getByRole('link', { name: /Record Expense/ });
+
+    expect(newSaleLink).toHaveAttribute('href', '/pos');
+    expect(newSaleLink).toHaveClass('bg-primary', 'text-primary-on', 'focus-visible:ring-ring');
+    expect(newSaleLink).not.toHaveClass('text-white', 'bg-warm-success');
+
+    expect(purchaseLink).toHaveAttribute('href', '/purchase');
+    expect(purchaseLink).toHaveClass('border-warm-border', 'bg-warm-surface', 'text-warm-fg', 'focus-visible:ring-ring');
+    expect(purchaseLink).not.toHaveClass('bg-warm-accent', 'text-white');
+
+    expect(expenseLink).toHaveAttribute('href', '/finance?tab=expenses&action=new');
+    expect(expenseLink).toHaveClass('border-warm-border', 'bg-warm-surface', 'text-warm-fg', 'focus-visible:ring-ring');
+    expect(expenseLink).not.toHaveClass('bg-warm-accent', 'text-white');
   });
 
   it('hides the Purchase path for roles that cannot access purchase entry', async () => {

@@ -31,16 +31,18 @@ import {
 } from './needsAttentionState';
 
 const cardClass =
-  'mb-6 rounded-xl border border-warm-border-warm bg-warm-surface p-6 shadow-sm';
+  'mb-5 rounded-xl border border-warm-border bg-warm-surface p-4 sm:p-5 shadow-sm';
 const headingClass =
   'flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-warm-muted';
 const signalTitleClass = 'flex items-center gap-2 text-sm font-bold text-warm-fg';
+const signalCardClass = 'min-w-0 rounded-lg border border-warm-border/80 p-3.5 sm:p-4';
+const compactSignalCardClass = 'min-w-0 rounded-lg border border-warm-border/80 p-3.5';
 const actionButtonClass =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border-warm px-3 text-xs font-bold text-warm-fg hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border bg-warm-surface px-3 text-xs font-bold text-warm-fg transition-colors hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 const primaryLinkClass =
-  'inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg bg-warm-accent px-4 text-sm font-bold text-white hover:bg-warm-accent/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2';
+  'inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg bg-primary px-4 text-sm font-bold text-primary-on shadow-sm transition-colors hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 const secondaryLinkClass =
-  'inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg border border-warm-border-warm px-3 text-xs font-bold text-warm-fg hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent';
+  'inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg border border-warm-border bg-warm-surface px-3 text-xs font-bold text-warm-fg transition-colors hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 const whyClass = 'mt-1 text-xs font-semibold text-warm-muted';
 
 const MAX_BELOW_COST_ROWS = 3;
@@ -142,11 +144,11 @@ export function NeedsAttention() {
 
     if (!hasSummary && summaryQuery.isLoading) {
       return (
-        <div className="min-w-0 rounded-lg border border-warm-border-warm/70 p-4" aria-busy="true">
+        <div className={compactSignalCardClass} aria-busy="true">
           {title}
-          <div className="mt-3 flex items-center gap-3 text-sm text-warm-muted">
+          <div className="mt-2 flex items-center gap-2.5 text-sm text-warm-muted">
             <span
-              className="h-4 w-4 animate-spin rounded-full border-2 border-warm-border-warm border-t-warm-accent"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-warm-border border-t-warm-accent"
               aria-hidden="true"
             />
             {t('dashboard.needsAttention.loading')}
@@ -157,9 +159,9 @@ export function NeedsAttention() {
 
     if (!hasSummary) {
       return (
-        <div className="min-w-0 rounded-lg border border-warm-border-warm/70 p-4">
+        <div className={signalCardClass}>
           {title}
-          <div className="mt-3 flex items-start gap-3">
+          <div className="mt-2.5 flex items-start gap-2.5">
             <AlertTriangle
               size={18}
               className="mt-0.5 flex-shrink-0 text-warm-warning"
@@ -169,7 +171,7 @@ export function NeedsAttention() {
               <p className="text-sm font-semibold text-warm-fg break-words">
                 {t('dashboard.needsAttention.unavailableTitle')}
               </p>
-              <p className="mt-1 text-sm text-warm-muted break-words">
+              <p className="mt-0.5 text-sm text-warm-muted break-words">
                 {t('dashboard.needsAttention.unavailableBody')}
               </p>
               <RetryButton
@@ -195,9 +197,9 @@ export function NeedsAttention() {
 
     if (staleSnapshot) {
       return (
-        <div className="min-w-0 rounded-lg border border-warm-border-warm/70 p-4">
+        <div className={signalCardClass}>
           {title}
-          <p className="mt-3 text-2xl font-semibold text-warm-fg font-display break-words" aria-live="polite">
+          <p className="mt-2.5 text-2xl font-semibold text-warm-fg font-display break-words" aria-live="polite">
             {countLabel}
           </p>
           <p className={whyClass}>{t('dashboard.needsAttention.deliveryWhy')}</p>
@@ -223,9 +225,9 @@ export function NeedsAttention() {
 
     if (summary.count === 0) {
       return (
-        <div className="min-w-0 rounded-lg border border-warm-border-warm/70 p-4">
+        <div className={compactSignalCardClass}>
           {title}
-          <div className="mt-3 flex items-start gap-3" aria-live="polite">
+          <div className="mt-2 flex items-start gap-2.5" aria-live="polite">
             <CheckCircle2
               size={18}
               className="mt-0.5 flex-shrink-0 text-warm-success"
@@ -235,7 +237,7 @@ export function NeedsAttention() {
               <p className="text-sm font-semibold text-warm-fg break-words">
                 {t('dashboard.needsAttention.emptyTitle')}
               </p>
-              <p className="mt-1 text-sm text-warm-muted break-words">
+              <p className="mt-0.5 text-sm text-warm-muted break-words">
                 {t('dashboard.needsAttention.emptyBody')}
               </p>
             </div>
@@ -245,9 +247,9 @@ export function NeedsAttention() {
     }
 
     return (
-      <div className="min-w-0 rounded-lg border border-warm-border-warm/70 p-4">
+      <div className={signalCardClass}>
         {title}
-        <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mt-2.5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0" aria-live="polite">
             <p className="text-2xl font-semibold text-warm-fg font-display break-words">
               {countLabel}
@@ -274,11 +276,11 @@ export function NeedsAttention() {
 
     if (!hasPricing && pricingQuery.isLoading) {
       return (
-        <div className="min-w-0 rounded-lg border border-warm-border-warm/70 p-4" aria-busy="true">
+        <div className={compactSignalCardClass} aria-busy="true">
           {title}
-          <div className="mt-3 flex items-center gap-3 text-sm text-warm-muted">
+          <div className="mt-2 flex items-center gap-2.5 text-sm text-warm-muted">
             <span
-              className="h-4 w-4 animate-spin rounded-full border-2 border-warm-border-warm border-t-warm-accent"
+              className="h-4 w-4 animate-spin rounded-full border-2 border-warm-border border-t-warm-accent"
               aria-hidden="true"
             />
             {t('dashboard.needsAttention.pricingLoading')}
@@ -289,9 +291,9 @@ export function NeedsAttention() {
 
     if (!hasPricing) {
       return (
-        <div className="min-w-0 rounded-lg border border-warm-border-warm/70 p-4">
+        <div className={signalCardClass}>
           {title}
-          <div className="mt-3 flex items-start gap-3">
+          <div className="mt-2.5 flex items-start gap-2.5">
             <AlertTriangle
               size={18}
               className="mt-0.5 flex-shrink-0 text-warm-warning"
@@ -301,7 +303,7 @@ export function NeedsAttention() {
               <p className="text-sm font-semibold text-warm-fg break-words">
                 {t('dashboard.needsAttention.pricingUnavailableTitle')}
               </p>
-              <p className="mt-1 text-sm text-warm-muted break-words">
+              <p className="mt-0.5 text-sm text-warm-muted break-words">
                 {t('dashboard.needsAttention.pricingUnavailableBody')}
               </p>
               <RetryButton
@@ -316,13 +318,13 @@ export function NeedsAttention() {
 
     if (assessment.total === 0) {
       return (
-        <div className="min-w-0 rounded-lg border border-warm-border-warm/70 p-4">
+        <div className={compactSignalCardClass}>
           {title}
-          <div className="mt-3 min-w-0">
+          <div className="mt-2 min-w-0">
             <p className="text-sm font-semibold text-warm-fg break-words">
               {t('dashboard.needsAttention.pricingNoItemsTitle')}
             </p>
-            <p className="mt-1 text-sm text-warm-muted break-words">
+            <p className="mt-0.5 text-sm text-warm-muted break-words">
               {t('dashboard.needsAttention.pricingNoItemsBody')}
             </p>
             {pricingStale && (
@@ -343,9 +345,9 @@ export function NeedsAttention() {
 
     if (assessment.known === 0) {
       return (
-        <div className="min-w-0 rounded-lg border border-warm-border-warm/70 p-4">
+        <div className={signalCardClass}>
           {title}
-          <div className="mt-3 flex items-start gap-3">
+          <div className="mt-2.5 flex items-start gap-2.5">
             <AlertTriangle
               size={18}
               className="mt-0.5 flex-shrink-0 text-warm-warning"
@@ -355,7 +357,7 @@ export function NeedsAttention() {
               <p className="text-sm font-semibold text-warm-fg break-words">
                 {t('dashboard.needsAttention.pricingUnknownTitle')}
               </p>
-              <p className="mt-1 text-sm text-warm-muted break-words">
+              <p className="mt-0.5 text-sm text-warm-muted break-words">
                 {t('dashboard.needsAttention.pricingUnknownBody')}
               </p>
               <p className="mt-1 text-sm text-warm-muted break-words">
@@ -401,9 +403,9 @@ export function NeedsAttention() {
       const moreCount = assessment.belowCost.length - visible.length;
 
       return (
-        <div className="min-w-0 rounded-lg border border-warm-border-warm/70 p-4">
+        <div className={signalCardClass}>
           {title}
-          <div className="mt-3 min-w-0" aria-live="polite">
+          <div className="mt-2.5 min-w-0" aria-live="polite">
             <p className="text-2xl font-semibold text-warm-fg font-display break-words">
               {countLabel}
             </p>
@@ -428,7 +430,7 @@ export function NeedsAttention() {
                 return (
                   <li
                     key={item.id}
-                    className="min-w-0 rounded-lg border border-warm-border-warm/60 bg-warm-bg/30 px-3 py-2"
+                    className="min-w-0 rounded-lg border border-warm-border/70 bg-warm-bg/40 px-3 py-2"
                   >
                     <p className="text-sm font-semibold text-warm-fg break-words">{item.name}</p>
                     <p className="mt-0.5 text-xs text-warm-muted break-words">
@@ -479,9 +481,9 @@ export function NeedsAttention() {
     // known > 0 and belowCost.length === 0
     if (assessment.unknown > 0 || pricingStale) {
       return (
-        <div className="min-w-0 rounded-lg border border-warm-border-warm/70 p-4">
+        <div className={signalCardClass}>
           {title}
-          <div className="mt-3 flex items-start gap-3">
+          <div className="mt-2.5 flex items-start gap-2.5">
             <AlertTriangle
               size={18}
               className="mt-0.5 flex-shrink-0 text-warm-warning"
@@ -491,7 +493,7 @@ export function NeedsAttention() {
               <p className="text-sm font-semibold text-warm-fg break-words">
                 {t('dashboard.needsAttention.partialNoFlagsTitle', { known: assessment.known })}
               </p>
-              <p className="mt-1 text-sm text-warm-muted break-words">
+              <p className="mt-0.5 text-sm text-warm-muted break-words">
                 {t('dashboard.needsAttention.partialNoFlagsBody')}
               </p>
               {assessment.unknown > 0 && (
@@ -527,9 +529,9 @@ export function NeedsAttention() {
     }
 
     return (
-      <div className="min-w-0 rounded-lg border border-warm-border-warm/70 p-4">
+      <div className={compactSignalCardClass}>
         {title}
-        <div className="mt-3 flex items-start gap-3" aria-live="polite">
+        <div className="mt-2 flex items-start gap-2.5" aria-live="polite">
           <CheckCircle2
             size={18}
             className="mt-0.5 flex-shrink-0 text-warm-success"
@@ -539,7 +541,7 @@ export function NeedsAttention() {
             <p className="text-sm font-semibold text-warm-fg break-words">
               {t('dashboard.needsAttention.pricingEmptyTitle')}
             </p>
-            <p className="mt-1 text-sm text-warm-muted break-words">
+            <p className="mt-0.5 text-sm text-warm-muted break-words">
               {t('dashboard.needsAttention.pricingEmptyBody', { count: assessment.total })}
             </p>
           </div>
@@ -551,7 +553,7 @@ export function NeedsAttention() {
   return (
     <section className={cardClass} aria-labelledby="needs-attention-heading">
       {heading}
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
         {deliverySignal}
         {pricingSignal}
       </div>

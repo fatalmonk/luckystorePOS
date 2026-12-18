@@ -75,6 +75,13 @@
     "financialsUnavailable": "Financial metrics are unavailable.",
     "remindersLoading": "Checking reminders…",
     "remindersUnavailable": "Reminders are unavailable. Try again.",
+    "recentActivity": "Recent Activity",
+    "noActivity": "No recent activity recorded yet.",
+    "recentActivityUnavailable": "Recent activity is unavailable.",
+    "viewAllActivity": "View all activity",
+    "activityDeliveryOrder": "Delivery order {{orderNumber}}",
+    "activityDailySales": "Daily sales recorded",
+    "activityExpense": "Expense: {{category}}",
     "actions": {
       "newSale": "New Sale",
       "recordPurchase": "Record Purchase",

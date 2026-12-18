@@ -13,10 +13,10 @@ import { useNotify } from '@/components';
 import { HeaderStats } from './HeaderStats';
 import { TrendCard } from './TrendCard';
 import { CashflowChart } from './CashflowChart';
-import { RecentActivity } from './RecentActivity';
+import { RecentActivity, type ActivityItem } from './RecentActivity';
 import { SetupChecklist } from './SetupChecklist';
 import { NeedsAttention } from './NeedsAttention';
-import { format, subDays, parseISO } from 'date-fns';
+import { format, subDays, parseISO, isValid } from 'date-fns';
 import { formatCurrency } from '../../lib/format';
 import { settingsQueryKeys, deliveryOrderQueryKeys } from '../../lib/queryKeys';
 import { hasActivePaymentMethod } from './setupChecklistState';
@@ -344,6 +344,88 @@ export function DashboardPage() {
 
   const totalPayments = paymentBreakdown.cash + paymentBreakdown.bkash + paymentBreakdown.credit;
 
+  const recentActivities: ActivityItem[] = React.useMemo(() => {
+    const items: ActivityItem[] = [];
+
+    for (const ord of (deliveryOrders || []) as Array<{
+      id: string;
+      order_number?: string;
+      customer_name?: string;
+      total?: number;
+      created_at?: string;
+    }>) {
+      if (!ord.created_at) continue;
+      const timestamp = parseISO(ord.created_at);
+      if (!isValid(timestamp)) continue;
+      items.push({
+        id: `order-${ord.id}`,
+        type: 'sale',
+        title: t('dashboard.activityDeliveryOrder', { orderNumber: ord.order_number || ord.id }),
+        description: ord.customer_name || undefined,
+        timestamp,
+        amount: formatCurrency(Number(ord.total || 0)),
+      });
+    }
+
+    for (const exp of (expenses || []) as Array<{
+      id: string;
+      category?: string;
+      vendor_name?: string;
+      description?: string;
+      amount?: number;
+      expense_date?: string;
+      created_at?: string;
+    }>) {
+      const rawDate = exp.created_at || exp.expense_date;
+      if (!rawDate) continue;
+      const timestamp = parseISO(rawDate);
+      if (!isValid(timestamp)) continue;
+      items.push({
+        id: `expense-${exp.id}`,
+        type: 'expense',
+        title: t('dashboard.activityExpense', { category: exp.category || 'Expense' }),
+        description: exp.vendor_name || exp.description || undefined,
+        timestamp,
+        amount: formatCurrency(Number(exp.amount || 0)),
+      });
+    }
+
+    for (const ds of (dailySales || []) as Array<{
+      id: string;
+      sale_date?: string;
+      total_sales?: number;
+      cash_amount?: number;
+      bkash_amount?: number;
+      credit_amount?: number;
+      created_at?: string;
+    }>) {
+      const total = Number(
+        ds.total_sales ??
+          Number(ds.cash_amount || 0) + Number(ds.bkash_amount || 0) + Number(ds.credit_amount || 0),
+      );
+      if (total <= 0) continue;
+      const rawDate = ds.created_at || ds.sale_date;
+      if (!rawDate) continue;
+      const timestamp = parseISO(rawDate);
+      if (!isValid(timestamp)) continue;
+      items.push({
+        id: `daily-sale-${ds.id}`,
+        type: 'sale',
+        title: t('dashboard.activityDailySales'),
+        description: ds.sale_date || undefined,
+        timestamp,
+        amount: formatCurrency(total),
+      });
+    }
+
+    return items
+      .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
+      .slice(0, 5);
+  }, [deliveryOrders, expenses, dailySales, t]);
+
+  const secondaryActionClass =
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border bg-warm-surface px-4 text-sm font-medium text-warm-fg transition-colors hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+
   return (
     <div className="dashboard-container">
       {/* Welcome Header */}
@@ -357,21 +439,21 @@ export function DashboardPage() {
         <div className="flex flex-wrap gap-2 sm:gap-3">
           <Link
             to={ADMIN_ROUTE_PATHS.quickPos}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-warm-success px-4 text-sm font-medium text-white transition-colors hover:bg-warm-success/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-success focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-on shadow-sm transition-colors hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <PlusCircle size={18} aria-hidden="true" /> {t('dashboard.actions.newSale')}
           </Link>
           {canManagePurchases && (
             <Link
               to={ADMIN_ROUTE_PATHS.purchase}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-warm-accent px-4 text-sm font-medium text-white transition-colors hover:bg-warm-accent/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2"
+              className={secondaryActionClass}
             >
               <ShoppingBag size={18} aria-hidden="true" /> {t('dashboard.actions.recordPurchase')}
             </Link>
           )}
           <Link
             to={`${ADMIN_ROUTE_PATHS.finance}?tab=expenses&action=new`}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border-warm bg-warm-surface px-4 text-sm font-medium text-warm-fg transition-colors hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2"
+            className={secondaryActionClass}
           >
             <Receipt size={18} aria-hidden="true" /> {t('dashboard.actions.recordExpense')}
           </Link>
@@ -413,7 +495,7 @@ export function DashboardPage() {
             onRetry={() => statsQuery.refetch()}
           />
         ) : statsQuery.isSuccess ? (
-          <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
+          <div className="bg-warm-surface border border-warm-border rounded-xl p-6 shadow-sm">
             <h2 id="today-sales-heading" className="text-sm font-medium text-warm-muted mb-1">
               {t('dashboard.todaySales')}
             </h2>
@@ -430,15 +512,15 @@ export function DashboardPage() {
       </section>
 
       {/* Tab Navigation buttons */}
-      <div className="flex border-b border-warm-border-warm gap-1 sm:gap-2 mb-6 overflow-x-auto">
+      <div className="flex border-b border-warm-border gap-1 sm:gap-2 mb-6 overflow-x-auto">
         <button
           type="button"
           onClick={() => setActiveTab('overview')}
           className={clsx(
-            'shrink-0 px-3 sm:px-5 py-2.5 font-bold text-xs sm:text-sm border-b-[3px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent',
+            'shrink-0 px-3 sm:px-5 py-2.5 font-bold text-xs sm:text-sm border-b-[3px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             activeTab === 'overview'
-              ? 'border-warm-accent text-warm-accent bg-warm-accent/5'
-              : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-border-warm/30'
+              ? 'border-warm-accent text-[var(--color-link-text)] bg-warm-accent/10'
+              : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-border/30'
           )}
         >
           Overview
@@ -447,10 +529,10 @@ export function DashboardPage() {
           type="button"
           onClick={() => setActiveTab('financials')}
           className={clsx(
-            'shrink-0 px-3 sm:px-5 py-2.5 font-bold text-xs sm:text-sm border-b-[3px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent',
+            'shrink-0 px-3 sm:px-5 py-2.5 font-bold text-xs sm:text-sm border-b-[3px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             activeTab === 'financials'
-              ? 'border-warm-accent text-warm-accent bg-warm-accent/5'
-              : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-border-warm/30'
+              ? 'border-warm-accent text-[var(--color-link-text)] bg-warm-accent/10'
+              : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-border/30'
           )}
         >
           Financials
@@ -459,10 +541,10 @@ export function DashboardPage() {
           type="button"
           onClick={() => setActiveTab('operations')}
           className={clsx(
-            'shrink-0 px-3 sm:px-5 py-2.5 font-bold text-xs sm:text-sm border-b-[3px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent',
+            'shrink-0 px-3 sm:px-5 py-2.5 font-bold text-xs sm:text-sm border-b-[3px] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             activeTab === 'operations'
-              ? 'border-warm-accent text-warm-accent bg-warm-accent/5'
-              : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-border-warm/30'
+              ? 'border-warm-accent text-[var(--color-link-text)] bg-warm-accent/10'
+              : 'border-transparent text-warm-muted hover:text-warm-fg hover:bg-warm-border/30'
           )}
         >
           Operations
@@ -484,15 +566,18 @@ export function DashboardPage() {
             {/* Left Column - CashflowChart & Sales vs Expenses Chart */}
             <div className="lg:col-span-2 space-y-8">
               {/* Delivery Orders Widget */}
-              <div className="bg-warm-surface border border-warm-border-warm rounded-xl shadow-sm p-6">
+              <div className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6">
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-xs font-semibold text-warm-muted uppercase tracking-wider flex items-center gap-2">
-                    <ShoppingBag size={14} className="text-warm-accent" />
+                    <ShoppingBag size={14} className="text-[var(--color-link-text)]" />
                     Recent Delivery Orders
                   </h3>
-                  <a href={ADMIN_ROUTE_PATHS.deliveryOrders} className="text-xs text-warm-accent hover:underline font-bold">
+                  <Link
+                    to={ADMIN_ROUTE_PATHS.deliveryOrders}
+                    className="text-xs text-[var(--color-link-text)] hover:underline font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                  >
                     View All
-                  </a>
+                  </Link>
                 </div>
                 {deliveryOrders.length === 0 ? (
                   <p className="text-sm text-warm-muted py-2">No recent delivery orders.</p>
@@ -526,7 +611,7 @@ export function DashboardPage() {
               <CashflowChart />
 
               {/* Sales vs Expenses Comparison Section */}
-              <div className="bg-warm-surface border border-warm-border-warm rounded-xl shadow-sm p-6">
+              <div className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6">
                 <h3 className="text-xs font-semibold text-warm-muted uppercase tracking-wider mb-4">
                   {t('dashboard.salesVsExpenses')}
                 </h3>
@@ -603,9 +688,9 @@ export function DashboardPage() {
                 ) : (
                   <div className="text-center text-warm-muted py-8">
                     {t('dashboard.noDailySales')}{' '}
-                    <a href={ADMIN_ROUTE_PATHS.sales} className="text-primary-default hover:underline">
+                    <Link to={ADMIN_ROUTE_PATHS.sales} className="font-semibold text-[var(--color-link-text)] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
                       {t('dashboard.addDailySales')}
-                    </a>
+                    </Link>
                   </div>
                 )}
               </div>
@@ -614,7 +699,7 @@ export function DashboardPage() {
             {/* Right Column - Recent Activity & Info widgets */}
             <div className="space-y-8">
               {/* Profile setup onboarding progress */}
-              <section className="bg-warm-surface border border-warm-border-warm rounded-xl shadow-sm p-6 flex gap-4">
+              <section className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6 flex gap-4">
                 <div className="flex-shrink-0">
                   <svg className="w-12 h-12 text-warm-accent" viewBox="0 0 36 36">
                     <path
@@ -645,26 +730,26 @@ export function DashboardPage() {
               </section>
 
               {/* Quick POS Shortcut */}
-              <section className="bg-gradient-to-br from-warm-accent to-warm-accent-light rounded-xl shadow-sm p-6 text-white">
-                <div className="flex items-center justify-between">
+              <section className="bg-primary rounded-xl shadow-sm p-6 text-primary-on">
+                <div className="flex items-center justify-between gap-4">
                   <div>
-                    <h3 className="text-lg font-semibold flex items-center gap-2">
-                      <Zap size={20} />
+                    <h3 className="text-lg font-semibold flex items-center gap-2 text-primary-on">
+                      <Zap size={20} aria-hidden="true" />
                       Quick POS
                     </h3>
-                    <p className="text-white/80 text-sm mt-1">Start a quick sale</p>
+                    <p className="text-primary-on/80 text-sm mt-1">Start a quick sale</p>
                   </div>
-                  <a 
-                    href={ADMIN_ROUTE_PATHS.quickPos}
-                    className="bg-surface-default text-warm-accent px-4 py-2 rounded-lg font-medium hover:bg-surface-default/90 transition-colors"
+                  <Link
+                    to={ADMIN_ROUTE_PATHS.quickPos}
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0B0B0D] px-4 py-2 text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#0B0B0D]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
                   >
                     Launch
-                  </a>
+                  </Link>
                 </div>
               </section>
 
               {/* Available balance card */}
-              <section className="bg-warm-surface border border-warm-border-warm rounded-xl shadow-sm p-6 text-center">
+              <section className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6 text-center">
                 <div className="text-xs font-semibold text-warm-muted uppercase tracking-wider mb-2">
                   {t('dashboard.currentAvailableBalance')}
                 </div>
@@ -672,7 +757,12 @@ export function DashboardPage() {
                 <div className="text-sm text-warm-muted mt-1">Capital + Revenue − Expenses</div>
               </section>
 
-              <RecentActivity />
+              <RecentActivity
+                activities={recentActivities}
+                isLoading={deliveryOrdersQuery.isLoading && recentActivities.length === 0}
+                isError={deliveryOrdersQuery.isError && recentActivities.length === 0}
+                viewAllTo={recentActivities.length > 0 ? `${ADMIN_ROUTE_PATHS.finance}?tab=daybook` : undefined}
+              />
             </div>
           </div>
           )
@@ -711,21 +801,21 @@ export function DashboardPage() {
 
             {/* Cash & bank balances — desktop: 3 cards; mobile: paired receivables and payables, plus cash balance */}
             <div className="hidden sm:grid sm:grid-cols-3 gap-4">
-              <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
+              <div className="bg-warm-surface border border-warm-border rounded-xl p-6 shadow-sm">
                 <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">To Receive</span>
                 <h2 className="text-2xl font-bold text-warm-fg mt-2 font-mono">৳{fmt(missingMetrics.toReceive)}</h2>
               </div>
-              <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
+              <div className="bg-warm-surface border border-warm-border rounded-xl p-6 shadow-sm">
                 <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">To Give</span>
                 <h2 className="text-2xl font-bold text-warm-fg mt-2 font-mono">৳{fmt(missingMetrics.toGive)}</h2>
               </div>
-              <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-6 shadow-sm">
+              <div className="bg-warm-surface border border-warm-border rounded-xl p-6 shadow-sm">
                 <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">Total Balance (Cash &amp; Bank)</span>
                 <h2 className="text-2xl font-bold text-primary-default mt-2 font-mono">৳{fmt(missingMetrics.totalBalance)}</h2>
               </div>
             </div>
             <div className="sm:hidden space-y-4">
-              <dl className="grid gap-y-2.5 rounded-xl border border-warm-border-warm bg-warm-surface p-4 shadow-sm min-[420px]:grid-cols-2 min-[420px]:gap-x-4">
+              <dl className="grid gap-y-2.5 rounded-xl border border-warm-border bg-warm-surface p-4 shadow-sm min-[420px]:grid-cols-2 min-[420px]:gap-x-4">
                 <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-baseline gap-2 min-[420px]:grid-cols-1 min-[420px]:gap-1">
                   <dt className="text-warm-muted text-xs font-semibold uppercase tracking-wide">To Receive</dt>
                   <dd className="m-0 min-w-0 text-right text-base font-bold tabular-nums text-warm-fg [overflow-wrap:anywhere] min-[420px]:text-left min-[420px]:text-xl">৳{fmt(missingMetrics.toReceive)}</dd>
@@ -735,7 +825,7 @@ export function DashboardPage() {
                   <dd className="m-0 min-w-0 text-right text-base font-bold tabular-nums text-warm-fg [overflow-wrap:anywhere] min-[420px]:text-xl">৳{fmt(missingMetrics.toGive)}</dd>
                 </div>
               </dl>
-              <div className="bg-warm-surface border border-warm-border-warm rounded-xl p-5 shadow-sm ring-1 ring-primary-default/20">
+              <div className="bg-warm-surface border border-warm-border rounded-xl p-5 shadow-sm ring-1 ring-primary-default/20">
                 <span className="text-warm-muted text-xs font-semibold uppercase tracking-wider">Total Balance (Cash &amp; Bank)</span>
                 <h2 className="text-2xl font-bold text-primary-default mt-1 tabular-nums [overflow-wrap:anywhere]">৳{fmt(missingMetrics.totalBalance)}</h2>
               </div>
@@ -758,7 +848,7 @@ export function DashboardPage() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Revenue Breakdown */}
-            <div className="bg-warm-surface border border-warm-border-warm rounded-xl shadow-sm p-6">
+            <div className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6">
               <h3 className="text-xs font-semibold text-warm-muted uppercase tracking-wider mb-4">
                 {t('dashboard.revenueBreakdown')}
               </h3>
@@ -788,7 +878,7 @@ export function DashboardPage() {
             </div>
 
             {/* Expense Breakdown */}
-            <div className="bg-warm-surface border border-warm-border-warm rounded-xl shadow-sm p-6">
+            <div className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6">
               <h3 className="text-xs font-semibold text-warm-muted uppercase tracking-wider mb-4">
                 {t('dashboard.expenseBreakdown')}
               </h3>
@@ -819,7 +909,7 @@ export function DashboardPage() {
             </div>
 
             {/* Investment Summary */}
-            <div className="bg-warm-surface border border-warm-border-warm rounded-xl shadow-sm p-6">
+            <div className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6">
               <h3 className="text-xs font-semibold text-warm-muted uppercase tracking-wider mb-4">
                 {t('dashboard.investmentSummary')}
               </h3>
@@ -850,15 +940,18 @@ export function DashboardPage() {
         {activeTab === 'operations' && (
           <div className="space-y-8 animate-fade-in">
             {/* Delivery Orders Widget */}
-            <section className="bg-warm-surface border border-warm-border-warm rounded-xl shadow-sm">
+            <section className="bg-warm-surface border border-warm-border rounded-xl shadow-sm">
               <div className="px-6 py-4 border-b border-warm-border flex justify-between items-center">
                 <h3 className="text-lg font-semibold text-warm-fg font-display flex items-center gap-2">
                   <ShoppingBag size={18} className="text-warm-accent" />
                   Active Delivery Orders
                 </h3>
-                <a href={ADMIN_ROUTE_PATHS.deliveryOrders} className="text-xs text-warm-accent hover:underline font-bold">
+                <Link
+                  to={ADMIN_ROUTE_PATHS.deliveryOrders}
+                  className="text-xs text-[var(--color-link-text)] hover:underline font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                >
                   Manage Orders
-                </a>
+                </Link>
               </div>
               {deliveryOrders.filter((o: any) => o.status !== 'delivered' && o.status !== 'cancelled').length === 0 ? (
                 <div className="px-6 py-8 text-center text-warm-muted">
@@ -897,7 +990,7 @@ export function DashboardPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {/* Low Stock Alerts */}
-              <section className="bg-warm-surface border border-warm-border-warm rounded-xl shadow-sm">
+              <section className="bg-warm-surface border border-warm-border rounded-xl shadow-sm">
                 <div className="px-6 py-4 border-b border-warm-border">
                   <h3 className="text-lg font-semibold text-warm-fg font-display flex items-center gap-2">
                     <AlertTriangle size={18} className="text-warm-warning" />
@@ -923,7 +1016,7 @@ export function DashboardPage() {
               </section>
 
               {/* Reminders */}
-              <section className="bg-warm-surface border border-warm-border-warm rounded-xl shadow-sm">
+              <section className="bg-warm-surface border border-warm-border rounded-xl shadow-sm">
                 <div className="px-6 py-4 border-b border-warm-border">
                   <h3 className="text-lg font-semibold text-warm-fg font-display flex items-center gap-2">
                     <Bell size={18} className="text-warm-accent" />
@@ -940,7 +1033,7 @@ export function DashboardPage() {
                     <button
                       type="button"
                       onClick={() => remindersQuery.refetch()}
-                      className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border-warm px-3 text-xs font-bold text-warm-fg hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                      className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border bg-warm-surface px-3 text-xs font-bold text-warm-fg hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       <RefreshCw size={14} aria-hidden="true" />
                       {t('dashboard.needsAttention.retry')}

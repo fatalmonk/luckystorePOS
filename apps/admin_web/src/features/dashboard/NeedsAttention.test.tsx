@@ -118,10 +118,13 @@ describe('NeedsAttention', () => {
     expect(await screen.findByText('7 delivery orders awaiting confirmation')).toBeInTheDocument();
     expect(screen.getByText('Oldest waiting: 2 days')).toBeInTheDocument();
     expect(screen.getByText('These storefront orders are still pending confirmation.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Review pending orders/ })).toHaveAttribute(
+    const reviewLink = screen.getByRole('link', { name: /Review pending orders/ });
+    expect(reviewLink).toHaveAttribute(
       'href',
       '/delivery-orders?status=pending&sort=oldest',
     );
+    expect(reviewLink).toHaveClass('bg-primary', 'text-primary-on', 'focus-visible:ring-ring');
+    expect(reviewLink).not.toHaveClass('text-white');
     expect(screen.queryByText(/overdue/i)).not.toBeInTheDocument();
   });
 
@@ -230,10 +233,13 @@ describe('NeedsAttention', () => {
     expect(screen.getByText('Tea')).toBeInTheDocument();
     expect(screen.getByText('Biscuit')).toBeInTheDocument();
     expect(screen.queryByText('Salt')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Review below-cost items/ })).toHaveAttribute(
+    const pricingLink = screen.getByRole('link', { name: /Review below-cost items/ });
+    expect(pricingLink).toHaveAttribute(
       'href',
       '/inventory?filter=below-cost',
     );
+    expect(pricingLink).toHaveClass('bg-primary', 'text-primary-on', 'focus-visible:ring-ring');
+    expect(pricingLink).not.toHaveClass('text-white');
   });
 
   it('caps visible below-cost rows and reports the remaining count', async () => {
@@ -370,5 +376,12 @@ describe('NeedsAttention', () => {
     expect(
       isSnapshotStaleFor(now - PRICING_STALE_AFTER_MS + 1, PRICING_STALE_AFTER_MS, now),
     ).toBe(false);
+  });
+
+  it('uses valid border-warm-border tokens instead of border-warm-border-warm', async () => {
+    const { container } = renderCard();
+    await screen.findByText('All deliveries confirmed');
+    expect(container.innerHTML).not.toContain('border-warm-border-warm');
+    expect(container.innerHTML).toContain('border-warm-border');
   });
 });

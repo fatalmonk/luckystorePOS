@@ -166,6 +166,7 @@
   --color-text-muted: var(--color-dim);
   --color-text-inverse: var(--color-surface);
   --color-text-link: var(--color-accent);
+  --color-link-text: #5c5200;
 
   /* Font Family Compatibility */
   --font-family-primary: var(--font-body);
@@ -255,6 +256,7 @@
   --color-warning-bg: rgba(245, 184, 78, 0.12);
   --color-danger: #f47c7a;
   --color-danger-bg: rgba(244, 124, 122, 0.10);
+  --color-link-text: #f0c444;
 
   /* Neutral colors in dark mode */
   --color-neutral-900: #020617;

@@ -68,6 +68,16 @@ describe('retail operations locale dictionary', () => {
     expect(bn.dashboard.actions.recordExpense).not.toBe(en.dashboard.actions.recordExpense);
     expect(bn.deliveryOrders.showAll).not.toBe(en.deliveryOrders.showAll);
     expect(bn.inventory.belowCostBanner).not.toBe(en.inventory.belowCostBanner);
+    for (const key of [
+      'recentActivity',
+      'noActivity',
+      'recentActivityUnavailable',
+      'viewAllActivity',
+      'activityDailySales',
+    ]) {
+      expect(lookup(bn.dashboard, key)).toBeTruthy();
+      expect(lookup(bn.dashboard, key)).not.toBe(lookup(en.dashboard, key));
+    }
   });
 
   it('keeps required interpolation placeholders in both languages', () => {

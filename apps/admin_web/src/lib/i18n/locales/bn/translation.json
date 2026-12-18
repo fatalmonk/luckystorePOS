@@ -68,6 +68,13 @@
     "financialsUnavailable": "আর্থিক মেট্রিক্স পাওয়া যাচ্ছে না।",
     "remindersLoading": "মনে করিয়ে দেওয়ার তথ্য দেখা হচ্ছে…",
     "remindersUnavailable": "মনে করিয়ে দেওয়ার তথ্য পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।",
+    "recentActivity": "সাম্প্রতিক কার্যক্রম",
+    "noActivity": "এখনও কোনো সাম্প্রতিক কার্যক্রম রেকর্ড করা হয়নি।",
+    "recentActivityUnavailable": "সাম্প্রতিক কার্যক্রম পাওয়া যাচ্ছে না।",
+    "viewAllActivity": "সব কার্যক্রম দেখুন",
+    "activityDeliveryOrder": "ডেলিভারি অর্ডার {{orderNumber}}",
+    "activityDailySales": "দৈনিক বিক্রয় রেকর্ড",
+    "activityExpense": "খরচ: {{category}}",
     "actions": {
       "newSale": "নতুন বিক্রয়",
       "recordPurchase": "ক্রয় এন্ট্রি",
