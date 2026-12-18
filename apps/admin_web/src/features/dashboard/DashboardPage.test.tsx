@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -104,13 +104,13 @@ function renderPage() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
-  return render(
+  return { queryClient, ...render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
         <DashboardPage />
       </MemoryRouter>
     </QueryClientProvider>,
-  );
+  )};
 }
 
 describe('DashboardPage retail command centre', () => {
@@ -209,21 +209,123 @@ describe('DashboardPage retail command centre', () => {
   it('marks recent activity partial when only the delivery-orders source fails', async () => {
     apiMocks.dashboard.getDeliveryOrders.mockRejectedValue(new Error('delivery unavailable'));
 
-    renderPage();
+    const { queryClient, ...utils } = renderPage();
 
-    const activity = await screen.findByTestId('recent-activity');
+    // Wait for queries to complete (delivery fails, others succeed)
+    await waitFor(() => {
+      const deliveryState = queryClient.getQueryState(['dashboard-delivery-orders', 'store-1']);
+      const expensesState = queryClient.getQueryState(['expenses-dashboard', 'store-1']);
+      const dailySalesState = queryClient.getQueryState(['daily-sales-comparison', 'store-1']);
+      expect(deliveryState?.status).toBe('error');
+      expect(expensesState?.status).toBe('success');
+      expect(dailySalesState?.status).toBe('success');
+    });
+
+    const activity = await utils.findByTestId('recent-activity');
     expect(activity).toHaveAttribute('data-partial', 'true');
     expect(activity).toHaveAttribute('data-error', 'false');
     expect(activity).toHaveAttribute('data-loading', 'false');
   });
 
   it('keeps recent activity ready and non-partial when all sources succeed with no activity', async () => {
-    renderPage();
+    const { queryClient, ...utils } = renderPage();
 
-    const activity = await screen.findByTestId('recent-activity');
+    // Wait for all activity queries to complete
+    await waitFor(() => {
+      const deliveryState = queryClient.getQueryState(['dashboard-delivery-orders', 'store-1']);
+      const expensesState = queryClient.getQueryState(['expenses-dashboard', 'store-1']);
+      const dailySalesState = queryClient.getQueryState(['daily-sales-comparison', 'store-1']);
+      expect(deliveryState?.status).toBe('success');
+      expect(expensesState?.status).toBe('success');
+      expect(dailySalesState?.status).toBe('success');
+    });
+
+    const activity = await utils.findByTestId('recent-activity');
     expect(activity).toHaveAttribute('data-error', 'false');
     expect(activity).toHaveAttribute('data-partial', 'false');
     expect(activity).toHaveAttribute('data-loading', 'false');
+    expect(activity).toHaveAttribute('data-activity-count', '0');
+  });
+
+  it('shows loading when one source succeeds empty and others are pending', async () => {
+    let resolveExpenses: (value: unknown[]) => void;
+    const expensesPromise = new Promise<unknown[]>((resolve) => {
+      resolveExpenses = resolve;
+    });
+    apiMocks.dashboard.getDeliveryOrders.mockResolvedValue([]);
+    apiMocks.dashboard.getDailySales.mockResolvedValue([]);
+    apiMocks.dashboard.getExpenses.mockReturnValue(expensesPromise);
+
+    const { queryClient, ...utils } = renderPage();
+
+    // Wait for the query to start and be in loading state
+    await waitFor(() => {
+      const state = queryClient.getQueryState(['expenses-dashboard', 'store-1']);
+      expect(state?.status).toBe('pending');
+    });
+
+    const activity = await utils.findByTestId('recent-activity');
+    expect(activity).toHaveAttribute('data-loading', 'true');
+    expect(activity).toHaveAttribute('data-error', 'false');
+    expect(activity).toHaveAttribute('data-partial', 'false');
+
+    // Clean up
+    resolveExpenses!([]);
+  });
+
+  it('shows available rows while other sources are still pending', async () => {
+    let resolveExpenses: (value: unknown[]) => void;
+    const expensesPromise = new Promise<unknown[]>((resolve) => {
+      resolveExpenses = resolve;
+    });
+    apiMocks.dashboard.getDeliveryOrders.mockResolvedValue([
+      {
+        id: 'o1',
+        order_number: 'ORD-101',
+        customer_name: 'Amina Begum',
+        total: 450,
+        status: 'pending',
+        customer_phone: '01700000000',
+        created_at: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
+      },
+    ]);
+    apiMocks.dashboard.getDailySales.mockResolvedValue([]);
+    apiMocks.dashboard.getExpenses.mockReturnValue(expensesPromise);
+
+    const { queryClient, ...utils } = renderPage();
+
+    // Wait for the query to start and be in loading state
+    await waitFor(() => {
+      const state = queryClient.getQueryState(['expenses-dashboard', 'store-1']);
+      expect(state?.status).toBe('pending');
+    });
+
+    // Should show activities (not loading) since rows are available
+    const activity = await utils.findByTestId('recent-activity');
+    expect(activity).toHaveAttribute('data-loading', 'false');
+    expect(activity).toHaveAttribute('data-activity-count', '1');
+
+    // Clean up
+    resolveExpenses!([]);
+  });
+
+  it('shows no-activity message only when all sources succeed and no rows returned', async () => {
+    const { queryClient, ...utils } = renderPage();
+
+    // Wait for queries to complete
+    await waitFor(() => {
+      const deliveryState = queryClient.getQueryState(['dashboard-delivery-orders', 'store-1']);
+      const expensesState = queryClient.getQueryState(['expenses-dashboard', 'store-1']);
+      const dailySalesState = queryClient.getQueryState(['daily-sales-comparison', 'store-1']);
+      expect(deliveryState?.status).toBe('success');
+      expect(expensesState?.status).toBe('success');
+      expect(dailySalesState?.status).toBe('success');
+    });
+
+    const activity = await utils.findByTestId('recent-activity');
+    expect(activity).toHaveAttribute('data-loading', 'false');
+    expect(activity).toHaveAttribute('data-error', 'false');
+    expect(activity).toHaveAttribute('data-partial', 'false');
     expect(activity).toHaveAttribute('data-activity-count', '0');
   });
 
@@ -240,10 +342,15 @@ describe('DashboardPage retail command centre', () => {
       },
     ]);
 
-    renderPage();
+    const { queryClient, ...utils } = renderPage();
 
-    const activity = await screen.findByTestId('recent-activity');
-    expect(activity).toHaveAttribute('data-activity-count', '1');
+    // Wait for activity count to be 1 (ensures data processed and component re-rendered)
+    await waitFor(() => {
+      const activity = utils.getByTestId('recent-activity');
+      expect(activity).toHaveAttribute('data-activity-count', '1');
+    });
+
+    const activity = await utils.findByTestId('recent-activity');
     // Finance Daybook omits delivery orders, so it must not be the destination.
     expect(activity.getAttribute('data-source-links')).not.toContain('daybook');
     expect(activity.getAttribute('data-source-links')).toBe(

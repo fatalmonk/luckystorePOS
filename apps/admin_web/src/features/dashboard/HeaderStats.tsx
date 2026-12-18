@@ -91,14 +91,14 @@ export function HeaderStats({
         accentColor="terracotta"
       />
       <StatCard
-        title="Total Revenue (30d)"
+        title="Total Revenue"
         value={`৳${totalRevenue}`}
         trend={salesTrend}
         icon={<ShoppingCart size={24} />}
         accentColor="success"
       />
       <StatCard
-        title="Net Profit (30d)"
+        title="Net Profit"
         value={`৳${netProfit}`}
         trend={profitTrend}
         icon={<BarChart3 size={24} />}

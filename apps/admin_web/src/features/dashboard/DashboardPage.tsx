@@ -365,6 +365,14 @@ export function DashboardPage() {
     { to: ADMIN_ROUTE_PATHS.sales, label: t('dashboard.viewDailySales') },
   ];
 
+  // Show loading if any source is still loading and no activities are available yet.
+  // This prevents "No recent activity" from appearing while sources are pending.
+  const anySourceLoading =
+    deliveryOrdersQuery.isLoading ||
+    expensesQuery.isLoading ||
+    dailySalesQuery.isLoading;
+  const showActivityLoading = anySourceLoading && recentActivities.length === 0;
+
   const secondaryActionClass =
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-warm-border bg-warm-surface px-4 text-sm font-medium text-warm-fg transition-colors hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
@@ -441,9 +449,15 @@ export function DashboardPage() {
             <h2 id="today-sales-heading" className="text-sm font-medium text-warm-muted mb-1">
               {t('dashboard.todaySales')}
             </h2>
-            <p className="text-2xl font-semibold text-warm-fg font-display font-mono">
-              ৳{stats?.today_sales?.toFixed(2) ?? '0.00'}
-            </p>
+            {stats?.today_sales === undefined || stats?.today_sales === null ? (
+              <p className="text-2xl font-semibold text-warm-muted font-display font-mono">
+                {t('dashboard.todaySalesUnavailable')}
+              </p>
+            ) : (
+              <p className="text-2xl font-semibold text-warm-fg font-display font-mono">
+                ৳{stats.today_sales.toFixed(2)}
+              </p>
+            )}
           </div>
         ) : (
           <ErrorState
@@ -497,218 +511,222 @@ export function DashboardPage() {
       <div className="tab-content transition-all duration-300">
         {/* Tab 1: Overview */}
         {activeTab === 'overview' && (
-          financeError ? (
-            <ErrorState message={t('dashboard.overviewUnavailable')} onRetry={retryFinance} />
-          ) : financeLoading ? (
-            <div className="dashboard-grid">
-              {Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)}
-            </div>
-          ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-fade-in">
-            {/* Left Column - CashflowChart & Sales vs Expenses Chart */}
-            <div className="lg:col-span-2 space-y-8">
-              {/* Delivery Orders Widget */}
-              <div className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6">
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-xs font-semibold text-warm-muted uppercase tracking-wider flex items-center gap-2">
-                    <ShoppingBag size={14} className="text-warm-link" />
-                    Recent Delivery Orders
-                  </h3>
-                  <Link
-                    to={ADMIN_ROUTE_PATHS.deliveryOrders}
-                    className="text-xs text-warm-link hover:underline font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
-                  >
-                    View All
-                  </Link>
-                </div>
-                {deliveryOrders.length === 0 ? (
-                  <p className="text-sm text-warm-muted py-2">No recent delivery orders.</p>
-                ) : (
-                  <div className="divide-y divide-warm-border">
-                    {deliveryOrders.map((ord: any) => (
-                      <div key={ord.id} className="py-3 flex justify-between items-center text-xs first:pt-0 last:pb-0">
-                        <div>
-                          <p className="font-mono font-bold text-warm-fg">{ord.order_number}</p>
-                          <p className="text-warm-muted mt-0.5">{ord.customer_name} · {ord.customer_phone}</p>
-                        </div>
-                        <div className="text-right">
-                          <p className="font-mono font-bold text-warm-success">{formatCurrency(ord.total)}</p>
-                          <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold mt-1 uppercase ${
-                            ord.status === 'pending' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
-                            ord.status === 'confirmed' ? 'bg-blue-100 text-blue-800 border border-blue-200' :
-                            ord.status === 'preparing' ? 'bg-purple-100 text-purple-800 border border-purple-200' :
-                            ord.status === 'out_for_delivery' ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' :
-                            ord.status === 'delivered' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
-                            'bg-rose-100 text-rose-800 border border-rose-200'
-                          }`}>
-                            {ord.status.replace(/_/g, ' ')}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+          <>
+            {/* Recent Activity is always shown in Overview, independent of finance loading state */}
+            <RecentActivity
+              activities={recentActivities}
+              isLoading={showActivityLoading}
+              isError={activityState === 'unavailable'}
+              isPartial={activityState === 'partial'}
+              sourceLinks={activitySourceLinks}
+            />
+
+            {/* Finance content - shows skeleton when loading, error when failed, or full content when ready */}
+            {financeError ? (
+              <ErrorState message={t('dashboard.overviewUnavailable')} onRetry={retryFinance} />
+            ) : financeLoading ? (
+              <div className="dashboard-grid mt-6">
+                {Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)}
               </div>
-
-              <CashflowChart />
-
-              {/* Sales vs Expenses Comparison Section */}
-              <div className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6">
-                <h3 className="text-xs font-semibold text-warm-muted uppercase tracking-wider mb-4">
-                  {t('dashboard.salesVsExpenses')}
-                </h3>
-                {salesVsExpenses.length > 0 ? (
-                  <>
-                    <div className="flex items-center gap-6 mb-6">
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-sm bg-warm-success" />
-                        <span className="text-sm text-warm-muted">Sales</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-sm bg-warm-danger" />
-                        <span className="text-sm text-warm-muted">Expenses</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-sm bg-warm-accent" />
-                        <span className="text-sm text-warm-muted">Stock Purchases</span>
-                      </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-fade-in mt-6">
+                {/* Left Column - CashflowChart & Sales vs Expenses Chart */}
+                <div className="lg:col-span-2 space-y-8">
+                  {/* Delivery Orders Widget */}
+                  <div className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6">
+                    <div className="flex justify-between items-center mb-4">
+                      <h3 className="text-xs font-semibold text-warm-muted uppercase tracking-wider flex items-center gap-2">
+                        <ShoppingBag size={14} className="text-warm-link" />
+                        Recent Delivery Orders
+                      </h3>
+                      <Link
+                        to={ADMIN_ROUTE_PATHS.deliveryOrders}
+                        className="text-xs text-warm-link hover:underline font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                      >
+                        View All
+                      </Link>
                     </div>
-                    <div className="flex items-end justify-between gap-1 h-[200px]">
-                      {salesVsExpenses.map((day: any, idx: number) => {
-                        const maxVal = Math.max(
-                          ...salesVsExpenses.map((d: any) => Math.max(d.sales, d.expenses, d.stockPurchases)),
-                          1
-                        );
-                        const salesHeight = maxVal > 0 ? (day.sales / maxVal) * 100 : 0;
-                        const expenseHeight = maxVal > 0 ? (day.expenses / maxVal) * 100 : 0;
-                        const stockHeight = maxVal > 0 ? (day.stockPurchases / maxVal) * 100 : 0;
-                        return (
-                          <div key={idx} className="flex-1 flex flex-col items-center gap-1">
-                            <div className="flex items-end gap-0.5 w-full justify-center h-full">
-                              <div
-                                style={{
-                                  width: '28%',
-                                  height: `${salesHeight}%`,
-                                  backgroundColor: 'var(--color-success-default)',
-                                  borderRadius: '2px 2px 0 0',
-                                  minHeight: day.sales > 0 ? 4 : 0,
-                                  transition: 'height 0.3s ease',
-                                }}
-                                title={`Sales: ${formatCurrency(day.sales)}`}
-                              />
-                              <div
-                                style={{
-                                  width: '28%',
-                                  height: `${expenseHeight}%`,
-                                  backgroundColor: 'var(--color-danger-default)',
-                                  borderRadius: '2px 2px 0 0',
-                                  minHeight: day.expenses > 0 ? 4 : 0,
-                                  transition: 'height 0.3s ease',
-                                }}
-                                title={`Expenses: ${formatCurrency(day.expenses)}`}
-                              />
-                              <div
-                                style={{
-                                  width: '28%',
-                                  height: `${stockHeight}%`,
-                                  backgroundColor: 'var(--color-info-default)',
-                                  borderRadius: '2px 2px 0 0',
-                                  minHeight: day.stockPurchases > 0 ? 4 : 0,
-                                  transition: 'height 0.3s ease',
-                                }}
-                                title={`Stock: ${formatCurrency(day.stockPurchases)}`}
-                              />
+                    {deliveryOrders.length === 0 ? (
+                      <p className="text-sm text-warm-muted py-2">No recent delivery orders.</p>
+                    ) : (
+                      <div className="divide-y divide-warm-border">
+                        {deliveryOrders.map((ord: any) => (
+                          <div key={ord.id} className="py-3 flex justify-between items-center text-xs first:pt-0 last:pb-0">
+                            <div>
+                              <p className="font-mono font-bold text-warm-fg">{ord.order_number}</p>
+                              <p className="text-warm-muted mt-0.5">{ord.customer_name} · {ord.customer_phone}</p>
                             </div>
-                            <span className="text-[10px] text-warm-muted whitespace-nowrap mt-1">
-                              {day.label}
-                            </span>
+                            <div className="text-right">
+                              <p className="font-mono font-bold text-warm-success">{formatCurrency(ord.total)}</p>
+                              <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold mt-1 uppercase ${
+                                ord.status === 'pending' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
+                                ord.status === 'confirmed' ? 'bg-blue-100 text-blue-800 border border-blue-200' :
+                                ord.status === 'preparing' ? 'bg-purple-100 text-purple-800 border border-purple-200' :
+                                ord.status === 'out_for_delivery' ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' :
+                                ord.status === 'delivered' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
+                                'bg-rose-100 text-rose-800 border border-rose-200'
+                              }`}>
+                                {ord.status.replace(/_/g, ' ')}
+                              </span>
+                            </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-center text-warm-muted py-8">
-                    {t('dashboard.noDailySales')}{' '}
-                    <Link to={ADMIN_ROUTE_PATHS.sales} className="font-semibold text-warm-link hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
-                      {t('dashboard.addDailySales')}
-                    </Link>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </div>
 
-            {/* Right Column - Recent Activity & Info widgets */}
-            <div className="space-y-8">
-              {/* Profile setup onboarding progress */}
-              <section className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6 flex gap-4">
-                <div className="flex-shrink-0">
-                  <svg className="w-12 h-12 text-warm-accent" viewBox="0 0 36 36">
-                    <path
-                      className="text-warm-border"
-                      strokeWidth="3"
-                      stroke="currentColor"
-                      fill="none"
-                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                    />
-                    <path
-                      className="text-warm-accent"
-                      strokeDasharray={`${calculateProgress()}, 100`}
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      stroke="currentColor"
-                      fill="none"
-                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                    />
-                    <text x="18" y="21" className="font-bold text-[9px] text-warm-fg" fill="currentColor" textAnchor="middle">
-                      {calculateProgress()}%
-                    </text>
-                  </svg>
-                </div>
-                <div>
-                  <h4 className="font-semibold text-warm-fg font-display">Complete your Profile</h4>
-                  <p className="text-xs text-warm-muted mt-1">Unlock additional reporting metrics by finalizing setup.</p>
-                </div>
-              </section>
+                  <CashflowChart />
 
-              {/* Quick POS Shortcut */}
-              <section className="bg-primary rounded-xl shadow-sm p-6 text-primary-on">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <h3 className="text-lg font-semibold flex items-center gap-2 text-primary-on">
-                      <Zap size={20} aria-hidden="true" />
-                      Quick POS
+                  {/* Sales vs Expenses Comparison Section */}
+                  <div className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6">
+                    <h3 className="text-xs font-semibold text-warm-muted uppercase tracking-wider mb-4">
+                      {t('dashboard.salesVsExpenses')}
                     </h3>
-                    <p className="text-primary-on opacity-80 text-sm mt-1">Start a quick sale</p>
+                    {salesVsExpenses.length > 0 ? (
+                      <>
+                        <div className="flex items-center gap-6 mb-6">
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-sm bg-warm-success" />
+                            <span className="text-sm text-warm-muted">Sales</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-sm bg-warm-danger" />
+                            <span className="text-sm text-warm-muted">Expenses</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-sm bg-warm-accent" />
+                            <span className="text-sm text-warm-muted">Stock Purchases</span>
+                          </div>
+                        </div>
+                        <div className="flex items-end justify-between gap-1 h-[200px]">
+                          {salesVsExpenses.map((day: any, idx: number) => {
+                            const maxVal = Math.max(
+                              ...salesVsExpenses.map((d: any) => Math.max(d.sales, d.expenses, d.stockPurchases)),
+                              1
+                            );
+                            const salesHeight = maxVal > 0 ? (day.sales / maxVal) * 100 : 0;
+                            const expenseHeight = maxVal > 0 ? (day.expenses / maxVal) * 100 : 0;
+                            const stockHeight = maxVal > 0 ? (day.stockPurchases / maxVal) * 100 : 0;
+                            return (
+                              <div key={idx} className="flex-1 flex flex-col items-center gap-1">
+                                <div className="flex items-end gap-0.5 w-full justify-center h-full">
+                                  <div
+                                    style={{
+                                      width: '28%',
+                                      height: `${salesHeight}%`,
+                                      backgroundColor: 'var(--color-success-default)',
+                                      borderRadius: '2px 2px 0 0',
+                                      minHeight: day.sales > 0 ? 4 : 0,
+                                      transition: 'height 0.3s ease',
+                                    }}
+                                    title={`Sales: ${formatCurrency(day.sales)}`}
+                                  />
+                                  <div
+                                    style={{
+                                      width: '28%',
+                                      height: `${expenseHeight}%`,
+                                      backgroundColor: 'var(--color-danger-default)',
+                                      borderRadius: '2px 2px 0 0',
+                                      minHeight: day.expenses > 0 ? 4 : 0,
+                                      transition: 'height 0.3s ease',
+                                    }}
+                                    title={`Expenses: ${formatCurrency(day.expenses)}`}
+                                  />
+                                  <div
+                                    style={{
+                                      width: '28%',
+                                      height: `${stockHeight}%`,
+                                      backgroundColor: 'var(--color-info-default)',
+                                      borderRadius: '2px 2px 0 0',
+                                      minHeight: day.stockPurchases > 0 ? 4 : 0,
+                                      transition: 'height 0.3s ease',
+                                    }}
+                                    title={`Stock: ${formatCurrency(day.stockPurchases)}`}
+                                  />
+                                </div>
+                                <span className="text-[10px] text-warm-muted whitespace-nowrap mt-1">
+                                  {day.label}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="text-center text-warm-muted py-8">
+                        {t('dashboard.noDailySales')}{' '}
+                        <Link to={ADMIN_ROUTE_PATHS.sales} className="font-semibold text-warm-link hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
+                          {t('dashboard.addDailySales')}
+                        </Link>
+                      </div>
+                    )}
                   </div>
-                  <Link
-                    to={ADMIN_ROUTE_PATHS.quickPos}
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-on px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-on/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-                  >
-                    Launch
-                  </Link>
                 </div>
-              </section>
 
-              {/* Available balance card */}
-              <section className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6 text-center">
-                <div className="text-xs font-semibold text-warm-muted uppercase tracking-wider mb-2">
-                  {t('dashboard.currentAvailableBalance')}
+                {/* Right Column - Info widgets (without Recent Activity) */}
+                <div className="space-y-8">
+                  {/* Profile setup onboarding progress */}
+                  <section className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6 flex gap-4">
+                    <div className="flex-shrink-0">
+                      <svg className="w-12 h-12 text-warm-accent" viewBox="0 0 36 36">
+                        <path
+                          className="text-warm-border"
+                          strokeWidth="3"
+                          stroke="currentColor"
+                          fill="none"
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                        <path
+                          className="text-warm-accent"
+                          strokeDasharray={`${calculateProgress()}, 100`}
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          stroke="currentColor"
+                          fill="none"
+                          d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                        />
+                        <text x="18" y="21" className="font-bold text-[9px] text-warm-fg" fill="currentColor" textAnchor="middle">
+                          {calculateProgress()}%
+                        </text>
+                      </svg>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-warm-fg font-display">Complete your Profile</h4>
+                      <p className="text-xs text-warm-muted mt-1">Unlock additional reporting metrics by finalizing setup.</p>
+                    </div>
+                  </section>
+
+                  {/* Quick POS Shortcut */}
+                  <section className="bg-primary rounded-xl shadow-sm p-6 text-primary-on">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <h3 className="text-lg font-semibold flex items-center gap-2 text-primary-on">
+                          <Zap size={20} aria-hidden="true" />
+                          Quick POS
+                        </h3>
+                        <p className="text-primary-on opacity-80 text-sm mt-1">Start a quick sale</p>
+                      </div>
+                      <Link
+                        to={ADMIN_ROUTE_PATHS.quickPos}
+                        className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary-on px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-on/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+                      >
+                        Launch
+                      </Link>
+                    </div>
+                  </section>
+
+                  {/* Available balance card */}
+                  <section className="bg-warm-surface border border-warm-border rounded-xl shadow-sm p-6 text-center">
+                    <div className="text-xs font-semibold text-warm-muted uppercase tracking-wider mb-2">
+                      {t('dashboard.currentAvailableBalance')}
+                    </div>
+                    <div className="text-4xl font-bold text-warm-success font-mono">৳{fmt(availableBalance)}</div>
+                    <div className="text-sm text-warm-muted mt-1">Capital + Revenue − Expenses</div>
+                  </section>
                 </div>
-                <div className="text-4xl font-bold text-warm-success font-mono">৳{fmt(availableBalance)}</div>
-                <div className="text-sm text-warm-muted mt-1">Capital + Revenue − Expenses</div>
-              </section>
-
-              <RecentActivity
-                activities={recentActivities}
-                isLoading={activityState === 'loading' && recentActivities.length === 0}
-                isError={activityState === 'unavailable'}
-                isPartial={activityState === 'partial'}
-                sourceLinks={activitySourceLinks}
-              />
-            </div>
-          </div>
-          )
+              </div>
+            )}
+          </>
         )}
 
         {/* Tab 2: Financials */}
@@ -778,9 +796,17 @@ export function DashboardPage() {
                 "30d" labels below do not match the all-recorded data these
                 totals are computed from (tracked separately, not changed). */}
             <HeaderStats
-              todaySales={`৳${stats?.today_sales || '0.00'}`}
+              todaySales={
+                statsQuery.isLoading
+                  ? t('dashboard.loading')
+                  : statsQuery.isError
+                  ? t('dashboard.todaySalesUnavailable')
+                  : stats?.today_sales === undefined || stats?.today_sales === null
+                  ? t('dashboard.todaySalesUnavailable')
+                  : `৳${stats.today_sales.toFixed(2)}`
+              }
               totalRevenue={fmt(totalRevenue)}
-              netProfit={fmt(Math.abs(netPosition))}
+              netProfit={fmt(netPosition)}
               atv={fmt(Number(kpis.atv) || 0)}
               upt={Number(kpis.upt || 0).toFixed(1)}
               grossMargin={`${Number(kpis.gross_margin_pct || 0).toFixed(1)}%`}
