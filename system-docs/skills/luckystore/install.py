@@ -26,7 +26,7 @@ def main():
     parser.add_argument("--sandbox", type=Path, help="Use isolated .agents and .codex directories here")
     args = parser.parse_args()
     base = args.sandbox or Path.home()
-    resolved_base = base.resolve()
+    resolved_base = base.absolute()
     # Reject symlinked ancestors for sandbox / base
     curr = resolved_base
     while True:
@@ -39,10 +39,13 @@ def main():
     targets = [resolved_base / (".codex" if i == 2 else ".agents") / "skills" / name
                for i, name in enumerate(NAMES)]
     expected = json.loads((HERE / "SHA256.json").read_text())
-    if hashes(HERE / "skills") != expected:
+    skills_dir = HERE / "skills"
+    if not skills_dir.is_dir():
+        raise SystemExit(f"Source skills directory not found: {skills_dir}")
+    if hashes(skills_dir) != expected:
         raise SystemExit("Canonical manifest mismatch")
     for name, target in zip(NAMES, targets):
-        resolved_target = target.resolve()
+        resolved_target = target
         # Check any parent path component up to base for symlinks
         p = resolved_target
         while p != resolved_base and p.parent != p:
@@ -59,7 +62,7 @@ def main():
         elif args.action == "verify":
             raise SystemExit(f"Missing destination: {resolved_target}")
     for name, target in zip(NAMES, targets):
-        resolved_target = target.resolve()
+        resolved_target = target
         if args.action == "install" and not resolved_target.exists():
             resolved_target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(HERE / "skills" / name, resolved_target)

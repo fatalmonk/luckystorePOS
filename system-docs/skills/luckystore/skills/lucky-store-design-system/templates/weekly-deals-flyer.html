@@ -299,7 +299,7 @@
   <div class="flyer-body">
     <div class="featured-deals">
       <div class="featured-card">
-        <span class="discount-ribbon" lang="bn" contenteditable="true">৫০ ছাড়</span>
+        <span class="discount-ribbon" lang="bn" contenteditable="true">৳৬০ ছাড়</span>
         <button type="button" class="featured-img" onclick="openPicker(this)" aria-label="Choose featured product image">
           <img src="" alt="Featured product" id="featuredImg">
         </button>
@@ -308,7 +308,7 @@
         <span class="featured-old" contenteditable="true">(was ৳৪২০)</span>
       </div>
       <div class="featured-card">
-        <span class="discount-ribbon" lang="bn" contenteditable="true">৩০ ছাড়</span>
+        <span class="discount-ribbon" lang="bn" contenteditable="true">৳১২০ ছাড়</span>
         <button type="button" class="featured-img" onclick="openPicker(this)" aria-label="Choose featured product image">
           <img src="" alt="Featured product" id="featuredImg2">
         </button>
@@ -320,36 +320,40 @@
 
     <div class="product-grid">
       <div class="product-card">
-        <span class="discount-badge" lang="bn" contenteditable="true">৪০ ছাড়</span>
+        <span class="discount-badge" lang="bn" contenteditable="true">[set ৳ discount]</span>
         <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
           <img src="" alt="Product" id="gridImg1">
         </button>
         <div class="product-name" contenteditable="true">Pran Soybean Oil 1L</div>
         <div class="product-price" contenteditable="true">৳১৮৫</div>
+        <span class="featured-old product-old" contenteditable="true">(was ৳[set])</span>
       </div>
       <div class="product-card">
-        <span class="discount-badge" lang="bn" contenteditable="true">২৫ ছাড়</span>
+        <span class="discount-badge" lang="bn" contenteditable="true">[set ৳ discount]</span>
         <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
           <img src="" alt="Product" id="gridImg2">
         </button>
         <div class="product-name" contenteditable="true">Bashundhara Toilet Tissue</div>
         <div class="product-price" contenteditable="true">৳১৩৫</div>
+        <span class="featured-old product-old" contenteditable="true">(was ৳[set])</span>
       </div>
       <div class="product-card">
-        <span class="discount-badge" lang="bn" contenteditable="true">৩৫ ছাড়</span>
+        <span class="discount-badge" lang="bn" contenteditable="true">[set ৳ discount]</span>
         <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
           <img src="" alt="Product" id="gridImg3">
         </button>
         <div class="product-name" contenteditable="true">Acme Sugar 1kg</div>
         <div class="product-price" contenteditable="true">৳৬৫</div>
+        <span class="featured-old product-old" contenteditable="true">(was ৳[set])</span>
       </div>
       <div class="product-card">
-        <span class="discount-badge" lang="bn" contenteditable="true">২০ ছাড়</span>
+        <span class="discount-badge" lang="bn" contenteditable="true">[set ৳ discount]</span>
         <button type="button" class="product-img" onclick="openPicker(this)" aria-label="Choose product image">
           <img src="" alt="Product" id="gridImg4">
         </button>
         <div class="product-name" contenteditable="true">Rangpur Potato 1kg</div>
         <div class="product-price" contenteditable="true">৳২৮</div>
+        <span class="featured-old product-old" contenteditable="true">(was ৳[set])</span>
       </div>
     </div>
   </div>
@@ -361,16 +365,18 @@
 </div>
 
 <div class="export-controls">
-  <button class="btn-export" onclick="exportPNG()">Download as PNG</button>
+  <label><input id="catalogVerified" type="checkbox"> I verified product names, prices, discounts, delivery copy and store contact against current approved sources.</label>
+  <button class="btn-export" onclick="void exportPNG().catch(() => {})">Download as PNG</button>
 </div>
 
 <div class="modal" id="imagePicker" role="dialog" aria-modal="true" aria-labelledby="imagePickerTitle">
   <div class="modal-content">
     <button type="button" class="close-modal" onclick="closePicker()" aria-label="Close image picker">×</button>
     <h2 id="imagePickerTitle">Select Product Image</h2>
-    <div class="gallery" id="gallery">
-      <!-- Images injected via JS from catalog-images/ -->
-    </div>
+    <p>Paste a verified catalog product image URL from images.luckystore1947.com.</p>
+    <label for="catalogImageUrl">Catalog image URL</label>
+    <input id="catalogImageUrl" type="url" autocomplete="off" placeholder="https://images.luckystore1947.com/…" />
+    <button type="button" onclick="selectImage(document.getElementById('catalogImageUrl').value)">Use catalog image</button>
   </div>
 </div>
 
@@ -385,26 +391,7 @@
     modal.style.display = 'flex';
     const closeBtn = modal.querySelector('.close-modal');
     if (closeBtn) closeBtn.focus();
-    const gallery = document.getElementById('gallery');
-    gallery.innerHTML = '';
-    // Placeholder gallery — replace with real catalog-images/ paths
-    const placeholders = [
-      'https://via.placeholder.com/150/FFD700/000000?text=Product+1',
-      'https://via.placeholder.com/150/FF6B6B/FFFFFF?text=Product+2',
-      'https://via.placeholder.com/150/4ECDC4/FFFFFF?text=Product+3',
-      'https://via.placeholder.com/150/45B7D1/FFFFFF?text=Product+4',
-      'https://via.placeholder.com/150/FFA07A/FFFFFF?text=Product+5',
-      'https://via.placeholder.com/150/98D8C8/FFFFFF?text=Product+6',
-    ];
-    placeholders.forEach((src, i) => {
-      const item = document.createElement('button');
-      item.type = 'button';
-      item.setAttribute('aria-label', 'Select option ' + (i + 1) + ' image');
-      item.className = 'gallery-item';
-      item.innerHTML = `<img src="${src}" alt="Option ${i+1}">`;
-      item.onclick = () => selectImage(src);
-      gallery.appendChild(item);
-    });
+    document.getElementById('catalogImageUrl').value = '';
   }
 
   function closePicker() {
@@ -429,24 +416,25 @@
 
   function selectImage(src) {
     if (!activeTarget) return;
+    const check = validateImageUrl(src);
+    if (!check.valid) { alert('Invalid catalog image URL: ' + check.reason); return; }
     const img = activeTarget.querySelector('img');
-    if (img) img.src = src;
+    if (img) img.src = check.url;
     activeTarget.classList.add('selected');
     closePicker();
   }
 
   function validateImageUrl(urlStr) {
     try {
-      const parsed = new URL(urlStr, window.location.origin);
-      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return { valid: false, reason: 'Only HTTP/HTTPS allowed' };
+      const parsed = new URL(urlStr);
+      if (parsed.protocol !== 'https:') return { valid: false, reason: 'Only HTTPS allowed' };
       if (parsed.username || parsed.password) return { valid: false, reason: 'Credentials not allowed' };
-      const hostname = parsed.hostname;
-      const approved = hostname === 'via.placeholder.com' || hostname.endsWith('.luckystore1947.com') || hostname === window.location.hostname;
-      if (!approved) return { valid: false, reason: 'Domain not allowed: ' + hostname };
-      if (hostname === 'via.placeholder.com' && urlStr.indexOf('via.placeholder.com') !== 0 && !urlStr.startsWith('https://via.placeholder.com/') && !urlStr.startsWith('http://via.placeholder.com/')) {
-        return { valid: false, reason: 'Malformed placeholder URL' };
-      }
-      return { valid: true };
+      const allowedOrigins = new Set(['https://images.luckystore1947.com']);
+      if (!allowedOrigins.has(parsed.origin) || parsed.hostname !== 'images.luckystore1947.com')
+        return { valid: false, reason: 'Catalog image origin not allowed' };
+      if (/placeholder|sample/i.test(parsed.pathname))
+        return { valid: false, reason: 'Placeholder or sample image not allowed' };
+      return { valid: true, url: parsed.href };
     } catch (e) {
       return { valid: false, reason: e.message };
     }
@@ -454,6 +442,19 @@
 
   function exportBlockers() {
     const problems = [];
+    if (!document.getElementById('catalogVerified').checked)
+      problems.push('Verify product names, prices, discounts, delivery and store contact against current approved sources before export.');
+    const normalizeDigits = text => text.replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - '০'.charCodeAt(0)));
+    document.querySelectorAll('#flyerCanvas .featured-card, #flyerCanvas .product-card').forEach(card => {
+      const badge = normalizeDigits(card.querySelector('.discount-ribbon, .discount-badge').textContent.trim());
+      const price = normalizeDigits(card.querySelector('.featured-price, .product-price').textContent.trim());
+      const old = normalizeDigits(card.querySelector('.featured-old').textContent.trim());
+      const amount = /^৳(\d+) ছাড়$/.exec(badge);
+      const current = /^৳(\d+)$/.exec(price);
+      const previous = /^\(was ৳(\d+)\)$/.exec(old);
+      if (!amount || !current || !previous || Number(previous[1]) - Number(current[1]) !== Number(amount[1]) || Number(amount[1]) <= 0)
+        problems.push('Set an explicit ৳ discount equal to the verified old price minus the current price on every card.');
+    });
     document.querySelectorAll('#flyerCanvas img').forEach(function (img) {
       const src = img.getAttribute('src') || '';
       if (!src) {
@@ -462,9 +463,8 @@
         const check = validateImageUrl(src);
         if (!check.valid) {
           problems.push('Invalid image URL (' + check.reason + ').');
-        } else if (src.indexOf('via.placeholder.com') !== -1) {
-          problems.push('Default placeholder sample detected — configure an approved catalog product image before export.');
         }
+        if (img.complete && img.naturalWidth === 0) problems.push('A catalog image failed to load — check its URL and CORS access.');
       }
     });
     // Verify product names, prices, and discounts don't contain unverified placeholder or default text
@@ -475,13 +475,14 @@
       }
     });
     const wa = document.querySelector('.footer-whatsapp');
-    if (wa && (/\[set/i.test(wa.textContent) || /0{6,}/.test(wa.textContent.replace(/\s/g, '')) || wa.textContent.trim().length < 15)) {
+    if (wa && (!/^\s*(?:📞\s*)?WhatsApp:\s*\+880\s?1[3-9](?:[\s-]?\d){8}\s*$/.test(wa.textContent.trim())
+      || wa.textContent.replace(/\D/g, '') === '8801712345678')) {
       problems.push('Set the verified store WhatsApp number in the footer before exporting.');
     }
     return problems;
   }
 
-  function exportPNG() {
+  async function exportPNG() {
     const problems = exportBlockers();
     if (problems.length) {
       const message = 'Cannot export yet:\n' + problems.join('\n');
@@ -489,17 +490,23 @@
       return Promise.reject(new Error(message));
     }
     const canvas = document.getElementById('flyerCanvas');
-    html2canvas(canvas, {
+    try {
+      if (typeof html2canvas !== 'function') throw new Error('Renderer unavailable');
+      await Promise.all([...canvas.querySelectorAll('img')].map(img => img.decode()));
+      const rendered = await html2canvas(canvas, {
       scale: 2,
       useCORS: true,
       logging: false,
       letterRendering: 1,
-    }).then(canvas => {
+      });
       const link = document.createElement('a');
       link.download = 'lucky-store-weekly-deals-flyer.png';
-      link.href = canvas.toDataURL('image/png');
+      link.href = rendered.toDataURL('image/png');
       link.click();
-    });
+    } catch (error) {
+      alert('Export failed: check that catalog images load with CORS access and the pinned renderer is available, then retry. ' + error.message);
+      throw error;
+    }
   }
 </script>
 

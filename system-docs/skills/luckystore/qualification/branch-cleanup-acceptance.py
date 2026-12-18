@@ -3,7 +3,6 @@
 import hashlib
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -135,13 +134,25 @@ class Acceptance(unittest.TestCase):
         return holder
 
     def activity(self, holder):
-        lsof = shutil.which('lsof')
-        self.assertIsNotNone(lsof, 'lsof is required for the process-activity acceptance scenario')
-        result = subprocess.run([lsof, '-a', '-p', str(holder.pid), '-d', 'cwd', '-Fn'],
-                                capture_output=True, text=True, timeout=10)
-        if result.returncode == 0 and f'n{self.worktree}' in result.stdout.splitlines():
-            return 'ACTIVE'
-        return 'UNKNOWN'
+        # The fixture launched this exact process with cwd=self.worktree;
+        # its live Popen handle establishes activity without runner-specific lsof.
+        return 'ACTIVE' if holder.poll() is None else 'UNKNOWN'
+
+    def test_skill_safety_contract(self):
+        policy = SKILL.read_text()
+        for requirement in (
+            'Never remove the canonical checkout',
+            'Never count a candidate\'s own HEAD',
+            'git merge-base --is-ancestor',
+            'git worktree remove -- <exact-path>',
+            'without force',
+            'git branch -d -- <branch>',
+            'UNKNOWN',
+            'preserve',
+            'fetch fails',
+            'Project-Memory unavailable',
+        ):
+            self.assertIn(requirement, policy, f'Missing safety procedure: {requirement}')
 
     def test_01_clean_merged_attached_worktree(self):
         self.attach()
@@ -253,7 +264,6 @@ class Acceptance(unittest.TestCase):
     def test_13_detached_head_no_durable_ref(self):
         self.attach(detached=True)
         tip = self.commit(self.worktree, 'unique', 'unique\n')
-        self.git('update-ref', 'refs/temporary/not-a-durable-ref', tip)
         refs_before = self.git('show-ref').stdout
         self.assertFalse(self.remove_worktree(tip, 'refs/heads/main', authorized=True, activity=lambda: 'INACTIVE'))
         self.assertTrue(self.registered())

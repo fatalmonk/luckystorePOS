@@ -105,10 +105,18 @@
     .canvas-wrapper {
       display: flex;
       justify-content: center;
+      position: relative;
       background: #d6d2cc;
       border-radius: var(--radius-md);
-      padding: 16px;
+      margin: 0 auto;
+      padding: 8px;
     }
+    .canvas-wrapper > [id] { position: absolute; left: 50%; }
+    .feed-preview { width: 340px; height: 421px; }
+    .story-preview { width: 254px; height: 438px; }
+    .cover-preview { width: 344px; height: 141px; }
+    .feed-preview > [id], .story-preview > [id] { margin-left: -540px; }
+    .cover-preview > [id] { margin-left: -820px; }
 
     /* ===== INSTAGRAM FEED POST ===== */
     .ig-feed {
@@ -327,7 +335,7 @@
       overflow: hidden;
       display: flex;
       transform-origin: top center;
-      transform: scale(0.22);
+      transform: scale(0.2);
     }
     .fb-cover .cover-left {
       width: 42%;
@@ -419,7 +427,8 @@
       .controls, .card-header { display: none; }
       .grid { gap: 0; }
       .card { border: none; box-shadow: none; padding: 0; }
-      .canvas-wrapper { background: none; padding: 0; }
+      .canvas-wrapper { background: none; padding: 0; width: auto; height: auto; }
+      .canvas-wrapper > [id] { position: static; margin-left: 0; }
       .ig-feed, .ig-story, .fb-cover { transform: scale(1); }
     }
   </style>
@@ -442,7 +451,7 @@
         <h2>Instagram Feed Post (4:5)</h2>
         <span class="spec">1080 × 1350px</span>
       </div>
-      <div class="canvas-wrapper">
+      <div class="canvas-wrapper feed-preview">
         <div class="ig-feed" id="igFeed">
           <div class="photo-area">
             <img src="PRODUCT_IMAGE_URL" alt="Product photo">
@@ -487,7 +496,7 @@
         <h2>Instagram Story</h2>
         <span class="spec">1080 × 1920px</span>
       </div>
-      <div class="canvas-wrapper">
+      <div class="canvas-wrapper story-preview">
         <div class="ig-story" id="igStory">
           <div class="story-photo">
             <img src="PRODUCT_IMAGE_URL" alt="Product photo">
@@ -518,11 +527,11 @@
         <h2>Facebook Cover</h2>
         <span class="spec">1640 × 624px (scaled)</span>
       </div>
-      <div class="canvas-wrapper">
+      <div class="canvas-wrapper cover-preview">
         <div class="fb-cover" id="fbCover">
           <div class="cover-left">
             <div class="cover-logo">
-              <div class="wordmark">LUCKY ST<span>O</span>RE</div>
+              <div class="wordmark">LUCKY STORE <span aria-hidden="true">●</span></div>
               <div class="year">1947</div>
             </div>
             <div class="cover-tagline" contenteditable="true">

@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
+const postcss = require('postcss');
+const tailwindcss = require('tailwindcss');
 const repo = process.argv[2];
 const revision = process.argv[3];
 if (!repo) throw new Error('Usage: node palette.cjs <repo> [revision]');
@@ -15,6 +17,8 @@ const skill = fs.readFileSync(path.join(__dirname, '../skills/lucky-store-design
 const section = skill.split('## Color Tokens (Semantic)')[1].split('## Typography')[0];
 const rows = [...section.matchAll(/\| `(--color-[\w-]+)` \| `(?:bg|text|border)-[\w-]+` \| `([^`]+)` \|/g)]
   .map(([, name, value]) => [name, value]);
+const documentedClasses = [...section.matchAll(/\| `--color-[\w-]+` \| `((?:bg|text|border)-[\w-]+)` \|/g)]
+  .map(([, className]) => className);
 assert.equal(rows.length, 28);
 assert.equal(new Set(rows.map(([name]) => name)).size, 28);
 const dark = [
@@ -46,6 +50,13 @@ async function mismatches(page, rows, theme) {
   }, {rows, theme});
 }
 (async () => {
+  const { default: config } = await import(path.join(repo, 'apps/admin_web/tailwind.config.js'));
+  const generated = await postcss([tailwindcss({
+    ...config, content: [{raw: documentedClasses.map(name => `<div class="${name}"></div>`).join('\n')}]
+  })]).process('@tailwind utilities;', {from: undefined});
+  for (const name of documentedClasses) {
+    assert.ok(generated.css.includes(`.${name} {`), `Tailwind does not generate ${name}`);
+  }
   const browser = await chromium.launch({executablePath: process.env.CHROME_PATH, headless: true, args: ['--disable-background-networking']});
   try {
     const context = await browser.newContext();
@@ -68,7 +79,8 @@ async function mismatches(page, rows, theme) {
     const darkAliases = aliases.map(([name]) => [name, name.includes('success') ? '#5ec98a' : name.includes('danger') ? '#f47c7a' : name.includes('warning') ? '#f5b84e' : '#4a423b']);
     assert.deepEqual(await mismatches(page, darkAliases, 'dark'), []);
     for (const [name, value] of rows) {
-      const replacement = value.toLowerCase() === '#123456' ? '#654321' : '#123456';
+      const mutation = '#123456';
+      const replacement = value.toLowerCase() === mutation ? '#654321' : mutation;
       await page.evaluate(({name,replacement}) => {
         document.documentElement.removeAttribute('data-theme');
         document.documentElement.style.setProperty(name, replacement);
@@ -82,6 +94,6 @@ async function mismatches(page, rows, theme) {
       await page.evaluate(name => document.documentElement.style.removeProperty(name), name);
     }
     assert.deepEqual(await mismatches(page, rows, null), []);
-    console.log('Computed light palette: 28/28; dark affected tokens: 4/4; light/dark aliases: 14/14; color mutations: 28/28 rejected; cycles: 4/4 rejected');
+    console.log(`Generated Tailwind utilities: ${documentedClasses.length}/${documentedClasses.length}; computed light palette: 28/28; dark affected tokens: 4/4; light/dark aliases: 16/16; color mutations: 28/28 rejected; cycles: 4/4 rejected`);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

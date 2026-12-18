@@ -38,6 +38,33 @@ async function fixture(page) {
     if (wa) wa.textContent = 'WhatsApp: +880 1712-345678';
   });
 }
+async function flyerFixture(page) {
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200; canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#135ac2'; ctx.fillRect(0, 0, 1200, 600);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  const url = 'https://images.luckystore1947.com/qualification/catalog-product.png';
+  await page.route(url, route => route.fulfill({status:200,contentType:'image/png',
+    headers:{'access-control-allow-origin':'*'}, body:Buffer.from(image,'base64')}));
+  await page.evaluate(async url => {
+    await Promise.all([...document.querySelectorAll('#flyerCanvas img')].map(async img => {
+      img.crossOrigin = 'anonymous';
+      img.src = url;
+      await img.decode();
+    }));
+    document.querySelector('.footer-whatsapp').textContent = 'WhatsApp: +880 1812-345679';
+    document.getElementById('catalogVerified').checked = true;
+    document.querySelectorAll('.product-card').forEach(card => {
+      const currentText = card.querySelector('.product-price').textContent;
+      const current = Number(currentText.replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - '০'.charCodeAt(0))).replace(/\D/g, ''));
+      card.querySelector('.product-old').textContent = `(was ৳${current + 10})`;
+      card.querySelector('.discount-badge').textContent = '৳10 ছাড়';
+    });
+  }, url);
+}
 async function capture(page, action, name, w, h) {
   const [download] = await Promise.all([
     page.waitForEvent('download', {timeout:30000}), action()
@@ -84,13 +111,74 @@ async function capture(page, action, name, w, h) {
       ['ice-cream-campaign-flyer.html','lucky-store-ice-cream-campaign-flyer']
     ]) {
       const page = await load(context,file);
-      await fixture(page);
+      const alerts = [];
+      page.on('dialog', dialog => { alerts.push(dialog.message()); dialog.dismiss(); });
+      const accepted = [
+        'https://images.luckystore1947.com/catalog/item.webp',
+        'https://images.luckystore1947.com:443/catalog/item.webp',
+      ];
+      const rejected = [
+        'https://evil.com/via.placeholder.com', 'https://via.placeholder.com.evil.com/item.png',
+        'https://images.luckystore1947.com.evil.com/item.png',
+        'https://evil.com/images.luckystore1947.com/item.png',
+        'https://images.luckystore1947.com@evil.com/item.png',
+        'https://evil.com@images.luckystore1947.com/item.png',
+        'http://images.luckystore1947.com/item.png', 'javascript:alert(1)',
+        'data:image/png;base64,AAA', '//images.luckystore1947.com/item.png',
+        '/catalog/item.png', 'https://images.luckystore1947.com:8443/item.png',
+        'https://via.placeholder.com/150.png',
+        'https://images.luckystore1947.com/catalog/sample.png',
+      ];
+      for (const url of accepted) assert.equal((await page.evaluate(url => validateImageUrl(url), url)).valid, true, `${file}: ${url}`);
+      for (const url of rejected) assert.equal((await page.evaluate(url => validateImageUrl(url), url)).valid, false, `${file}: ${url}`);
+      assert.ok((await page.evaluate(() => exportBlockers())).some(p => p.includes('unconfigured')));
+      await assert.rejects(page.evaluate(() => exportPNG()), /Cannot export yet/);
+      await flyerFixture(page);
+      assert.deepEqual(await page.evaluate(() => exportBlockers()), []);
+      await page.locator('.product-card .discount-badge').first().evaluate(el => el.textContent = '৳999 ছাড়');
+      assert.ok((await page.evaluate(() => exportBlockers())).some(p => p.includes('old price minus')));
+      await page.locator('.product-card .discount-badge').first().evaluate(el => el.textContent = '৳10 ছাড়');
+      await page.locator('#catalogVerified').uncheck();
+      assert.ok((await page.evaluate(() => exportBlockers())).some(p => p.includes('Verify product names')));
+      await page.locator('#catalogVerified').check();
+      await page.locator('.featured-img').first().click();
+      assert.equal(await page.locator('#imagePicker').getAttribute('role'), 'dialog');
+      assert.equal(await page.locator('#imagePicker').getAttribute('aria-modal'), 'true');
+      assert.equal(await page.evaluate(() => document.activeElement.classList.contains('close-modal')), true);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#imagePicker').evaluate(el => el.style.display), 'none');
+      assert.equal(await page.evaluate(() => document.activeElement.classList.contains('featured-img')), true);
+      await page.locator('.footer-whatsapp').evaluate(el => el.textContent = 'WhatsApp: 000000000000');
+      assert.ok((await page.evaluate(() => exportBlockers())).some(p => p.includes('WhatsApp')));
+      await page.locator('.footer-whatsapp').evaluate(el => el.textContent = 'WhatsApp: +880 1712-345678');
+      assert.ok((await page.evaluate(() => exportBlockers())).some(p => p.includes('WhatsApp')));
+      await page.locator('.footer-whatsapp').evaluate(el => el.textContent = 'WhatsApp: +880 1812-345679');
+      await page.locator('#flyerCanvas img').first().evaluate(el => el.src = 'https://via.placeholder.com/sample.png');
+      assert.ok((await page.evaluate(() => exportBlockers())).some(p => p.includes('Invalid image URL')));
+      await page.locator('#flyerCanvas img').first().evaluate(el => el.src = 'https://images.luckystore1947.com/qualification/catalog-product.png');
+      await page.locator('#flyerCanvas img').first().evaluate(el => el.decode());
+      await page.locator('#flyerCanvas img').first().evaluate(el => el.src = 'https://images.luckystore1947.com/qualification/missing.png');
+      await assert.rejects(page.evaluate(() => exportPNG()), /Cannot export yet|The source image cannot be decoded/);
+      await page.locator('#flyerCanvas img').first().evaluate(el => el.src = 'https://images.luckystore1947.com/qualification/catalog-product.png');
+      await page.locator('#flyerCanvas img').first().evaluate(el => el.decode());
+      await page.evaluate(() => { window.__savedRenderer = window.html2canvas; window.html2canvas = async () => { throw new Error('synthetic renderer failure'); }; });
+      await assert.rejects(page.evaluate(() => exportPNG()), /synthetic renderer failure/);
+      assert.ok(alerts.at(-1).includes('check that catalog images load with CORS access'), alerts.at(-1));
+      await page.evaluate(() => { window.html2canvas = window.__savedRenderer; delete window.__savedRenderer; });
       const size = await page.locator('#flyerCanvas').evaluate(el => ({w:Math.ceil(el.getBoundingClientRect().width*2),h:Math.ceil(el.getBoundingClientRect().height*2)}));
       const result = await capture(page,()=>page.evaluate(()=>exportPNG()),name,size.w,size.h);
       console.log('PASS actual renderer',file,size,result.pixels);
       await page.close();
     }
     const page = await load(context,'social-media-kit.html');
+    for (const [id,width,height] of [['igFeed',340,421],['igStory',254,438],['fbCover',344,141]]) {
+      const measured = await page.locator('#'+id).locator('..').evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return {width:box.width,height:box.height};
+      });
+      assert.deepEqual(measured,{width,height},`Preview wrapper: ${id}`);
+    }
+    assert.equal(await page.locator('#fbCover .wordmark').innerText(), 'LUCKY STORE ●');
     // A missing image must fail visibly, with no download or mutation of preview.
     let downloads = 0;
     page.on('download',()=>downloads++);

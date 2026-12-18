@@ -6,6 +6,52 @@ import re
 import struct
 import zlib
 
+def validate_png(data, key):
+    if len(data) < 8 or data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise RuntimeError(f"Invalid PNG signature for {key}")
+    pos, compressed, ended = 8, bytearray(), False
+    dimensions = None
+    while pos < len(data):
+        if pos + 12 > len(data):
+            raise RuntimeError(f"Malformed PNG chunk table: {key}")
+        length = struct.unpack_from(">I", data, pos)[0]
+        kind = data[pos + 4:pos + 8]
+        if pos + 12 + length > len(data):
+            raise RuntimeError(f"PNG chunk length exceeds file size: {key}")
+        body = data[pos + 8:pos + 8 + length]
+        crc = struct.unpack_from(">I", data, pos + 8 + length)[0]
+        if zlib.crc32(kind + body) & 0xffffffff != crc:
+            raise RuntimeError(f"PNG chunk CRC mismatch for {key}")
+        if kind == b"IHDR":
+            if dimensions is not None or pos != 8 or length != 13:
+                raise RuntimeError(f"Invalid PNG IHDR order or length for {key}")
+            dimensions = struct.unpack(">IIBBBBB", body)
+            if dimensions != (1600, 2000, 8, 2, 0, 0, 0):
+                raise RuntimeError(f"Unsupported PNG IHDR for {key}")
+        elif kind == b"IDAT":
+            if dimensions is None:
+                raise RuntimeError(f"PNG IDAT before IHDR for {key}")
+            compressed.extend(body)
+        pos += length + 12
+        if kind == b"IEND":
+            if length != 0:
+                raise RuntimeError(f"Invalid PNG IEND for {key}")
+            ended = True
+            break
+    if dimensions is None or not compressed or not ended or pos != len(data):
+        raise RuntimeError(f"Malformed PNG structure (missing IHDR, IDAT or IEND) for {key}")
+    try:
+        decoder = zlib.decompressobj()
+        pixels = decoder.decompress(compressed)
+        pixels += decoder.flush()
+        if not decoder.eof or decoder.unused_data:
+            raise RuntimeError("Incomplete or trailing compressed stream")
+    except zlib.error as error:
+        raise RuntimeError(f"PNG decompression failed for {key}: {error}") from error
+    stride = 1600 * 3 + 1  # RGB, 8 bits/channel, non-interlaced
+    if len(pixels) != stride * 2000 or any(pixels[i] > 4 for i in range(0, len(pixels), stride)):
+        raise RuntimeError(f"PNG scanlines do not match declared dimensions for {key}")
+
 def check_assets():
     root = Path(__file__).resolve().parents[1] / "skills"
     manifest_path = root.parent / "SHA256.json"
@@ -63,44 +109,7 @@ def check_assets():
         except ValueError:
             raise RuntimeError(f"Escaping artifact path resolved outside flyer dir: {artifact_file}")
             
-        data = path.read_bytes()
-        if len(data) < 8 or data[:8] != b"\x89PNG\r\n\x1a\n":
-            raise RuntimeError(f"Invalid PNG signature for {key}")
-            
-        pos, compressed, ended = 8, bytearray(), False
-        has_ihdr = False
-        while pos < len(data):
-            if pos + 12 > len(data):
-                raise RuntimeError(f"Malformed PNG chunk table: {key}")
-            length = struct.unpack_from(">I", data, pos)[0]
-            kind = data[pos + 4:pos + 8]
-            if pos + 12 + length > len(data):
-                raise RuntimeError(f"PNG chunk length exceeds file size: {key}")
-            body = data[pos + 8:pos + 8 + length]
-            crc = struct.unpack_from(">I", data, pos + 8 + length)[0]
-            if zlib.crc32(kind + body) & 0xffffffff != crc:
-                raise RuntimeError(f"PNG chunk CRC mismatch for {key}")
-                
-            if kind == b"IHDR":
-                has_ihdr = True
-                if length != 13 or struct.unpack_from(">II", body) != (1600, 2000):
-                    raise RuntimeError(f"Invalid PNG IHDR dimensions or length for {key}")
-            elif kind == b"IDAT":
-                compressed.extend(body)
-            pos += length + 12
-            if kind == b"IEND":
-                ended = True
-                break
-                
-        if not has_ihdr or not ended or pos != len(data):
-            raise RuntimeError(f"Malformed PNG structure (missing IHDR or IEND) for {key}")
-        try:
-            decompressed = zlib.decompress(compressed)
-            if not decompressed:
-                raise RuntimeError(f"Empty decompressed PNG stream for {key}")
-        except Exception as e:
-            raise RuntimeError(f"PNG decompression failed for {key}: {e}")
-            
+        validate_png(path.read_bytes(), key)
         print("PASS PNG", key, "1600x2000")
     print("PASS manifest and references")
 

@@ -69,9 +69,9 @@ lucky-store-brand-guidelines/
 
 ## Export Workflow
 
-1. Replace placeholder `src` attributes with real product photos (from `catalog-images/`)
-2. Edit prices/discounts inline (all text is `contenteditable`)
-3. Click "Download as PNG" — uses html2canvas at 2× resolution
+1. Supply each picker with a verified, CORS-enabled HTTPS product image URL on `images.luckystore1947.com`. Do not use generic placeholder images or infer a URL from an old filename.
+2. Edit and verify names, current and old prices, explicit taka discounts, delivery and store contact against current approved sources; acknowledge that review in the export controls. The discount must equal old minus current price on each card; leave unverified old prices unset.
+3. Click "Download as PNG" — export is blocked until every image and the contact are configured; html2canvas renders at 2× resolution.
 4. Or use browser print → Save as PDF
 
 ## Color Variants
@@ -100,19 +100,11 @@ The base flyer uses the **Saffron + Bone** palette. For themed campaigns (e.g. I
 
 ## Product Catalog Integration
 
-The template's image picker modal loads from `catalog-images/descriptive-named/` and `catalog-images/`. Maintain a `products` array in JS mapping display names to file paths:
-
-```js
-const products = [
-  { name: "ACI Chinigura Rice", src: "../../catalog-images/descriptive-named/ACI_Chinigura_Premium_1kg.webp" },
-  { name: "Dano Milk Powder", src: "../../catalog-images/descriptive-named/Dano_Full_Cream_Milk_Powder_..." },
-  // ... 24+ items
-];
-```
+The template does not bundle catalog assets or infer product-image mappings. Confirm each image belongs to its displayed SKU and that the approved CDN URL loads with CORS before export. Without a verified image mapping, leave its slot unconfigured; export stays blocked.
 
 ### Ice Cream Campaign Catalog
 
-For the Polar + Savoy ice cream campaign, the catalog lives under `catalog-images/polar/` and `catalog-images/savoy-*.jpeg`. Known image mappings:
+Historical candidate filenames for Polar + Savoy appear below; these are **not verified live CDN mappings**. Do not use them as export URLs without checking the exact SKU, image association, file availability and approved CDN origin.
 
 | Product Name | Image File |
 |--------------|-----------|
@@ -132,7 +124,7 @@ For the Polar + Savoy ice cream campaign, the catalog lives under `catalog-image
 | Savoy Lolly | `savoy-lolly.jpeg` |
 | Savoy Lemon Lolly | `savoy-lemon-lolly.jpeg` |
 
-Items without dedicated images (Tubs: 1/2L Normal, 1/2L Kheer, 1L Regular/Double Sundae/Mango/Coffee/Red Velvet/Zafran Malai/Kheer/Doi; Cups: Premium Cup, Mango/Chocolate Cup; Sticks: Shell N Core, Malai) fall back to placeholder images in the picker.
+Items without verified dedicated images remain unconfigured and cannot be exported; never fall back to placeholder imagery.
 
 - **DON'T use the old `LUCKY ST O RE` logo** (stylized O). The storefront uses the dot variant: `LUCKY STORE ● 1947`
 - **DON'T use bright Saffron `#f0c444` as the header background** — it's too aggressive. Use the lighter `accent-muted` `#FFF8E1` for header backgrounds; keep `#f0c444` for the dot and small accent elements

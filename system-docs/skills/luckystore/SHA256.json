@@ -36,10 +36,10 @@
   "lucky-store-design-system/references/r2-cdn-image-404-debugging.md": "9e049bf1993f3cdaddf8b77317921183ae598d66c4868035c27eccc57610bbe8",
   "lucky-store-design-system/references/social-feature-patterns.md": "7d76ba1b24952e51aadfaa972bb7f37894161a8dcfd7054a74b21c39dec78c1a",
   "lucky-store-design-system/references/social-media-flyer-decorative-elements.md": "11fb5789b78040649d492da58663eb892b06b9a3f70cb4b0acd268e9fa955f89",
-  "lucky-store-design-system/references/social-media-post-creation.md": "84b3c21a524a1b5c3da4790bb06d3c1ba36c7b7ab9e0126af9c95dfabb83415f",
+  "lucky-store-design-system/references/social-media-post-creation.md": "45c990ed448ff9aace4f2fa2004fe5d25a18bc97f01408bcc23642d057d67c59",
   "lucky-store-design-system/references/stone-gray-to-warm-token-migration.md": "404810bf242d6c7f7503da90bd967992be44d022348519029ad0b0547834cc75",
-  "lucky-store-design-system/templates/ice-cream-campaign-flyer.html": "b989ee314f838a91bc1d0c9319f162b41ea1ad5c95764138e48d0fb45ae38dce",
-  "lucky-store-design-system/templates/social-media-kit.html": "fd8aed6cdd557202d2bd754cc8d11cf5faf6f30d0e8a58c08186e958f2de47fb",
-  "lucky-store-design-system/templates/weekly-deals-flyer.html": "9ea303594e359a1b6a4a301044500a43433b549ce6af6d29e63f65cce373c067",
+  "lucky-store-design-system/templates/ice-cream-campaign-flyer.html": "1d6896f426928c761905f6ffe0c5a46e739b3465c94dc4953383823e888e0ab6",
+  "lucky-store-design-system/templates/social-media-kit.html": "056415cb4b30d99c8f4780973bc221ba469ad4879c060d4320771d204ffb3d7b",
+  "lucky-store-design-system/templates/weekly-deals-flyer.html": "e47e45e8f7b05b65baac6ad91127de0de5f8ba3f78e319eb0c8494a19e232382",
   "lucky-store-design-system/tests/skill_remediation.py": "3cadc150c77ef29e21d3118cc28b844a1bc911bec34a2db2324f127f2274d752"
 }
