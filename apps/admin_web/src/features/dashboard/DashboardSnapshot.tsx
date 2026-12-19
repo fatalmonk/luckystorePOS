@@ -37,7 +37,7 @@ export function DashboardSnapshot({ storeId, sales, salesStatus, expenses, expen
   const todayExpenses = expensesStatus === 'success' && expenses
     ? sumDayExpenses(expenses, storeDate()) : null;
   const cards = [
-    { title: label('Today Sales', 'আজকের বিক্রি'), value: salesStatus === 'success' && sales != null ? formatCurrency(sales) : null,
+    { title: label('Today Sales', 'আজকের বিক্রি'), value: salesStatus === 'success' && sales != null ? `৳${sales.toFixed(2)}` : null,
       status: salesStatus, icon: ShoppingBag, retry: onRetrySales },
     { title: label('Today Expenses', 'আজকের খরচ'), value: todayExpenses !== null ? formatCurrency(todayExpenses) : null,
       status: expensesStatus, icon: Banknote, retry: onRetryExpenses, href: `${ADMIN_ROUTE_PATHS.finance}?tab=expenses` },
@@ -53,7 +53,7 @@ export function DashboardSnapshot({ storeId, sales, salesStatus, expenses, expen
       <h2 className="mb-3 text-sm font-semibold text-warm-muted">{label('Store snapshot', 'দোকানের সংক্ষিপ্ত চিত্র')}</h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {cards.map(({ title, value, status, icon: Icon, retry, href }) => (
-          <div key={title} className="rounded-xl border border-warm-border bg-warm-surface p-4 shadow-sm">
+          <section key={title} aria-label={title} className="rounded-xl border border-warm-border bg-warm-surface p-4 shadow-sm">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h3 className="text-sm font-medium text-warm-muted">{title}</h3>
               <Icon size={18} className="text-warm-accent" aria-hidden="true" />
@@ -75,7 +75,7 @@ export function DashboardSnapshot({ storeId, sales, salesStatus, expenses, expen
             {href && <Link to={href} className="mt-2 inline-block text-xs font-semibold text-warm-accent hover:underline">
               {label('View details', 'বিস্তারিত দেখুন')}
             </Link>}
-          </div>
+          </section>
         ))}
       </div>
     </section>
