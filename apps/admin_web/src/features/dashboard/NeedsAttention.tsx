@@ -31,7 +31,7 @@ import {
   STALE_AFTER_MS,
 } from './needsAttentionState';
 
-const cardClass = 'mb-4 rounded-xl border border-warm-border bg-warm-surface shadow-sm';
+const panelClass = 'min-w-0 rounded-xl border border-warm-border bg-warm-surface shadow-sm';
 const headingClass =
   'flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-warm-muted';
 const signalTitleClass = 'flex min-w-0 items-center gap-2 text-sm font-bold text-warm-fg';
@@ -76,13 +76,14 @@ function RetryButton({ onClick, label }: { onClick: () => void; label: string })
  * Standardized signal status chips. One tone per state, every chip carries a
  * readable text label, and colors come from the warm design tokens so both
  * themes stay legible:
- * Pending = amber, Stale = muted amber, Unknown = neutral,
- * Failed = red, Healthy = green.
+ * Pending orders and pricing that needs review = amber, Stale = muted amber,
+ * Unknown = neutral, Failed = red, Healthy = green.
  */
-export type StatusChipTone = 'pending' | 'stale' | 'unknown' | 'failed' | 'healthy';
+export type StatusChipTone = 'pending' | 'review' | 'stale' | 'unknown' | 'failed' | 'healthy';
 
 const statusChipClass: Record<StatusChipTone, string> = {
   pending: 'bg-warning-subtle text-warm-warning',
+  review: 'bg-warning-subtle text-warm-warning',
   stale: 'border border-warm-border bg-primary-subtle text-muted-foreground',
   unknown: 'border border-warm-border bg-warm-bg text-muted-foreground',
   failed: 'bg-danger-subtle text-warm-danger',
@@ -91,6 +92,7 @@ const statusChipClass: Record<StatusChipTone, string> = {
 
 const statusChipDotClass: Record<StatusChipTone, string> = {
   pending: 'bg-warm-warning',
+  review: 'bg-warm-warning',
   stale: 'bg-warm-warning opacity-60',
   unknown: 'bg-warm-muted',
   failed: 'bg-warm-danger',
@@ -159,6 +161,7 @@ export function NeedsAttention() {
 
   const chipLabel: Record<StatusChipTone, string> = {
     pending: t('dashboard.needsAttention.chipPending'),
+    review: t('dashboard.needsAttention.chipNeedsReview'),
     stale: t('dashboard.needsAttention.chipStale'),
     unknown: t('dashboard.needsAttention.chipUnknown'),
     failed: t('dashboard.needsAttention.chipFailed'),
@@ -171,18 +174,6 @@ export function NeedsAttention() {
     <div className="flex flex-wrap items-center justify-between gap-2">
       {titleEl}
       {chipEl}
-    </div>
-  );
-
-  const heading = (
-    <div className="border-b border-warm-border px-4 py-3">
-      <h2 id="needs-attention-heading" className={headingClass}>
-        <span className="flex items-center gap-2">
-          <AlertTriangle size={14} className="flex-shrink-0 text-warm-warning" aria-hidden="true" />
-          {t('dashboard.needsAttention.title')}
-        </span>
-      </h2>
-      <p className="mt-0.5 text-sm text-warm-muted">{t('dashboard.needsAttention.subtitle')}</p>
     </div>
   );
 
@@ -456,7 +447,7 @@ export function NeedsAttention() {
 
       return (
         <div className={signalCardClass}>
-          {withChip(title, chip(pricingStale ? 'stale' : 'pending'))}
+          {withChip(title, chip('review'))}
           <div className="mt-2 min-w-0" aria-live="polite">
             <p className="text-2xl font-semibold text-warm-fg font-display break-words">
               {countLabel}
@@ -479,16 +470,37 @@ export function NeedsAttention() {
                   'dashboard.needsAttention.pricingUpdated',
                   { addSuffix: true },
                 );
+                const belowCostBy = Math.max(0, Number(item.cost) - Number(item.price));
                 return (
-                  <li key={item.id} className="min-w-0 px-3 py-2">
-                    <p className="text-sm font-semibold text-warm-fg break-words">{item.name}</p>
-                    <p className="mt-0.5 text-xs text-warm-muted break-words">
-                      {t('dashboard.needsAttention.pricingItemDetail', {
-                        price: formatCurrency(Number(item.price)),
-                        cost: formatCurrency(Number(item.cost)),
+                  <li
+                    key={item.id}
+                    className="flex min-w-0 items-center justify-between gap-2 px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-warm-fg break-words">{item.name}</p>
+                      <p className="mt-0.5 text-xs text-warm-muted break-words">
+                        {t('dashboard.needsAttention.pricingItemDetail', {
+                          price: formatCurrency(Number(item.price)),
+                          cost: formatCurrency(Number(item.cost)),
+                        })}
+                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-warm-warning">
+                        {t('dashboard.needsAttention.pricingBelowCostBy', {
+                          amount: formatCurrency(belowCostBy),
+                        })}
+                      </p>
+                      {updated && <p className="mt-0.5 text-xs text-warm-muted">{updated}</p>}
+                    </div>
+                    <Link
+                      to={belowCostInventoryHref()}
+                      aria-label={t('dashboard.needsAttention.reviewPricingItem', {
+                        name: item.name,
                       })}
-                    </p>
-                    {updated && <p className="mt-0.5 text-xs text-warm-muted">{updated}</p>}
+                      className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-semibold text-warm-link underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {t('dashboard.needsAttention.reviewItem')}
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
                   </li>
                 );
               })}
@@ -600,11 +612,19 @@ export function NeedsAttention() {
   })();
 
   return (
-    <section className={cardClass} aria-labelledby="needs-attention-heading">
-      {heading}
-      <div className="grid grid-cols-1 divide-y divide-warm-border lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-        {deliverySignal}
-        {pricingSignal}
+    <section className="mb-4" aria-labelledby="needs-attention-heading">
+      <div className="mb-3">
+        <h2 id="needs-attention-heading" className={headingClass}>
+          <span className="flex items-center gap-2">
+            <AlertTriangle size={14} className="flex-shrink-0 text-warm-warning" aria-hidden="true" />
+            {t('dashboard.needsAttention.title')}
+          </span>
+        </h2>
+        <p className="mt-0.5 text-sm text-warm-muted">{t('dashboard.needsAttention.subtitle')}</p>
+      </div>
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
+        <div className={panelClass}>{deliverySignal}</div>
+        <div className={panelClass}>{pricingSignal}</div>
       </div>
     </section>
   );

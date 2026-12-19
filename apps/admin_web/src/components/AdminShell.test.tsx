@@ -53,7 +53,7 @@ describe('admin shell navigation', () => {
     await waitFor(() => expect(trigger).toHaveFocus());
   });
 
-  it('renders six flexible bottom-navigation destinations with the active one marked', () => {
+  it('renders five flexible bottom-navigation destinations with full customer naming and the active one marked', () => {
     render(
       <MemoryRouter initialEntries={['/inventory']}>
         <BottomNav />
@@ -61,9 +61,11 @@ describe('admin shell navigation', () => {
     );
 
     const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(6);
+    expect(links).toHaveLength(5);
     expect(links[1]).toHaveAttribute('aria-current', 'page');
     expect(links[0]).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Customer Ledger' })).toHaveTextContent('Customers');
+    expect(screen.queryByRole('link', { name: 'Social' })).not.toBeInTheDocument();
     links.forEach((link) => {
       expect(link).toHaveClass('mobile-bottom-nav__link');
     });
@@ -87,6 +89,24 @@ describe('admin shell navigation', () => {
     expect(toggle).toHaveBeenCalledTimes(1);
     fireEvent.mouseLeave(drawer);
     expect(toggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps collapsed desktop destinations named, tooltipped, and marks the active route', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <SidebarNew
+          isMobile={false}
+          collapsed
+          onToggleCollapse={() => undefined}
+          hidden={false}
+        />
+      </MemoryRouter>,
+    );
+
+    const dashboard = screen.getByRole('link', { name: 'Dashboard' });
+    expect(dashboard).toHaveAttribute('title', 'Dashboard');
+    expect(dashboard).toHaveAttribute('aria-current', 'page');
+    expect(dashboard.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('shows the mobile drawer and backdrop only while it is open', () => {

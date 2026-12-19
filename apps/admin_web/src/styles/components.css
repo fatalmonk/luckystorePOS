@@ -2668,7 +2668,7 @@ a.button-outline {
   outline-offset: -2px;
 }
 
-/* Six equal, flexible bottom-navigation slots (safe-area aware). */
+/* Five equal, flexible bottom-navigation slots (safe-area aware). */
 .mobile-bottom-nav {
   position: fixed;
   left: 0;
@@ -2682,7 +2682,7 @@ a.button-outline {
 
 .mobile-bottom-nav__items {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: stretch;
   height: var(--bottom-nav-height);
 }

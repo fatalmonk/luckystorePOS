@@ -58,6 +58,25 @@ describe('SetupChecklist', () => {
     expect(screen.queryByText('Done')).not.toBeInTheDocument();
   });
 
+  it('starts as a compact summary once every setup step is verified complete', () => {
+    render(
+      <MemoryRouter>
+        <SetupChecklist
+          {...baseProps}
+          hasProducts
+          hasPaymentMethods
+          hasStaff
+          isStoreConfigured
+          statuses={{ products: 'success', paymentMethods: 'success', staff: 'success', store: 'success' }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Setup checklist (4/4 completed)')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show Checklist' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Store Setup Checklist' })).not.toBeInTheDocument();
+  });
+
   it('migrates the legacy dismissed preference to the collapsed preference', () => {
     window.localStorage.setItem('lucky_setup_checklist_dismissed_store-1', 'true');
 

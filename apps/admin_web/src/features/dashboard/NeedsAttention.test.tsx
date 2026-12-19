@@ -243,8 +243,9 @@ describe('NeedsAttention', () => {
   });
 
   it('shows below-cost items with why, age, partial coverage and source deep link', async () => {
+    apiMocks.summary.mockResolvedValue({ count: 1, oldestCreatedAt: null });
     apiMocks.list.mockResolvedValue([
-      priced({ id: 'a', name: 'Tea', price: 50, cost: 80, last_updated: new Date().toISOString() }),
+      priced({ id: 'a', name: 'Tea', price: 925, cost: 975, last_updated: new Date().toISOString() }),
       priced({ id: 'b', name: 'Biscuit', price: 90, cost: 100 }),
       priced({ id: 'c', name: 'Salt', price: 40, cost: 30 }),
       priced({ id: 'd', name: 'Unknown price', price: 0, cost: 30 }),
@@ -258,6 +259,13 @@ describe('NeedsAttention', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Tea')).toBeInTheDocument();
     expect(screen.getByText('Biscuit')).toBeInTheDocument();
+    expect(screen.getByText('৳50.00 below cost')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Review Tea' })).toHaveAttribute(
+      'href',
+      '/inventory?filter=below-cost',
+    );
+    expect(screen.getByText('Needs review')).toBeInTheDocument();
+    expect(screen.getByText('Pending')).toBeInTheDocument();
     expect(screen.queryByText('Salt')).not.toBeInTheDocument();
     const pricingLink = screen.getByRole('link', { name: /Review below-cost items/ });
     expect(pricingLink).toHaveAttribute(
@@ -384,7 +392,7 @@ describe('NeedsAttention', () => {
     expect(
       await screen.findByText('Showing the last known pricing result. It may be out of date.'),
     ).toBeInTheDocument();
-    expect(screen.getByText('Stale')).toBeInTheDocument();
+    expect(screen.getByText('Needs review')).toBeInTheDocument();
     expect(screen.getByText('1 item priced below cost')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Review below-cost items/ })).toHaveAttribute(
@@ -454,6 +462,7 @@ describe('NeedsAttention', () => {
     const { container } = render(
       <div>
         <StatusChip tone="pending" label="Pending" />
+        <StatusChip tone="review" label="Needs review" />
         <StatusChip tone="stale" label="Stale" />
         <StatusChip tone="unknown" label="Unknown" />
         <StatusChip tone="failed" label="Failed" />
@@ -462,6 +471,7 @@ describe('NeedsAttention', () => {
     );
 
     expect(screen.getByText('Pending')).toHaveClass('bg-warning-subtle', 'text-warm-warning');
+    expect(screen.getByText('Needs review')).toHaveClass('bg-warning-subtle', 'text-warm-warning');
     expect(screen.getByText('Stale')).toHaveClass('bg-primary-subtle', 'text-muted-foreground');
     expect(screen.getByText('Unknown')).toHaveClass('bg-warm-bg', 'text-muted-foreground');
     expect(screen.getByText('Failed')).toHaveClass('bg-danger-subtle', 'text-warm-danger');

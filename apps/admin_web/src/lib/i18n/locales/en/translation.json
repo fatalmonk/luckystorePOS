@@ -14,6 +14,7 @@
     "expenses": "Expenses",
     "supplierLedger": "Supplier Ledger",
     "customerLedger": "Customer Ledger",
+    "customerLedgerShort": "Customers",
     "collections": "Collections",
     "other": "Other",
     "reminders": "Reminders",
@@ -88,8 +89,11 @@
     "activityExpense": "Expense: {{category}}",
     "actions": {
       "newSale": "New Sale",
+      "newSaleShort": "Sale",
       "recordPurchase": "Record Purchase",
-      "recordExpense": "Record Expense"
+      "recordPurchaseShort": "Purchase",
+      "recordExpense": "Record Expense",
+      "recordExpenseShort": "Expense"
     },
     "needsAttention": {
       "title": "Needs attention",
@@ -124,6 +128,9 @@
       "pricingWhy": "Recorded sale price is lower than recorded cost.",
       "pricingUpdated": "Updated {{age}}",
       "pricingItemDetail": "Price {{price}} · Cost {{cost}}",
+      "pricingBelowCostBy": "{{amount}} below cost",
+      "reviewPricingItem": "Review {{name}}",
+      "reviewItem": "Review",
       "pricingMore": "+{{count}} more items flagged below cost",
       "reviewPricing": "Review below-cost items",
       "partialNoFlagsTitle": "No below-cost items found in {{known}} priced items",
@@ -131,6 +138,7 @@
       "pricingEmptyTitle": "No below-cost items found",
       "pricingEmptyBody": "All {{count}} items with usable price and cost are priced at or above cost.",
       "chipPending": "Pending",
+      "chipNeedsReview": "Needs review",
       "chipStale": "Stale",
       "chipUnknown": "Unknown",
       "chipFailed": "Failed",

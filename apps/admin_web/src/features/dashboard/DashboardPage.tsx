@@ -381,33 +381,46 @@ export function DashboardPage() {
   return (
     <div className="dashboard-container">
       {/* Welcome Header */}
-      <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <header className="mb-4 flex flex-col gap-3 sm:mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-warm-fg font-display">
+          <h1 className="text-2xl font-bold text-warm-fg font-display sm:text-3xl">
             {t('dashboard.welcome')}, {user?.name?.trim() || 'User'}
           </h1>
-          <p className="text-warm-muted mt-1">Here&apos;s what&apos;s happening today.</p>
+          <p className="mt-0.5 text-sm text-warm-muted sm:mt-1">Here&apos;s what&apos;s happening today.</p>
         </div>
-        <div className="flex flex-wrap gap-2 sm:gap-3">
+        <div
+          className={`grid gap-2 sm:flex sm:flex-wrap sm:gap-3 ${
+            canManagePurchases ? 'grid-cols-3' : 'grid-cols-2'
+          }`}
+        >
           <Link
             to={ADMIN_ROUTE_PATHS.quickPos}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-on shadow-sm transition-colors hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            aria-label={t('dashboard.actions.newSale')}
+            className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg bg-primary px-2 text-xs font-semibold text-primary-on shadow-sm transition-colors hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-2 sm:px-4 sm:text-sm"
           >
-            <PlusCircle size={18} aria-hidden="true" /> {t('dashboard.actions.newSale')}
+            <PlusCircle size={16} aria-hidden="true" />
+            <span className="sm:hidden">{t('dashboard.actions.newSaleShort')}</span>
+            <span className="hidden sm:inline">{t('dashboard.actions.newSale')}</span>
           </Link>
           {canManagePurchases && (
             <Link
               to={ADMIN_ROUTE_PATHS.purchase}
-              className={secondaryActionClass}
+              aria-label={t('dashboard.actions.recordPurchase')}
+              className={`${secondaryActionClass} min-w-0 gap-1 px-2 text-xs sm:gap-2 sm:px-4 sm:text-sm`}
             >
-              <ShoppingBag size={18} aria-hidden="true" /> {t('dashboard.actions.recordPurchase')}
+              <ShoppingBag size={16} aria-hidden="true" />
+              <span className="sm:hidden">{t('dashboard.actions.recordPurchaseShort')}</span>
+              <span className="hidden sm:inline">{t('dashboard.actions.recordPurchase')}</span>
             </Link>
           )}
           <Link
             to={`${ADMIN_ROUTE_PATHS.finance}?tab=expenses&action=new`}
-            className={secondaryActionClass}
+            aria-label={t('dashboard.actions.recordExpense')}
+            className={`${secondaryActionClass} min-w-0 gap-1 px-2 text-xs sm:gap-2 sm:px-4 sm:text-sm`}
           >
-            <Receipt size={18} aria-hidden="true" /> {t('dashboard.actions.recordExpense')}
+            <Receipt size={16} aria-hidden="true" />
+            <span className="sm:hidden">{t('dashboard.actions.recordExpenseShort')}</span>
+            <span className="hidden sm:inline">{t('dashboard.actions.recordExpense')}</span>
           </Link>
         </div>
       </header>
@@ -415,7 +428,17 @@ export function DashboardPage() {
       {/* First operational block: what needs a decision right now. */}
       <NeedsAttention />
 
-      {/* Onboarding & Setup Checklist stays discoverable below that block. */}
+      <DashboardSnapshot
+        storeId={storeId}
+        sales={stats?.today_sales}
+        salesStatus={statsQuery.status}
+        expenses={expensesQuery.data}
+        expensesStatus={expensesQuery.status}
+        onRetrySales={() => statsQuery.refetch()}
+        onRetryExpenses={() => expensesQuery.refetch()}
+      />
+
+      {/* Onboarding stays discoverable after the day-to-day snapshot. */}
       <SetupChecklist
         key={storeId ?? 'no-store'}
         storeId={storeId}
@@ -436,16 +459,6 @@ export function DashboardPage() {
           paymentMethodsQuery.refetch();
           usersQuery.refetch();
         }}
-      />
-
-      <DashboardSnapshot
-        storeId={storeId}
-        sales={stats?.today_sales}
-        salesStatus={statsQuery.status}
-        expenses={expensesQuery.data}
-        expensesStatus={expensesQuery.status}
-        onRetrySales={() => statsQuery.refetch()}
-        onRetryExpenses={() => expensesQuery.refetch()}
       />
 
       {/* Tab Navigation buttons */}

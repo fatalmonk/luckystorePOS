@@ -13,6 +13,7 @@
     "expenses": "খরচ",
     "supplierLedger": "সরবরাহকারী খাতা",
     "customerLedger": "ক্রেতা খাতা",
+    "customerLedgerShort": "ক্রেতা",
     "collections": "আদায়",
     "other": "অন্যান্য",
     "reminders": "রিমাইন্ডার",
@@ -81,8 +82,11 @@
     "activityExpense": "খরচ: {{category}}",
     "actions": {
       "newSale": "নতুন বিক্রয়",
+      "newSaleShort": "বিক্রয়",
       "recordPurchase": "ক্রয় এন্ট্রি",
-      "recordExpense": "খরচ এন্ট্রি"
+      "recordPurchaseShort": "ক্রয়",
+      "recordExpense": "খরচ এন্ট্রি",
+      "recordExpenseShort": "খরচ"
     },
     "needsAttention": {
       "title": "মনোযোগ প্রয়োজন",
@@ -117,6 +121,9 @@
       "pricingWhy": "রেকর্ড করা বিক্রয়মূল্য রেকর্ড করা ক্রয়মূল্যের চেয়ে কম।",
       "pricingUpdated": "হালনাগাদ: {{age}}",
       "pricingItemDetail": "বিক্রয়মূল্য {{price}} · ক্রয়মূল্য {{cost}}",
+      "pricingBelowCostBy": "ক্রয়মূল্যের নিচে {{amount}}",
+      "reviewPricingItem": "{{name}} পর্যালোচনা করুন",
+      "reviewItem": "পর্যালোচনা",
       "pricingMore": "আরও {{count}}টি পণ্যের দাম ক্রয়মূল্যের নিচে চিহ্নিত",
       "reviewPricing": "ক্রয়মূল্যের নিচের পণ্য দেখুন",
       "partialNoFlagsTitle": "{{known}}টি দামযুক্ত পণ্যে ক্রয়মূল্যের নিচে দাম পাওয়া যায়নি",
@@ -124,6 +131,7 @@
       "pricingEmptyTitle": "ক্রয়মূল্যের নিচে দাম পাওয়া যায়নি",
       "pricingEmptyBody": "ব্যবহারযোগ্য দাম ও ক্রয়মূল্যসহ সব {{count}}টি পণ্যের দাম ক্রয়মূল্যের সমান বা বেশি।",
       "chipPending": "অপেক্ষমাণ",
+      "chipNeedsReview": "পর্যালোচনা প্রয়োজন",
       "chipStale": "পুরনো",
       "chipUnknown": "অজানা",
       "chipFailed": "ব্যর্থ",

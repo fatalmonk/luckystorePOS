@@ -154,14 +154,17 @@ describe('DashboardPage retail command centre', () => {
     const expenseLink = screen.getByRole('link', { name: /Record Expense/ });
 
     expect(newSaleLink).toHaveAttribute('href', '/pos');
+    expect(screen.getByText('Sale')).toBeInTheDocument();
     expect(newSaleLink).toHaveClass('bg-primary', 'text-primary-on', 'focus-visible:ring-ring');
     expect(newSaleLink).not.toHaveClass('text-white', 'bg-warm-success');
 
     expect(purchaseLink).toHaveAttribute('href', '/purchase');
+    expect(screen.getByText('Purchase')).toBeInTheDocument();
     expect(purchaseLink).toHaveClass('border-warm-border', 'bg-warm-surface', 'text-warm-fg', 'focus-visible:ring-ring');
     expect(purchaseLink).not.toHaveClass('bg-warm-accent', 'text-white');
 
     expect(expenseLink).toHaveAttribute('href', '/finance?tab=expenses&action=new');
+    expect(screen.getByText('Expense')).toBeInTheDocument();
     expect(expenseLink).toHaveClass('border-warm-border', 'bg-warm-surface', 'text-warm-fg', 'focus-visible:ring-ring');
     expect(expenseLink).not.toHaveClass('bg-warm-accent', 'text-white');
   });
@@ -424,5 +427,13 @@ describe('DashboardPage retail command centre', () => {
     expect(await screen.findByText('Financial metrics are unavailable.')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Needs attention' })).toBeInTheDocument();
     expect(screen.getByText('2 delivery orders awaiting confirmation')).toBeInTheDocument();
+  });
+
+  it('places the store snapshot before setup so operating metrics are not pushed below onboarding', () => {
+    renderPage();
+
+    const snapshot = screen.getByRole('region', { name: 'Store snapshot' });
+    const setup = screen.getByText('Setup checklist');
+    expect(snapshot.compareDocumentPosition(setup) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

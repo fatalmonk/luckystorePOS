@@ -45,18 +45,6 @@ export function SetupChecklist({
   const storageKey = `lucky_setup_checklist_collapsed_${storeId || 'default'}`;
   const legacyStorageKey = `lucky_setup_checklist_dismissed_${storeId || 'default'}`;
 
-  const [isDismissed, setIsDismissed] = useState(() => {
-    const isCollapsed = localStorage.getItem(storageKey) === 'true';
-    if (isCollapsed) return true;
-
-    if (localStorage.getItem(legacyStorageKey) === 'true') {
-      localStorage.setItem(storageKey, 'true');
-      localStorage.removeItem(legacyStorageKey);
-      return true;
-    }
-    return false;
-  });
-
   const items: SetupChecklistItem[] = [
     {
       id: 'store-profile',
@@ -112,6 +100,18 @@ export function SetupChecklist({
   const hasUnavailable = items.some(i => i.status === 'error');
   const isChecking = items.some(i => i.status === 'pending');
   const progressPercent = Math.round((completedCount / items.length) * 100);
+  const setupComplete = items.every(item => item.status === 'success' && item.isCompleted);
+  const [isDismissed, setIsDismissed] = useState(() => {
+    const isCollapsed = localStorage.getItem(storageKey) === 'true';
+    if (isCollapsed) return true;
+
+    if (localStorage.getItem(legacyStorageKey) === 'true') {
+      localStorage.setItem(storageKey, 'true');
+      localStorage.removeItem(legacyStorageKey);
+      return true;
+    }
+    return setupComplete;
+  });
 
   const handleDismiss = () => {
     localStorage.setItem(storageKey, 'true');
