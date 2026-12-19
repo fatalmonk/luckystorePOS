@@ -123,10 +123,14 @@ export function buildRecentActivities(
           Number(ds.credit_amount || 0)),
     );
     if (total <= 0) continue;
-    const rawDate = ds.sale_date || ds.created_at;
-    if (!rawDate) continue;
-    const timestamp = parseISO(rawDate);
-    if (!isValid(timestamp)) continue;
+    const saleDate = ds.sale_date ? parseISO(ds.sale_date) : null;
+    const timestamp =
+      saleDate && isValid(saleDate)
+        ? saleDate
+        : ds.created_at
+          ? parseISO(ds.created_at)
+          : null;
+    if (!timestamp || !isValid(timestamp)) continue;
     items.push({
       id: `daily-sale-${ds.id}`,
       type: 'sale',

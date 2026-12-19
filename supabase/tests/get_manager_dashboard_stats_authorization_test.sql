@@ -15,6 +15,15 @@ BEGIN
     ('a0000000-0000-4000-8000-000000000103', 'Dashboard RPC Store A', 'a0000000-0000-4000-8000-000000000101', '{}'::jsonb),
     ('a0000000-0000-4000-8000-000000000104', 'Dashboard RPC Store A2', 'a0000000-0000-4000-8000-000000000101', '{}'::jsonb),
     ('a0000000-0000-4000-8000-000000000105', 'Dashboard RPC Store B', 'a0000000-0000-4000-8000-000000000102', '{}'::jsonb);
+  INSERT INTO public.items (id, tenant_id, name, price, cost, is_active)
+  VALUES (
+    'a0000000-0000-4000-8000-000000000108',
+    'a0000000-0000-4000-8000-000000000101',
+    'Dashboard RPC tenant item',
+    100,
+    60,
+    true
+  );
   INSERT INTO auth.users (id, email)
   VALUES
     ('a0000000-0000-4000-8000-000000000106', 'manager@dashboard-rpc.invalid'),
@@ -42,6 +51,18 @@ BEGIN
   INTO v_result;
   IF jsonb_typeof(v_result) <> 'object' THEN
     RAISE EXCEPTION 'FAIL: authorized manager did not receive dashboard stats';
+  END IF;
+
+  SELECT public.get_pricing_inventory_snapshot('a0000000-0000-4000-8000-000000000103')
+  INTO v_result;
+  IF jsonb_array_length(v_result) <> 1 THEN
+    RAISE EXCEPTION 'FAIL: manager did not receive own-tenant pricing inventory';
+  END IF;
+
+  SELECT public.get_pricing_inventory_snapshot('a0000000-0000-4000-8000-000000000105')
+  INTO v_result;
+  IF jsonb_array_length(v_result) <> 0 THEN
+    RAISE EXCEPTION 'FAIL: manager received pricing inventory for another tenant';
   END IF;
 
   v_denied := false;

@@ -160,6 +160,12 @@ AS $$
     LEFT JOIN public.stock_levels sl ON sl.item_id = i.id AND sl.store_id = p_store_id
     LEFT JOIN public.stock_alert_thresholds sat ON sat.item_id = i.id AND sat.store_id = p_store_id
     WHERE i.is_active = true
+      AND i.tenant_id = (
+        SELECT s.tenant_id
+        FROM public.stores s
+        WHERE s.id = p_store_id
+          AND s.tenant_id = public.get_current_user_tenant_id()
+      )
   ),
   classified AS (
     SELECT

@@ -149,4 +149,22 @@ describe('buildRecentActivities', () => {
 
     expect(activities[0].timestamp.getTime()).toBe(new Date(2020, 0, 2).getTime());
   });
+
+  it('falls back to created_at when sale_date is invalid', () => {
+    const createdAt = '2026-12-18T12:00:00.000Z';
+    const activities = buildRecentActivities(
+      [],
+      [],
+      [{
+        id: 'invalid-sale-date',
+        sale_date: 'not-a-date',
+        total_sales: 100,
+        created_at: createdAt,
+      }],
+      t,
+    );
+
+    expect(activities).toHaveLength(1);
+    expect(activities[0].timestamp.toISOString()).toBe(createdAt);
+  });
 });
