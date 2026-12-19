@@ -1052,12 +1052,12 @@
   font-weight: 650;
 }
 
-.dashboard-container h2 {
+:where(.dashboard-container h2) {
   color: var(--text-main);
 }
 
-.dashboard-container p {
-  color: var(--text-muted);
+:where(.dashboard-container p) {
+  color: var(--warm-muted);
 }
 
 /* ========== RESPONSIVE DESIGN IMPROVEMENTS ========== */
@@ -2650,6 +2650,7 @@ a.button-outline {
   align-items: center;
   gap: 10px;
   width: 100%;
+  min-height: 44px;
   padding: 0 10px;
   border-radius: var(--radius-sm);
   color: var(--warm-fg);
@@ -2667,7 +2668,7 @@ a.button-outline {
   outline-offset: -2px;
 }
 
-/* Six equal, flexible bottom-navigation slots (safe-area aware). */
+/* Five equal, flexible bottom-navigation slots (safe-area aware). */
 .mobile-bottom-nav {
   position: fixed;
   left: 0;
@@ -2681,7 +2682,7 @@ a.button-outline {
 
 .mobile-bottom-nav__items {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: stretch;
   height: var(--bottom-nav-height);
 }
@@ -2716,7 +2717,7 @@ a.button-outline {
 }
 
 .mobile-bottom-nav__link[aria-current='page'] {
-  color: var(--color-accent-text);
+  color: var(--warm-fg);
   font-weight: 700;
 }
 

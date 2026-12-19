@@ -8,7 +8,10 @@ import { ADMIN_ROUTE_PATHS } from '../../app/routePaths';
 import { EmptyState, ErrorState } from '../../components/PageState';
 import { History, Package, AlertTriangle, TrendingDown, Wallet, Plus, ShoppingCart, Upload } from 'lucide-react';
 import { useNotify } from '../../components/NotificationContext';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { isBelowCostItem } from '../dashboard/pricingSignals';
+import { parseInventoryPriceFilter } from './inventoryFilterParams';
 import { useDebounce } from '@/hooks';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Badge, Button, Card } from '@/components/ui';
@@ -20,6 +23,14 @@ import { BulkEditBar } from '../../components/inventory/BulkEditBar';
 import { useInventoryBulkActions, useInventoryKeyboardShortcuts, useInventoryEditing } from '@/hooks';
 import { AnalyticsWidgets } from '../../components/inventory/AnalyticsWidgets';
 import { InventoryFilterToolbar } from '../../components/inventory/InventoryFilterToolbar';
+import {
+  findInventoryItemByScan,
+  getInventoryStats,
+  matchesInventoryStockFilter,
+  sortInventoryItems,
+  type InventorySort,
+  type InventoryStockFilter,
+} from './inventoryListState';
 
 // Lazy-loaded modals and drawers to minimize initial bundle size and optimize FCP/LCP
 const ProductDetailDrawer = lazy(() => import('../products/ProductDetailDrawer').then(m => ({ default: m.ProductDetailDrawer })));
@@ -33,7 +44,11 @@ export function InventoryListPage() {
   const inventoryRegionRef = useRef<HTMLDivElement>(null);
   const { storeId, tenantId, user } = useAuth();
   const { notify } = useNotify();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const priceFilter = useMemo(() => parseInventoryPriceFilter(searchParams), [searchParams]);
+  const belowCostOnly = priceFilter === 'below-cost';
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 300);
   const [editingProduct, setEditingProduct] = useState<InventoryItem | null>(null);
@@ -42,7 +57,7 @@ export function InventoryListPage() {
   const [highlightedProductId, setHighlightedProductId] = useState<string | null>(null);
   
   // Advanced Sorting
-  const [sortBy, setSortBy] = useState<'name-asc' | 'name-desc' | 'stock-asc' | 'stock-desc' | 'margin-asc' | 'margin-desc' | 'value-asc' | 'value-desc'>('name-asc');
+  const [sortBy, setSortBy] = useState<InventorySort>('name-asc');
 
   // Collapsible widgets state - default collapsed to defer secondary queries and save LCP/network payload
   const [showWidgets, setShowWidgets] = useState(() => {
@@ -68,14 +83,21 @@ export function InventoryListPage() {
     localStorage.setItem('inventory-view-mode', newView);
   }, []);
 
-  const [stockFilter, setStockFilter] = useState<'all' | 'in_stock' | 'low' | 'out'>('all');
+  const [stockFilter, setStockFilter] = useState<InventoryStockFilter>('all');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
 
   // Deferred search to avoid blocking render thread
   const deferredSearch = useDeferredValue(debouncedSearch);
 
-  const hasActiveFilters = deferredSearch.trim() !== '' || selectedCategoryId !== null || stockFilter !== 'all' || minPrice !== '' || maxPrice !== '';
+  const hasActiveFilters = deferredSearch.trim() !== '' || selectedCategoryId !== null || stockFilter !== 'all' || minPrice !== '' || maxPrice !== '' || belowCostOnly;
+
+  const clearBelowCostFilter = () => {
+    if (!searchParams.has('filter')) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('filter');
+    setSearchParams(next, { replace: true });
+  };
 
   const clearFilters = () => {
     setSearchTerm('');
@@ -83,6 +105,7 @@ export function InventoryListPage() {
     setStockFilter('all');
     setMinPrice('');
     setMaxPrice('');
+    clearBelowCostFilter();
   };
   
   // Modal Open States
@@ -93,7 +116,9 @@ export function InventoryListPage() {
 
   const { data: inventory, isLoading, error, refetch } = useQuery({
     queryKey: ['inventory', storeId],
-    queryFn: () => api.inventory.list(storeId!),
+    // Use listForPricing which paginates through get_inventory_list_v2 with total_count
+    // verification to avoid the 1000-row cap that silently truncates coverage.
+    queryFn: () => api.inventory.listForPricing(storeId!),
     enabled: !!storeId,
   });
 
@@ -166,14 +191,7 @@ export function InventoryListPage() {
         : true;
 
       // Stock status filter
-      let matchesStock = true;
-      if (stockFilter === 'out') {
-        matchesStock = p.current_qty === 0;
-      } else if (stockFilter === 'low') {
-        matchesStock = p.current_qty > 0 && p.current_qty <= 5;
-      } else if (stockFilter === 'in_stock') {
-        matchesStock = p.current_qty > 0;
-      }
+      const matchesStock = matchesInventoryStockFilter(p, stockFilter);
 
       // Price range filter
       const min = minPrice !== '' ? parseFloat(minPrice) : NaN;
@@ -187,37 +205,13 @@ export function InventoryListPage() {
         matchesPrice = matchesPrice && price <= max;
       }
 
-      return matchesSearch && matchesCategory && matchesStock && matchesPrice;
+      const matchesBelowCost = !belowCostOnly || isBelowCostItem(p);
+
+      return matchesSearch && matchesCategory && matchesStock && matchesPrice && matchesBelowCost;
     }) ?? [];
 
-    return [...filtered].sort((a, b) => {
-      const marginA = a.cost && a.price ? ((a.price - a.cost) / a.price) : 0;
-      const marginB = b.cost && b.price ? ((b.price - b.cost) / b.price) : 0;
-      const valueA = (a.price || 0) * a.current_qty;
-      const valueB = (b.price || 0) * b.current_qty;
-
-      switch (sortBy) {
-        case 'name-asc':
-          return a.name.localeCompare(b.name);
-        case 'name-desc':
-          return b.name.localeCompare(a.name);
-        case 'stock-asc':
-          return a.current_qty - b.current_qty;
-        case 'stock-desc':
-          return b.current_qty - a.current_qty;
-        case 'margin-asc':
-          return marginA - marginB;
-        case 'margin-desc':
-          return marginB - marginA;
-        case 'value-asc':
-          return valueA - valueB;
-        case 'value-desc':
-          return valueB - valueA;
-        default:
-          return 0;
-      }
-    });
-  }, [inventory, categories, deferredSearch, selectedCategoryId, sortBy, stockFilter, minPrice, maxPrice]);
+    return sortInventoryItems(filtered, sortBy);
+  }, [inventory, categories, deferredSearch, selectedCategoryId, sortBy, stockFilter, minPrice, maxPrice, belowCostOnly]);
 
   useInventoryKeyboardShortcuts({
     regionRef: inventoryRegionRef,
@@ -241,20 +235,7 @@ export function InventoryListPage() {
     onScan: () => setIsBarcodeModalOpen(true),
   });
 
-  const stats = useMemo(() => {
-    const all = inventory ?? [];
-    const total = all.length;
-    const lowStock = all.filter((p: InventoryItem) => p.reorder_status === 'LOW').length;
-    const outOfStock = all.filter((p: InventoryItem) => p.reorder_status === 'OUT').length;
-    const totalValue = all.reduce((sum: number, p: InventoryItem) => sum + ((p.price || 0) * p.current_qty), 0);
-    const potentialGP = all.reduce((sum: number, p: InventoryItem) => {
-      const price = p.price || 0;
-      const cost = p.cost || 0;
-      if (price <= 0 || cost >= price) return sum;
-      return sum + (price - cost) * p.current_qty;
-    }, 0);
-    return { total, lowStock, outOfStock, totalValue, potentialGP };
-  }, [inventory]);
+  const stats = useMemo(() => getInventoryStats(inventory ?? []), [inventory]);
 
   // Analytics queries - deferred when widgets are collapsed
   const { data: topSellingItems, isLoading: topSellingLoading } = useQuery({
@@ -447,6 +428,22 @@ export function InventoryListPage() {
 
       <h2 className="sr-only">Product Inventory Catalog</h2>
 
+      {belowCostOnly && (
+        <div
+          className="mb-4 flex flex-col gap-2 rounded-xl border border-warm-danger/30 bg-warm-danger/5 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+          role="status"
+        >
+          <p className="min-w-0 break-words text-warm-fg">{t('inventory.belowCostBanner')}</p>
+          <button
+            type="button"
+            onClick={clearBelowCostFilter}
+            className="inline-flex min-h-11 items-center justify-center self-start rounded-lg border border-warm-border bg-warm-surface px-3 text-xs font-bold text-warm-fg hover:bg-warm-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:self-auto"
+          >
+            {t('inventory.clearBelowCost')}
+          </button>
+        </div>
+      )}
+
       {/* Sticky Single Toolbar */}
       <div
         ref={toolbarRef}
@@ -585,7 +582,7 @@ export function InventoryListPage() {
             isOpen={isBarcodeModalOpen}
             onClose={() => setIsBarcodeModalOpen(false)}
             onScan={(barcode) => {
-              const found = inventory?.find((p: InventoryItem) => p.sku === barcode || (p as any).barcode === barcode);
+              const found = findInventoryItemByScan(inventory ?? [], barcode);
               if (found) {
                 setSearchTerm(barcode);
                 setViewingProductId(found.id);

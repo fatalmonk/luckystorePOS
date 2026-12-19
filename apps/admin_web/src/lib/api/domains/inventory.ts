@@ -1,4 +1,87 @@
 import { supabase } from "@/lib/supabase";
+import type { InventoryItem } from "@/types/inventory";
+
+function invalidInventoryRow(id: unknown, field: string): never {
+  const label = typeof id === 'string' ? id : 'unknown';
+  throw new Error(`Pricing inventory row ${label} is invalid: ${field}`);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function nullableString(value: unknown, id: unknown, field: string): string | undefined {
+  if (value === null || value === undefined) return undefined;
+  if (typeof value !== 'string') invalidInventoryRow(id, `${field} must be a string or null`);
+  return value;
+}
+
+function nullableNumber(value: unknown, id: unknown, field: string): number | undefined {
+  if (value === null || value === undefined) return undefined;
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    invalidInventoryRow(id, `${field} must be a finite number or null`);
+  }
+  return value;
+}
+
+function requiredNumber(value: unknown, id: unknown, field: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    invalidInventoryRow(id, `${field} must be a finite number`);
+  }
+  return value;
+}
+
+function requiredInteger(value: unknown, id: unknown, field: string): number {
+  const number = requiredNumber(value, id, field);
+  if (!Number.isSafeInteger(number)) invalidInventoryRow(id, `${field} must be a safe integer`);
+  return number;
+}
+
+function mapInventoryV2Row(value: unknown): InventoryItem {
+  if (!isRecord(value)) {
+    invalidInventoryRow(undefined, 'row must be an object');
+  }
+  const row = value;
+  if (typeof row.id !== 'string' || row.id.length === 0) {
+    invalidInventoryRow(row.id, 'id must be a non-empty string');
+  }
+  if (typeof row.name !== 'string') invalidInventoryRow(row.id, 'name must be a string');
+  const totalQty = requiredInteger(row.total_qty, row.id, 'total_qty');
+  const reservedQty = requiredInteger(row.reserved_qty, row.id, 'reserved_qty');
+  const availableQty = requiredInteger(row.available_qty, row.id, 'available_qty');
+  const minQty = requiredInteger(row.min_qty, row.id, 'min_qty');
+  requiredInteger(row.total_count, row.id, 'total_count');
+  if (!['IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK'].includes(String(row.reorder_status))) {
+    invalidInventoryRow(row.id, 'reorder_status is not a recognized v2 status');
+  }
+  // The inventory page's established stock semantics are physical stock:
+  // current_qty maps stock_levels.qty. Reservations affect available_qty,
+  // but must not change this page's displayed status or low-stock KPI.
+  const reorderStatus =
+    totalQty <= 0 ? 'OUT' : totalQty <= minQty ? 'LOW' : 'OK';
+
+  return {
+    id: row.id,
+    name: row.name,
+    sku: nullableString(row.sku, row.id, 'sku'),
+    barcode: nullableString(row.barcode, row.id, 'barcode'),
+    current_qty: totalQty,
+    available_qty: availableQty,
+    reserved_qty: reservedQty,
+    reorder_status: reorderStatus,
+    last_updated: nullableString(row.last_updated, row.id, 'last_updated'),
+    price: nullableNumber(row.price, row.id, 'price'),
+    cost: nullableNumber(row.cost, row.id, 'cost'),
+    mrp: nullableNumber(row.mrp, row.id, 'mrp'),
+    margin_pct: nullableNumber(row.margin_pct, row.id, 'margin_pct'),
+    total_value: nullableNumber(row.total_value, row.id, 'total_value'),
+    category_id: nullableString(row.category_id, row.id, 'category_id'),
+    category_name: nullableString(row.category_name, row.id, 'category_name'),
+    image_url: nullableString(row.image_url, row.id, 'image_url'),
+    min_qty: minQty,
+    is_active: true,
+  };
+}
 
 export const inventory = {
   hasAny: async (storeId: string): Promise<boolean> => {
@@ -14,6 +97,17 @@ export const inventory = {
     const { data, error } = await supabase.rpc('get_inventory_list', { p_store_id: storeId });
     if (error) throw error;
     return data;
+  },
+  /** Loads all active inventory rows from one server-side, snapshot-consistent RPC result. */
+  listForPricing: async (storeId: string) => {
+    const { data, error } = await supabase.rpc('get_pricing_inventory_snapshot', {
+      p_store_id: storeId,
+    });
+    if (error) throw error;
+    if (!Array.isArray(data)) {
+      throw new Error('Pricing inventory coverage incomplete: snapshot response is not an array');
+    }
+    return (data as unknown[]).map(mapInventoryV2Row);
   },
   create: async (
     tenantId: string,

@@ -42,11 +42,8 @@ export function SetupChecklist({
   const { i18n } = useTranslation();
   const navigate = useNavigate();
   const isBengali = i18n.language?.startsWith('bn') || i18n.resolvedLanguage?.startsWith('bn');
-  const storageKey = `lucky_setup_checklist_dismissed_${storeId || 'default'}`;
-
-  const [isDismissed, setIsDismissed] = useState(() => {
-    return localStorage.getItem(storageKey) === 'true';
-  });
+  const storageKey = `lucky_setup_checklist_collapsed_${storeId || 'default'}`;
+  const legacyStorageKey = `lucky_setup_checklist_dismissed_${storeId || 'default'}`;
 
   const items: SetupChecklistItem[] = [
     {
@@ -100,7 +97,21 @@ export function SetupChecklist({
   ];
 
   const completedCount = items.filter((i) => i.status === 'success' && i.isCompleted).length;
+  const hasUnavailable = items.some(i => i.status === 'error');
+  const isChecking = items.some(i => i.status === 'pending');
   const progressPercent = Math.round((completedCount / items.length) * 100);
+  const setupComplete = items.every(item => item.status === 'success' && item.isCompleted);
+  const [isDismissed, setIsDismissed] = useState(() => {
+    const isCollapsed = localStorage.getItem(storageKey) === 'true';
+    if (isCollapsed) return true;
+
+    if (localStorage.getItem(legacyStorageKey) === 'true') {
+      localStorage.setItem(storageKey, 'true');
+      localStorage.removeItem(legacyStorageKey);
+      return true;
+    }
+    return setupComplete;
+  });
 
   const handleDismiss = () => {
     localStorage.setItem(storageKey, 'true');
@@ -119,8 +130,11 @@ export function SetupChecklist({
           <Sparkles size={16} className="text-warm-accent" />
           <span>
             {isBengali
-              ? `সেটআপ চেকলিস্ট লুকানো রয়েছে (${completedCount}/${items.length} সম্পন্ন)`
-              : `Setup checklist is hidden (${completedCount}/${items.length} completed)`}
+              ? `সেটআপ চেকলিস্ট (${completedCount}/${items.length} সম্পন্ন)`
+              : `Setup checklist (${completedCount}/${items.length} completed)`}
+            {(hasUnavailable || isChecking) && (
+              <span className="ml-2">{isBengali ? 'যাচাই অসম্পূর্ণ' : 'Checks incomplete'}</span>
+            )}
           </span>
         </div>
         <button
@@ -175,8 +189,8 @@ export function SetupChecklist({
             type="button"
             onClick={handleDismiss}
             className="rounded-lg p-1.5 text-text-muted hover:bg-background-subtle hover:text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
-            title={isBengali ? 'চেকলিস্ট আড়াল করুন' : 'Dismiss checklist'}
-            aria-label={isBengali ? 'চেকলিস্ট আড়াল করুন' : 'Dismiss checklist'}
+            title={isBengali ? 'চেকলিস্ট সংকুচিত করুন' : 'Collapse checklist'}
+            aria-label={isBengali ? 'চেকলিস্ট সংকুচিত করুন' : 'Collapse checklist'}
           >
             <X size={16} />
           </button>

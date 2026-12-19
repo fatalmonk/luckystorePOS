@@ -284,12 +284,12 @@ export function InventoryListTable({
                 />
               </th>
               <ResizableHeader column="product" label="Product" width={columnWidths.product} onResize={resizeColumn} />
-              <ResizableHeader column="stock" label="Stock" width={columnWidths.stock} align="center" onResize={resizeColumn} />
+              <ResizableHeader column="stock" label="Avail / Reserved" width={columnWidths.stock} align="center" onResize={resizeColumn} />
               <ResizableHeader column="cost" label="Cost" width={columnWidths.cost} align="right" onResize={resizeColumn} />
               <ResizableHeader column="mrp" label="MRP" width={columnWidths.mrp} align="right" onResize={resizeColumn} />
               <ResizableHeader column="price" label="Price" width={columnWidths.price} align="right" onResize={resizeColumn} />
               <ResizableHeader column="margin" label="Margin" width={columnWidths.margin} align="right" onResize={resizeColumn} />
-              <ResizableHeader column="status" label="Status" width={columnWidths.status} align="center" onResize={resizeColumn} />
+              <ResizableHeader column="status" label="On-hand Status" width={columnWidths.status} align="center" onResize={resizeColumn} />
               <ResizableHeader column="lastPurchase" label="Last Purchase" width={columnWidths.lastPurchase} align="right" onResize={resizeColumn} />
               <th className="px-4 py-3 text-right w-16">Actions</th>
             </tr>

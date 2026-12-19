@@ -10,8 +10,9 @@ import { Logo } from './ui/Logo';
 import { 
   GitBranch, LayoutDashboard, ShoppingCart,
   Package, Warehouse, PlusCircle, Wallet, Users, PhoneCall, Settings, 
-  LogOut, Monitor, Receipt, Bell, BarChart3, ShoppingBag, TrendingDown,
+  LogOut, Monitor, Receipt, Bell, BarChart3, FileBarChart, ShoppingBag, TrendingDown,
   Database, Banknote, ChevronDown, ChevronUp, ShieldCheck, Send, Languages, Palette,
+  ContactRound, UserRoundCog,
   type LucideIcon
 } from 'lucide-react';
 
@@ -76,7 +77,7 @@ function useNavGroups(canManagePurchases: boolean): NavGroup[] {
       items: [
         { icon: BarChart3, label: t('nav.financeWorkspace', 'Finance Workspace'), path: ADMIN_ROUTE_PATHS.finance },
         { icon: Wallet, label: t('nav.supplierLedger', 'Supplier Ledger'), path: ADMIN_ROUTE_PATHS.supplierLedger },
-        { icon: Users, label: t('nav.customerLedger', 'Customer Ledger'), path: ADMIN_ROUTE_PATHS.customerLedger },
+        { icon: ContactRound, label: t('nav.customerLedger', 'Customer Ledger'), path: ADMIN_ROUTE_PATHS.customerLedger },
         { icon: PhoneCall, label: t('nav.collections', 'Collections'), path: ADMIN_ROUTE_PATHS.collections },
         { icon: Banknote, label: t('nav.otherIncome', 'Other Income'), path: ADMIN_ROUTE_PATHS.otherIncome },
       ]
@@ -86,8 +87,8 @@ function useNavGroups(canManagePurchases: boolean): NavGroup[] {
       titleKey: 'nav.groupManagement', // "Management"
       icon: ShieldCheck,
       items: [
-        { icon: BarChart3, label: t('nav.reports', 'Reports'), path: ADMIN_ROUTE_PATHS.reports },
-        { icon: Users, label: t('nav.manageStaff', 'Manage Staff'), path: ADMIN_ROUTE_PATHS.staff },
+        { icon: FileBarChart, label: t('nav.reports', 'Reports'), path: ADMIN_ROUTE_PATHS.reports },
+        { icon: UserRoundCog, label: t('nav.manageStaff', 'Manage Staff'), path: ADMIN_ROUTE_PATHS.staff },
         { icon: Database, label: t('nav.dataManagement', 'Data Management'), path: ADMIN_ROUTE_PATHS.importAlias, children: [
           { label: t('nav.importProducts', 'Import Products'), path: ADMIN_ROUTE_PATHS.importProducts },
           { label: t('nav.importParties', 'Import Parties'), path: ADMIN_ROUTE_PATHS.importParties },
@@ -253,16 +254,16 @@ export const SidebarNew: React.FC<SidebarNewProps> = ({
                           to={item.path}
                           onClick={() => { if (isMobile) onClose?.(); }}
                           className={clsx(
-                            'flex items-center justify-center size-10 rounded-lg transition-all duration-200',
+                            'flex items-center justify-center size-10 rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 focus-visible:ring-offset-warm-surface',
                             isActive
-                              ? 'bg-warm-accent text-white shadow-sm'
+                              ? 'bg-warm-accent text-[var(--color-accent-text)] shadow-sm'
                               : 'text-warm-muted hover:bg-warm-border-warm hover:text-warm-fg'
                           )}
                           title={item.label}
                           aria-label={item.label}
                           aria-current={isActive ? 'page' : undefined}
                         >
-                          <item.icon size={18} className="flex-shrink-0" />
+                          <item.icon size={18} className="flex-shrink-0" aria-hidden="true" />
                         </NavLink>
                       );
                     })}
@@ -283,7 +284,14 @@ export const SidebarNew: React.FC<SidebarNewProps> = ({
                       )}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <group.icon size={16} className={clsx('flex-shrink-0', isAnyActive ? 'text-warm-accent' : 'text-warm-dim')} />
+                        <group.icon
+                          size={16}
+                          className={clsx(
+                            'flex-shrink-0',
+                            isAnyActive ? 'text-warm-accent' : 'text-warm-dim',
+                          )}
+                          aria-hidden="true"
+                        />
                         <span className="text-xs uppercase tracking-wide font-semibold truncate">
                           {group.titleKey.startsWith('nav.') ? t(group.titleKey, group.titleKey.replace('nav.group', '')) : group.titleKey}
                         </span>
@@ -311,7 +319,7 @@ export const SidebarNew: React.FC<SidebarNewProps> = ({
                                 end={!item.children}
                                 aria-current={isActive ? 'page' : undefined}
                               >
-                                <item.icon size={15} className="flex-shrink-0" />
+                                <item.icon size={15} className="flex-shrink-0" aria-hidden="true" />
                                 <span className="truncate">{item.label}</span>
                               </NavLink>
 

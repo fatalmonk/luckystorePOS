@@ -68,6 +68,7 @@ export default {
   				'border-warm': 'var(--warm-border-warm)',
   				accent: 'var(--warm-accent)',
   				'accent-light': 'var(--warm-accent-light)',
+							link: 'var(--color-link-text)',
   				success: 'var(--warm-success)',
   				warning: 'var(--warm-warning)',
   				danger: 'var(--warm-danger)',
