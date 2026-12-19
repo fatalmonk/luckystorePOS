@@ -5133,6 +5133,7 @@ export type Database = {
         }
         Returns: {
           available_qty: number
+          barcode: string
           category_id: string
           category_name: string
           cost: number
@@ -5142,6 +5143,7 @@ export type Database = {
           min_qty: number
           mrp: number
           name: string
+          last_updated: string
           price: number
           reorder_status: string
           reserved_qty: number

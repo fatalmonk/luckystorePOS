@@ -11,6 +11,41 @@ const { rpc, from, update, eq, select } = vi.hoisted(() => ({
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc, from } }));
 
 import { inventory } from './inventory';
+import {
+  findInventoryItemByScan,
+  getInventoryStats,
+  matchesInventoryStockFilter,
+  sortInventoryItems,
+} from '../../../features/inventory/inventoryListState';
+
+function v2Row(
+  id: string,
+  totalCount: number,
+  overrides: Record<string, unknown> = {},
+) {
+  return {
+    id,
+    name: `Item ${id}`,
+    sku: null,
+    barcode: null,
+    category_id: null,
+    category_name: null,
+    image_url: null,
+    price: null,
+    cost: null,
+    mrp: null,
+    total_qty: 0,
+    reserved_qty: 0,
+    available_qty: 0,
+    margin_pct: null,
+    total_value: null,
+    reorder_status: 'OUT_OF_STOCK',
+    min_qty: 5,
+    last_updated: null,
+    total_count: totalCount,
+    ...overrides,
+  };
+}
 
 describe('inventory API', () => {
   beforeEach(() => {
@@ -43,7 +78,7 @@ describe('inventory API', () => {
 
   it('pages through every active pricing row via the v2 RPC', async () => {
     const page = (count: number, from: number, total: number) =>
-      Array.from({ length: count }, (_, i) => ({ id: `item-${from + i}`, total_count: total }));
+      Array.from({ length: count }, (_, i) => v2Row(`item-${from + i}`, total));
     rpc
       .mockResolvedValueOnce({ data: page(1000, 0, 1001), error: null })
       .mockResolvedValueOnce({ data: page(1, 1000, 1001), error: null });
@@ -71,19 +106,92 @@ describe('inventory API', () => {
   });
 
   it('returns one short page without a second request', async () => {
-    rpc.mockResolvedValueOnce({ data: [{ id: 'item-1', total_count: 1 }], error: null });
+    rpc.mockResolvedValueOnce({ data: [v2Row('item-1', 1)], error: null });
 
-    await expect(inventory.listForPricing('store-1')).resolves.toEqual([
-      { id: 'item-1', total_count: 1 },
+    await expect(inventory.listForPricing('store-1')).resolves.toMatchObject([
+      { id: 'item-1', current_qty: 0, barcode: undefined, is_active: true },
     ]);
     expect(rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it('maps a representative v2 row without changing inventory page behavior', async () => {
+    rpc.mockResolvedValueOnce({
+      data: [
+        {
+          id: 'item-rice',
+          name: 'Rice',
+          sku: 'RICE-01',
+          barcode: '8901234567890',
+          category_id: 'category-1',
+          category_name: 'Grains',
+          image_url: null,
+          price: 100,
+          cost: 70,
+          mrp: 110,
+          total_qty: 4,
+          reserved_qty: 2,
+          available_qty: 2,
+          margin_pct: 30,
+          total_value: 600,
+          reorder_status: 'LOW_STOCK',
+          min_qty: 5,
+          last_updated: '2026-12-18T11:30:00Z',
+          total_count: 1,
+        },
+      ],
+      error: null,
+    });
+
+    const rows = await inventory.listForPricing('store-1');
+
+    expect(rows).toEqual([
+      expect.objectContaining({
+        id: 'item-rice',
+        current_qty: 4,
+        available_qty: 2,
+        reserved_qty: 2,
+        reorder_status: 'LOW',
+        barcode: '8901234567890',
+        last_updated: '2026-12-18T11:30:00Z',
+        is_active: true,
+      }),
+    ]);
+
+    const row = rows[0];
+    const outOfStock = { ...row, id: 'item-out', name: 'Tea', current_qty: 0, reorder_status: 'OUT' };
+    const items = [row, outOfStock];
+    expect(matchesInventoryStockFilter(row, 'all')).toBe(true);
+    expect(matchesInventoryStockFilter(row, 'in_stock')).toBe(true);
+    expect(matchesInventoryStockFilter(row, 'low')).toBe(true);
+    expect(matchesInventoryStockFilter(outOfStock, 'out')).toBe(true);
+    expect(matchesInventoryStockFilter(outOfStock, 'in_stock')).toBe(false);
+    expect(getInventoryStats(items)).toEqual({
+      total: 2,
+      lowStock: 1,
+      outOfStock: 1,
+      totalValue: 400,
+      potentialGP: 120,
+    });
+    expect(sortInventoryItems(items, 'name-asc').map((item) => item.name)).toEqual(['Rice', 'Tea']);
+    expect(findInventoryItemByScan(rows, '8901234567890')?.id).toBe('item-rice');
+  });
+
+  it('rejects malformed v2 rows instead of asserting an inventory item type', async () => {
+    rpc.mockResolvedValueOnce({
+      data: [{ id: 'item-1', name: 'Rice', total_qty: 'eight', total_count: 1 }],
+      error: null,
+    });
+
+    await expect(inventory.listForPricing('store-1')).rejects.toThrow(
+      'Pricing inventory row item-1 is invalid: total_qty must be a finite number',
+    );
   });
 
   it('rejects truncated coverage instead of returning a partial all-clear', async () => {
     rpc.mockResolvedValueOnce({
       data: [
-        { id: 'item-1', total_count: 3 },
-        { id: 'item-2', total_count: 3 },
+        v2Row('item-1', 3),
+        v2Row('item-2', 3),
       ],
       error: null,
     });
@@ -96,9 +204,8 @@ describe('inventory API', () => {
   it('collects duplicate item names across pages with no row repeated or lost', async () => {
     const rice = (count: number, from: number, total: number) =>
       Array.from({ length: count }, (_, i) => ({
-        id: `item-${from + i}`,
+        ...v2Row(`item-${from + i}`, total),
         name: 'Rice',
-        total_count: total,
       }));
     rpc
       .mockResolvedValueOnce({ data: rice(1000, 0, 1001), error: null })
@@ -114,8 +221,8 @@ describe('inventory API', () => {
   it('rejects overlapping pages that repeat an item id', async () => {
     rpc.mockResolvedValueOnce({
       data: [
-        { id: 'item-1', name: 'Rice', total_count: 2 },
-        { id: 'item-1', name: 'Rice', total_count: 2 },
+        v2Row('item-1', 2, { name: 'Rice' }),
+        v2Row('item-1', 2, { name: 'Rice' }),
       ],
       error: null,
     });
@@ -127,11 +234,10 @@ describe('inventory API', () => {
 
   it('rejects a repeated id on a later page even when the count matches the total', async () => {
     const firstPage = Array.from({ length: 1000 }, (_, i) => ({
-      id: `item-${i}`,
+      ...v2Row(`item-${i}`, 1001),
       name: 'Rice',
-      total_count: 1001,
     }));
-    const secondPage = [{ id: 'item-0', name: 'Rice', total_count: 1001 }];
+    const secondPage = [v2Row('item-0', 1001, { name: 'Rice' })];
     rpc
       .mockResolvedValueOnce({ data: firstPage, error: null })
       .mockResolvedValueOnce({ data: secondPage, error: null });

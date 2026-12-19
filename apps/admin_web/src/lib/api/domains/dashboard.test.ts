@@ -300,8 +300,19 @@ describe('strict delivery queue', () => {
     ).resolves.toEqual([{ id: 'order-9' }]);
 
     expect(builder.or).toHaveBeenCalledWith(
-      'created_at.lt.2026-12-01T08:00:00Z,and(created_at.eq.2026-12-01T08:00:00Z,id.lt.order-8)',
+      'created_at.lt."2026-12-01T08:00:00Z",and(created_at.eq."2026-12-01T08:00:00Z",id.lt.order-8)',
     );
     expect(builder.limit).toHaveBeenCalledWith(25);
+  });
+
+  it('quotes the delivery cursor timestamp when sorting oldest-first', async () => {
+    const builder = installBuilder({ data: [] });
+    const cursor = { created_at: '2026-12-01T08:00:00+06:00', id: 'order-8' };
+
+    await dashboard.getDeliveryOrdersForQueue('store-1', { cursor, sort: 'oldest' });
+
+    expect(builder.or).toHaveBeenCalledWith(
+      'created_at.gt."2026-12-01T08:00:00+06:00",and(created_at.eq."2026-12-01T08:00:00+06:00",id.gt.order-8)',
+    );
   });
 });

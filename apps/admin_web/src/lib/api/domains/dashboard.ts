@@ -2,7 +2,7 @@ import { supabase } from "@/lib/supabase";
 import type { Json } from "@/lib/database.types";
 
 interface DashboardStats {
-  /** Completed sales from CURRENT_DATE, as returned by the RPC. null means the RPC returned no value (no sales today). */
+  /** Completed sales from the current Asia/Dhaka calendar day. */
   today_sales: number | null;
   user?: { name: string };
   [key: string]: Json | undefined;
@@ -166,10 +166,11 @@ export const dashboard = {
       query = query.eq('status', options.status);
     }
     if (options.cursor) {
+      const createdAt = `"${options.cursor.created_at.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
       if (ascending) {
-        query = query.or(`created_at.gt.${options.cursor.created_at},and(created_at.eq.${options.cursor.created_at},id.gt.${options.cursor.id})`);
+        query = query.or(`created_at.gt.${createdAt},and(created_at.eq.${createdAt},id.gt.${options.cursor.id})`);
       } else {
-        query = query.or(`created_at.lt.${options.cursor.created_at},and(created_at.eq.${options.cursor.created_at},id.lt.${options.cursor.id})`);
+        query = query.or(`created_at.lt.${createdAt},and(created_at.eq.${createdAt},id.lt.${options.cursor.id})`);
       }
     }
     const { data, error } = await query
@@ -191,7 +192,7 @@ export const dashboard = {
     const { data, error } = await supabase.rpc('get_manager_dashboard_stats', { p_store_id: storeId });
     if (error) throw error;
     // Returns jsonb — data is the object directly, not an array. The function
-    // emits `today_sales` (CURRENT_DATE); it never emits an all-time
+    // emits `today_sales` for the Asia/Dhaka business day; it never emits an all-time
     // `total_sales`, so reading that field here would always render 0.
     const row = (data as any) || {};
     const raw = row.today_sales;

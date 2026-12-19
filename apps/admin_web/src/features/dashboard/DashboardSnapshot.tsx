@@ -43,9 +43,9 @@ export function DashboardSnapshot({ storeId, sales, salesStatus, expenses, expen
       status: expensesStatus, icon: Banknote, retry: onRetryExpenses, href: `${ADMIN_ROUTE_PATHS.finance}?tab=expenses` },
     { title: label('Total SKUs', 'মোট পণ্য'), value: rows?.length, status: inventory.status,
       icon: Boxes, retry: () => inventory.refetch(), href: ADMIN_ROUTE_PATHS.inventory },
-    { title: label('Low Stock Items', 'কম স্টকের পণ্য'), value: rows?.filter(r => r.reorder_status === 'LOW_STOCK').length,
+    { title: label('Low Stock Items', 'কম স্টকের পণ্য'), value: rows?.filter(r => r.reorder_status === 'LOW').length,
       status: inventory.status, icon: PackageMinus, retry: () => inventory.refetch(), href: ADMIN_ROUTE_PATHS.inventory },
-    { title: label('Out of Stock', 'স্টক শেষ'), value: rows?.filter(r => r.reorder_status === 'OUT_OF_STOCK').length,
+    { title: label('Out of Stock', 'স্টক শেষ'), value: rows?.filter(r => r.reorder_status === 'OUT').length,
       status: inventory.status, icon: PackageX, retry: () => inventory.refetch(), href: ADMIN_ROUTE_PATHS.inventory },
   ];
   return (
