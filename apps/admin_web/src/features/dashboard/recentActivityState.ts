@@ -123,7 +123,7 @@ export function buildRecentActivities(
           Number(ds.credit_amount || 0)),
     );
     if (total <= 0) continue;
-    const rawDate = ds.created_at || ds.sale_date;
+    const rawDate = ds.sale_date || ds.created_at;
     if (!rawDate) continue;
     const timestamp = parseISO(rawDate);
     if (!isValid(timestamp)) continue;

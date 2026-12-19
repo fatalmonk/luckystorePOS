@@ -64,9 +64,19 @@ export function getInventoryStats(items: readonly InventoryItem[]) {
     0,
   );
   const potentialGP = items.reduce((sum, item) => {
-    const price = item.price || 0;
-    const cost = item.cost || 0;
-    if (price <= 0 || cost >= price) return sum;
+    const price = item.price;
+    const cost = item.cost;
+    if (
+      typeof price !== 'number' ||
+      !Number.isFinite(price) ||
+      price <= 0 ||
+      typeof cost !== 'number' ||
+      !Number.isFinite(cost) ||
+      cost <= 0 ||
+      cost >= price
+    ) {
+      return sum;
+    }
     return sum + (price - cost) * item.current_qty;
   }, 0);
   return { total: items.length, lowStock, outOfStock, totalValue, potentialGP };

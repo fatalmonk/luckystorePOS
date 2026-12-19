@@ -5153,6 +5153,12 @@ export type Database = {
           total_value: number
         }[]
       }
+      get_pricing_inventory_snapshot: {
+        Args: {
+          p_store_id: string
+        }
+        Returns: Json
+      }
       get_inventory_movements: {
         Args: {
           p_limit?: number

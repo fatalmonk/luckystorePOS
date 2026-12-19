@@ -76,41 +76,23 @@ describe('inventory API', () => {
     await expect(inventory.hasAny('store-1')).resolves.toBe(false);
   });
 
-  it('pages through every active pricing row via the v2 RPC', async () => {
-    const page = (count: number, from: number, total: number) =>
-      Array.from({ length: count }, (_, i) => v2Row(`item-${from + i}`, total));
-    rpc
-      .mockResolvedValueOnce({ data: page(1000, 0, 1001), error: null })
-      .mockResolvedValueOnce({ data: page(1, 1000, 1001), error: null });
+  it('loads pricing inventory in one snapshot-consistent RPC response', async () => {
+    const snapshot = Array.from({ length: 1001 }, (_, i) => v2Row(`item-${i}`, 1001));
+    rpc.mockResolvedValueOnce({ data: snapshot, error: null });
 
     const rows = await inventory.listForPricing('store-1');
 
     expect(rows).toHaveLength(1001);
-    expect(rpc).toHaveBeenCalledTimes(2);
-    expect(rpc).toHaveBeenNthCalledWith(1, 'get_inventory_list_v2', {
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('get_pricing_inventory_snapshot', {
       p_store_id: 'store-1',
-      p_status: 'ALL',
-      p_sort_by: 'name',
-      p_sort_order: 'asc',
-      p_limit: 1000,
-      p_offset: 0,
-    });
-    expect(rpc).toHaveBeenNthCalledWith(2, 'get_inventory_list_v2', {
-      p_store_id: 'store-1',
-      p_status: 'ALL',
-      p_sort_by: 'name',
-      p_sort_order: 'asc',
-      p_limit: 1000,
-      p_offset: 1000,
     });
   });
 
-  it('returns one short page without a second request', async () => {
-    rpc.mockResolvedValueOnce({ data: [v2Row('item-1', 1)], error: null });
+  it('returns an empty snapshot without inventing inventory coverage', async () => {
+    rpc.mockResolvedValueOnce({ data: [], error: null });
 
-    await expect(inventory.listForPricing('store-1')).resolves.toMatchObject([
-      { id: 'item-1', current_qty: 0, barcode: undefined, is_active: true },
-    ]);
+    await expect(inventory.listForPricing('store-1')).resolves.toEqual([]);
     expect(rpc).toHaveBeenCalledTimes(1);
   });
 
@@ -176,6 +158,21 @@ describe('inventory API', () => {
     expect(findInventoryItemByScan(rows, '8901234567890')?.id).toBe('item-rice');
   });
 
+  it('excludes unknown or invalid prices and costs from potential gross profit', async () => {
+    rpc.mockResolvedValueOnce({
+      data: [
+        v2Row('known', 5, { price: 100, cost: 60, total_qty: 2 }),
+        v2Row('missing-cost', 5, { price: 100, cost: null, total_qty: 3 }),
+        v2Row('zero-cost', 5, { price: 100, cost: 0, total_qty: 4 }),
+      ],
+      error: null,
+    });
+
+    const rows = await inventory.listForPricing('store-1');
+    expect(getInventoryStats(rows).potentialGP).toBe(80);
+    expect(getInventoryStats([...rows, { ...rows[0], id: 'invalid', price: Infinity }]).potentialGP).toBe(80);
+  });
+
   it('uses physical quantity and each item threshold consistently despite reservations', async () => {
     rpc.mockResolvedValueOnce({
       data: [
@@ -219,67 +216,15 @@ describe('inventory API', () => {
     );
   });
 
-  it('rejects truncated coverage instead of returning a partial all-clear', async () => {
-    rpc.mockResolvedValueOnce({
-      data: [
-        v2Row('item-1', 3),
-        v2Row('item-2', 3),
-      ],
-      error: null,
-    });
+  it('rejects a malformed snapshot instead of treating it as an empty all-clear', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: null });
 
     await expect(inventory.listForPricing('store-1')).rejects.toThrow(
-      'Pricing inventory coverage incomplete: fetched 2 of 3 items',
+      'Pricing inventory coverage incomplete: snapshot response is not an array',
     );
   });
 
-  it('collects duplicate item names across pages with no row repeated or lost', async () => {
-    const rice = (count: number, from: number, total: number) =>
-      Array.from({ length: count }, (_, i) => ({
-        ...v2Row(`item-${from + i}`, total),
-        name: 'Rice',
-      }));
-    rpc
-      .mockResolvedValueOnce({ data: rice(1000, 0, 1001), error: null })
-      .mockResolvedValueOnce({ data: rice(1, 1000, 1001), error: null });
-
-    const rows = await inventory.listForPricing('store-1');
-
-    expect(rows).toHaveLength(1001);
-    expect(new Set(rows.map((row) => row.id)).size).toBe(1001);
-    expect(rows.at(-1)).toMatchObject({ id: 'item-1000', name: 'Rice' });
-  });
-
-  it('rejects overlapping pages that repeat an item id', async () => {
-    rpc.mockResolvedValueOnce({
-      data: [
-        v2Row('item-1', 2, { name: 'Rice' }),
-        v2Row('item-1', 2, { name: 'Rice' }),
-      ],
-      error: null,
-    });
-
-    await expect(inventory.listForPricing('store-1')).rejects.toThrow(
-      'Pricing inventory coverage incomplete: duplicate item item-1 across pages',
-    );
-  });
-
-  it('rejects a repeated id on a later page even when the count matches the total', async () => {
-    const firstPage = Array.from({ length: 1000 }, (_, i) => ({
-      ...v2Row(`item-${i}`, 1001),
-      name: 'Rice',
-    }));
-    const secondPage = [v2Row('item-0', 1001, { name: 'Rice' })];
-    rpc
-      .mockResolvedValueOnce({ data: firstPage, error: null })
-      .mockResolvedValueOnce({ data: secondPage, error: null });
-
-    await expect(inventory.listForPricing('store-1')).rejects.toThrow(
-      'Pricing inventory coverage incomplete: duplicate item item-0 across pages',
-    );
-  });
-
-  it('propagates a pricing page failure', async () => {
+  it('propagates a pricing snapshot failure', async () => {
     rpc.mockResolvedValueOnce({ data: null, error: new Error('rpc failed') });
 
     await expect(inventory.listForPricing('store-1')).rejects.toThrow('rpc failed');

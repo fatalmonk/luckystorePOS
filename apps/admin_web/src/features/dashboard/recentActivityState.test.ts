@@ -66,19 +66,19 @@ describe('buildRecentActivities', () => {
         { id: 'o2', order_number: 'ORD-2', total: 300, created_at: iso(200) },
       ],
       [{ id: 'e1', category: 'Utilities', amount: 120, expense_date: iso(60) }],
-      [{ id: 'd1', sale_date: '2026-12-18', total_sales: 900, created_at: iso(30) }],
+      [{ id: 'd1', sale_date: '2000-01-01', total_sales: 900, created_at: iso(30) }],
       t,
     );
 
     expect(activities.map((a) => a.id)).toEqual([
       'order-o1',
-      'daily-sale-d1',
       'expense-e1',
       'order-o2',
+      'daily-sale-d1',
     ]);
     expect(activities[0].title).toBe('Delivery order ORD-1');
-    expect(activities[1].title).toBe('Daily sales recorded');
-    expect(activities[2].title).toBe('Expense: Utilities');
+    expect(activities[1].title).toBe('Expense: Utilities');
+    expect(activities[3].title).toBe('Daily sales recorded');
   });
 
   it('skips rows with missing or invalid timestamps and zero-value daily sales', () => {
@@ -132,5 +132,21 @@ describe('buildRecentActivities', () => {
     );
     expect(activities).toHaveLength(1);
     expect(activities[0].amount).toBeTruthy();
+  });
+
+  it('uses the sale date instead of a later batch-import timestamp', () => {
+    const activities = buildRecentActivities(
+      [],
+      [],
+      [{
+        id: 'historical',
+        sale_date: '2020-01-02',
+        total_sales: 100,
+        created_at: '2026-12-18T12:00:00.000Z',
+      }],
+      t,
+    );
+
+    expect(activities[0].timestamp.getTime()).toBe(new Date(2020, 0, 2).getTime());
   });
 });

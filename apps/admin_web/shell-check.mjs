@@ -1,6 +1,7 @@
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
+const previewUrl = process.env.SHELL_PREVIEW_URL ?? 'http://localhost:5173/shell-preview.html';
 const shots = 'shell-shots';
 mkdirSync(shots, { recursive: true });
 
@@ -9,7 +10,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 
 async function desktop() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page.goto('http://localhost:5199/shell-preview.html');
+  await page.goto(previewUrl);
   await page.waitForSelector('.top-header');
   const collapsed = await page.evaluate(() => {
     const rect = (sel) => document.querySelector(sel)?.getBoundingClientRect();
@@ -25,8 +26,10 @@ async function desktop() {
   });
   await page.screenshot({ path: `${shots}/desktop-collapsed.png` });
 
-  await page.hover('.sidebar');
-  await page.waitForTimeout(450);
+  await page.getByRole('button', { name: 'Expand sidebar' }).click();
+  await page.waitForFunction(() =>
+    Number.parseFloat(getComputedStyle(document.querySelector('.sidebar')).width) > 100,
+  );
   const expanded = await page.evaluate(() => {
     const rect = (sel) => document.querySelector(sel)?.getBoundingClientRect();
     return {
@@ -47,7 +50,7 @@ async function desktop() {
 
 async function mobile(width, height) {
   const page = await browser.newPage({ viewport: { width, height } });
-  await page.goto('http://localhost:5199/shell-preview.html');
+  await page.goto(previewUrl);
   await page.waitForSelector('.top-header');
   const closed = await page.evaluate(() => {
     const rect = (sel) => document.querySelector(sel)?.getBoundingClientRect();

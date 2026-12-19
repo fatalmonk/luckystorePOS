@@ -1,8 +1,9 @@
 import { chromium } from '@playwright/test';
+const previewUrl = process.env.SHELL_PREVIEW_URL ?? 'http://localhost:5173/shell-preview.html';
 const browser = await chromium.launch({ channel: 'chrome' });
 for (const width of [390, 320]) {
   const page = await browser.newPage({ viewport: { width, height: width === 320 ? 568 : 844 } });
-  await page.goto('http://localhost:5199/shell-preview.html');
+  await page.goto(previewUrl);
   await page.waitForSelector('.top-header');
   const info = await page.evaluate(() => {
     const h = document.querySelector('.top-header');

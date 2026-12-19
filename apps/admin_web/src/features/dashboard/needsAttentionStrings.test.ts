@@ -65,11 +65,11 @@ describe('retail operations locale dictionary', () => {
         lookup(en.dashboard.needsAttention, key),
       );
     }
-    // Bengali pricing copy must use বা (either): an item is unknown when the
-    // sale price OR the cost is unusable — never implying both are missing.
+    // The no-known-pricing state means no row has both usable values; partial
+    // coverage still describes the missing sale price OR cost with বা.
     const bnUnknown = bn.dashboard.needsAttention.pricingUnknownBody as string;
-    expect(bnUnknown).toContain('বা');
-    expect(bnUnknown).not.toContain('দুটোই');
+    expect(bnUnknown).toContain('দুটিই');
+    expect(bnUnknown).not.toContain('বা');
     expect(bn.dashboard.needsAttention.pricingCoveragePartial as string).toContain('বা');
     expect(bn.dashboard.actions.recordExpense).not.toBe(en.dashboard.actions.recordExpense);
     expect(bn.deliveryOrders.showAll).not.toBe(en.deliveryOrders.showAll);

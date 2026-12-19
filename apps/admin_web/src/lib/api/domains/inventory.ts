@@ -98,55 +98,16 @@ export const inventory = {
     if (error) throw error;
     return data;
   },
-  /**
-   * Every active inventory row for the dashboard pricing check, paginated
-   * through `get_inventory_list_v2` (which filters to active items and
-   * reports `total_count` on every row). The unpaginated `get_inventory_list`
-   * RPC can be capped by Supabase's row limit, which would silently truncate
-   * coverage and produce a false all-clear; collected rows are verified
-   * against the reported total and for duplicate ids before returning.
-   */
+  /** Loads all active inventory rows from one server-side, snapshot-consistent RPC result. */
   listForPricing: async (storeId: string) => {
-    const PAGE_SIZE = 1000;
-    const rows: InventoryItem[] = [];
-    const seenIds = new Set<string>();
-    let expectedTotal: number | null = null;
-    for (let offset = 0; ; offset += PAGE_SIZE) {
-      const { data, error } = await supabase.rpc('get_inventory_list_v2', {
-        p_store_id: storeId,
-        p_status: 'ALL',
-        p_sort_by: 'name',
-        p_sort_order: 'asc',
-        p_limit: PAGE_SIZE,
-        p_offset: offset,
-      });
-      if (error) throw error;
-      const page: unknown[] = data ?? [];
-      const mappedPage = page.map(mapInventoryV2Row);
-      for (const row of mappedPage) {
-        // A repeated id means pages overlapped (unstable RPC ordering), so
-        // another row was necessarily skipped even if the count still
-        // matches total_count. Refuse the coverage instead of all-clearing.
-        if (seenIds.has(row.id)) {
-          throw new Error(
-            `Pricing inventory coverage incomplete: duplicate item ${row.id} across pages`,
-          );
-        }
-        seenIds.add(row.id);
-      }
-      rows.push(...mappedPage);
-      const firstRow = page[0];
-      const pageTotal = isRecord(firstRow) ? Number(firstRow.total_count) : NaN;
-      if (Number.isFinite(pageTotal)) expectedTotal = pageTotal;
-      if (page.length < PAGE_SIZE) {
-        if (expectedTotal !== null && rows.length !== expectedTotal) {
-          throw new Error(
-            `Pricing inventory coverage incomplete: fetched ${rows.length} of ${expectedTotal} items`,
-          );
-        }
-        return rows;
-      }
+    const { data, error } = await supabase.rpc('get_pricing_inventory_snapshot', {
+      p_store_id: storeId,
+    });
+    if (error) throw error;
+    if (!Array.isArray(data)) {
+      throw new Error('Pricing inventory coverage incomplete: snapshot response is not an array');
     }
+    return (data as unknown[]).map(mapInventoryV2Row);
   },
   create: async (
     tenantId: string,
