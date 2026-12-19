@@ -309,14 +309,14 @@ function InventoryListTableRowComponent({
             <div 
               tabIndex={0}
               role="button"
-              aria-label={`Adjust stock: ${item.available_qty ?? item.current_qty} available, ${item.reserved_qty ?? 0} reserved`}
+              aria-label={`Adjust stock: ${item.current_qty} on hand, ${item.available_qty ?? item.current_qty} available, ${item.reserved_qty ?? 0} reserved`}
               className="flex items-center gap-2 bg-surface-raised rounded-full p-1 cursor-pointer hover:bg-background-subtle transition-colors focus:outline-none focus:ring-1 focus:ring-primary"
               onClick={(e) => {
                 e.stopPropagation();
                 startEditing('current_qty');
               }}
               onKeyDown={(e) => handleCellKeyDown(e, 'current_qty')}
-              title="Click or press Enter to adjust total stock"
+              title="Available stock excludes reservations. On-hand status is based on physical stock."
             >
               <div className="flex items-center gap-1.5 pl-2 pr-1">
                 <div className="w-1.5 h-1.5 rounded-full bg-success shadow-[0_0_8px_rgba(30,92,58,0.5)] dark:shadow-[0_0_8px_rgba(94,201,138,0.5)]" />
@@ -461,28 +461,34 @@ function InventoryListTableRowComponent({
         )}
       </td>
 
-      {/* Status */}
+      {/* Physical on-hand status */}
       <td className="px-4 py-3 text-center">
-        <span
-          tabIndex={0}
-          role="button"
-          aria-label={`Status: ${item.reorder_status}. Click or press Enter to update stock.`}
-          className={clsx(
-            'text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary inline-block',
-            STATUS_STYLES[item.reorder_status]?.bg,
-            STATUS_STYLES[item.reorder_status]?.text,
-            STATUS_STYLES[item.reorder_status]?.border
-          )}
-          onClick={onClick}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onClick();
-            }
-          }}
-        >
-          {item.reorder_status}
-        </span>
+        <div className="flex flex-col items-center gap-1">
+          <span
+            tabIndex={0}
+            role="button"
+            aria-label={`On-hand status: ${item.reorder_status}, based on ${item.current_qty} physical units on hand. Click or press Enter to update stock.`}
+            title={`Based on ${item.current_qty} physical units on hand, not available quantity.`}
+            className={clsx(
+              'text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary inline-block',
+              STATUS_STYLES[item.reorder_status]?.bg,
+              STATUS_STYLES[item.reorder_status]?.text,
+              STATUS_STYLES[item.reorder_status]?.border
+            )}
+            onClick={onClick}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick();
+              }
+            }}
+          >
+            {item.reorder_status}
+          </span>
+          <span className="text-[10px] text-text-muted tabular-nums">
+            {item.current_qty.toLocaleString('en-BD')} on hand
+          </span>
+        </div>
       </td>
 
       {/* Last Purchase Date */}
