@@ -13,6 +13,8 @@ DECLARE
   v_active_sessions integer := 0;
   v_low_stock_count integer := 0;
   v_recent_sessions jsonb;
+  v_sales_trend jsonb;
+  v_today_date date := (now() AT TIME ZONE 'Asia/Dhaka')::date;
   v_start_of_day timestamptz :=
     date_trunc('day', now() AT TIME ZONE 'Asia/Dhaka') AT TIME ZONE 'Asia/Dhaka';
 BEGIN
@@ -66,12 +68,38 @@ BEGIN
     LIMIT 10
   ) rs;
 
+  -- 5) Preserve the seven-day trend response using Dhaka calendar dates.
+  SELECT jsonb_agg(
+    jsonb_build_object(
+      'date', d.sale_date,
+      'sales', COALESCE(s.daily_sales, 0)
+    )
+    ORDER BY d.sale_date
+  )
+  INTO v_sales_trend
+  FROM (
+    SELECT v_today_date - 6 + day_offset AS sale_date
+    FROM generate_series(0, 6) AS day_offsets(day_offset)
+  ) d
+  LEFT JOIN (
+    SELECT
+      (created_at AT TIME ZONE 'Asia/Dhaka')::date AS sale_date,
+      SUM(total_amount) AS daily_sales
+    FROM public.sales
+    WHERE store_id = p_store_id
+      AND status = 'completed'
+      AND created_at >= ((v_today_date - 6)::timestamp AT TIME ZONE 'Asia/Dhaka')
+      AND created_at < ((v_today_date + 1)::timestamp AT TIME ZONE 'Asia/Dhaka')
+    GROUP BY (created_at AT TIME ZONE 'Asia/Dhaka')::date
+  ) s ON s.sale_date = d.sale_date;
+
   RETURN jsonb_build_object(
     'today_sales', v_today_sales,
     'total_orders', v_total_orders,
     'active_sessions', v_active_sessions,
     'low_stock_count', v_low_stock_count,
-    'recent_sessions', COALESCE(v_recent_sessions, '[]'::jsonb)
+    'recent_sessions', COALESCE(v_recent_sessions, '[]'::jsonb),
+    'sales_trend', COALESCE(v_sales_trend, '[]'::jsonb)
   );
 END;
 $$;

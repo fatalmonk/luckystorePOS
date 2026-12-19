@@ -54,6 +54,9 @@ function mapInventoryV2Row(value: unknown): InventoryItem {
   if (!['IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK'].includes(String(row.reorder_status))) {
     invalidInventoryRow(row.id, 'reorder_status is not a recognized v2 status');
   }
+  // The inventory page's established stock semantics are physical stock:
+  // current_qty maps stock_levels.qty. Reservations affect available_qty,
+  // but must not change this page's displayed status or low-stock KPI.
   const reorderStatus =
     totalQty <= 0 ? 'OUT' : totalQty <= minQty ? 'LOW' : 'OK';
 

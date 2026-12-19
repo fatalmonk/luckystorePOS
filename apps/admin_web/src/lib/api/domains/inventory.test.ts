@@ -176,6 +176,38 @@ describe('inventory API', () => {
     expect(findInventoryItemByScan(rows, '8901234567890')?.id).toBe('item-rice');
   });
 
+  it('uses physical quantity and each item threshold consistently despite reservations', async () => {
+    rpc.mockResolvedValueOnce({
+      data: [
+        v2Row('item-near-threshold', 2, {
+          total_qty: 3,
+          reserved_qty: 2,
+          available_qty: 1,
+          reorder_status: 'LOW_STOCK',
+          min_qty: 3,
+        }),
+        v2Row('item-reserved-low-available', 2, {
+          total_qty: 4,
+          reserved_qty: 3,
+          available_qty: 1,
+          reorder_status: 'LOW_STOCK',
+          min_qty: 3,
+        }),
+      ],
+      error: null,
+    });
+
+    const items = await inventory.listForPricing('store-1');
+    const [nearThreshold, reservedLowAvailable] = items;
+
+    expect(nearThreshold).toMatchObject({ current_qty: 3, available_qty: 1, min_qty: 3, reorder_status: 'LOW' });
+    expect(reservedLowAvailable).toMatchObject({ current_qty: 4, available_qty: 1, min_qty: 3, reorder_status: 'OK' });
+    expect(matchesInventoryStockFilter(nearThreshold, 'low')).toBe(true);
+    expect(matchesInventoryStockFilter(reservedLowAvailable, 'low')).toBe(false);
+    expect(matchesInventoryStockFilter(reservedLowAvailable, 'in_stock')).toBe(true);
+    expect(getInventoryStats(items)).toMatchObject({ lowStock: 1, outOfStock: 0 });
+  });
+
   it('rejects malformed v2 rows instead of asserting an inventory item type', async () => {
     rpc.mockResolvedValueOnce({
       data: [{ id: 'item-1', name: 'Rice', total_qty: 'eight', total_count: 1 }],

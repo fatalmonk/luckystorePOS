@@ -16,7 +16,9 @@ export function matchesInventoryStockFilter(
   filter: InventoryStockFilter,
 ): boolean {
   if (filter === 'out') return item.current_qty === 0;
-  if (filter === 'low') return item.current_qty > 0 && item.current_qty <= 5;
+  if (filter === 'low') {
+    return item.current_qty > 0 && item.current_qty <= (item.min_qty ?? 5);
+  }
   if (filter === 'in_stock') return item.current_qty > 0;
   return true;
 }
