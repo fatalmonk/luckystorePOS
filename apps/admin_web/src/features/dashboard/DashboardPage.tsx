@@ -16,6 +16,7 @@ import { CashflowChart } from './CashflowChart';
 import { RecentActivity } from './RecentActivity';
 import { SetupChecklist } from './SetupChecklist';
 import { NeedsAttention } from './NeedsAttention';
+import { DashboardSnapshot } from './DashboardSnapshot';
 import { format, subDays, parseISO } from 'date-fns';
 import { formatCurrency } from '../../lib/format';
 import { settingsQueryKeys, deliveryOrderQueryKeys } from '../../lib/queryKeys';
@@ -416,6 +417,7 @@ export function DashboardPage() {
 
       {/* Onboarding & Setup Checklist stays discoverable below that block. */}
       <SetupChecklist
+        key={storeId ?? 'no-store'}
         storeId={storeId}
         hasProducts={hasProducts}
         hasPaymentMethods={hasPaymentMethods}
@@ -436,37 +438,15 @@ export function DashboardPage() {
         }}
       />
 
-      {/* "Today" is the verified window in get_manager_dashboard_stats (CURRENT_DATE). */}
-      <section className="mb-8 max-w-sm" aria-label={t('dashboard.todaySales')}>
-        {statsQuery.isLoading ? (
-          <SkeletonCard />
-        ) : statsQuery.isError ? (
-          <ErrorState
-            message={t('dashboard.todaySalesUnavailable')}
-            onRetry={() => statsQuery.refetch()}
-          />
-        ) : statsQuery.isSuccess ? (
-          <div className="bg-warm-surface border border-warm-border rounded-xl p-6 shadow-sm">
-            <h2 id="today-sales-heading" className="text-sm font-medium text-warm-muted mb-1">
-              {t('dashboard.todaySales')}
-            </h2>
-            {stats?.today_sales === undefined || stats?.today_sales === null ? (
-              <p className="text-2xl font-semibold text-warm-muted font-display font-mono">
-                {t('dashboard.todaySalesUnavailable')}
-              </p>
-            ) : (
-              <p className="text-2xl font-semibold text-warm-fg font-display font-mono">
-                ৳{stats.today_sales.toFixed(2)}
-              </p>
-            )}
-          </div>
-        ) : (
-          <ErrorState
-            message={t('dashboard.todaySalesUnavailable')}
-            onRetry={() => statsQuery.refetch()}
-          />
-        )}
-      </section>
+      <DashboardSnapshot
+        storeId={storeId}
+        sales={stats?.today_sales}
+        salesStatus={statsQuery.status}
+        expenses={expensesQuery.data}
+        expensesStatus={expensesQuery.status}
+        onRetrySales={() => statsQuery.refetch()}
+        onRetryExpenses={() => expensesQuery.refetch()}
+      />
 
       {/* Tab Navigation buttons */}
       <div className="flex border-b border-warm-border gap-1 sm:gap-2 mb-6 overflow-x-auto">
