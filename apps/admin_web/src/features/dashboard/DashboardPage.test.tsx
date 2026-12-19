@@ -9,6 +9,7 @@ const auth = vi.hoisted(() => ({
   storeId: 'store-1',
   user: { name: 'Manager', role: 'admin' } as { name: string; role: string },
 }));
+const locale = vi.hoisted(() => ({ language: 'en' }));
 const apiMocks = vi.hoisted(() => ({
   dashboard: {
     getMissingMetrics: vi.fn(),
@@ -78,7 +79,7 @@ vi.mock('react-i18next', async () => {
   const en = (await import('../../lib/i18n/locales/en/translation.json')).default;
   return {
     useTranslation: () => ({
-      i18n: { language: 'en' },
+      i18n: { language: locale.language },
       t: (key: string, options?: Record<string, unknown>) => {
         const template = key
           .split('.')
@@ -117,6 +118,7 @@ describe('DashboardPage retail command centre', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     auth.user = { name: 'Manager', role: 'admin' };
+    locale.language = 'en';
     apiMocks.dashboard.getMissingMetrics.mockResolvedValue({ toReceive: 0, toGive: 0, totalBalance: 0 });
     apiMocks.dashboard.getMonthlyTrend.mockResolvedValue({
       sales: { amount: 0, trend: 0 },
@@ -183,9 +185,26 @@ describe('DashboardPage retail command centre', () => {
 
     renderPage();
 
-    expect(await screen.findByText('৳1250.00')).toBeInTheDocument();
+    expect(await screen.findByText('৳1,250.00')).toBeInTheDocument();
     expect(await screen.findByText('Overview metrics are unavailable.')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: /Today Sales/i })).toBeInTheDocument();
+  });
+
+  it('localizes snapshot sales and expense currency digits in Bengali', async () => {
+    locale.language = 'bn';
+    apiMocks.dashboard.getStats.mockResolvedValue({ today_sales: 1250.5 });
+    renderPage();
+
+    const expectedSales = `৳${(1250.5).toLocaleString('bn-BD', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+    const expectedExpenses = `৳${(0).toLocaleString('bn-BD', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+    expect(await screen.findByText(expectedSales)).toBeInTheDocument();
+    expect(await screen.findByText(expectedExpenses)).toBeInTheDocument();
   });
 
   it('does not let a reminders failure gate the finance overview', async () => {
@@ -193,7 +212,7 @@ describe('DashboardPage retail command centre', () => {
     renderPage();
 
     // Finance content renders (no overview error state) despite reminders failing.
-    expect(await screen.findByText('৳1250.00')).toBeInTheDocument();
+    expect(await screen.findByText('৳1,250.00')).toBeInTheDocument();
     expect(screen.queryByText('Overview metrics are unavailable.')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Financials' }));

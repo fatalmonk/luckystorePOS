@@ -43,9 +43,18 @@ export function SetupChecklist({
   const navigate = useNavigate();
   const isBengali = i18n.language?.startsWith('bn') || i18n.resolvedLanguage?.startsWith('bn');
   const storageKey = `lucky_setup_checklist_collapsed_${storeId || 'default'}`;
+  const legacyStorageKey = `lucky_setup_checklist_dismissed_${storeId || 'default'}`;
 
   const [isDismissed, setIsDismissed] = useState(() => {
-    return localStorage.getItem(storageKey) === 'true';
+    const isCollapsed = localStorage.getItem(storageKey) === 'true';
+    if (isCollapsed) return true;
+
+    if (localStorage.getItem(legacyStorageKey) === 'true') {
+      localStorage.setItem(storageKey, 'true');
+      localStorage.removeItem(legacyStorageKey);
+      return true;
+    }
+    return false;
   });
 
   const items: SetupChecklistItem[] = [

@@ -17,6 +17,8 @@ describe('dashboard snapshot', () => {
   it('preserves verified zero and rejects incomplete data', () => {
     expect(sumDayExpenses([], '2026-12-19')).toBe(0);
     expect(sumDayExpenses([{ expense_date: '2026-12-19', amount: NaN }], '2026-12-19')).toBeNull();
+    // A missing date cannot be proven to belong to another day, so keep the
+    // day's total unavailable instead of silently omitting an unknown row.
     expect(sumDayExpenses([{ amount: 10 }], '2026-12-19')).toBeNull();
   });
 });

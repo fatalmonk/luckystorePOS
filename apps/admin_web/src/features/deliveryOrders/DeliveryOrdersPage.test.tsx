@@ -8,7 +8,7 @@ vi.mock('@tanstack/react-query', async () => await vi.importActual('@tanstack/re
 
 const state = vi.hoisted(() => ({
   orderStatus: 'pending',
-  queueCalls: [] as Array<{ storeId: string; options: Record<string, string> }>,
+  queueCalls: [] as Array<{ storeId: string; options: Record<string, unknown> }>,
   getQueue: vi.fn(),
 }));
 
@@ -110,7 +110,7 @@ describe('DeliveryOrdersPage strict queue', () => {
     state.orderStatus = 'pending';
     state.queueCalls = [];
     state.getQueue.mockReset();
-    state.getQueue.mockImplementation(async (storeId: string, options: Record<string, string>) => {
+    state.getQueue.mockImplementation(async (storeId: string, options: Record<string, unknown>) => {
       state.queueCalls.push({ storeId, options });
       if (options.status) {
         return state.orderStatus === options.status
@@ -168,5 +168,73 @@ describe('DeliveryOrdersPage strict queue', () => {
     state.getQueue.mockImplementation(async () => [{ ...order, status: 'pending' }]);
     await userEvent.setup().click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByText('LS-1001')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['49 rows', 49],
+    ['an empty page', 0],
+  ])('does not offer another page when the response contains %s', async (_description, rowCount) => {
+    const rows = Array.from({ length: rowCount }, (_, index) => ({
+      ...order,
+      id: `order-${index}`,
+      order_number: `LS-${2000 + index}`,
+    }));
+    state.getQueue.mockResolvedValueOnce(rows);
+    renderPage('/delivery-orders');
+
+    if (rowCount === 0) {
+      expect(await screen.findByText('No orders found')).toBeInTheDocument();
+    } else {
+      expect(await screen.findByText('LS-2000')).toBeInTheDocument();
+    }
+    expect(screen.queryByRole('button', { name: 'Load More' })).not.toBeInTheDocument();
+  });
+
+  it('uses the last-row cursor and appends the next page without clearing current orders', async () => {
+    const firstPage = Array.from({ length: 50 }, (_, index) => ({
+      ...order,
+      id: `order-${index}`,
+      order_number: `LS-${3000 + index}`,
+      created_at: new Date(Date.UTC(2026, 11, 13, 10, 0, index)).toISOString(),
+    }));
+    const nextOrder = {
+      ...order,
+      id: 'order-50',
+      order_number: 'LS-3050',
+      created_at: new Date(Date.UTC(2026, 11, 13, 10, 1, 0)).toISOString(),
+    };
+    let resolveNextPage!: (rows: typeof firstPage) => void;
+    state.getQueue.mockImplementation(async (storeId: string, options: Record<string, unknown>) => {
+      state.queueCalls.push({ storeId, options });
+      if (options.cursor) {
+        return new Promise<typeof firstPage>((resolve) => {
+          resolveNextPage = resolve;
+        });
+      }
+      return firstPage;
+    });
+    const user = userEvent.setup();
+    renderPage('/delivery-orders');
+
+    expect(await screen.findByText('LS-3000')).toBeInTheDocument();
+    const loadMore = await screen.findByRole('button', { name: 'Load More' });
+    await user.click(loadMore);
+
+    expect(await screen.findByText('Loading more...')).toBeInTheDocument();
+    expect(screen.getByText('LS-3049')).toBeInTheDocument();
+    expect(screen.queryByText('LS-3050')).not.toBeInTheDocument();
+
+    resolveNextPage([nextOrder]);
+    expect(await screen.findByText('LS-3050')).toBeInTheDocument();
+    expect(screen.getByText('LS-3000')).toBeInTheDocument();
+    expect(state.queueCalls).toHaveLength(2);
+    expect(state.queueCalls[1]).toMatchObject({
+      storeId: 'store-1',
+      options: {
+        cursor: { created_at: firstPage[49].created_at, id: firstPage[49].id },
+        limit: 50,
+      },
+    });
+    expect(screen.queryByRole('button', { name: 'Load More' })).not.toBeInTheDocument();
   });
 });

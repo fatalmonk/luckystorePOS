@@ -11,6 +11,8 @@ export function storeDate(now = new Date()): string {
 export function sumDayExpenses(expenses: readonly Expense[], day: string): number | null {
   let total = 0;
   for (const expense of expenses) {
+    // Without a date the row cannot safely be classified as in or out of the
+    // selected day; fail closed rather than silently omit an unknown expense.
     if (!expense.expense_date) return null;
     if (expense.expense_date.slice(0, 10) !== day) continue;
     if (typeof expense.amount !== 'number' || !Number.isFinite(expense.amount)) return null;

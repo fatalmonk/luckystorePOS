@@ -12,7 +12,19 @@ const baseProps = {
 };
 
 describe('SetupChecklist', () => {
-  beforeEach(() => localStorage.clear());
+  const values = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, String(value)),
+    removeItem: (key: string) => values.delete(key),
+    clear: () => values.clear(),
+  };
+
+  beforeEach(() => {
+    Object.defineProperty(window, 'localStorage', { configurable: true, value: storage });
+    vi.stubGlobal('localStorage', storage);
+    storage.clear();
+  });
 
   it('does not present loading or failed queries as incomplete', () => {
     const onRefresh = vi.fn();
@@ -44,5 +56,22 @@ describe('SetupChecklist', () => {
     );
 
     expect(screen.queryByText('Done')).not.toBeInTheDocument();
+  });
+
+  it('migrates the legacy dismissed preference to the collapsed preference', () => {
+    window.localStorage.setItem('lucky_setup_checklist_dismissed_store-1', 'true');
+
+    render(
+      <MemoryRouter>
+        <SetupChecklist
+          {...baseProps}
+          statuses={{ products: 'success', paymentMethods: 'success', staff: 'success', store: 'success' }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Setup checklist (0/4 completed)')).toBeInTheDocument();
+    expect(window.localStorage.getItem('lucky_setup_checklist_collapsed_store-1')).toBe('true');
+    expect(window.localStorage.getItem('lucky_setup_checklist_dismissed_store-1')).toBeNull();
   });
 });
