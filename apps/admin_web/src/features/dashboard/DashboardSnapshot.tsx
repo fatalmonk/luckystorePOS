@@ -68,7 +68,7 @@ export function DashboardSnapshot({ storeId, sales, salesStatus, expenses, expen
             ) : status === 'error' || value == null ? (
               <div>
                 <p className="text-sm text-warm-muted">{label('Unavailable', 'তথ্য পাওয়া যাচ্ছে না')}</p>
-                <button type="button" onClick={() => retry()} className="mt-2 text-sm font-semibold text-warm-accent hover:underline">
+                <button type="button" onClick={() => retry()} className="mt-2 text-sm font-semibold text-[var(--color-link-text)] hover:underline">
                   {label('Retry', 'আবার চেষ্টা করুন')}
                 </button>
               </div>
@@ -81,7 +81,7 @@ export function DashboardSnapshot({ storeId, sales, salesStatus, expenses, expen
                   : value}
               </p>
             )}
-            {href && <Link to={href} className="mt-2 inline-block text-xs font-semibold text-warm-accent hover:underline">
+            {href && <Link to={href} className="mt-2 inline-block text-xs font-semibold text-[var(--color-link-text)] hover:underline">
               {label('View details', 'বিস্তারিত দেখুন')}
             </Link>}
           </section>

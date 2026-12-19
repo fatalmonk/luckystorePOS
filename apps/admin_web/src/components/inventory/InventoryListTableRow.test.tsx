@@ -49,12 +49,14 @@ describe('InventoryListTableRow stock meaning', () => {
     );
 
     expect(screen.getByText('1')).toBeInTheDocument();
-    expect(screen.getByText('Avail')).toBeInTheDocument();
+    expect(screen.getByText('Avail')).toHaveClass('text-text-secondary');
     expect(screen.getByText('3')).toBeInTheDocument();
-    expect(screen.getByText('Rsvd')).toBeInTheDocument();
-    expect(screen.getByRole('button', {
+    expect(screen.getByText('Rsvd')).toHaveClass('text-text-secondary');
+    const onHandStatus = screen.getByRole('button', {
       name: 'On-hand status: OK, based on 4 physical units on hand. Click or press Enter to update stock.',
-    })).toBeInTheDocument();
+    });
+    expect(onHandStatus).toHaveClass('min-h-6');
+    expect(onHandStatus).toBeInTheDocument();
     expect(screen.getByText('4 on hand')).toBeInTheDocument();
   });
 });

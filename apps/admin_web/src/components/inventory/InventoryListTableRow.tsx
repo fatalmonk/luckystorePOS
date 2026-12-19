@@ -323,7 +323,7 @@ function InventoryListTableRowComponent({
                 <span className="font-mono text-xs font-bold text-text-primary">
                   {(item.available_qty ?? item.current_qty).toLocaleString('en-BD')}
                 </span>
-                <span className="text-[9px] uppercase tracking-wider text-text-muted font-bold">Avail</span>
+                <span className="text-[9px] uppercase tracking-wider text-text-secondary font-bold">Avail</span>
               </div>
               <div className="w-px h-3 bg-border-default" />
               <div className="flex items-center gap-1.5 pr-2 pl-1">
@@ -331,7 +331,7 @@ function InventoryListTableRowComponent({
                 <span className="font-mono text-xs font-bold text-text-primary">
                   {(item.reserved_qty ?? 0).toLocaleString('en-BD')}
                 </span>
-                <span className="text-[9px] uppercase tracking-wider text-text-muted font-bold">Rsvd</span>
+                <span className="text-[9px] uppercase tracking-wider text-text-secondary font-bold">Rsvd</span>
               </div>
             </div>
           )}
@@ -470,7 +470,7 @@ function InventoryListTableRowComponent({
             aria-label={`On-hand status: ${item.reorder_status}, based on ${item.current_qty} physical units on hand. Click or press Enter to update stock.`}
             title={`Based on ${item.current_qty} physical units on hand, not available quantity.`}
             className={clsx(
-              'text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary inline-block',
+              'min-h-6 inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary',
               STATUS_STYLES[item.reorder_status]?.bg,
               STATUS_STYLES[item.reorder_status]?.text,
               STATUS_STYLES[item.reorder_status]?.border

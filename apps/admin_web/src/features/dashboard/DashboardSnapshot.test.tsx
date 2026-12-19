@@ -86,7 +86,9 @@ describe('DashboardSnapshot', () => {
       </QueryClientProvider>,
     );
 
-    expect(getByRole('region', { name: 'Low On-hand Stock' })).toHaveTextContent('0');
+    const lowStockRegion = getByRole('region', { name: 'Low On-hand Stock' });
+    expect(lowStockRegion).toHaveTextContent('0');
+    expect(lowStockRegion.querySelector('a')).toHaveClass('text-[var(--color-link-text)]');
     expect(getByRole('region', { name: 'No On-hand Stock' })).toHaveTextContent('0');
     queryClient.clear();
     inventoryResult.data = [];
