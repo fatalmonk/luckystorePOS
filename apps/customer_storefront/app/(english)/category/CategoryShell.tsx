@@ -43,12 +43,7 @@ const BANNER_MAP: Record<string, { title: string; subtitle: string; badge: strin
     title: 'Ice Cream & Frozen Delights',
     subtitle: 'Browse ice cream tubs, cones and popsicles. Check prices, stock and delivery options before ordering.',
     badge: 'Chilled & Sweet',
-    bgImage: {
-      src: 'https://d8j0ntlcm91z4.cloudfront.net/user_3Gwb4iP8GDvmU8H4nM9F0pnnsAH/hf_20261220_094734_bca4098e-3742-4b98-a803-2efb4fdf548b.png',
-      srcSet: 'https://d8j0ntlcm91z4.cloudfront.net/user_3Gwb4iP8GDvmU8H4nM9F0pnnsAH/hf_20261220_094734_bca4098e-3742-4b98-a803-2efb4fdf548b.png 1200w',
-      sizes: '(max-width: 768px) 100vw, 1200px',
-      alt: 'Ice Cream & Frozen Delights',
-    },
+    bgImage: responsiveHeroBanner('promo_ice_cream', 'Ice Cream & Frozen Delights'),
     seoIntro: 'Shop ice cream online in Chattogram. Browse tubs, cones and popsicles, check current prices and availability, and review local delivery coverage before ordering.',
   },
   'cold-beverages': {
