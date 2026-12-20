@@ -1,3 +1,5 @@
+import { MAX_STOREFRONT_OFFSET } from './search/searchProducts';
+
 /** A deliberately narrow SEO contract for the Ice Cream leaf category. */
 export const ICE_CREAM_PAGE_SIZE = 24;
 
@@ -31,7 +33,7 @@ export function resolveIceCreamPage(params: IceCreamQuery): IceCreamPageState {
   const raw = params.page;
   const invalid = Array.isArray(raw)
     || (raw !== undefined && !/^[1-9]\d{0,3}$/.test(raw))
-    || (typeof raw === 'string' && Number(raw) > Math.floor(100_000 / ICE_CREAM_PAGE_SIZE) + 1);
+    || (typeof raw === 'string' && Number(raw) > Math.floor(MAX_STOREFRONT_OFFSET / ICE_CREAM_PAGE_SIZE) + 1);
   const page = invalid || raw === undefined ? 1 : Number(raw);
   const hasFilters = Object.entries(params).some(([key, value]) =>
     key !== 'page' && !isTrackingParam(key) &&
