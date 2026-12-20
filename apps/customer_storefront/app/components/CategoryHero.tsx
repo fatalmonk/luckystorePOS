@@ -54,7 +54,7 @@ export function CategoryHero({
               alt=""
               aria-hidden="true"
               fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover object-bottom"
             />
           </picture>
         ) : (
