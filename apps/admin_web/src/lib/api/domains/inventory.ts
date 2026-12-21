@@ -109,6 +109,57 @@ export const inventory = {
     }
     return (data as unknown[]).map(mapInventoryV2Row);
   },
+  /** Read-only, tenant-scoped lookup of the existing inactive WL-261221 drafts. */
+  listWishlist: async (tenantId: string, storeId: string): Promise<InventoryItem[]> => {
+    const { data, count, error } = await supabase
+      .from('items')
+      .select('id,name,sku,barcode,category_id,image_url,price,cost,mrp,is_active', { count: 'exact' })
+      .eq('tenant_id', tenantId)
+      .eq('is_active', false)
+      .like('sku', 'WL-261221-%')
+      .order('sku', { ascending: true })
+      .range(0, 999);
+    if (error) throw error;
+    if (!data || count === null || data.length !== count) {
+      throw new Error('Wishlist inventory coverage incomplete');
+    }
+    if (data.length === 0) return [];
+
+    // No stock_levels row means no on-hand stock. Never create one for a draft.
+    const { data: levels, error: stockError } = await supabase
+      .from('stock_levels')
+      .select('item_id,qty,reserved')
+      .eq('store_id', storeId)
+      .in('item_id', data.map((row) => row.id));
+    if (stockError) throw stockError;
+    if (!levels) throw new Error('Wishlist stock coverage incomplete');
+    const stockByItem = new Map(levels.map((level) => [level.item_id, level]));
+
+    return data.map((row) => {
+      if (!row.sku?.startsWith('WL-261221-') || row.is_active !== false) {
+        throw new Error('Wishlist lookup returned an active or mismatched item');
+      }
+      const stock = stockByItem.get(row.id);
+      const qty = stock?.qty ?? 0;
+      const reserved = stock?.reserved ?? 0;
+      return {
+        id: row.id,
+        name: row.name,
+        sku: row.sku,
+        barcode: row.barcode ?? undefined,
+        category_id: row.category_id ?? undefined,
+        image_url: row.image_url ?? undefined,
+        price: row.price ?? undefined,
+        cost: row.cost ?? undefined,
+        mrp: row.mrp ?? undefined,
+        current_qty: qty,
+        reserved_qty: reserved,
+        available_qty: Math.max(0, qty - reserved),
+        reorder_status: qty <= 0 ? 'OUT' : 'OK',
+        is_active: false,
+      };
+    });
+  },
   create: async (
     tenantId: string,
     product: {

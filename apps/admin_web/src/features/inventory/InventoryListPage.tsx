@@ -11,7 +11,7 @@ import { useNotify } from '../../components/NotificationContext';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isBelowCostItem } from '../dashboard/pricingSignals';
-import { parseInventoryPriceFilter } from './inventoryFilterParams';
+import { parseInventoryListFilter, type InventoryListFilter } from './inventoryFilterParams';
 import { useDebounce } from '@/hooks';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Badge, Button, Card } from '@/components/ui';
@@ -23,6 +23,7 @@ import { BulkEditBar } from '../../components/inventory/BulkEditBar';
 import { useInventoryBulkActions, useInventoryKeyboardShortcuts, useInventoryEditing } from '@/hooks';
 import { AnalyticsWidgets } from '../../components/inventory/AnalyticsWidgets';
 import { InventoryFilterToolbar } from '../../components/inventory/InventoryFilterToolbar';
+import { WishlistInventoryTable } from '../../components/inventory/WishlistInventoryTable';
 import {
   findInventoryItemByScan,
   getInventoryStats,
@@ -47,8 +48,9 @@ export function InventoryListPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const priceFilter = useMemo(() => parseInventoryPriceFilter(searchParams), [searchParams]);
-  const belowCostOnly = priceFilter === 'below-cost';
+  const listFilter = useMemo(() => parseInventoryListFilter(searchParams), [searchParams]);
+  const belowCostOnly = listFilter === 'below-cost';
+  const isWishlistMode = listFilter === 'wishlist';
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 300);
   const [editingProduct, setEditingProduct] = useState<InventoryItem | null>(null);
@@ -90,7 +92,7 @@ export function InventoryListPage() {
   // Deferred search to avoid blocking render thread
   const deferredSearch = useDeferredValue(debouncedSearch);
 
-  const hasActiveFilters = deferredSearch.trim() !== '' || selectedCategoryId !== null || stockFilter !== 'all' || minPrice !== '' || maxPrice !== '' || belowCostOnly;
+  const hasActiveFilters = deferredSearch.trim() !== '' || selectedCategoryId !== null || stockFilter !== 'all' || minPrice !== '' || maxPrice !== '' || listFilter !== 'all';
 
   const clearBelowCostFilter = () => {
     if (!searchParams.has('filter')) return;
@@ -122,6 +124,12 @@ export function InventoryListPage() {
     enabled: !!storeId,
   });
 
+  const { data: wishlist, isLoading: wishlistLoading, error: wishlistError, refetch: refetchWishlist } = useQuery({
+    queryKey: ['inventory-wishlist', tenantId, storeId],
+    queryFn: () => api.inventory.listWishlist(tenantId!, storeId!),
+    enabled: !!tenantId && !!storeId && isWishlistMode,
+  });
+
   const {
     selectedIds,
     setSelectedIds,
@@ -131,6 +139,19 @@ export function InventoryListPage() {
     toggleSelectAll,
     toggleSelect,
   } = useInventoryBulkActions(storeId!, tenantId, inventory);
+
+  const handleListFilterChange = (nextFilter: InventoryListFilter) => {
+    setSearchTerm('');
+    setSelectedIds(new Set());
+    setSelectedCategoryId(null);
+    setStockFilter('all');
+    setMinPrice('');
+    setMaxPrice('');
+    const next = new URLSearchParams(searchParams);
+    if (nextFilter === 'all') next.delete('filter');
+    else next.set('filter', nextFilter);
+    setSearchParams(next);
+  };
 
   // Stable callbacks — prevent memoized card re-renders on every parent render
   const handleViewProduct = useCallback((item: InventoryItem) => setViewingProductId(item.id), []);
@@ -169,6 +190,7 @@ export function InventoryListPage() {
 
   // Derived view mode: explicit user preference if saved, otherwise default to 'table' for categories with >20 items, 'card' otherwise
   const viewMode: 'card' | 'table' = useMemo(() => {
+    if (isWishlistMode) return 'table';
     if (userViewMode !== null) return userViewMode;
     const count = selectedCategoryId
       ? (inventory?.filter(
@@ -178,10 +200,11 @@ export function InventoryListPage() {
         ).length ?? 0)
       : (inventory?.length ?? 0);
     return count > 20 ? 'table' : 'card';
-  }, [userViewMode, selectedCategoryId, inventory, categories]);
+  }, [userViewMode, selectedCategoryId, inventory, categories, isWishlistMode]);
 
   const filteredItems = useMemo(() => {
-    const filtered = inventory?.filter((p: InventoryItem) => {
+    const sourceItems = isWishlistMode ? wishlist : inventory;
+    const filtered = sourceItems?.filter((p: InventoryItem) => {
       const matchesSearch =
         p.name.toLowerCase().includes(deferredSearch.toLowerCase()) ||
         p.sku?.toLowerCase().includes(deferredSearch.toLowerCase());
@@ -211,12 +234,13 @@ export function InventoryListPage() {
     }) ?? [];
 
     return sortInventoryItems(filtered, sortBy);
-  }, [inventory, categories, deferredSearch, selectedCategoryId, sortBy, stockFilter, minPrice, maxPrice, belowCostOnly]);
+  }, [inventory, wishlist, isWishlistMode, categories, deferredSearch, selectedCategoryId, sortBy, stockFilter, minPrice, maxPrice, belowCostOnly]);
 
   useInventoryKeyboardShortcuts({
     regionRef: inventoryRegionRef,
     disabled: Boolean(
-      isAddModalOpen
+      isWishlistMode
+      || isAddModalOpen
       || editingProduct
       || viewingProductId
       || isBulkPriceModalOpen
@@ -284,7 +308,7 @@ export function InventoryListPage() {
 
 
 
-  if (error) {
+  if (isWishlistMode ? wishlistError : error) {
     return (
       <div className="inventory-container pt-6">
         <PageHeader
@@ -292,7 +316,7 @@ export function InventoryListPage() {
           subtitle="Monitor and adjust stock levels."
         />
         <Card className="mt-6">
-          <ErrorState message="Failed to load inventory." onRetry={() => refetch()} />
+          <ErrorState message={isWishlistMode ? 'Failed to load wishlist drafts.' : 'Failed to load inventory.'} onRetry={() => { if (isWishlistMode) void refetchWishlist(); else void refetch(); }} />
         </Card>
       </div>
     );
@@ -312,17 +336,19 @@ export function InventoryListPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => setIsAddModalOpen(true)}>
-            <Plus size={16} data-icon="inline-start" />
-            Add Product
-          </Button>
+          {!isWishlistMode && (
+            <Button onClick={() => setIsAddModalOpen(true)}>
+              <Plus size={16} data-icon="inline-start" />
+              Add Product
+            </Button>
+          )}
           <Button variant="outline" asChild>
             <Link to={ADMIN_ROUTE_PATHS.stockHistory}>
               <History size={16} data-icon="inline-start" />
               Audit Log
             </Link>
           </Button>
-          {(user?.role === 'admin' || user?.role === 'manager') && (
+          {!isWishlistMode && (user?.role === 'admin' || user?.role === 'manager') && (
             <Button variant="outline" asChild>
               <Link to={ADMIN_ROUTE_PATHS.purchase}>
                 <ShoppingCart size={16} data-icon="inline-start" />
@@ -330,12 +356,14 @@ export function InventoryListPage() {
               </Link>
             </Button>
           )}
-          <Button variant="outline" asChild>
+          {!isWishlistMode && (
+            <Button variant="outline" asChild>
               <Link to={ADMIN_ROUTE_PATHS.importProducts}>
-              <Upload size={16} data-icon="inline-start" />
-              Import
-            </Link>
-          </Button>
+                <Upload size={16} data-icon="inline-start" />
+                Import
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -451,7 +479,7 @@ export function InventoryListPage() {
         style={{ backgroundColor: 'var(--color-background-default)' }}
       >
         <div className="flex flex-col gap-3 max-w-full">
-          {!categories ? (
+          {!isWishlistMode && (!categories ? (
             <div className="h-24 animate-pulse bg-background-subtle rounded-lg" />
           ) : (
             <CategoryThumbnailGrid
@@ -459,23 +487,25 @@ export function InventoryListPage() {
               selectedId={selectedCategoryId}
               onSelect={setSelectedCategoryId}
             />
-          )}
-          
+          ))}
+
           <InventoryFilterToolbar
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
+            listFilter={listFilter}
+            onListFilterChange={handleListFilterChange}
             sortBy={sortBy}
             onSortChange={(sort: string) => setSortBy(sort as 'name-asc' | 'name-desc' | 'stock-asc' | 'stock-desc' | 'margin-asc' | 'margin-desc' | 'value-asc' | 'value-desc')}
             onOpenBarcode={() => setIsBarcodeModalOpen(true)}
             view={viewMode}
-            onViewChange={handleViewChange}
+            onViewChange={isWishlistMode ? undefined : handleViewChange}
           />
         </div>
       </div>
 
       {/* Content Area */}
       <div className="flex-1 min-h-0">
-        {isLoading ? (
+        {(isWishlistMode ? wishlistLoading : isLoading) ? (
           <div className="p-4 space-y-4 bg-surface border border-border-default rounded-xl">
             {Array(5).fill(0).map((_, i) => (
               <div key={i} className="flex gap-4 items-center">
@@ -507,6 +537,8 @@ export function InventoryListPage() {
               }
             />
           </Card>
+        ) : isWishlistMode ? (
+          <WishlistInventoryTable items={filteredItems} totalCount={wishlist?.length ?? 0} />
         ) : (
           <InventoryListTable
             items={filteredItems}
@@ -595,7 +627,7 @@ export function InventoryListPage() {
         )}
       </Suspense>
 
-      {selectedIds.size > 0 && (
+      {!isWishlistMode && selectedIds.size > 0 && (
         <BulkEditBar
           selectedCount={selectedIds.size}
           onClear={() => setSelectedIds(new Set())}

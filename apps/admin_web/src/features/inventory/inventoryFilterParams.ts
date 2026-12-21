@@ -1,10 +1,11 @@
 import { ADMIN_ROUTE_PATHS } from '../../app/routePaths';
 
-export type InventoryPriceFilter = 'all' | 'below-cost';
+export type InventoryListFilter = 'all' | 'below-cost' | 'wishlist';
 
-/** Unknown filter values fall back to the full inventory view. */
-export function parseInventoryPriceFilter(params: URLSearchParams): InventoryPriceFilter {
-  return params.get('filter') === 'below-cost' ? 'below-cost' : 'all';
+/** Unknown filter values fall back to the existing active-inventory view. */
+export function parseInventoryListFilter(params: URLSearchParams): InventoryListFilter {
+  const filter = params.get('filter');
+  return filter === 'below-cost' || filter === 'wishlist' ? filter : 'all';
 }
 
 /** Deep link to the inventory list filtered to items priced below cost. */
