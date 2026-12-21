@@ -24,6 +24,7 @@ import { useInventoryBulkActions, useInventoryKeyboardShortcuts, useInventoryEdi
 import { AnalyticsWidgets } from '../../components/inventory/AnalyticsWidgets';
 import { InventoryFilterToolbar } from '../../components/inventory/InventoryFilterToolbar';
 import { WishlistInventoryTable } from '../../components/inventory/WishlistInventoryTable';
+import { WishlistProductEditor, type WishlistDraftUpdates } from '../../components/inventory/WishlistProductEditor';
 import {
   findInventoryItemByScan,
   getInventoryStats,
@@ -54,6 +55,7 @@ export function InventoryListPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 300);
   const [editingProduct, setEditingProduct] = useState<InventoryItem | null>(null);
+  const [editingWishlistItem, setEditingWishlistItem] = useState<InventoryItem | null>(null);
   const [viewingProductId, setViewingProductId] = useState<string | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [highlightedProductId, setHighlightedProductId] = useState<string | null>(null);
@@ -129,6 +131,43 @@ export function InventoryListPage() {
     queryFn: () => api.inventory.listWishlist(tenantId!, storeId!),
     enabled: !!tenantId && !!storeId && isWishlistMode,
   });
+
+  const saveWishlistMutation = useMutation({
+    mutationFn: ({ itemId, updates }: { itemId: string; updates: WishlistDraftUpdates }) => {
+      if (user?.role !== 'admin' || !tenantId) throw new Error('Admin access required');
+      return api.inventory.updateWishlistDraft(tenantId, itemId, updates);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['inventory-wishlist', tenantId, storeId] });
+      setEditingWishlistItem(null);
+      notify('Wishlist draft updated; it remains inactive.', 'success');
+    },
+    onError: (error: Error) => notify(error.message || 'Wishlist edit failed.', 'error'),
+  });
+
+  const activateWishlistMutation = useMutation({
+    mutationFn: (item: InventoryItem) => {
+      if (user?.role !== 'admin' || !tenantId) throw new Error('Admin access required');
+      return api.inventory.activateWishlistDraft(tenantId, item.id);
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['inventory-wishlist', tenantId, storeId] }),
+        queryClient.invalidateQueries({ queryKey: ['inventory', storeId] }),
+        queryClient.invalidateQueries({ queryKey: ['products'] }),
+      ]);
+      notify('Wishlist product activated. Stock was not changed.', 'success');
+    },
+    onError: (error: Error) => notify(error.message || 'Wishlist activation failed.', 'error'),
+  });
+
+  const handleActivateWishlist = (item: InventoryItem) => {
+    if (user?.role !== 'admin') return;
+    if (!window.confirm(`Activate "${item.name}" (${item.sku})? This makes the product eligible for the PUBLIC storefront immediately. Stock remains at ${item.current_qty}. Continue?`)) {
+      return;
+    }
+    activateWishlistMutation.mutate(item);
+  };
 
   const {
     selectedIds,
@@ -538,7 +577,16 @@ export function InventoryListPage() {
             />
           </Card>
         ) : isWishlistMode ? (
-          <WishlistInventoryTable items={filteredItems} totalCount={wishlist?.length ?? 0} />
+          <WishlistInventoryTable
+            items={filteredItems}
+            totalCount={wishlist?.length ?? 0}
+            canManage={user?.role === 'admin'}
+            pendingId={activateWishlistMutation.isPending ? activateWishlistMutation.variables?.id : null}
+            onEdit={(item) => {
+              if (user?.role === 'admin') setEditingWishlistItem(item);
+            }}
+            onActivate={handleActivateWishlist}
+          />
         ) : (
           <InventoryListTable
             items={filteredItems}
@@ -557,6 +605,19 @@ export function InventoryListPage() {
           />
         )}
       </div>
+
+      {isWishlistMode && editingWishlistItem && user?.role === 'admin' && (
+        <WishlistProductEditor
+          item={editingWishlistItem}
+          categories={categories?.map((category: { id: string; name?: string; category?: string }) => ({
+            id: category.id,
+            name: category.name || category.category || 'Unnamed category',
+          })) ?? []}
+          pending={saveWishlistMutation.isPending}
+          onCancel={() => setEditingWishlistItem(null)}
+          onSave={(updates) => saveWishlistMutation.mutate({ itemId: editingWishlistItem.id, updates })}
+        />
+      )}
 
       <Suspense fallback={null}>
         {isAddModalOpen && (

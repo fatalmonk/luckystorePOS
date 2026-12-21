@@ -3,10 +3,16 @@ import type { InventoryItem } from '@/types/inventory';
 interface WishlistInventoryTableProps {
   items: InventoryItem[];
   totalCount: number;
+  canManage: boolean;
+  pendingId?: string | null;
+  onEdit: (item: InventoryItem) => void;
+  onActivate: (item: InventoryItem) => void;
 }
 
-/** Inactive wishlist drafts are inspection-only; no stock or activation controls. */
-export function WishlistInventoryTable({ items, totalCount }: WishlistInventoryTableProps) {
+/** Inactive draft list: admin controls are explicit; non-admins can only inspect. */
+export function WishlistInventoryTable({
+  items, totalCount, canManage, pendingId, onEdit, onActivate,
+}: WishlistInventoryTableProps) {
   return (
     <section aria-label="Wishlist drafts" className="w-full rounded-xl border border-border bg-surface">
       <div className="border-b border-border px-4 py-3">
@@ -14,7 +20,7 @@ export function WishlistInventoryTable({ items, totalCount }: WishlistInventoryT
           Wishlist drafts — {items.length} of {totalCount}
         </p>
         <p className="text-xs text-muted-foreground">
-          Inactive products only. Read-only; nothing here is published or restocked.
+          Inactive products. Admins may edit drafts or explicitly activate a product; stock is unchanged.
         </p>
       </div>
       <div className="overflow-x-auto">
@@ -25,6 +31,7 @@ export function WishlistInventoryTable({ items, totalCount }: WishlistInventoryT
               <th scope="col" className="px-4 py-3">SKU</th>
               <th scope="col" className="px-4 py-3 text-right">On hand</th>
               <th scope="col" className="px-4 py-3">Status</th>
+              {canManage && <th scope="col" className="px-4 py-3 text-right">Actions</th>}
             </tr>
           </thead>
           <tbody>
@@ -39,6 +46,24 @@ export function WishlistInventoryTable({ items, totalCount }: WishlistInventoryT
                     <span className="ml-2 text-xs text-destructive" role="alert">Stock mismatch</span>
                   )}
                 </td>
+                {canManage && (
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-2">
+                      <button type="button" disabled={Boolean(pendingId)}
+                        aria-label={`Edit ${item.sku}`}
+                        onClick={() => onEdit(item)}
+                        className="rounded-md border border-input px-3 py-2 text-xs font-medium text-foreground disabled:opacity-50">
+                        Edit
+                      </button>
+                      <button type="button" disabled={Boolean(pendingId)}
+                        aria-label={`Activate ${item.sku}`}
+                        onClick={() => onActivate(item)}
+                        className="rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">
+                        {pendingId === item.id ? 'Activating...' : 'Activate'}
+                      </button>
+                    </div>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

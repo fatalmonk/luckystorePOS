@@ -160,6 +160,70 @@ export const inventory = {
       };
     });
   },
+  /** Edit one existing inactive wishlist draft without changing its SKU or activation state. */
+  updateWishlistDraft: async (
+    tenantId: string,
+    itemId: string,
+    updates: {
+      name: string;
+      barcode: string | null;
+      category_id: string | null;
+      image_url: string | null;
+      price: number | null;
+      cost: number | null;
+      mrp: number | null;
+    },
+  ) => {
+    if (!tenantId || !itemId) throw new Error('Wishlist tenant and item are required');
+    const name = updates.name.trim();
+    if (!name) throw new Error('Product name is required');
+    for (const value of [updates.price, updates.cost, updates.mrp]) {
+      if (value !== null && (!Number.isFinite(value) || value < 0)) {
+        throw new Error('Wishlist prices must be finite non-negative numbers or empty');
+      }
+    }
+
+    const { data, error } = await supabase
+      .from('items')
+      .update({
+        ...updates,
+        name,
+        barcode: updates.barcode?.trim() || null,
+        image_url: updates.image_url?.trim() || null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', itemId)
+      .eq('tenant_id', tenantId)
+      .eq('is_active', false)
+      .like('sku', 'WL-261221-%')
+      .select('id,sku,is_active')
+      .single();
+    if (error) throw error;
+    if (data?.id !== itemId || data.is_active !== false) {
+      throw new Error('Wishlist draft update could not be verified');
+    }
+    return data;
+  },
+
+  /** Explicit admin UI action: publish one existing inactive draft; quantity is not touched. */
+  activateWishlistDraft: async (tenantId: string, itemId: string) => {
+    if (!tenantId || !itemId) throw new Error('Wishlist tenant and item are required');
+    const { data, error } = await supabase
+      .from('items')
+      .update({ is_active: true, updated_at: new Date().toISOString() })
+      .eq('id', itemId)
+      .eq('tenant_id', tenantId)
+      .eq('is_active', false)
+      .like('sku', 'WL-261221-%')
+      .select('id,sku,is_active')
+      .single();
+    if (error) throw error;
+    if (data?.id !== itemId || data.is_active !== true) {
+      throw new Error('Wishlist activation could not be verified');
+    }
+    return data;
+  },
+
   create: async (
     tenantId: string,
     product: {
