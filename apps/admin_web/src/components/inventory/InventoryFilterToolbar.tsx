@@ -1,10 +1,13 @@
 import { ArrowUpDown, LayoutGrid, List, ScanLine, Search } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import type { InventoryListFilter } from '../../features/inventory/inventoryFilterParams';
 
 interface InventoryFilterToolbarProps {
   searchTerm: string;
   onSearchChange: (term: string) => void;
+  listFilter: InventoryListFilter;
+  onListFilterChange: (filter: InventoryListFilter) => void;
   sortBy: string;
   onSortChange: (sort: string) => void;
   onOpenBarcode: () => void;
@@ -15,6 +18,8 @@ interface InventoryFilterToolbarProps {
 export function InventoryFilterToolbar({
   searchTerm,
   onSearchChange,
+  listFilter,
+  onListFilterChange,
   sortBy,
   onSortChange,
   onOpenBarcode,
@@ -37,7 +42,17 @@ export function InventoryFilterToolbar({
       </div>
 
       {/* Controls Group */}
-      <div className="flex w-full sm:w-auto items-center gap-1.5 sm:gap-2 sm:flex-shrink-0">
+      <div className="flex w-full sm:w-auto items-center gap-1.5 sm:gap-2 sm:flex-shrink-0 flex-wrap">
+        <select
+          aria-label="Inventory filter"
+          value={listFilter}
+          onChange={(e) => onListFilterChange(e.target.value as InventoryListFilter)}
+          className="h-9 min-w-[145px] flex-1 sm:flex-none rounded-md border border-input bg-background px-3 text-xs sm:text-sm font-medium text-foreground shadow-xs"
+        >
+          <option value="all">Active inventory</option>
+          <option value="wishlist">Wishlist (inactive)</option>
+          <option value="below-cost">Below cost</option>
+        </select>
         {/* Sort Dropdown */}
         <div className="relative flex-1 sm:flex-none">
           <ArrowUpDown size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />

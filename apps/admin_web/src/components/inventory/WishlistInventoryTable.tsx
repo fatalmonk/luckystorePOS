@@ -1,0 +1,94 @@
+import type { InventoryItem } from '@/types/inventory';
+
+interface WishlistInventoryTableProps {
+  items: InventoryItem[];
+  totalCount: number;
+  canManage: boolean;
+  pendingId?: string | null;
+  onEdit: (item: InventoryItem) => void;
+  onActivate: (item: InventoryItem) => void;
+}
+
+/** Inactive draft list: admin controls are explicit; non-admins can only inspect. */
+export function WishlistInventoryTable({
+  items, totalCount, canManage, pendingId, onEdit, onActivate,
+}: WishlistInventoryTableProps) {
+  return (
+    <section aria-label="Wishlist drafts" className="w-full rounded-xl border border-border bg-surface">
+      <div className="border-b border-border px-4 py-3">
+        <p className="text-sm font-semibold text-foreground">
+          Wishlist drafts — {items.length} of {totalCount}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Inactive products. Admins may edit drafts or explicitly activate a product; stock is unchanged.
+        </p>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
+            <tr>
+              <th scope="col" className="px-4 py-3">Product</th>
+              <th scope="col" className="px-4 py-3">SKU</th>
+              <th scope="col" className="px-4 py-3 text-right">On hand</th>
+              <th scope="col" className="px-4 py-3">Status</th>
+              {canManage && <th scope="col" className="px-4 py-3 text-right">Actions</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr key={item.id} className="border-t border-border/60">
+                <td className="px-4 py-3 font-medium text-foreground">
+                  <div className="flex items-center gap-3">
+                    {item.image_url?.startsWith('https://') ? (
+                      <img
+                        src={item.image_url}
+                        alt={`${item.name} product image`}
+                        loading="lazy"
+                        className="h-12 w-12 shrink-0 rounded-lg border border-border bg-white object-contain"
+                      />
+                    ) : (
+                      <div
+                        aria-label="No product image"
+                        role="img"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-xs text-muted-foreground"
+                      >
+                        —
+                      </div>
+                    )}
+                    <span>{item.name}</span>
+                  </div>
+                </td>
+                <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{item.sku}</td>
+                <td className="px-4 py-3 text-right tabular-nums">{item.current_qty}</td>
+                <td className="px-4 py-3">
+                  <span className="rounded-full bg-muted px-2 py-1 text-xs text-foreground">Inactive</span>
+                  {item.current_qty !== 0 && (
+                    <span className="ml-2 text-xs text-destructive" role="alert">Stock mismatch</span>
+                  )}
+                </td>
+                {canManage && (
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-2">
+                      <button type="button" disabled={Boolean(pendingId)}
+                        aria-label={`Edit ${item.sku}`}
+                        onClick={() => onEdit(item)}
+                        className="rounded-md border border-input px-3 py-2 text-xs font-medium text-foreground disabled:opacity-50">
+                        Edit
+                      </button>
+                      <button type="button" disabled={Boolean(pendingId)}
+                        aria-label={`Activate ${item.sku}`}
+                        onClick={() => onActivate(item)}
+                        className="rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">
+                        {pendingId === item.id ? 'Activating...' : 'Activate'}
+                      </button>
+                    </div>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
