@@ -21,6 +21,27 @@ describe('WishlistInventoryTable', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('shows verified product image URLs and a clear placeholder for missing images', () => {
+    const first: InventoryItem = {
+      id: 'draft-img',
+      name: 'Sample product',
+      sku: 'WL-261221-SAMPLE',
+      current_qty: 0,
+      reorder_status: 'OUT',
+      is_active: false,
+      image_url: 'https://images.luckystore1947.com/products/sample.webp',
+    };
+    const second: InventoryItem = { ...first, id: 'draft-no-img', name: 'Missing image', image_url: undefined };
+    render(<WishlistInventoryTable
+      items={[first, second]} totalCount={2} canManage={false}
+      onEdit={vi.fn()} onActivate={vi.fn()}
+    />);
+    const img = screen.getByRole('img', { name: 'Sample product product image' });
+    expect(img).toHaveAttribute('src', first.image_url);
+    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(screen.getByRole('img', { name: 'No product image' })).toBeInTheDocument();
+  });
+
   it('warns about any unexpected nonzero physical stock', () => {
     render(<WishlistInventoryTable items={[{
       id: 'draft-1',

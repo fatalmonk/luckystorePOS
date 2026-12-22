@@ -37,7 +37,27 @@ export function WishlistInventoryTable({
           <tbody>
             {items.map((item) => (
               <tr key={item.id} className="border-t border-border/60">
-                <td className="px-4 py-3 font-medium text-foreground">{item.name}</td>
+                <td className="px-4 py-3 font-medium text-foreground">
+                  <div className="flex items-center gap-3">
+                    {item.image_url?.startsWith('https://') ? (
+                      <img
+                        src={item.image_url}
+                        alt={`${item.name} product image`}
+                        loading="lazy"
+                        className="h-12 w-12 shrink-0 rounded-lg border border-border bg-white object-contain"
+                      />
+                    ) : (
+                      <div
+                        aria-label="No product image"
+                        role="img"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-xs text-muted-foreground"
+                      >
+                        —
+                      </div>
+                    )}
+                    <span>{item.name}</span>
+                  </div>
+                </td>
                 <td className="px-4 py-3 font-mono text-xs text-muted-foreground">{item.sku}</td>
                 <td className="px-4 py-3 text-right tabular-nums">{item.current_qty}</td>
                 <td className="px-4 py-3">
