@@ -216,6 +216,17 @@ describe('Phase 4A: Product Page SEO and Content Enrichment Contract', () => {
       expect(getEnrichedProductData('legacy-b8a7c6c6-product')).toBe(PRODUCT_ENRICHMENTS.b8a7c6c6);
     });
 
+    it('aligns the Marks Active School Cookies & Cream identity with the verified pack and live category', () => {
+      const item = getEnrichedProductData('e55e63fc');
+      expect(item).toBeDefined();
+      expect(item?.exactName).toBe('Marks Active School Cookies & Cream 200 ml');
+      expect(item?.brand).toBe('Marks');
+      expect(item?.netQuantity).toBe('200ml');
+      expect(item?.category).toBe('Cold Beverages');
+      expect(item?.fieldEvidence.category).toEqual(['CATALOG_RECORD']);
+      expect(JSON.stringify(item)).not.toContain('Starship');
+    });
+
     it('attributes Polar Coffee and Doi tub volumes to catalog records when manufacturer pages omit them', () => {
       const cases = [
         { key: '2e948079', catalogName: 'Coffee 1 L', question: /package size/i },

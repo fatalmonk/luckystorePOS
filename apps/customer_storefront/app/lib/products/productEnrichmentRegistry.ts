@@ -46095,37 +46095,32 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
 
   'e55e63fc': {
     slugPrefix: 'e55e63fc',
-    exactName: "Starship Milkshake Cookies 200ml",
-    brand: "Starship",
+    exactName: "Marks Active School Cookies & Cream 200 ml",
+    brand: "Marks",
     netQuantity: "200ml",
-    category: "Condensed Milk",
+    category: "Cold Beverages",
     summary:
-      "Starship Milkshake Cookies 200ml from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
+      "Marks Active School Cookies & Cream 200 ml UHT milk shake from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
-      { label: "Brand", value: "Starship", evidenceRefs: ["PACK_FRONT"] },
+      { label: "Brand", value: "Marks", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "200ml", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
-      { label: "Manufacturer", value: "Abul Khair Group", evidenceRefs: ["MFR_SPEC"] },
-      { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
+      { label: "Product Type", value: "Cookies & Cream UHT Flavoured Milk Shake", evidenceRefs: ["PACK_FRONT"] },
+      { label: "Catalog Category", value: "Cold Beverages", evidenceRefs: ["CATALOG_RECORD"] },
     ],
     highlights: [
-      "Authentic on-pack Starship specification: Starship Milkshake Cookies 200ml",
-      "Standard factory-sealed 200ml consumer packaging",
-      "Produced and distributed by Abul Khair Group",
+      "Marks Active School Cookies & Cream UHT flavoured milk shake, 200 ml",
+      "Cookies & Cream flavour in a 200 ml milk shake pack",
+      "Pack label highlights Vitamins & Calcium",
     ],
-    usageDirections:
-      "Use as indicated on physical product packaging for optimal quality and freshness.",
-    storageInstructions:
-      "Keep in a cool and dry location. Reseal tightly after each use to protect freshness.",
     faqs: [
       {
-        question: "Can I inspect Starship Milkshake Cookies 200ml at my doorstep before payment?",
+        question: "Can I inspect Marks Active School Cookies & Cream 200 ml at my doorstep before payment?",
         answer:
           "Yes. Lucky Store offers 100% doorstep inspection so you can examine packaging condition, net weight, and seals before paying.",
         evidenceRefs: ["STORE_INSPECTION_POLICY"],
       },
       {
-        question: "What is the delivery radius for Starship products from Lucky Store?",
+        question: "What is the delivery radius for Marks products from Lucky Store?",
         answer:
           "Lucky Store delivers across our 1 km local delivery radius from Chawkbazar, Chattogram, with free delivery on orders totaling ৳500 or more.",
         evidenceRefs: ["STORE_DELIVERY_POLICY"],
@@ -46134,38 +46129,17 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     evidenceManifest: {
       PACK_FRONT: {
         source: "PACKAGING",
-        evidenceRef: "On-pack front label: Starship Milkshake Cookies 200ml, net quantity: 200ml",
-        sourceTitle: "Starship Front Packaging Label",
+        evidenceRef: "On-pack front label: Marks Active School Cookies & Cream, UHT Flavoured Milk, Milk Shake, net content 200 ml",
+        sourceTitle: "Marks Active School Cookies & Cream Front Packaging Label",
         skuScope: "e55e63fc-9c06-4f33-9e79-595afa2794ae",
-        verifiedAt: "2026-10-11",
-      },
-      PACK_DESC: {
-        source: "PACKAGING",
-        evidenceRef: "On-pack product description: Savor the rich, creamy taste of Starship Milkshake Cookies 200ml. This delicious blend of milk and sweet cookies and cream flavor is perfect for a quick, refres",
-        sourceTitle: "Starship Packaging Specification Details",
-        skuScope: "e55e63fc-9c06-4f33-9e79-595afa2794ae",
-        verifiedAt: "2026-10-11",
-      },
-      PACK_STORAGE: {
-        source: "PACKAGING",
-        evidenceRef: "On-pack storage instructions: Store in a cool dry place away from heat",
-        sourceTitle: "Starship Storage Guidelines",
-        skuScope: "e55e63fc-9c06-4f33-9e79-595afa2794ae",
-        verifiedAt: "2026-10-11",
-      },
-      MFR_SPEC: {
-        source: "MANUFACTURER",
-        evidenceRef: "Abul Khair Group corporate portfolio verification for Starship",
-        sourceTitle: "Abul Khair Group Product Portfolio",
-        skuScope: "Starship Master Specification",
-        verifiedAt: "2026-10-11",
+        verifiedAt: "2026-12-23",
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: BV-STP-MKC-200ML, category: Condensed Milk",
+        evidenceRef: "items.sku: BV-STP-MKC-200ML, category: Cold Beverages",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "e55e63fc-9c06-4f33-9e79-595afa2794ae",
-        verifiedAt: "2026-10-11",
+        verifiedAt: "2026-12-23",
       },
       STORE_DELIVERY_POLICY: {
         source: "LUCKY_STORE_POLICY",
@@ -46178,13 +46152,11 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     },
     fieldEvidence: {
       exactName: ["PACK_FRONT", "CATALOG_RECORD"],
-      brand: ["PACK_FRONT", "MFR_SPEC"],
+      brand: ["PACK_FRONT"],
       netQuantity: ["PACK_FRONT"],
       category: ["CATALOG_RECORD"],
-      summary: ["PACK_FRONT", "MFR_SPEC", "STORE_INSPECTION_POLICY"],
-      highlights: [["PACK_FRONT"], ["PACK_FRONT"], ["MFR_SPEC"]],
-      usageDirections: ["PACK_FRONT"],
-      storageInstructions: ["PACK_STORAGE"],
+      summary: ["PACK_FRONT", "STORE_INSPECTION_POLICY"],
+      highlights: [["PACK_FRONT"], ["PACK_FRONT"], ["PACK_FRONT"]],
     },
   },
 
