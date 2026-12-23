@@ -268,11 +268,8 @@ describe('Phase 4A: Product Page SEO and Content Enrichment Contract', () => {
     it('keeps the unresolved duplicate Dano 500g listing out of enrichment and the fallback snapshot', () => {
       // See system-docs/reports/2026-12-23-dano-duplicate-listing-catalog-report.md.
       expect(PRODUCT_ENRICHMENTS['9967d452']).toBeUndefined();
-      expect(
-        EMERGENCY_CATALOG_SNAPSHOT.some(
-          (product) => product.id === '9967d452-236a-4fde-8b5b-f0d67aa10e7b'
-        )
-      ).toBe(false);
+      const snapshotIds: string[] = EMERGENCY_CATALOG_SNAPSHOT.map((product) => product.id);
+      expect(snapshotIds).not.toContain('9967d452-236a-4fde-8b5b-f0d67aa10e7b');
       expect(
         EMERGENCY_CATALOG_SNAPSHOT.find(
           (product) => product.id === '8c09ecf8-5a52-4bcd-8f2c-f0246e3bd798'
