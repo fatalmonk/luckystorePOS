@@ -12173,7 +12173,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: 'Dano Daily Pushti 100g',
     brand: 'Dano',
     netQuantity: '100g',
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       'Dano Daily Pushti 100g: calcium, protein, vitamins and minerals; suits tea. 1 km Chawkbazar, Chattogram delivery; 100% doorstep inspection before payment.',
     nutrition: {
@@ -12188,7 +12188,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       { label: 'Ingredients', value: 'Milk [Skimmed milk, Butter Milk], Vegetable oil [Palm Oil], Sucrose, Calcium Carbonate, Soy lecithin, Vitamin A and D3', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Allergen Listing', value: 'Lactose, soy', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Age Suitability', value: 'There is no alternative to breastfeeding; this product is unsuitable for children under 5.', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
     ],
     highlights: [
       'An affordable nutritious solution for your whole family, according to Arla',
@@ -12223,7 +12223,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-DNO-DPS-100G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-DNO-DPS-100G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "94614080-d9d4-4bc7-b726-316b5d2c0096",
         verifiedAt: "2026-10-11",
@@ -12253,7 +12253,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: 'Dano Daily Pushti 200g',
     brand: 'Dano',
     netQuantity: '200g',
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       'Dano Daily Pushti 200g: calcium, protein, vitamins and minerals; suits tea. 1 km Chawkbazar, Chattogram delivery; 100% doorstep inspection before payment.',
     nutrition: {
@@ -12268,7 +12268,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       { label: 'Ingredients', value: 'Milk [Skimmed milk, Butter Milk], Vegetable oil [Palm Oil], Sucrose, Calcium Carbonate, Soy lecithin, Vitamin A and D3', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Allergen Listing', value: 'Lactose, soy', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Age Suitability', value: 'There is no alternative to breastfeeding; this product is unsuitable for children under 5.', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
     ],
     highlights: [
       'An affordable nutritious solution for your whole family, according to Arla',
@@ -12303,7 +12303,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-DNO-DPS-200G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-DNO-DPS-200G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "b4e513b8-25c5-4f29-bcf9-19b414c19368",
         verifiedAt: "2026-10-11",
@@ -12333,7 +12333,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: 'Dano Daily Pushti 500g',
     brand: "Dano",
     netQuantity: "500g",
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       'Dano Daily Pushti 500g: calcium, protein, vitamins and minerals; suits tea. 1 km Chawkbazar, Chattogram delivery; 100% doorstep inspection before payment.',
     nutrition: {
@@ -12345,7 +12345,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     specifications: [
       { label: 'Brand', value: 'Dano', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Net Quantity', value: '500g', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: 'Ingredients', value: 'Milk [Skimmed milk, Butter Milk], Vegetable oil [Palm Oil], Sucrose, Calcium Carbonate, Soy lecithin, Vitamin A and D3', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Allergen Listing', value: 'Lactose, soy', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Age Suitability', value: 'There is no alternative to breastfeeding; this product is unsuitable for children under 5.', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
@@ -12379,7 +12379,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-DNO-DPS-500G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-DNO-DPS-500G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "b9f7ef06-0d81-4673-98d1-e4fed548a580",
         verifiedAt: "2026-10-11",
@@ -12410,7 +12410,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: 'Dano Daily Pushti 50g',
     brand: 'Dano',
     netQuantity: '50g',
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       'Dano Daily Pushti 50g: calcium, protein, vitamins and minerals; suits tea. 1 km Chawkbazar, Chattogram delivery; 100% doorstep inspection before payment.',
     nutrition: {
@@ -12425,7 +12425,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       { label: 'Ingredients', value: 'Milk [Skimmed milk, Butter Milk], Vegetable oil [Palm Oil], Sucrose, Calcium Carbonate, Soy lecithin, Vitamin A and D3', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Allergen Listing', value: 'Lactose, soy', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Age Suitability', value: 'There is no alternative to breastfeeding; this product is unsuitable for children under 5.', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
     ],
     highlights: [
       'An affordable nutritious solution for your whole family, according to Arla',
@@ -12460,7 +12460,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-DNO-DPS-50G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-DNO-DPS-50G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "bc8cac68-c222-4e2b-a309-24ac4eea1fdc",
         verifiedAt: "2026-10-11",
@@ -12490,7 +12490,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: 'Dano Delight Full Cream Milk Powder 200g',
     brand: 'Dano',
     netQuantity: '200g',
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       'Dano Delight 200g: 28% milk fat-enriched powder for cakes, custards and puddings. 1 km Chawkbazar, Chattogram delivery; 100% doorstep inspection before payment.',
     nutrition: {
@@ -12511,7 +12511,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       { label: 'Brand', value: 'Dano', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Product Type', value: 'Full cream milk powder', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Net Quantity', value: '200g', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: 'Product Use', value: 'Arla describes Dano Delight for cakes, custards, puddings, and other foods.', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Ingredients', value: 'Whole milk, soy lecithin, vitamin A and D3', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Allergen Listing', value: 'Lactose, soy', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
@@ -12545,7 +12545,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-DNO-DLT-200G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-DNO-DLT-200G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "a79ae214-99d9-4733-a2a4-e022716e1567",
         verifiedAt: "2026-10-11",
@@ -12576,7 +12576,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: 'Dano Delight Full Cream Milk Powder 500g',
     brand: 'Dano',
     netQuantity: '500g',
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       'Dano Delight 500g: 28% milk fat-enriched powder for cakes, custards and puddings. 1 km Chawkbazar, Chattogram delivery; 100% doorstep inspection before payment.',
     nutrition: {
@@ -12601,7 +12601,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       { label: 'Ingredients', value: 'Whole milk, soy lecithin, vitamin A and D3', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Allergen Listing', value: 'Lactose, soy', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Age Suitability', value: 'There is no alternative to breastfeeding; this product is unsuitable for children under 5.', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
     ],
     highlights: [
       '28% milk fat-enriched full cream milk powder for creamy, delicious desserts',
@@ -12637,7 +12637,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-DNO-DLT-500G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-DNO-DLT-500G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "31d78d91-7ccd-4559-b381-7d941fbe3eff",
         verifiedAt: "2026-10-11",
@@ -12668,7 +12668,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: 'Dano Power Full Cream Milk Powder 200g',
     brand: 'Dano',
     netQuantity: '200g',
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       'Dano Power 200g lists whole milk, soy lecithin and vitamins A/D3. 1 km Chawkbazar, Chattogram delivery; 100% doorstep inspection before payment.',
     nutrition: {
@@ -12684,7 +12684,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       { label: 'Ingredients', value: 'Whole milk, soy lecithin, vitamin A and D3', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Allergen Listing', value: 'Lactose, soy', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Age Suitability', value: 'There is no alternative to breastfeeding; this product is unsuitable for children under 5.', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
     ],
     highlights: [
       'Officially listed Dano Power 200g full cream milk powder',
@@ -12719,7 +12719,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-DNO-PWR-200G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-DNO-PWR-200G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "d5ea59ff-68d3-4450-a9eb-3186f91fda4f",
         verifiedAt: "2026-10-11",
@@ -12749,7 +12749,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: 'Dano Power Full Cream Milk Powder 500g',
     brand: 'Dano',
     netQuantity: '500g',
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       'Dano Power 500g lists whole milk, soy lecithin and vitamins A/D3. 1 km Chawkbazar, Chattogram delivery; 100% doorstep inspection before payment.',
     nutrition: {
@@ -12765,7 +12765,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       { label: 'Ingredients', value: 'Whole milk, soy lecithin, vitamin A and D3', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Allergen Listing', value: 'Lactose, soy', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
       { label: 'Age Suitability', value: 'There is no alternative to breastfeeding; this product is unsuitable for children under 5.', evidenceRefs: ['MFR_PRODUCT_PAGE'] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
     ],
     highlights: [
       'Officially listed Dano Power 500g full cream milk powder',
@@ -12800,7 +12800,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-DNO-PWR-500G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-DNO-PWR-500G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "8c09ecf8-5a52-4bcd-8f2c-f0246e3bd798",
         verifiedAt: "2026-10-11",
@@ -12830,13 +12830,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Dano Sterilized Cream - 160g",
     brand: "Dano",
     netQuantity: "160g",
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       'Dano Sterilized Cream 160g is described for cooking and baking. 1 km Chawkbazar, Chattogram delivery; 100% doorstep inspection before payment.',
     specifications: [
       { label: "Brand", value: "Dano", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "160g", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Arla Foods amba", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from heat", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -12892,7 +12892,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: CK-DNO-STC-160G, category: Condensed Milk",
+        evidenceRef: "items.sku: CK-DNO-STC-160G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "61d8f604-add8-4d28-90c0-c886c70d6b7d",
         verifiedAt: "2026-10-11",
@@ -12923,13 +12923,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Dano Sterilized Cream - 170g",
     brand: "Dano",
     netQuantity: "170g",
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       'Dano Sterilized Cream 170g is described for cooking and baking. 1 km Chawkbazar, Chattogram delivery; 100% doorstep inspection before payment.',
     specifications: [
       { label: "Brand", value: "Dano", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "170g", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Arla Foods amba", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from heat", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -12985,7 +12985,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DY-DNO-STC-170G, category: Condensed Milk",
+        evidenceRef: "items.sku: DY-DNO-STC-170G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "0464ce66-3439-49aa-9e2b-04620f6291e7",
         verifiedAt: "2026-10-11",
@@ -13396,13 +13396,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Diploma Instant Full Cream Milk Powder  1kg",
     brand: "Diploma",
     netQuantity: "1kg",
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       "Diploma Instant Full Cream Milk Powder  1kg from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
       { label: "Brand", value: "Diploma", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "1kg", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Diploma Ltd.", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -13460,7 +13460,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DY-DIP-GEN-1KG, category: Condensed Milk",
+        evidenceRef: "items.sku: DY-DIP-GEN-1KG, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "30559d5c-638d-421a-adf5-8f9929db2c3f",
         verifiedAt: "2026-10-11",
@@ -13491,13 +13491,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Diploma Instant Full Cream Milk Powder  200g",
     brand: "Diploma",
     netQuantity: "200g",
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       "Diploma Instant Full Cream Milk Powder  200g from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
       { label: "Brand", value: "Diploma", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "200g", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Diploma Ltd.", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -13555,7 +13555,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DY-DIP-GEN-200G, category: Condensed Milk",
+        evidenceRef: "items.sku: DY-DIP-GEN-200G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "6cc6a653-0e68-4792-9cad-0cd45ecfef00",
         verifiedAt: "2026-10-11",
@@ -13586,13 +13586,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Diploma Instant Full Cream Milk Powder  500g",
     brand: "Diploma",
     netQuantity: "500g",
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       "Diploma Instant Full Cream Milk Powder  500g from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
       { label: "Brand", value: "Diploma", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "500g", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Diploma Ltd.", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -13650,7 +13650,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DY-DIP-GEN-500G, category: Condensed Milk",
+        evidenceRef: "items.sku: DY-DIP-GEN-500G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "95c86e99-34c8-4ed3-823d-2ca8446fdbd9",
         verifiedAt: "2026-10-11",
@@ -28812,13 +28812,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Marks Powder 1000gm",
     brand: "Marks",
     netQuantity: "1000g",
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       "Marks Powder 1000gm from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
       { label: "Brand", value: "Marks", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "1000g", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Abul Khair Group", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -28876,7 +28876,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-MRK-PWD-1000G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-MRK-PWD-1000G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "b8c7c186-f126-4b4c-bdde-3e0dd3e73b89",
         verifiedAt: "2026-10-11",
@@ -28907,13 +28907,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Marks Powder 15gm",
     brand: "Marks",
     netQuantity: "15g",
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       "Marks Powder 15gm from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
       { label: "Brand", value: "Marks", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "15g", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Abul Khair Group", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -28971,7 +28971,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-MRK-PWD-15G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-MRK-PWD-15G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "bbafc59b-582b-4d48-8e52-e20ab284f30e",
         verifiedAt: "2026-10-11",
@@ -29002,13 +29002,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Marks Powder 250gm",
     brand: "Marks",
     netQuantity: "250g",
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       "Marks Powder 250gm from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
       { label: "Brand", value: "Marks", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "250g", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Abul Khair Group", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -29066,7 +29066,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-MRK-PWD-250G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-MRK-PWD-250G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "54b6b5c7-140f-49f1-882e-106a1f6dac10",
         verifiedAt: "2026-10-11",
@@ -29097,13 +29097,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Marks Powder 500gm",
     brand: "Marks",
     netQuantity: "500g",
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       "Marks Powder 500gm from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
       { label: "Brand", value: "Marks", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "500g", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Abul Khair Group", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -29161,7 +29161,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-MRK-PWD-500G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-MRK-PWD-500G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "467b4324-d502-4177-ac04-e42bc429ce87",
         verifiedAt: "2026-10-11",
@@ -29192,13 +29192,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Marks Powder 75gm",
     brand: "Marks",
     netQuantity: "75g",
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       "Marks Powder 75gm from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
       { label: "Brand", value: "Marks", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "75g", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Abul Khair Group", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -29256,7 +29256,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-MRK-PWD-75G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-MRK-PWD-75G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "606d4d80-ac43-4c7e-a11b-07dcc5690cf7",
         verifiedAt: "2026-10-11",
@@ -29287,13 +29287,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Marks Powder 8gm",
     brand: "Marks",
     netQuantity: "8g",
-    category: "Condensed Milk",
+    category: "Dairy & Eggs",
     summary:
       "Marks Powder 8gm from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
       { label: "Brand", value: "Marks", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "8g", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Dairy & Eggs", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Abul Khair Group", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -29351,7 +29351,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: DE-MRK-PWD-8G, category: Condensed Milk",
+        evidenceRef: "items.sku: DE-MRK-PWD-8G, category: Dairy & Eggs",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "73708069-7c3e-44da-9425-db89d43194f3",
         verifiedAt: "2026-10-11",
@@ -45908,13 +45908,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Starship Chocolate Milk 200ml",
     brand: "Starship",
     netQuantity: "200ml",
-    category: "Condensed Milk",
+    category: "Cold Beverages",
     summary:
       "Starship Chocolate Milk 200ml from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
       { label: "Brand", value: "Starship", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "200ml", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Cold Beverages", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Abul Khair Group", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -45972,7 +45972,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: BV-SH-CHL-200ML, category: Condensed Milk",
+        evidenceRef: "items.sku: BV-SH-CHL-200ML, category: Cold Beverages",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "b23ba82e-f63f-4717-8485-7b33f328ee4d",
         verifiedAt: "2026-10-11",
@@ -46003,13 +46003,13 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     exactName: "Starship Jhal Chanachur 300gm",
     brand: "Starship",
     netQuantity: "300g",
-    category: "Condensed Milk",
+    category: "Chips & Pretzels",
     summary:
       "Starship Jhal Chanachur 300gm from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
       { label: "Brand", value: "Starship", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "300g", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
+      { label: "Catalog Category", value: "Chips & Pretzels", evidenceRefs: ["CATALOG_RECORD"] },
       { label: "Manufacturer", value: "Abul Khair Group", evidenceRefs: ["MFR_SPEC"] },
       { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
     ],
@@ -46067,7 +46067,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: SN-ST-JHC-300G, category: Condensed Milk",
+        evidenceRef: "items.sku: SN-ST-JHC-300G, category: Chips & Pretzels",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "75235283-bfb5-4b2d-af0f-038fa1b749f7",
         verifiedAt: "2026-10-11",
@@ -46095,37 +46095,32 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
 
   'e55e63fc': {
     slugPrefix: 'e55e63fc',
-    exactName: "Starship Milkshake Cookies 200ml",
-    brand: "Starship",
+    exactName: "Marks Active School Cookies & Cream 200 ml",
+    brand: "Marks",
     netQuantity: "200ml",
-    category: "Condensed Milk",
+    category: "Cold Beverages",
     summary:
-      "Starship Milkshake Cookies 200ml from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
+      "Marks Active School Cookies & Cream 200 ml UHT milk shake from Lucky Store in Chawkbazar, Chattogram, with 100% doorstep inspection before payment.",
     specifications: [
-      { label: "Brand", value: "Starship", evidenceRefs: ["PACK_FRONT"] },
+      { label: "Brand", value: "Marks", evidenceRefs: ["PACK_FRONT"] },
       { label: "Net Quantity", value: "200ml", evidenceRefs: ["PACK_FRONT"] },
-      { label: "Catalog Category", value: "Condensed Milk", evidenceRefs: ["CATALOG_RECORD"] },
-      { label: "Manufacturer", value: "Abul Khair Group", evidenceRefs: ["MFR_SPEC"] },
-      { label: "Storage Guidance", value: "Store in a cool, dry place away from direct heat and sunlight", evidenceRefs: ["PACK_STORAGE"] },
+      { label: "Product Type", value: "Cookies & Cream UHT Flavoured Milk Shake", evidenceRefs: ["PACK_FRONT"] },
+      { label: "Catalog Category", value: "Cold Beverages", evidenceRefs: ["CATALOG_RECORD"] },
     ],
     highlights: [
-      "Authentic on-pack Starship specification: Starship Milkshake Cookies 200ml",
-      "Standard factory-sealed 200ml consumer packaging",
-      "Produced and distributed by Abul Khair Group",
+      "Marks Active School Cookies & Cream UHT flavoured milk shake, 200 ml",
+      "Cookies & Cream flavour in a 200 ml milk shake pack",
+      "Pack label highlights Vitamins & Calcium",
     ],
-    usageDirections:
-      "Use as indicated on physical product packaging for optimal quality and freshness.",
-    storageInstructions:
-      "Keep in a cool and dry location. Reseal tightly after each use to protect freshness.",
     faqs: [
       {
-        question: "Can I inspect Starship Milkshake Cookies 200ml at my doorstep before payment?",
+        question: "Can I inspect Marks Active School Cookies & Cream 200 ml at my doorstep before payment?",
         answer:
           "Yes. Lucky Store offers 100% doorstep inspection so you can examine packaging condition, net weight, and seals before paying.",
         evidenceRefs: ["STORE_INSPECTION_POLICY"],
       },
       {
-        question: "What is the delivery radius for Starship products from Lucky Store?",
+        question: "What is the delivery radius for Marks products from Lucky Store?",
         answer:
           "Lucky Store delivers across our 1 km local delivery radius from Chawkbazar, Chattogram, with free delivery on orders totaling ৳500 or more.",
         evidenceRefs: ["STORE_DELIVERY_POLICY"],
@@ -46134,38 +46129,17 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     evidenceManifest: {
       PACK_FRONT: {
         source: "PACKAGING",
-        evidenceRef: "On-pack front label: Starship Milkshake Cookies 200ml, net quantity: 200ml",
-        sourceTitle: "Starship Front Packaging Label",
+        evidenceRef: "On-pack front label: Marks Active School Cookies & Cream, UHT Flavoured Milk, Milk Shake, Vitamins & Calcium claim, net content 200 ml",
+        sourceTitle: "Marks Active School Cookies & Cream Front Packaging Label",
         skuScope: "e55e63fc-9c06-4f33-9e79-595afa2794ae",
-        verifiedAt: "2026-10-11",
-      },
-      PACK_DESC: {
-        source: "PACKAGING",
-        evidenceRef: "On-pack product description: Savor the rich, creamy taste of Starship Milkshake Cookies 200ml. This delicious blend of milk and sweet cookies and cream flavor is perfect for a quick, refres",
-        sourceTitle: "Starship Packaging Specification Details",
-        skuScope: "e55e63fc-9c06-4f33-9e79-595afa2794ae",
-        verifiedAt: "2026-10-11",
-      },
-      PACK_STORAGE: {
-        source: "PACKAGING",
-        evidenceRef: "On-pack storage instructions: Store in a cool dry place away from heat",
-        sourceTitle: "Starship Storage Guidelines",
-        skuScope: "e55e63fc-9c06-4f33-9e79-595afa2794ae",
-        verifiedAt: "2026-10-11",
-      },
-      MFR_SPEC: {
-        source: "MANUFACTURER",
-        evidenceRef: "Abul Khair Group corporate portfolio verification for Starship",
-        sourceTitle: "Abul Khair Group Product Portfolio",
-        skuScope: "Starship Master Specification",
-        verifiedAt: "2026-10-11",
+        verifiedAt: "2026-12-23",
       },
       CATALOG_RECORD: {
         source: "LUCKY_STORE_CATALOG",
-        evidenceRef: "items.sku: BV-STP-MKC-200ML, category: Condensed Milk",
+        evidenceRef: "items.sku: BV-STP-MKC-200ML, category: Cold Beverages",
         sourceTitle: "Lucky Store Catalog Item Master",
         skuScope: "e55e63fc-9c06-4f33-9e79-595afa2794ae",
-        verifiedAt: "2026-10-11",
+        verifiedAt: "2026-12-23",
       },
       STORE_DELIVERY_POLICY: {
         source: "LUCKY_STORE_POLICY",
@@ -46178,13 +46152,11 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     },
     fieldEvidence: {
       exactName: ["PACK_FRONT", "CATALOG_RECORD"],
-      brand: ["PACK_FRONT", "MFR_SPEC"],
+      brand: ["PACK_FRONT"],
       netQuantity: ["PACK_FRONT"],
       category: ["CATALOG_RECORD"],
-      summary: ["PACK_FRONT", "MFR_SPEC", "STORE_INSPECTION_POLICY"],
-      highlights: [["PACK_FRONT"], ["PACK_FRONT"], ["MFR_SPEC"]],
-      usageDirections: ["PACK_FRONT"],
-      storageInstructions: ["PACK_STORAGE"],
+      summary: ["PACK_FRONT", "STORE_INSPECTION_POLICY"],
+      highlights: [["PACK_FRONT"], ["PACK_FRONT"], ["PACK_FRONT"]],
     },
   },
 
