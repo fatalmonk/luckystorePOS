@@ -229,6 +229,61 @@ describe('Phase 4A: Product Page SEO and Content Enrichment Contract', () => {
       expect(JSON.stringify(item)).not.toContain('Starship');
     });
 
+    it.each([
+      ['94614080', 'Dairy & Eggs'],
+      ['b4e513b8', 'Dairy & Eggs'],
+      ['b9f7ef06', 'Dairy & Eggs'],
+      ['bc8cac68', 'Dairy & Eggs'],
+      ['a79ae214', 'Dairy & Eggs'],
+      ['31d78d91', 'Dairy & Eggs'],
+      ['d5ea59ff', 'Dairy & Eggs'],
+      ['8c09ecf8', 'Dairy & Eggs'],
+      ['61d8f604', 'Dairy & Eggs'],
+      ['0464ce66', 'Dairy & Eggs'],
+      ['30559d5c', 'Dairy & Eggs'],
+      ['6cc6a653', 'Dairy & Eggs'],
+      ['95c86e99', 'Dairy & Eggs'],
+      ['b23ba82e', 'Cold Beverages'],
+      ['b8c7c186', 'Dairy & Eggs'],
+      ['bbafc59b', 'Dairy & Eggs'],
+      ['54b6b5c7', 'Dairy & Eggs'],
+      ['467b4324', 'Dairy & Eggs'],
+      ['606d4d80', 'Dairy & Eggs'],
+      ['73708069', 'Dairy & Eggs'],
+      ['75235283', 'Chips & Pretzels'],
+    ])('aligns enrichment category for %s with the live catalog category %s', (id, category) => {
+      const item = PRODUCT_ENRICHMENTS[id];
+      expect(item).toBeDefined();
+      expect(item?.category).toBe(category);
+      expect(item?.fieldEvidence.category).toEqual(['CATALOG_RECORD']);
+      expect(item?.specifications).toContainEqual({
+        label: 'Catalog Category',
+        value: category,
+        evidenceRefs: ['CATALOG_RECORD'],
+      });
+      expect(item?.evidenceManifest.CATALOG_RECORD?.evidenceRef).toContain(`category: ${category}`);
+      expect(JSON.stringify(item)).not.toContain('Condensed Milk');
+    });
+
+    it('keeps the unresolved duplicate Dano 500g listing out of enrichment and the fallback snapshot', () => {
+      // See system-docs/reports/2026-12-23-dano-duplicate-listing-catalog-report.md.
+      expect(PRODUCT_ENRICHMENTS['9967d452']).toBeUndefined();
+      expect(
+        EMERGENCY_CATALOG_SNAPSHOT.some(
+          (product) => product.id === '9967d452-236a-4fde-8b5b-f0d67aa10e7b'
+        )
+      ).toBe(false);
+      expect(
+        EMERGENCY_CATALOG_SNAPSHOT.find(
+          (product) => product.id === '8c09ecf8-5a52-4bcd-8f2c-f0246e3bd798'
+        )
+      ).toMatchObject({
+        name: 'Dano Power Full Cream Milk Powder 500 g',
+        brand: 'Dano',
+        price: 480,
+      });
+    });
+
     it('keeps the Marks emergency snapshot identity and canonical slug aligned with its enrichment', () => {
       const item = getEnrichedProductData('e55e63fc');
       const fallback = EMERGENCY_CATALOG_SNAPSHOT.find(
