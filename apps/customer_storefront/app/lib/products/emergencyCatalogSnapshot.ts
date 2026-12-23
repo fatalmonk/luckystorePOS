@@ -487,7 +487,7 @@ export const EMERGENCY_CATALOG_SNAPSHOT = [
   {"id":"e479e8ba-29ae-43ee-86c7-13fbc7a62587","name":"Nestlé Nido Fortigo 350g","price":430.0,"image_url":"https://images.luckystore1947.com/products/BY-NDO-FTG-350G.webp","brand":"Nestle"},
   {"id":"e489f2a6-100b-46fc-a010-a3f08557a1a9","name":"Dove Cream Pink Bar 90 g","price":120.0,"image_url":"https://images.luckystore1947.com/products/PC-DOV-PN-90G.webp","brand":"Dove"},
   {"id":"e4aa82b7-db5f-4f75-85e2-f7080dd7ad8d","name":"Coffee Bite Jar","price":300.0,"image_url":"https://images.luckystore1947.com/products/TC-CFE-GEN.webp","brand":"Coffee"},
-  {"id":"e55e63fc-9c06-4f33-9e79-595afa2794ae","name":"Starship Milkshake Cookies 200 ml","price":40.0,"image_url":"https://images.luckystore1947.com/products/BV-STP-MKC-200ML.webp","brand":"Starship"},
+  {"id":"e55e63fc-9c06-4f33-9e79-595afa2794ae","name":"Marks Active School Cookies & Cream 200 ml","price":40.0,"image_url":"https://images.luckystore1947.com/products/BV-STP-MKC-200ML.webp","brand":"Marks"},
   {"id":"e621afcc-b0b5-4859-8ef0-08f333e83dc0","name":"Radhuni Premium Ghee 200 g","price":425.0,"image_url":"https://images.luckystore1947.com/products/OL-RAD-PRM-200G.webp","brand":"Radhuni"},
   {"id":"e63501ef-fdef-487e-8267-051dd5906efa","name":"Axe Musk Deodorant Body Spray - 150 ml","price":445.0,"image_url":"https://images.luckystore1947.com/products/PC-AXE-GEN-150ML-1.webp","brand":"Axe"},
   {"id":"e65bf2e3-6348-4534-a19d-45be4a4d3775","name":"Nutty - Standard Pack","price":15.0,"image_url":"https://images.luckystore1947.com/products/BC-NTY-GEN.webp","brand":"Nutty"},

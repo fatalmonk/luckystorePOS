@@ -46129,7 +46129,7 @@ export const PRODUCT_ENRICHMENTS: Record<string, ProductEnrichment> = {
     evidenceManifest: {
       PACK_FRONT: {
         source: "PACKAGING",
-        evidenceRef: "On-pack front label: Marks Active School Cookies & Cream, UHT Flavoured Milk, Milk Shake, net content 200 ml",
+        evidenceRef: "On-pack front label: Marks Active School Cookies & Cream, UHT Flavoured Milk, Milk Shake, Vitamins & Calcium claim, net content 200 ml",
         sourceTitle: "Marks Active School Cookies & Cream Front Packaging Label",
         skuScope: "e55e63fc-9c06-4f33-9e79-595afa2794ae",
         verifiedAt: "2026-12-23",

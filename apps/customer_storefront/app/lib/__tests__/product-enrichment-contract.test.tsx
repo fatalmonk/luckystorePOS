@@ -14,6 +14,8 @@ import {
   type EvidenceSource,
 } from '../../lib/products/productEnrichment';
 import { RuleBasedBrandParser } from '../../lib/products/parsers/BrandParser';
+import { EMERGENCY_CATALOG_SNAPSHOT } from '../../lib/products/emergencyCatalogSnapshot';
+import { toProductSlug } from '../../lib/products/slugify';
 import { ProductJsonLd } from '../../components/seo/ProductJsonLd';
 import { TrustStrip } from '../../components/product/TrustStrip';
 import { createProductId } from '../../lib/products/types';
@@ -225,6 +227,19 @@ describe('Phase 4A: Product Page SEO and Content Enrichment Contract', () => {
       expect(item?.category).toBe('Cold Beverages');
       expect(item?.fieldEvidence.category).toEqual(['CATALOG_RECORD']);
       expect(JSON.stringify(item)).not.toContain('Starship');
+    });
+
+    it('keeps the Marks emergency snapshot identity and canonical slug aligned with its enrichment', () => {
+      const item = getEnrichedProductData('e55e63fc');
+      const fallback = EMERGENCY_CATALOG_SNAPSHOT.find(
+        (product) => product.id === 'e55e63fc-9c06-4f33-9e79-595afa2794ae'
+      );
+      expect(fallback).toBeDefined();
+      expect(fallback?.name).toBe(item?.exactName);
+      expect(fallback?.brand).toBe(item?.brand);
+      expect(toProductSlug(fallback!.name, fallback!.id)).toBe(
+        'marks-active-school-cookies-cream-200-ml--e55e63fc'
+      );
     });
 
     it('attributes Polar Coffee and Doi tub volumes to catalog records when manufacturer pages omit them', () => {
