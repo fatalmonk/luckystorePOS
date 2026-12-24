@@ -223,7 +223,7 @@ function InventoryListTableRowComponent({
       {/* Product Name + Image */}
       <td className="px-4 py-3 group/row w-full max-w-[400px]">
         <div className="flex items-center gap-3">
-          <div className="relative w-9 h-9 rounded-md bg-surface-subtle flex items-center justify-center overflow-hidden flex-shrink-0">
+          <div className="relative w-12 h-12 rounded-md bg-surface-subtle flex items-center justify-center overflow-hidden flex-shrink-0">
             <ImageUploadZone
               currentImageUrl={item.image_url}
               productName={item.name}
