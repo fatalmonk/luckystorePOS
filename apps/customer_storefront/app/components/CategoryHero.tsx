@@ -54,13 +54,13 @@ export function CategoryHero({
               alt=""
               aria-hidden="true"
               fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover object-bottom"
             />
           </picture>
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-warm-accent/40 via-warm-bg to-warm-fg/10" aria-hidden="true" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-warm-fg/55 via-warm-fg/10 to-warm-fg/5" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-t from-warm-fg/55 via-warm-fg/10 to-warm-fg/5 dark:from-black/75 dark:via-black/30 dark:to-black/10" aria-hidden="true" />
         {onBack && (
           <Button
             type="button"
