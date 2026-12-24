@@ -7,24 +7,24 @@ import { InventoryListTableRow } from './InventoryListTableRow';
 type ResizableColumn = 'product' | 'stock' | 'cost' | 'mrp' | 'price' | 'margin' | 'status' | 'lastPurchase';
 
 const DEFAULT_COLUMN_WIDTHS: Record<ResizableColumn, number> = {
-  product: 320,
-  stock: 190,
+  product: 280,
+  stock: 180,
   cost: 100,
   mrp: 100,
   price: 110,
   margin: 110,
-  status: 100,
+  status: 120,
   lastPurchase: 140,
 };
 
 const MIN_COLUMN_WIDTHS: Record<ResizableColumn, number> = {
-  product: 220,
+  product: 200,
   stock: 150,
   cost: 80,
   mrp: 80,
   price: 90,
   margin: 90,
-  status: 84,
+  status: 100,
   lastPurchase: 120,
 };
 
@@ -67,7 +67,7 @@ function ResizableHeader({ column, label, width, align = 'left', onResize }: Res
         type="button"
         aria-label={`Resize ${label} column`}
         title={`Drag to resize ${label} column. Double-click to reset.`}
-        className="absolute right-0 top-0 h-full w-2 translate-x-1/2 cursor-col-resize touch-none group/resize focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary z-10"
+        className="absolute right-0 top-0 h-full w-2 translate-x-1/2 cursor-col-resize touch-none group/resize focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary focus:ring-offset-2 z-10"
         onPointerDown={startResize}
         onDoubleClick={() => onResize(column, DEFAULT_COLUMN_WIDTHS[column])}
         onKeyDown={(event) => {
@@ -181,7 +181,7 @@ export function InventoryListTable({
   const rowVirtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: getParent,
-    estimateSize: (index) => rowHeights[items[index]?.id] ?? 72,
+    estimateSize: (index) => rowHeights[items[index]?.id] ?? 56,
     overscan: 5,
     scrollMargin,
   });
@@ -249,7 +249,7 @@ export function InventoryListTable({
         className="w-full relative overflow-x-auto rounded-xl border border-border bg-surface shadow-sm"
       >
         <table
-          className="text-left border-collapse [&_th]:border-r [&_th]:border-border/70 [&_td]:border-r [&_td]:border-b [&_td]:border-border/60 [&_tr>*:last-child]:border-r-0"
+          className="text-left border-collapse [&_th]:border-b [&_th]:border-border [&_td]:border-b [&_td]:border-border/50 [&_tr>*:last-child]:border-b-0"
           aria-rowcount={items.length + 1}
           aria-colcount={10}
           style={{
@@ -280,7 +280,7 @@ export function InventoryListTable({
                   }}
                   onChange={handleHeaderCheckbox}
                   aria-label="Select all products"
-                  className="rounded border-border text-primary focus:ring-primary w-4 h-4 cursor-pointer"
+                  className="rounded border-border text-primary focus:ring-primary focus:ring-offset-2 w-4 h-4 cursor-pointer accent-primary"
                 />
               </th>
               <ResizableHeader column="product" label="Product" width={columnWidths.product} onResize={resizeColumn} />
@@ -289,8 +289,8 @@ export function InventoryListTable({
               <ResizableHeader column="mrp" label="MRP" width={columnWidths.mrp} align="right" onResize={resizeColumn} />
               <ResizableHeader column="price" label="Price" width={columnWidths.price} align="right" onResize={resizeColumn} />
               <ResizableHeader column="margin" label="Margin" width={columnWidths.margin} align="right" onResize={resizeColumn} />
-              <ResizableHeader column="status" label="On-hand Status" width={columnWidths.status} align="center" onResize={resizeColumn} />
-              <ResizableHeader column="lastPurchase" label="Last Purchase" width={columnWidths.lastPurchase} align="right" onResize={resizeColumn} />
+              <ResizableHeader column="status" label="Status" width={columnWidths.status} align="center" onResize={resizeColumn} />
+              <ResizableHeader column="lastPurchase" label="Purchase" width={columnWidths.lastPurchase} align="right" onResize={resizeColumn} />
               <th className="px-4 py-3 text-right w-16">Actions</th>
             </tr>
           </thead>

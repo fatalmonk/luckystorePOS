@@ -147,7 +147,7 @@ function InventoryListTableRowComponent({
     const startHeight = virtualRowSize;
 
     const handlePointerMove = (moveEvent: PointerEvent) => {
-      onRowHeightChange(startHeight + moveEvent.clientY - startY);
+      onRowHeightChange(Math.max(44, startHeight + moveEvent.clientY - startY));
     };
     const stopResize = () => {
       window.removeEventListener('pointermove', handlePointerMove);
@@ -201,15 +201,15 @@ function InventoryListTableRowComponent({
           checked={isSelected}
           onChange={onToggleSelect}
           aria-label={`Select ${item.name}`}
-          className="rounded border-border-default text-primary focus:ring-primary w-4 h-4 cursor-pointer"
+          className="rounded border-border-default text-primary focus:ring-primary focus:ring-offset-2 w-4 h-4 cursor-pointer accent-primary"
         />
         <button
           type="button"
           aria-label={`Resize row for ${item.name}`}
           title="Drag to resize row. Double-click to reset."
-          className="absolute bottom-0 left-1/2 h-2 w-7 -translate-x-1/2 cursor-row-resize touch-none group/row-resize focus:outline-none focus:ring-2 focus:ring-primary"
+          className="absolute bottom-0 left-1/2 h-2 w-7 -translate-x-1/2 cursor-row-resize touch-none group/row-resize focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           onPointerDown={handleRowResizePointerDown}
-          onDoubleClick={() => onRowHeightChange(72)}
+          onDoubleClick={() => onRowHeightChange(56)}
           onKeyDown={(event) => {
             if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
             event.preventDefault();
@@ -247,7 +247,7 @@ function InventoryListTableRowComponent({
                 tabIndex={0}
                 role="button"
                 aria-label={`Edit product name: ${item.name}`}
-                className="text-sm font-medium text-text-primary truncate cursor-pointer rounded focus:outline-none focus:ring-1 focus:ring-primary"
+                className="text-sm font-medium text-text-primary truncate cursor-pointer rounded focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
                 title="Click or press Enter to edit"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -276,7 +276,7 @@ function InventoryListTableRowComponent({
                   tabIndex={0}
                   role="button"
                   aria-label="Change product category"
-                  className="text-[11px] text-text-secondary cursor-pointer hover:text-text-primary transition-colors rounded focus:outline-none focus:ring-1 focus:ring-primary inline-block"
+                  className="text-[11px] text-text-secondary cursor-pointer hover:text-text-primary transition-colors rounded focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2 inline-block"
                   onClick={(e) => {
                     e.stopPropagation();
                     startEditing('category_id');
@@ -310,7 +310,7 @@ function InventoryListTableRowComponent({
               tabIndex={0}
               role="button"
               aria-label={`Adjust stock: ${item.current_qty} on hand, ${item.available_qty ?? item.current_qty} available, ${item.reserved_qty ?? 0} reserved`}
-              className="flex items-center gap-2 bg-surface-raised rounded-full p-1 cursor-pointer hover:bg-background-subtle transition-colors focus:outline-none focus:ring-1 focus:ring-primary"
+              className="flex items-center gap-2 bg-surface-raised rounded-full p-1 cursor-pointer hover:bg-background-subtle transition-colors focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
               onClick={(e) => {
                 e.stopPropagation();
                 startEditing('current_qty');
@@ -353,7 +353,7 @@ function InventoryListTableRowComponent({
             tabIndex={0}
             role="button"
             aria-label={`Edit cost: ৳${item.cost || 0}`}
-            className="text-sm text-text-primary cursor-pointer hover:bg-background-subtle rounded px-1 focus:outline-none focus:ring-1 focus:ring-primary"
+            className="text-sm text-text-primary cursor-pointer hover:bg-background-subtle rounded px-1 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
             onClick={(e) => {
               e.stopPropagation();
               startEditing('cost');
@@ -380,7 +380,7 @@ function InventoryListTableRowComponent({
             tabIndex={0}
             role="button"
             aria-label={`Edit MRP: ৳${item.mrp || 0}`}
-            className="text-sm text-text-primary cursor-pointer hover:bg-background-subtle rounded px-1 focus:outline-none focus:ring-1 focus:ring-primary"
+            className="text-sm text-text-primary cursor-pointer hover:bg-background-subtle rounded px-1 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
             onClick={(e) => {
               e.stopPropagation();
               startEditing('mrp');
@@ -421,7 +421,7 @@ function InventoryListTableRowComponent({
               tabIndex={0}
               role="button"
               aria-label={`Edit selling price: ৳${item.price || 0}`}
-              className="text-sm font-semibold text-text-primary cursor-pointer hover:bg-background-subtle rounded px-1 focus:outline-none focus:ring-1 focus:ring-primary"
+              className="text-sm font-semibold text-text-primary cursor-pointer hover:bg-background-subtle rounded px-1 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
               onClick={(e) => {
                 e.stopPropagation();
                 startEditing('price');
@@ -433,7 +433,7 @@ function InventoryListTableRowComponent({
             <button
               ref={smartPricingBtnRef}
               onClick={(e) => { e.stopPropagation(); setShowSmartPricing(true); }}
-              className="w-11 h-11 -my-2 flex items-center justify-center rounded-full bg-transparent hover:bg-background-subtle text-text-muted hover:text-primary opacity-0 group-hover/price:opacity-100 transition-all duration-300 ease-spring focus:opacity-100 focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-11 h-11 -my-2 flex items-center justify-center rounded-full bg-transparent hover:bg-background-subtle text-text-muted hover:text-primary opacity-0 group-hover/price:opacity-100 transition-all duration-300 ease-spring focus:opacity-100 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
               title="Smart Pricing"
               aria-label="Open Smart Pricing Editor"
             >
@@ -470,7 +470,7 @@ function InventoryListTableRowComponent({
             aria-label={`On-hand status: ${item.reorder_status}, based on ${item.current_qty} physical units on hand. Click or press Enter to update stock.`}
             title={`Based on ${item.current_qty} physical units on hand, not available quantity.`}
             className={clsx(
-              'min-h-6 inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary',
+              'min-h-6 inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2',
               STATUS_STYLES[item.reorder_status]?.bg,
               STATUS_STYLES[item.reorder_status]?.text,
               STATUS_STYLES[item.reorder_status]?.border
@@ -507,7 +507,7 @@ function InventoryListTableRowComponent({
             aria-haspopup="menu"
             aria-expanded={isOpen}
             aria-label={`Actions menu for ${item.name}`}
-            className="w-11 h-11 -my-2 flex items-center justify-center rounded-full bg-transparent hover:bg-background-subtle transition-all duration-300 ease-spring focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-11 h-11 -my-2 flex items-center justify-center rounded-full bg-transparent hover:bg-background-subtle transition-all duration-300 ease-spring focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
           >
             <div className="w-8 h-8 flex items-center justify-center rounded-full bg-surface-raised border border-border-default/40 hover:border-border-default">
               <MoreVertical size={16} className="text-text-secondary" />
