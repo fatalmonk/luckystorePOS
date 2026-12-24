@@ -228,7 +228,7 @@ function InventoryListTableRowComponent({
               currentImageUrl={item.image_url}
               productName={item.name}
               onUpload={handleImageUpload}
-              size="sm"
+              size="m48"
               showOnHover={true}
               className="w-full h-full rounded-none"
             />

@@ -269,7 +269,7 @@ export function InventoryListTable({
             <col style={{ width: columnWidths.lastPurchase }} />
             <col style={{ width: 72 }} />
           </colgroup>
-          <thead className="bg-surface-raised border-b border-border text-[11px] font-bold text-text-secondary uppercase tracking-wider select-none sticky top-0 z-20">
+          <thead className="sticky top-0 z-20 border-b border-border select-none bg-muted text-xs uppercase text-muted-foreground">
             <tr>
               <th className="px-4 py-3 text-center w-12">
                 <input
