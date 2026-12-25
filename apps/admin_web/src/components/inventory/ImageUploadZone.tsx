@@ -8,7 +8,7 @@ interface ImageUploadZoneProps {
   productName?: string;
   onUpload: (file: File) => Promise<void>;
   onRemove?: () => void;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'm48';
   /** Whether to show the overlay only on hover */
   showOnHover?: boolean;
   className?: string;
@@ -30,12 +30,14 @@ export function ImageUploadZone({
     sm: 'w-10 h-10',
     md: 'w-20 h-20',
     lg: 'w-32 h-32',
+    m48: 'w-12 h-12',
   };
 
   const iconSizes = {
     sm: 16,
     md: 24,
     lg: 32,
+    m48: 20,
   };
 
   const onDrop = useCallback(

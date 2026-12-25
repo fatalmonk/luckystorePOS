@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Drawer } from '@/components';
 import { Button } from '@/components';
-import { Edit2, Package, TrendingUp, Trash2 } from 'lucide-react';
+import { Edit2, Package, TrendingUp, Trash2, AlertCircle } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/AuthContext';
@@ -47,22 +47,36 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
     enabled: !!productId,
   });
 
+  // Fetch categories
   const { data: categories } = useQuery({
     queryKey: ['categories'],
     queryFn: () => api.categories.list(),
   });
+
+  // Fetch stock history
+  const stockHistoryQuery = useQuery({
+    queryKey: ['stock-history', storeId, productId],
+    queryFn: () => api.inventory.history(storeId!, productId!),
+    enabled: !!productId && !!storeId,
+  });
+
+  // Share the store-scoped inventory snapshot with InventoryListPage.
+  const inventoryQuery = useQuery({
+    queryKey: ['inventory', storeId],
+    queryFn: () => api.inventory.listForPricing(storeId!),
+    enabled: !!productId && !!storeId,
+    select: (items) => items.find((item: InventoryItem) => item.id === productId),
+  });
+  const inventoryItem = inventoryQuery.data;
+  const stockKnown = !!storeId && !inventoryQuery.isError &&
+    typeof inventoryItem?.current_qty === 'number' && Number.isFinite(inventoryItem.current_qty);
+  const displayStock = stockKnown ? inventoryItem!.current_qty : 'Unknown';
 
   const categoryName = product?.category_id && categories
     ? (categories.find((c: { id: string; name?: string | null; category?: string }) => c.id === product.category_id)?.name
       || categories.find((c: { id: string; name?: string | null; category?: string }) => c.id === product.category_id)?.category
       || 'No Category')
     : 'No Category';
-
-  const { data: stockHistory, isLoading: isHistoryLoading } = useQuery({
-    queryKey: ['stock-history', storeId, productId],
-    queryFn: () => api.inventory.history(storeId!, productId!),
-    enabled: !!productId && !!storeId,
-  });
 
   const deactivateMutation = useMutation({
     mutationFn: () => api.products.remove(productId!),
@@ -75,17 +89,38 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
     onError: (err: unknown) => notify((err as Error).message || 'Failed to deactivate product', 'error'),
   });
 
+  const { data: stockHistory, isLoading: isHistoryLoading } = stockHistoryQuery;
+
   if (!productId) return null;
+
+  // Show loading skeleton if either product or inventory data is loading
+  if (isProductLoading || inventoryQuery.isLoading) {
+    return (
+      <Drawer isOpen={!!productId} onClose={onClose} title="Product Details" className="w-[500px]">
+        <div className="flex flex-col gap-4 p-6">
+          <SkeletonBlock className="w-full h-32 rounded-lg" />
+          <SkeletonBlock className="w-1/2 h-6" />
+          <SkeletonBlock className="w-full h-40 rounded-lg" />
+        </div>
+      </Drawer>
+    );
+  }
+
+  // Show error state if product failed to load
+  if (!product) {
+    return (
+      <Drawer isOpen={!!productId} onClose={onClose} title="Product Details" className="w-[500px]">
+        <div className="flex flex-col items-center justify-center p-12 text-center">
+          <AlertCircle className="w-12 h-12 text-text-muted mb-4" />
+          <p className="text-text-muted">Product not found</p>
+        </div>
+      </Drawer>
+    );
+  }
 
   return (
     <Drawer isOpen={!!productId} onClose={onClose} title="Product Details" className="w-[500px]">
-      {isProductLoading ? (
-        <div className="flex flex-col gap-4">
-          <SkeletonBlock className="w-full h-32" />
-          <SkeletonBlock className="w-1/2 h-6" />
-          <SkeletonBlock className="w-full h-40" />
-        </div>
-      ) : product ? (
+      {product ? (
         <div className="flex flex-col gap-6">
           {/* Header Info */}
           <div className="flex items-start gap-4">
@@ -103,10 +138,12 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
                 <Badge variant={product.is_active ? 'success' : 'neutral'}>
                   {product.is_active ? 'Active' : 'Inactive'}
                 </Badge>
-                <Badge variant="info">{product.sku || 'No SKU'}</Badge>
+                <Badge variant="info" className="text-text-primary dark:text-[#f4f4f5]">
+                  {product.sku || 'No SKU'}
+                </Badge>
               </div>
             </div>
-            <Button variant="outline" onClick={() => onEdit({
+            <Button variant="outline" disabled={!stockKnown} onClick={() => onEdit({
               ...product,
               id: product.id,
               name: product.name,
@@ -117,7 +154,7 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
               cost: product.cost,
               mrp: product.mrp,
               category_id: product.category_id,
-              current_qty: (product as any).current_qty,
+              current_qty: inventoryItem?.current_qty,
               category: categoryName !== 'No Category' ? categoryName : undefined,
               image_url: product.image_url,
             })} icon={<Edit2 size={16} />}>
@@ -142,7 +179,10 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
             </div>
             <div className="card p-4">
               <div className="text-sm text-text-muted mb-1">Current Stock</div>
-              <div className="text-xl font-bold">{(product as any).current_qty || 0}</div>
+              <div className="text-xl font-bold">{displayStock}</div>
+              {!stockKnown && storeId && (
+                <Button variant="outline" onClick={() => { void inventoryQuery.refetch(); }}>Retry stock</Button>
+              )}
             </div>
           </div>
 
@@ -165,6 +205,8 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
                     <tr>
                       <td colSpan={3} className="p-3 text-center text-text-muted">Loading history...</td>
                     </tr>
+                  ) : stockHistoryQuery.isError ? (
+                    <tr><td colSpan={3} className="p-3 text-center text-text-muted">Stock history unavailable.</td></tr>
                   ) : stockHistory && stockHistory.length > 0 ? (
                     stockHistory.map((log: { id: string; created_at: string; delta: number; reason: string }) => (
                       <tr key={log.id} className="border-b border-border-light text-sm">
