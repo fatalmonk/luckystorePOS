@@ -47,6 +47,20 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
     enabled: !!productId,
   });
 
+  // Fetch inventory data for consistent stock display
+  const { data: inventoryItem, isLoading: isInventoryLoading } = useQuery({
+    queryKey: ['inventory', storeId, productId],
+    queryFn: () => api.inventory.listForPricing(storeId!).then(items =>
+      items.find((item: any) => item.id === productId)
+    ),
+    enabled: !!productId && !!storeId,
+  });
+
+  // Use inventory data for consistent stock display
+  const displayStock = inventoryItem?.current_qty ?? (product as any).current_qty ?? 0;
+  const displayAvailable = inventoryItem?.available_qty ?? displayStock;
+  const displayReserved = inventoryItem?.reserved_qty ?? 0;
+
   const { data: categories } = useQuery({
     queryKey: ['categories'],
     queryFn: () => api.categories.list(),
@@ -103,7 +117,9 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
                 <Badge variant={product.is_active ? 'success' : 'neutral'}>
                   {product.is_active ? 'Active' : 'Inactive'}
                 </Badge>
-                <Badge variant="info">{product.sku || 'No SKU'}</Badge>
+                <Badge variant="info" className="text-text-primary dark:text-[#f4f4f5]">
+                  {product.sku || 'No SKU'}
+                </Badge>
               </div>
             </div>
             <Button variant="outline" onClick={() => onEdit({
@@ -142,7 +158,7 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
             </div>
             <div className="card p-4">
               <div className="text-sm text-text-muted mb-1">Current Stock</div>
-              <div className="text-xl font-bold">{(product as any).current_qty || 0}</div>
+              <div className="text-xl font-bold">{displayStock}</div>
             </div>
           </div>
 

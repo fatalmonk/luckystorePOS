@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { X, Save, Plus, Minus, RotateCcw, Upload, ImageIcon, Package, DollarSign, Info, Activity } from 'lucide-react';
+import { X, Save, Plus, Minus, RotateCcw, Upload, ImageIcon, Package, DollarSign, Info, Activity, AlertCircle } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { fetchCompetitorPrices } from '../../lib/api/domains/competitorPrices';
@@ -13,6 +13,7 @@ import type { Database } from '../../lib/database.types';
 import { PriceHistoryMini } from './PriceHistoryMini';
 import { CategoryPicker } from '@/components';
 import { calcMargin } from '@/lib/format';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 type ProductWithExtras = {
   id: string;
@@ -137,6 +138,8 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
   });
 
   const [prevProductId, setPrevProductId] = useState<string | undefined>(product?.id);
+  const [showDiscardDialog, setShowDiscardDialog] = useState(false);
+
   if (product && product.id !== prevProductId) {
     setPrevProductId(product.id);
     setSellingPrice(product.price || 0);
@@ -147,6 +150,7 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
     setNotes('');
     setReason('received');
     setStockMode('add');
+    setShowDiscardDialog(false);
   }
 
   // Focus the close button when drawer opens
@@ -399,7 +403,13 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
           </div>
           <button
             ref={closeButtonRef}
-            onClick={onClose}
+            onClick={() => {
+              if (infoDirty || stockDirty || pricingDirty) {
+                setShowDiscardDialog(true);
+              } else {
+                onClose();
+              }
+            }}
             className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full text-text-secondary dark:text-[#a1a1aa] hover:text-text-primary dark:hover:text-[#f4f4f5] hover:bg-background-subtle dark:hover:bg-[#27272a] active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-primary"
             aria-label="Close drawer"
           >
@@ -765,6 +775,24 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
           </div>
         </form>
       </div>
+
+      {/* Discard Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={showDiscardDialog}
+        title="Discard unsaved changes?"
+        message="You have unsaved changes in the form. If you discard now, all your edits will be lost. Would you like to continue editing or discard the changes?"
+        confirmLabel="Discard"
+        cancelLabel="Continue Editing"
+        variant="danger"
+        isPending={false}
+        onConfirm={() => {
+          setShowDiscardDialog(false);
+          onClose();
+        }}
+        onCancel={() => {
+          setShowDiscardDialog(false);
+        }}
+      />
     </div>
   );
 }
