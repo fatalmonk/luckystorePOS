@@ -49,55 +49,79 @@ export function summarizeInventoryCompetitorPrices(rows: EffectiveRow[]) {
   return byItem;
 }
 
+// For each cursor-filtered suffix, exact count must equal the prior
+// page's remaining count. A changed suffix aborts the fetch (React Query can
+// retry); never publish a partial map. Keysets avoid offset shift when rows
+// before the cursor change. This is not a cross-request MVCC snapshot.
+function remainingAfterPage(count: number | null, length: number, expected: number | null, error: string) {
+  if (count === null || !Number.isSafeInteger(count) || count < 0 ||
+      (expected !== null && expected !== count) ||
+      length !== Math.min(count, PAGE_SIZE)) throw new Error(error);
+  return count - length;
+}
+
+// Supabase .or accepts raw PostgREST grammar. Quote and escape DB-returned
+// cursor literals, including reserved punctuation in competitor keys.
+function cursorLiteral(value: string) {
+  return '"' + value.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+}
+
 // The inventory snapshot does not project brand. Read only the two catalog fields,
-// scoped to the current tenant, with one paginated query (not one per row).
+// scoped to the current tenant, in stable primary-key order (not one query per row).
 export async function fetchInventoryBrands(tenantId: string) {
   if (!tenantId) throw new Error('Tenant context required');
   const brands = new Map<string, string | null>();
   let expected: number | null = null;
-  for (let offset = 0; ; offset += PAGE_SIZE) {
-    const { data, error, count } = await supabase.from('items')
+  let cursor: string | null = null;
+  for (;;) {
+    let query = supabase.from('items')
       .select('id,brand', { count: 'exact' }).eq('tenant_id', tenantId)
-      .eq('is_active', true).order('id', { ascending: true })
-      .range(offset, offset + PAGE_SIZE - 1);
+      .eq('is_active', true);
+    if (cursor !== null) query = query.gt('id', cursor);
+    const { data, error, count } = await query.order('id', { ascending: true }).limit(PAGE_SIZE);
     if (error) throw error;
-    if (!data || count === null || (expected !== null && count !== expected))
-      throw new Error('Incomplete brand coverage');
-    expected = count;
+    if (!data) throw new Error('Incomplete brand coverage');
+    expected = remainingAfterPage(count, data.length, expected, 'Incomplete brand coverage');
     for (const row of data) {
-      if (brands.has(row.id)) throw new Error('Duplicate catalog item in brand lookup');
+      if (!row.id || brands.has(row.id)) throw new Error('Duplicate or invalid catalog item in brand lookup');
       brands.set(row.id, row.brand?.trim() || null);
     }
-    if (brands.size === expected) return brands;
-    if (data.length < PAGE_SIZE || brands.size > expected)
-      throw new Error('Incomplete brand coverage');
+    if (expected === 0) return brands;
+    cursor = data[data.length - 1].id;
   }
 }
 
 // RPC applies store authorization, verified identity, effective override and freshness
-// rules. Null item ID is its documented all-items path. Pagination avoids silent limits.
+// rules. Null item ID is its documented all-items path. The unique pair
+// (item_id, competitor_key) is the cursor, so even competitors for a single
+// item split across a page boundary remain reachable.
 export async function fetchInventoryCompetitorPrices(storeId: string) {
   if (!storeId) throw new Error('Store context required');
   const rows: EffectiveRow[] = [];
   const keys = new Set<string>();
   let expected: number | null = null;
-  for (let offset = 0; ; offset += PAGE_SIZE) {
-    const { data, error, count } = await supabase.rpc('get_effective_competitor_prices',
-      { p_store_id: storeId, p_item_id: null }, { count: 'exact' })
-      .order('item_id', { ascending: true }).order('competitor_key', { ascending: true })
-      .range(offset, offset + PAGE_SIZE - 1);
+  let cursor: Pick<EffectiveRow, 'item_id' | 'competitor_key'> | null = null;
+  for (;;) {
+    let query = supabase.rpc('get_effective_competitor_prices',
+      { p_store_id: storeId, p_item_id: null }, { count: 'exact' });
+    if (cursor !== null) {
+      const item = cursorLiteral(cursor.item_id);
+      const competitor = cursorLiteral(cursor.competitor_key);
+      query = query.or(`item_id.gt.${item},and(item_id.eq.${item},competitor_key.gt.${competitor})`);
+    }
+    const { data, error, count } = await query.order('item_id', { ascending: true })
+      .order('competitor_key', { ascending: true }).limit(PAGE_SIZE);
     if (error) throw error;
-    if (!data || count === null || (expected !== null && count !== expected))
-      throw new Error('Incomplete competitor price coverage');
-    expected = count;
+    if (!data) throw new Error('Incomplete competitor price coverage');
+    expected = remainingAfterPage(count, data.length, expected, 'Incomplete competitor price coverage');
     for (const row of data) {
+      if (!row.item_id || typeof row.competitor_key !== 'string') throw new Error('Invalid effective competitor price key');
       const key = JSON.stringify([row.item_id, row.competitor_key]);
       if (keys.has(key)) throw new Error('Duplicate effective competitor price');
       keys.add(key);
       rows.push(row);
     }
-    if (rows.length === expected) return summarizeInventoryCompetitorPrices(rows);
-    if (data.length < PAGE_SIZE || rows.length > expected)
-      throw new Error('Incomplete competitor price coverage');
+    if (expected === 0) return summarizeInventoryCompetitorPrices(rows);
+    cursor = data[data.length - 1];
   }
 }
