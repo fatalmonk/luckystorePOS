@@ -67,6 +67,43 @@ describe('Compact inventory list', () => {
       original.mockRestore();
     }
   });
+  it('pins the real column header under the toolbar, clamps at the table end and resets at the top', () => {
+    states.error = false;
+    const parent = document.createElement('div');
+    document.body.appendChild(parent);
+    let tableTop = 200;
+    const rect = (top: number, height: number) => ({
+      x: 0, y: top, top, bottom: top + height, left: 0, right: 1200, width: 1200, height, toJSON: () => ({}),
+    } as DOMRect);
+    const original = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this === parent) return rect(0, 800);
+      if (this.tagName === 'TABLE') return rect(tableTop, 1000);
+      if (this.tagName === 'THEAD') return rect(tableTop, 40);
+      return rect(tableTop, 1000);
+    });
+    const result = render(<InventoryListTable items={[item]} tenantId="t" storeId="s" selectedIds={new Set()}
+      onToggleSelect={vi.fn()} onUpdateStock={vi.fn()} view="table" scrollElement={parent} toolbarHeight={100} />,
+      {container: parent});
+    try {
+      const table = screen.getByRole('table') as HTMLTableElement;
+      const header = table.tHead!;
+      expect(header.style.getPropertyValue('--inventory-header-offset')).toBe('0px');
+      tableTop = -200;
+      fireEvent.scroll(parent);
+      expect(header.style.getPropertyValue('--inventory-header-offset')).toBe('300px');
+      tableTop = -950;
+      fireEvent.scroll(parent);
+      expect(header.style.getPropertyValue('--inventory-header-offset')).toBe('960px');
+      tableTop = 200;
+      fireEvent.scroll(parent);
+      expect(header.style.getPropertyValue('--inventory-header-offset')).toBe('0px');
+      expect(within(table).getAllByRole('columnheader')).toHaveLength(11);
+    } finally {
+      result.unmount();
+      parent.remove();
+      original.mockRestore();
+    }
+  });
   it('opens Smart Pricing in a dialog outside the table and saves to the correct item', async () => {
     states.error = false;
     const save = vi.fn().mockResolvedValue(undefined);

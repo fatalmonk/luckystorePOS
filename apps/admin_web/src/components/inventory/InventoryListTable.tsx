@@ -72,8 +72,8 @@ function ResizableHeader({ column, label, width, align = 'left', onResize, onRes
 
   return (
     <th
-      className={`relative px-2 py-2 ${column === 'competitor' ? 'text-[11px] leading-tight whitespace-normal' : 'whitespace-nowrap'} ${column === 'product' ? 'md:sticky md:left-[40px] md:z-30 md:bg-muted' : ''} ${align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left'}`}
-      style={{ width, minWidth: width, maxWidth: width }}
+      className={`sticky top-0 z-20 bg-muted px-2 py-2 ${column === 'competitor' ? 'text-[11px] leading-tight whitespace-normal' : 'whitespace-nowrap'} ${column === 'product' ? 'md:sticky md:left-[40px] md:z-30 md:bg-muted' : ''} ${align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left'}`}
+      style={{ width, minWidth: width, maxWidth: width, transform: 'translateY(var(--inventory-header-offset, 0px))' }}
     >
       {label}
       <button
@@ -134,6 +134,7 @@ export function InventoryListTable({
   const effectiveView: 'card' | 'table' = view ?? (compact ? 'table' : 'card');
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLTableSectionElement>(null);
   const pricingTrigger = useRef<HTMLButtonElement | null>(null);
   const [pricingItemId, setPricingItemId] = useState<string | null>(null);
   const [pricingError, setPricingError] = useState(false);
@@ -193,8 +194,10 @@ export function InventoryListTable({
     if (effectiveView !== 'table') return;
 
     const el = containerRef.current;
+    const header = headerRef.current;
+    const table = header?.closest('table');
     const parent = getParent();
-    if (!el) return;
+    if (!el || !header || !table) return;
 
     const measure = () => {
       const outer = el.parentElement;
@@ -207,12 +210,24 @@ export function InventoryListTable({
       const elRect = el.getBoundingClientRect();
       const parentRect = parent.getBoundingClientRect();
       setScrollMargin(elRect.top - parentRect.top + parent.scrollTop);
+
+      // The horizontal overflow wrapper is a different scroll container from
+      // main-content, so native vertical sticky cannot follow the page.
+      // Translate the single real header below the sticky inventory toolbar,
+      // clamped to the table bounds. It remains horizontally synchronized,
+      // accessible and interactive (no cloned header or second scroll area).
+      const tableRect = table.getBoundingClientRect();
+      const headerHeight = header.getBoundingClientRect().height;
+      const targetTop = parentRect.top + parent.clientTop + Math.max(0, toolbarHeight ?? 0);
+      const offset = Math.max(0, Math.min(targetTop - tableRect.top, tableRect.height - headerHeight));
+      header.style.setProperty('--inventory-header-offset', `${offset}px`);
     };
 
     measure();
     const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     if (parent) resizeObserver?.observe(parent);
     resizeObserver?.observe(el);
+    resizeObserver?.observe(header);
     if (el.parentElement) resizeObserver?.observe(el.parentElement);
 
     parent?.addEventListener('scroll', measure, { passive: true });
@@ -220,8 +235,9 @@ export function InventoryListTable({
     return () => {
       resizeObserver?.disconnect();
       parent?.removeEventListener('scroll', measure);
+      header.style.removeProperty('--inventory-header-offset');
     };
-  }, [getParent, items, effectiveView]);
+  }, [getParent, items, effectiveView, toolbarHeight]);
 
   const rowVirtualizer = useVirtualizer({
     count: items.length,
@@ -332,9 +348,9 @@ export function InventoryListTable({
             <col style={{ width: columnWidths.lastPurchase }} />
             <col style={{ width: ACTION_WIDTH }} />
           </colgroup>
-          <thead className="sticky top-0 z-20 border-b border-border select-none bg-muted text-xs uppercase text-muted-foreground">
+          <thead ref={headerRef} className="border-b border-border select-none bg-muted text-xs uppercase text-muted-foreground">
             <tr>
-              <th className="px-2 py-2 text-center md:sticky md:left-0 md:z-30 md:bg-muted">
+              <th className="sticky top-0 z-20 bg-muted px-2 py-2 text-center md:left-0 md:z-30" style={{ transform: 'translateY(var(--inventory-header-offset, 0px))' }}>
                 <input
                   type="checkbox"
                   checked={isAllSelected}
@@ -355,7 +371,7 @@ export function InventoryListTable({
               <ResizableHeader column="competitor" label="Competitor Price" width={columnWidths.competitor} align="right" onResize={resizeColumn} onReset={resetColumn} />
               <ResizableHeader column="margin" label="Margin" width={columnWidths.margin} align="right" onResize={resizeColumn} onReset={resetColumn} />
               <ResizableHeader column="lastPurchase" label="Purchase" width={columnWidths.lastPurchase} align="right" onResize={resizeColumn} onReset={resetColumn} />
-              <th className="px-2 py-2 text-right">Actions</th>
+              <th className="sticky top-0 z-20 bg-muted px-2 py-2 text-right" style={{ transform: 'translateY(var(--inventory-header-offset, 0px))' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
