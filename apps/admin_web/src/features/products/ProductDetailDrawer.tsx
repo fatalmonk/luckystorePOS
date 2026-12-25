@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Drawer } from '@/components';
 import { Button } from '@/components';
-import { Edit2, Package, TrendingUp, Trash2 } from 'lucide-react';
+import { Edit2, Package, TrendingUp, Trash2, AlertCircle } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/AuthContext';
@@ -56,11 +56,6 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
     enabled: !!productId && !!storeId,
   });
 
-  // Use inventory data for consistent stock display
-  const displayStock = inventoryItem?.current_qty ?? (product as any).current_qty ?? 0;
-  const displayAvailable = inventoryItem?.available_qty ?? displayStock;
-  const displayReserved = inventoryItem?.reserved_qty ?? 0;
-
   const { data: categories } = useQuery({
     queryKey: ['categories'],
     queryFn: () => api.categories.list(),
@@ -78,6 +73,11 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
     enabled: !!productId && !!storeId,
   });
 
+  // Use inventory data for consistent stock display with proper loading/error handling
+  const displayStock = inventoryItem?.current_qty ?? 0;
+  const displayAvailable = inventoryItem?.available_qty ?? displayStock;
+  const displayReserved = inventoryItem?.reserved_qty ?? 0;
+
   const deactivateMutation = useMutation({
     mutationFn: () => api.products.remove(productId!),
     onSuccess: () => {
@@ -91,15 +91,34 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
 
   if (!productId) return null;
 
+  // Show loading skeleton if either product or inventory data is loading
+  if (isProductLoading || isInventoryLoading) {
+    return (
+      <Drawer isOpen={!!productId} onClose={onClose} title="Product Details" className="w-[500px]">
+        <div className="flex flex-col gap-4 p-6">
+          <SkeletonBlock className="w-full h-32 rounded-lg" />
+          <SkeletonBlock className="w-1/2 h-6" />
+          <SkeletonBlock className="w-full h-40 rounded-lg" />
+        </div>
+      </Drawer>
+    );
+  }
+
+  // Show error state if product failed to load
+  if (!product) {
+    return (
+      <Drawer isOpen={!!productId} onClose={onClose} title="Product Details" className="w-[500px]">
+        <div className="flex flex-col items-center justify-center p-12 text-center">
+          <AlertCircle className="w-12 h-12 text-text-muted mb-4" />
+          <p className="text-text-muted">Product not found</p>
+        </div>
+      </Drawer>
+    );
+  }
+
   return (
     <Drawer isOpen={!!productId} onClose={onClose} title="Product Details" className="w-[500px]">
-      {isProductLoading ? (
-        <div className="flex flex-col gap-4">
-          <SkeletonBlock className="w-full h-32" />
-          <SkeletonBlock className="w-1/2 h-6" />
-          <SkeletonBlock className="w-full h-40" />
-        </div>
-      ) : product ? (
+      {product ? (
         <div className="flex flex-col gap-6">
           {/* Header Info */}
           <div className="flex items-start gap-4">

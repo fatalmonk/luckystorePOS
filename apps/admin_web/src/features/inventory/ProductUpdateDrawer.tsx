@@ -762,7 +762,7 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
           </div>
 
           {/* Sticky Submit Footer */}
-          <div className="p-4 sm:px-6 sm:py-4 bg-surface dark:bg-[#18181b] border-t border-border dark:border-border-strong shadow-[0_-4px_20px_rgba(0,0,0,0.05)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.4)] pb-[max(env(safe-area-inset-bottom,16px),16px)] flex-shrink-0">
+          <div className="p-4 sm:px-6 sm:py-4 bg-surface dark:bg-[#18181b] border-t border-border dark:border-border-strong shadow-[0_-4px_20px_rgba(0,0,0,0.05)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.4)] pb-[max(env(safe-area-inset-bottom,20px),20px)] flex-shrink-0">
             <button
               type="submit"
               disabled={isButtonDisabled}
