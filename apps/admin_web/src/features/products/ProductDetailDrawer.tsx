@@ -75,8 +75,6 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
 
   // Use inventory data for consistent stock display with proper loading/error handling
   const displayStock = inventoryItem?.current_qty ?? 0;
-  const displayAvailable = inventoryItem?.available_qty ?? displayStock;
-  const displayReserved = inventoryItem?.reserved_qty ?? 0;
 
   const deactivateMutation = useMutation({
     mutationFn: () => api.products.remove(productId!),
