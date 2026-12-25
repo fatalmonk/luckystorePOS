@@ -591,6 +591,7 @@ export function InventoryListPage() {
           <InventoryListTable
             items={filteredItems}
             storeId={storeId}
+            tenantId={tenantId}
             selectedIds={selectedIds}
             onToggleSelect={toggleSelect}
             onSelectAll={toggleSelectAll}
