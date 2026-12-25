@@ -327,7 +327,7 @@ export function InventoryListTable({
         className="relative overflow-x-auto rounded-xl border border-border bg-surface shadow-sm"
       >
         <table
-          className="text-left border-collapse [&_th]:border-b [&_th]:border-border [&_td]:border-b [&_td]:border-border/50"
+          className="text-left border-collapse [&_th]:border-b [&_th]:border-border [&_td]:border-b [&_td]:border-border/50 dark:[&_td]:border-[#303036] dark:[&_th]:border-[#303036]"
           aria-rowcount={items.length + 1}
           aria-colcount={COLUMN_COUNT}
           style={{

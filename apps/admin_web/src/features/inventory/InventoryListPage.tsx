@@ -3,6 +3,8 @@ import { useState, useMemo, useRef, useEffect, useDeferredValue, useCallback, la
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
+import { fetchInventoryBrands } from '../../lib/api/domains/inventoryTableMetadata';
+import { inventoryBrandCoverage, inventoryBrandOptions, matchesInventoryBrand } from './inventoryBrandFilter';
 import { useAuth } from '../../lib/AuthContext';
 import { ADMIN_ROUTE_PATHS } from '../../app/routePaths';
 import { EmptyState, ErrorState } from '../../components/PageState';
@@ -58,6 +60,9 @@ export function InventoryListPage() {
   const [editingWishlistItem, setEditingWishlistItem] = useState<InventoryItem | null>(null);
   const [viewingProductId, setViewingProductId] = useState<string | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const brandScope = `${tenantId}:${storeId}`;
+  const [brandSelection, setBrandSelection] = useState<{ scope: string; value: string | null }>({ scope: brandScope, value: null });
+  const selectedBrand = !isWishlistMode && brandSelection.scope === brandScope ? brandSelection.value : null;
   const [highlightedProductId, setHighlightedProductId] = useState<string | null>(null);
   
   // Advanced Sorting
@@ -94,7 +99,7 @@ export function InventoryListPage() {
   // Deferred search to avoid blocking render thread
   const deferredSearch = useDeferredValue(debouncedSearch);
 
-  const hasActiveFilters = deferredSearch.trim() !== '' || selectedCategoryId !== null || stockFilter !== 'all' || minPrice !== '' || maxPrice !== '' || listFilter !== 'all';
+  const hasActiveFilters = deferredSearch.trim() !== '' || selectedCategoryId !== null || selectedBrand !== null || stockFilter !== 'all' || minPrice !== '' || maxPrice !== '' || listFilter !== 'all';
 
   const clearBelowCostFilter = () => {
     if (!searchParams.has('filter')) return;
@@ -106,6 +111,7 @@ export function InventoryListPage() {
   const clearFilters = () => {
     setSearchTerm('');
     setSelectedCategoryId(null);
+    setBrandSelection({ scope: brandScope, value: null });
     setStockFilter('all');
     setMinPrice('');
     setMaxPrice('');
@@ -125,6 +131,17 @@ export function InventoryListPage() {
     queryFn: () => api.inventory.listForPricing(storeId!),
     enabled: !!storeId,
   });
+
+  // The same tenant-scoped, cursor-qualified query used by the table; no per-item requests.
+  const inventoryBrands = useQuery({
+    queryKey: ['products', 'inventory-brands', tenantId],
+    queryFn: () => fetchInventoryBrands(tenantId!),
+    enabled: !!tenantId && !!storeId && !isWishlistMode && !!inventory?.length,
+  });
+  const brandCoverage = inventoryBrandCoverage(inventory, inventoryBrands.data);
+  const brandState = isLoading || (!brandCoverage && inventoryBrands.isFetching) ? 'loading' : inventory?.length === 0 ? 'ready' : inventoryBrands.isError || !brandCoverage ? 'error' : 'ready';
+  const brandOptions = useMemo(() => brandCoverage && inventoryBrands.data ? inventoryBrandOptions(inventory ?? [], inventoryBrands.data) : [], [brandCoverage, inventory, inventoryBrands.data]);
+  const brandFilterUnavailable = selectedBrand !== null && brandState !== 'ready';
 
   const { data: wishlist, isLoading: wishlistLoading, error: wishlistError, refetch: refetchWishlist } = useQuery({
     queryKey: ['inventory-wishlist', tenantId, storeId],
@@ -179,10 +196,14 @@ export function InventoryListPage() {
     toggleSelect,
   } = useInventoryBulkActions(storeId!, tenantId, inventory);
 
+  const changeCategory = (value: string | null) => { setSelectedCategoryId(value); setSelectedIds(new Set()); };
+  const changeBrand = (value: string | null) => { setBrandSelection({ scope: brandScope, value }); setSelectedIds(new Set()); };
+
   const handleListFilterChange = (nextFilter: InventoryListFilter) => {
     setSearchTerm('');
     setSelectedIds(new Set());
     setSelectedCategoryId(null);
+    setBrandSelection({ scope: brandScope, value: null });
     setStockFilter('all');
     setMinPrice('');
     setMaxPrice('');
@@ -242,6 +263,7 @@ export function InventoryListPage() {
   }, [userViewMode, selectedCategoryId, inventory, categories, isWishlistMode]);
 
   const filteredItems = useMemo(() => {
+    if (brandFilterUnavailable) return [];
     const sourceItems = isWishlistMode ? wishlist : inventory;
     const filtered = sourceItems?.filter((p: InventoryItem) => {
       const matchesSearch =
@@ -269,11 +291,11 @@ export function InventoryListPage() {
 
       const matchesBelowCost = !belowCostOnly || isBelowCostItem(p);
 
-      return matchesSearch && matchesCategory && matchesStock && matchesPrice && matchesBelowCost;
+      return matchesSearch && matchesCategory && matchesInventoryBrand(p.id, selectedBrand, inventoryBrands.data) && matchesStock && matchesPrice && matchesBelowCost;
     }) ?? [];
 
     return sortInventoryItems(filtered, sortBy);
-  }, [inventory, wishlist, isWishlistMode, categories, deferredSearch, selectedCategoryId, sortBy, stockFilter, minPrice, maxPrice, belowCostOnly]);
+  }, [inventory, wishlist, isWishlistMode, categories, deferredSearch, selectedCategoryId, sortBy, stockFilter, minPrice, maxPrice, belowCostOnly, selectedBrand, inventoryBrands.data, brandFilterUnavailable]);
 
   useInventoryKeyboardShortcuts({
     regionRef: inventoryRegionRef,
@@ -524,7 +546,7 @@ export function InventoryListPage() {
             <CategoryThumbnailGrid
               categories={enrichedCategories}
               selectedId={selectedCategoryId}
-              onSelect={setSelectedCategoryId}
+              onSelect={changeCategory}
             />
           ))}
 
@@ -538,6 +560,10 @@ export function InventoryListPage() {
             onOpenBarcode={() => setIsBarcodeModalOpen(true)}
             view={viewMode}
             onViewChange={isWishlistMode ? undefined : handleViewChange}
+            categoryOptions={enrichedCategories.map(c => ({ value: c.id, label: c.name }))}
+            categoryValue={selectedCategoryId} onCategoryChange={changeCategory}
+            brandOptions={brandOptions} brandValue={selectedBrand} onBrandChange={changeBrand}
+            brandState={brandState} onRetryBrands={() => { void inventoryBrands.refetch(); }}
           />
         </div>
       </div>
@@ -557,6 +583,8 @@ export function InventoryListPage() {
               </div>
             ))}
           </div>
+        ) : brandFilterUnavailable ? (
+          <Card className="p-6"><p role="status" className="text-sm text-muted-foreground">{brandState === 'loading' ? 'Rechecking brand coverage…' : 'Brand coverage is unavailable. Retry brands or clear the brand filter.'}</p></Card>
         ) : filteredItems.length === 0 ? (
           <Card className="p-8">
             <EmptyState

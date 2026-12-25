@@ -82,3 +82,23 @@ describe('InventoryListTableRow layout controls', () => {
     expect(onRowHeightChange).toHaveBeenCalledWith(64);
   });
 });
+
+
+describe('Dark inventory list readability', () => {
+  it.each([
+    ['OK', 60, 100, 'dark:text-[#B8B0A8]', 'dark:bg-[#222225]', 'dark:text-[#B8B0A8]', 'Healthy margin'],
+    ['LOW', 95, 100, 'dark:text-[#D0AA70]', 'dark:bg-[#30271B]', 'dark:text-[#D0AA70]', 'Low margin'],
+    ['OUT', 101, 100, 'dark:text-[#D99B98]', 'dark:bg-[#332323]', 'dark:text-[#D99B98]', 'Below cost'],
+  ] as const)('uses calm, labelled %s status and readable margin', (status, cost, price, statusColor, statusBg, marginColor, marginLabel) => {
+    render(<table><tbody><InventoryListTableRow
+      item={{ id: 'p', name: 'Rice', sku: 'TEST-RICE', current_qty: status === 'OUT' ? 0 : status === 'LOW' ? 1 : 20, reorder_status: status, cost, price }}
+      virtualRowSize={64} onRowHeightChange={vi.fn()} onSmartPricing={vi.fn()}
+      isSelected={false} isOpen={false} editingCell={null} setEditingCell={vi.fn()}
+      onToggleOpen={vi.fn()} onClick={vi.fn()} onViewHistory={vi.fn()}
+      onEditProduct={vi.fn()} onDelete={vi.fn()} onToggleSelect={vi.fn()}
+    /></tbody></table>);
+    expect(screen.getByRole('button', {name: new RegExp(`On-hand status: ${status}`)})).toHaveClass(statusColor, statusBg);
+    expect(screen.getByText('TEST-RICE')).toHaveClass('dark:text-[#9B958E]', 'dark:text-xs');
+    expect(screen.getByTitle(marginLabel)).toHaveClass(marginColor, 'tabular-nums');
+  });
+});

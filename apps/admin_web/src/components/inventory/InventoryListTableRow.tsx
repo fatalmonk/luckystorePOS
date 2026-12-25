@@ -12,10 +12,11 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { calcMarginRounded, getMarginColor } from '@/lib/format';
 
+// List-only dark palette: quiet normal states, with color reserved for exceptions.
 const STATUS_STYLES: Record<string, { bg: string; text: string; border: string }> = {
-  OK: { bg: 'bg-success-subtle', text: 'text-success', border: 'border-success/20' },
-  LOW: { bg: 'bg-warning-subtle', text: 'text-warning', border: 'border-warning/20' },
-  OUT: { bg: 'bg-danger-subtle', text: 'text-danger', border: 'border-danger/20' },
+  OK: { bg: 'bg-success-subtle dark:bg-[#222225]', text: 'text-success dark:text-[#B8B0A8]', border: 'border-success/20 dark:border-[#444248]' },
+  LOW: { bg: 'bg-warning-subtle dark:bg-[#30271B]', text: 'text-warning dark:text-[#D0AA70]', border: 'border-warning/20 dark:border-[#665331]' },
+  OUT: { bg: 'bg-danger-subtle dark:bg-[#332323]', text: 'text-danger dark:text-[#D99B98]', border: 'border-danger/20 dark:border-[#684341]' },
 };
 
 function formatBDT(value?: number | null): string {
@@ -97,6 +98,10 @@ function InventoryListTableRowComponent({
 
   const margin = calcMarginRounded(item.cost, item.price);
   const profitMarginVal = (typeof item.cost === 'number' && typeof item.price === 'number' && item.price > 0 && item.cost > 0) ? (item.price - item.cost) : null;
+  // Use the actual price difference so a tiny loss rounded to 0% is still critical.
+  const belowCost = profitMarginVal !== null && profitMarginVal < 0;
+  const marginLabel = belowCost ? 'Below cost' : margin === null ? 'Margin unavailable' : margin < 10 ? 'Low margin' : margin <= 25 ? 'Moderate margin' : 'Healthy margin';
+  const darkMarginColor = belowCost ? 'dark:text-[#D99B98]' : margin !== null && margin < 10 ? 'dark:text-[#D0AA70]' : 'dark:text-[#B8B0A8]';
 
   const isEditing = (field: string) =>
     editingCell?.rowId === item.id && editingCell?.field === field;
@@ -250,7 +255,7 @@ function InventoryListTableRowComponent({
               </div>
             )}
             {item.sku && (
-              <div className="text-[11px] leading-tight text-text-muted font-mono truncate">{item.sku}</div>
+              <div className="text-[11px] leading-tight text-text-muted font-mono truncate dark:text-xs dark:text-[#9B958E]">{item.sku}</div>
             )}
             <div className="leading-tight">
               {isEditing('category_id') ? (
@@ -466,7 +471,7 @@ function InventoryListTableRowComponent({
             <span className="text-sm font-semibold text-text-primary">
               ৳{(item.price - item.cost).toLocaleString('en-BD')}
             </span>
-            <span className={clsx('text-[11px] font-bold', getMarginColor(margin))}>
+            <span title={marginLabel} className={clsx('text-[11px] font-bold tabular-nums', getMarginColor(margin), darkMarginColor)}>
               {margin}%
             </span>
           </div>
