@@ -48,13 +48,41 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
   });
 
   // Fetch inventory data for consistent stock display
-  const { data: inventoryItem, isLoading: isInventoryLoading } = useQuery({
+  const { data: inventoryItem, isLoading: isInventoryLoading, error: inventoryError } = useQuery({
     queryKey: ['inventory', storeId, productId],
     queryFn: () => api.inventory.listForPricing(storeId!).then(items =>
       items.find((item: any) => item.id === productId)
     ),
     enabled: !!productId && !!storeId,
   });
+
+  // Show loading skeleton if either product or inventory data is loading
+  if (isProductLoading || isInventoryLoading) {
+    return (
+      <Drawer isOpen={!!productId} onClose={onClose} title="Product Details" className="w-[500px]">
+        <div className="flex flex-col gap-4 p-6">
+          <SkeletonBlock className="w-full h-32 rounded-lg" />
+          <SkeletonBlock className="w-1/2 h-6" />
+          <SkeletonBlock className="w-full h-40 rounded-lg" />
+        </div>
+      </Drawer>
+    );
+  }
+
+  // Show error state if product failed to load
+  if (!product) {
+    return (
+      <Drawer isOpen={!!productId} onClose={onClose} title="Product Details" className="w-[500px]">
+        <div className="flex flex-col items-center justify-center p-12 text-center">
+          <AlertCircle className="w-12 h-12 text-text-muted mb-4" />
+          <p className="text-text-muted">Product not found</p>
+        </div>
+      </Drawer>
+    );
+  }
+
+  // Use inventory data for consistent stock display with proper loading/error handling
+  const displayStock = inventoryError ? 'Unknown' : (inventoryItem?.current_qty ?? 0);
 
   const { data: categories } = useQuery({
     queryKey: ['categories'],
@@ -72,9 +100,6 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
     queryFn: () => api.inventory.history(storeId!, productId!),
     enabled: !!productId && !!storeId,
   });
-
-  // Use inventory data for consistent stock display with proper loading/error handling
-  const displayStock = inventoryItem?.current_qty ?? 0;
 
   const deactivateMutation = useMutation({
     mutationFn: () => api.products.remove(productId!),

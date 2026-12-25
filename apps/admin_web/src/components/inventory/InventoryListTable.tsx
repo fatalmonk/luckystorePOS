@@ -181,7 +181,7 @@ export function InventoryListTable({
   const rowVirtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: getParent,
-    estimateSize: (index) => rowHeights[items[index]?.id] ?? 56,
+    estimateSize: (index) => rowHeights[items[index]?.id] ?? 72,
     overscan: 5,
     scrollMargin,
   });

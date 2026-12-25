@@ -81,7 +81,11 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
 
   const handleTouchEnd = () => {
     if (dragOffset > 90) {
-      onClose();
+      if (infoDirty || stockDirty || pricingDirty) {
+        setShowDiscardDialog(true);
+      } else {
+        onClose();
+      }
     }
     setDragOffset(0);
     touchStartY.current = null;
@@ -165,11 +169,17 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (infoDirty || stockDirty || pricingDirty) {
+          setShowDiscardDialog(true);
+        } else {
+          onClose();
+        }
+      }
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [onClose]);
+  }, [onClose, infoDirty, stockDirty, pricingDirty]);
 
   // Focus trap
   useEffect(() => {
@@ -339,7 +349,7 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
   return (
     <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm transition-opacity z-40" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm transition-opacity z-40" onClick={() => { if (infoDirty || stockDirty || pricingDirty) { setShowDiscardDialog(true); } else { onClose(); } }} aria-hidden="true" />
 
       {/* Drawer Panel */}
       <div
