@@ -47,6 +47,20 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
     enabled: !!productId,
   });
 
+  // Fetch categories
+  const { data: categories } = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => api.categories.list(),
+  });
+
+  // Fetch stock history
+  const stockHistoryQuery = useQuery({
+    queryKey: ['stock-history', storeId, productId],
+    queryFn: () => api.inventory.history(storeId!, productId!),
+    enabled: !!productId && !!storeId,
+  });
+
+
   // Fetch inventory data for consistent stock display
   const { data: inventoryItem, isLoading: isInventoryLoading, error: inventoryError } = useQuery({
     queryKey: ['inventory', storeId, productId],
@@ -84,22 +98,12 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
   // Use inventory data for consistent stock display with proper loading/error handling
   const displayStock = inventoryError ? 'Unknown' : (inventoryItem?.current_qty ?? 0);
 
-  const { data: categories } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => api.categories.list(),
-  });
 
   const categoryName = product?.category_id && categories
     ? (categories.find((c: { id: string; name?: string | null; category?: string }) => c.id === product.category_id)?.name
       || categories.find((c: { id: string; name?: string | null; category?: string }) => c.id === product.category_id)?.category
       || 'No Category')
     : 'No Category';
-
-  const { data: stockHistory, isLoading: isHistoryLoading } = useQuery({
-    queryKey: ['stock-history', storeId, productId],
-    queryFn: () => api.inventory.history(storeId!, productId!),
-    enabled: !!productId && !!storeId,
-  });
 
   const deactivateMutation = useMutation({
     mutationFn: () => api.products.remove(productId!),
@@ -112,7 +116,9 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
     onError: (err: unknown) => notify((err as Error).message || 'Failed to deactivate product', 'error'),
   });
 
-  if (!productId) return null;
+  const { data: stockHistory, isLoading: isHistoryLoading } = stockHistoryQuery;
+
+
 
   // Show loading skeleton if either product or inventory data is loading
   if (isProductLoading || isInventoryLoading) {
@@ -223,8 +229,8 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
                     <tr>
                       <td colSpan={3} className="p-3 text-center text-text-muted">Loading history...</td>
                     </tr>
-                  ) : stockHistory && stockHistory.length > 0 ? (
-                    stockHistory.map((log: { id: string; created_at: string; delta: number; reason: string }) => (
+                  ) : stockHistoryQuery.data && stockHistoryQuery.data.length > 0 ? (
+                    stockHistoryQuery.data.map((log: { id: string; created_at: string; delta: number; reason: string }) => (
                       <tr key={log.id} className="border-b border-border-light text-sm">
                         <td className="p-3">{new Date(log.created_at).toLocaleDateString()}</td>
                         <td className="p-3 font-medium">
