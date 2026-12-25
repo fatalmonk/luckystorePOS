@@ -1,5 +1,5 @@
 import type { InventoryItem } from '../../types/inventory';
-import React, { useLayoutEffect, useState, useRef, useCallback } from 'react';
+import React, { useLayoutEffect, useState, useCallback } from 'react';
 import { MoreVertical, History, Pencil, Trash2, TrendingUp } from 'lucide-react';
 import { clsx } from 'clsx';
 import { EditableCell } from '@/components';
@@ -9,8 +9,6 @@ import { CategoryPicker } from '@/components';
 import { useImageUpload } from '@/hooks';
 import { useMagneticHover } from '@/hooks';
 import { useQuery } from '@tanstack/react-query';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
 import { api } from '../../lib/api';
 import { calcMarginRounded, getMarginColor } from '@/lib/format';
 
@@ -19,6 +17,10 @@ const STATUS_STYLES: Record<string, { bg: string; text: string; border: string }
   LOW: { bg: 'bg-warning-subtle', text: 'text-warning', border: 'border-warning/20' },
   OUT: { bg: 'bg-danger-subtle', text: 'text-danger', border: 'border-danger/20' },
 };
+
+function formatBDT(value?: number | null): string {
+  return typeof value === 'number' && Number.isFinite(value) ? `৳${value.toLocaleString('en-BD')}` : '—';
+}
 
 function formatDate(dateStr?: string | null): string {
   if (!dateStr) return '—';
@@ -37,6 +39,8 @@ interface InventoryListTableRowProps {
   item: InventoryItem;
   rowIndex?: number;
   virtualRowSize: number;
+  requestedRowHeight?: number;
+  measureRow?: (node: HTMLTableRowElement | null) => void;
   onRowHeightChange: (height: number) => void;
   isSelected: boolean;
   isOpen: boolean;
@@ -57,6 +61,8 @@ function InventoryListTableRowComponent({
   item,
   rowIndex,
   virtualRowSize,
+  requestedRowHeight,
+  measureRow,
   onRowHeightChange,
   isSelected,
   isOpen,
@@ -147,7 +153,7 @@ function InventoryListTableRowComponent({
     const startHeight = virtualRowSize;
 
     const handlePointerMove = (moveEvent: PointerEvent) => {
-      onRowHeightChange(Math.max(44, startHeight + moveEvent.clientY - startY));
+      onRowHeightChange(Math.max(64, startHeight + moveEvent.clientY - startY));
     };
     const stopResize = () => {
       window.removeEventListener('pointermove', handlePointerMove);
@@ -158,24 +164,7 @@ function InventoryListTableRowComponent({
     window.addEventListener('pointerup', stopResize, { once: true });
   };
 
-  const rowRef = useRef<HTMLTableRowElement>(null);
   const actionBtnRef = useMagneticHover<HTMLButtonElement>({ strength: 20 });
-  const smartPricingBtnRef = useMagneticHover<HTMLButtonElement>({ strength: 10 });
-  const hasAnimatedRef = useRef(false);
-
-  useGSAP(() => {
-    if (rowRef.current && !hasAnimatedRef.current) {
-      const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!prefersReducedMotion) {
-        gsap.fromTo(
-          rowRef.current,
-          { opacity: 0, y: 10 },
-          { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out', clearProps: 'all' }
-        );
-      }
-      hasAnimatedRef.current = true;
-    }
-  }, []);
 
   const handleMenuKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Escape') {
@@ -187,15 +176,16 @@ function InventoryListTableRowComponent({
 
   return (
     <tr
-      ref={rowRef}
+      ref={measureRow}
+      data-index={rowIndex === undefined ? undefined : rowIndex - 2}
       aria-rowindex={rowIndex}
       className={clsx(
-        'relative transition-all duration-300 ease-spring active:scale-[0.99] group',
-        isSelected && 'bg-primary/10 hover:bg-primary/15 [&>td]:!bg-transparent'
+        'relative group',
+        isSelected && 'bg-primary/10 hover:bg-primary/15'
       )}
-      style={{ height: `${virtualRowSize}px` }}
+      style={{ height: `${requestedRowHeight ?? virtualRowSize}px` }}
     >
-      <td className="relative px-4 py-3 text-center">
+      <td className="relative px-3 py-2 text-center md:sticky md:left-0 md:z-10 md:bg-surface">
         <input
           type="checkbox"
           checked={isSelected}
@@ -209,7 +199,7 @@ function InventoryListTableRowComponent({
           title="Drag to resize row. Double-click to reset."
           className="absolute bottom-0 left-1/2 h-2 w-7 -translate-x-1/2 cursor-row-resize touch-none group/row-resize focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           onPointerDown={handleRowResizePointerDown}
-          onDoubleClick={() => onRowHeightChange(56)}
+          onDoubleClick={() => onRowHeightChange(72)}
           onKeyDown={(event) => {
             if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
             event.preventDefault();
@@ -221,7 +211,7 @@ function InventoryListTableRowComponent({
       </td>
 
       {/* Product Name + Image */}
-      <td className="px-4 py-3 group/row w-full max-w-[400px]">
+      <td className="px-3 py-2 group/row max-w-[400px] md:sticky md:left-[52px] md:z-10 md:bg-surface">
         <div className="flex items-center gap-3">
           <div className="relative w-12 h-12 rounded-md bg-surface-subtle flex items-center justify-center overflow-hidden flex-shrink-0">
             <ImageUploadZone
@@ -293,7 +283,7 @@ function InventoryListTableRowComponent({
       </td>
 
       {/* Avail / Rsvd - Domain Driven */}
-      <td className="px-4 py-3 text-center whitespace-nowrap">
+      <td className="px-3 py-2 text-center whitespace-nowrap">
         <div className="flex items-center justify-center gap-2">
           {isEditing('current_qty') ? (
             <EditableCell
@@ -310,7 +300,7 @@ function InventoryListTableRowComponent({
               tabIndex={0}
               role="button"
               aria-label={`Adjust stock: ${item.current_qty} on hand, ${item.available_qty ?? item.current_qty} available, ${item.reserved_qty ?? 0} reserved`}
-              className="flex items-center gap-2 bg-surface-raised rounded-full p-1 cursor-pointer hover:bg-background-subtle transition-colors focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
+              className="grid grid-cols-2 gap-2 rounded-md p-1 cursor-pointer hover:bg-background-subtle transition-colors focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
               onClick={(e) => {
                 e.stopPropagation();
                 startEditing('current_qty');
@@ -318,20 +308,20 @@ function InventoryListTableRowComponent({
               onKeyDown={(e) => handleCellKeyDown(e, 'current_qty')}
               title="Available stock excludes reservations. On-hand status is based on physical stock."
             >
-              <div className="flex items-center gap-1.5 pl-2 pr-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-success shadow-[0_0_8px_rgba(30,92,58,0.5)] dark:shadow-[0_0_8px_rgba(94,201,138,0.5)]" />
-                <span className="font-mono text-xs font-bold text-text-primary">
+              <div className="flex flex-col items-center gap-0.5">
+
+                <span className="tabular-nums text-sm font-semibold text-text-primary">
                   {(item.available_qty ?? item.current_qty).toLocaleString('en-BD')}
                 </span>
-                <span className="text-[9px] uppercase tracking-wider text-text-secondary font-bold">Avail</span>
+                <span className="text-[11px] text-text-secondary font-medium">Avail</span>
               </div>
-              <div className="w-px h-3 bg-border-default" />
-              <div className="flex items-center gap-1.5 pr-2 pl-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-warning shadow-[0_0_8px_rgba(140,66,0,0.5)] dark:shadow-[0_0_8px_rgba(245,184,78,0.5)]" />
-                <span className="font-mono text-xs font-bold text-text-primary">
+
+              <div className="flex flex-col items-center gap-0.5">
+
+                <span className="tabular-nums text-sm font-semibold text-text-primary">
                   {(item.reserved_qty ?? 0).toLocaleString('en-BD')}
                 </span>
-                <span className="text-[9px] uppercase tracking-wider text-text-secondary font-bold">Rsvd</span>
+                <span className="text-[11px] text-text-secondary font-medium">Rsvd</span>
               </div>
             </div>
           )}
@@ -339,7 +329,7 @@ function InventoryListTableRowComponent({
       </td>
 
       {/* Cost - Editable */}
-      <td className="px-4 py-3 text-right whitespace-nowrap font-mono">
+      <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
         {isEditing('cost') ? (
           <EditableCell
             value={item.cost || 0}
@@ -353,20 +343,20 @@ function InventoryListTableRowComponent({
             tabIndex={0}
             role="button"
             aria-label={`Edit cost: ৳${item.cost || 0}`}
-            className="text-sm text-text-primary cursor-pointer hover:bg-background-subtle rounded px-1 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
+            className="text-sm text-text-primary cursor-pointer hover:bg-background-subtle rounded focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
             onClick={(e) => {
               e.stopPropagation();
               startEditing('cost');
             }}
             onKeyDown={(e) => handleCellKeyDown(e, 'cost')}
           >
-            ৳{item.cost?.toLocaleString('en-BD') || '—'}
+            {formatBDT(item.cost)}
           </span>
         )}
       </td>
 
       {/* MRP - Editable */}
-      <td className="px-4 py-3 text-right whitespace-nowrap font-mono">
+      <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
         {isEditing('mrp') ? (
           <EditableCell
             value={item.mrp || 0}
@@ -380,20 +370,20 @@ function InventoryListTableRowComponent({
             tabIndex={0}
             role="button"
             aria-label={`Edit MRP: ৳${item.mrp || 0}`}
-            className="text-sm text-text-primary cursor-pointer hover:bg-background-subtle rounded px-1 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
+            className="text-sm text-text-primary cursor-pointer hover:bg-background-subtle rounded focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
             onClick={(e) => {
               e.stopPropagation();
               startEditing('mrp');
             }}
             onKeyDown={(e) => handleCellKeyDown(e, 'mrp')}
           >
-            ৳{item.mrp?.toLocaleString('en-BD') || '—'}
+            {formatBDT(item.mrp)}
           </span>
         )}
       </td>
 
       {/* Selling - Price */}
-      <td className="px-4 py-3 text-right whitespace-nowrap font-mono">
+      <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
         {showSmartPricing ? (
           <SmartPricingEditor
             itemId={item.id}
@@ -416,37 +406,26 @@ function InventoryListTableRowComponent({
             inputClassName="w-20 text-right font-mono text-sm"
           />
         ) : (
-          <div className="flex items-center justify-end gap-1 group/price">
+          <div className="flex items-center justify-end">
             <span
               tabIndex={0}
               role="button"
               aria-label={`Edit selling price: ৳${item.price || 0}`}
-              className="text-sm font-semibold text-text-primary cursor-pointer hover:bg-background-subtle rounded px-1 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
+              className="text-sm font-semibold text-text-primary cursor-pointer hover:bg-background-subtle rounded focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
               onClick={(e) => {
                 e.stopPropagation();
                 startEditing('price');
               }}
               onKeyDown={(e) => handleCellKeyDown(e, 'price')}
             >
-              ৳{item.price?.toLocaleString('en-BD') || '—'}
+              {formatBDT(item.price)}
             </span>
-            <button
-              ref={smartPricingBtnRef}
-              onClick={(e) => { e.stopPropagation(); setShowSmartPricing(true); }}
-              className="w-11 h-11 -my-2 flex items-center justify-center rounded-full bg-transparent hover:bg-background-subtle text-text-muted hover:text-primary opacity-0 group-hover/price:opacity-100 transition-all duration-300 ease-spring focus:opacity-100 focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-2"
-              title="Smart Pricing"
-              aria-label="Open Smart Pricing Editor"
-            >
-              <div className="w-6 h-6 flex items-center justify-center rounded-full bg-surface-raised border border-border-default/50">
-                <TrendingUp size={12} />
-              </div>
-            </button>
           </div>
         )}
       </td>
 
       {/* Margin / Profit */}
-      <td className="px-4 py-3 text-right whitespace-nowrap font-mono">
+      <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
         {item.cost && item.price ? (
           <div className="flex flex-col items-end">
             <span className="text-sm font-semibold text-text-primary">
@@ -462,7 +441,7 @@ function InventoryListTableRowComponent({
       </td>
 
       {/* Physical on-hand status */}
-      <td className="px-4 py-3 text-center">
+      <td className="px-3 py-2 text-center">
         <div className="flex flex-col items-center gap-1">
           <span
             tabIndex={0}
@@ -492,14 +471,14 @@ function InventoryListTableRowComponent({
       </td>
 
       {/* Last Purchase Date */}
-      <td className="px-4 py-3 text-right text-xs text-text-secondary whitespace-nowrap">
+      <td className="px-3 py-2 text-right text-xs text-text-secondary whitespace-nowrap">
         <span className="px-1.5 py-0.5 -mx-1">
           {formatDate(item.last_purchased_date || item.last_updated)}
         </span>
       </td>
 
       {/* Actions */}
-      <td className="px-4 py-3 text-right">
+      <td className="px-3 py-2 text-right">
         <div className="relative inline-block" onKeyDown={isOpen ? handleMenuKeyDown : undefined}>
           <button
             ref={actionBtnRef}
@@ -530,6 +509,17 @@ function InventoryListTableRowComponent({
               >
                 <History size={14} />
                 History
+              </button>
+              <button
+                role="menuitem"
+                onClick={() => {
+                  setShowSmartPricing(true);
+                  onToggleOpen();
+                }}
+                className="w-full flex items-center gap-2 px-3 py-2 text-sm text-text-primary hover:bg-background-subtle transition-colors text-left focus:bg-background-subtle focus:outline-none"
+              >
+                <TrendingUp size={14} />
+                Smart Pricing
               </button>
               <button
                 role="menuitem"

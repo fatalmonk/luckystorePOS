@@ -59,7 +59,7 @@ function ResizableHeader({ column, label, width, align = 'left', onResize }: Res
 
   return (
     <th
-      className={`relative px-4 py-3 whitespace-nowrap ${align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left'}`}
+      className={`relative px-3 py-2 whitespace-nowrap ${column === 'product' ? 'md:sticky md:left-[52px] md:z-30 md:bg-muted' : ''} ${align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : 'text-left'}`}
       style={{ width, minWidth: width, maxWidth: width }}
     >
       {label}
@@ -76,7 +76,7 @@ function ResizableHeader({ column, label, width, align = 'left', onResize }: Res
           onResize(column, Math.max(MIN_COLUMN_WIDTHS[column], width + (event.key === 'ArrowRight' ? 8 : -8)));
         }}
       >
-        <span className="absolute right-[3px] top-1/2 h-5 w-px -translate-y-1/2 bg-border group-hover/resize:bg-primary group-focus/resize:bg-primary" />
+        <span className="absolute right-[3px] top-1/2 h-5 w-px -translate-y-1/2 bg-transparent group-hover/resize:bg-primary group-focus/resize:bg-primary" />
       </button>
     </th>
   );
@@ -181,7 +181,8 @@ export function InventoryListTable({
   const rowVirtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: getParent,
-    estimateSize: (index) => rowHeights[items[index]?.id] ?? 72,
+    getItemKey: (index) => items[index]?.id ?? index,
+    estimateSize: (index) => Math.max(64, rowHeights[items[index]?.id] ?? 72),
     overscan: 5,
     scrollMargin,
   });
@@ -190,11 +191,10 @@ export function InventoryListTable({
     setColumnWidths((current) => ({ ...current, [column]: Math.round(width) }));
   }, []);
 
-  const resizeRow = useCallback((index: number, itemId: string, height: number) => {
-    const nextHeight = Math.max(56, Math.min(180, Math.round(height)));
+  const resizeRow = useCallback((itemId: string, height: number) => {
+    const nextHeight = Math.max(64, Math.min(180, Math.round(height)));
     setRowHeights((current) => ({ ...current, [itemId]: nextHeight }));
-    rowVirtualizer.resizeItem(index, nextHeight);
-  }, [rowVirtualizer]);
+  }, []);
 
   const virtualRows = rowVirtualizer.getVirtualItems();
   const totalSize = rowVirtualizer.getTotalSize();
@@ -249,7 +249,7 @@ export function InventoryListTable({
         className="w-full relative overflow-x-auto rounded-xl border border-border bg-surface shadow-sm"
       >
         <table
-          className="text-left border-collapse [&_th]:border-b [&_th]:border-border [&_td]:border-b [&_td]:border-border/50 [&_tr>*:last-child]:border-b-0"
+          className="text-left border-collapse [&_th]:border-b [&_th]:border-border [&_td]:border-b [&_td]:border-border/50"
           aria-rowcount={items.length + 1}
           aria-colcount={10}
           style={{
@@ -271,7 +271,7 @@ export function InventoryListTable({
           </colgroup>
           <thead className="sticky top-0 z-20 border-b border-border select-none bg-muted text-xs uppercase text-muted-foreground">
             <tr>
-              <th className="px-4 py-3 text-center w-12">
+              <th className="px-3 py-2 text-center w-12 md:sticky md:left-0 md:z-30 md:bg-muted">
                 <input
                   type="checkbox"
                   checked={isAllSelected}
@@ -291,7 +291,7 @@ export function InventoryListTable({
               <ResizableHeader column="margin" label="Margin" width={columnWidths.margin} align="right" onResize={resizeColumn} />
               <ResizableHeader column="status" label="Status" width={columnWidths.status} align="center" onResize={resizeColumn} />
               <ResizableHeader column="lastPurchase" label="Purchase" width={columnWidths.lastPurchase} align="right" onResize={resizeColumn} />
-              <th className="px-4 py-3 text-right w-16">Actions</th>
+              <th className="px-3 py-2 text-right w-16">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -309,7 +309,9 @@ export function InventoryListTable({
                   item={item}
                   rowIndex={virtualRow.index + 2}
                   virtualRowSize={virtualRow.size}
-                  onRowHeightChange={(height) => resizeRow(virtualRow.index, item.id, height)}
+                  requestedRowHeight={Math.max(64, rowHeights[item.id] ?? 72)}
+                  measureRow={rowVirtualizer.measureElement}
+                  onRowHeightChange={(height) => resizeRow(item.id, height)}
                   isSelected={selectedIds.has(item.id)}
                   isOpen={openMenuRowId === item.id}
                   editingCell={editingCell}

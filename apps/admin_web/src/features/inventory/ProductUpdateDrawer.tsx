@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Save, Plus, Minus, RotateCcw, Upload, ImageIcon, Package, DollarSign, Info, Activity } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
@@ -159,17 +160,21 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
 
   // Focus the close button when drawer opens
   useEffect(() => {
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const timer = setTimeout(() => {
       closeButtonRef.current?.focus();
     }, 100);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (trigger?.isConnected) trigger.focus();
+    };
   }, []);
 
   // Handle Escape key — only client-side
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !showDiscardDialog) {
         if (infoDirty || stockDirty || pricingDirty) {
           setShowDiscardDialog(true);
         } else {
@@ -179,19 +184,20 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [onClose, infoDirty, stockDirty, pricingDirty]);
+  }, [onClose, infoDirty, stockDirty, pricingDirty, showDiscardDialog]);
 
   // Focus trap
   useEffect(() => {
     const drawer = drawerRef.current;
     if (!drawer) return;
-    const focusableElements = drawer.querySelectorAll(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    );
-    const firstElement = focusableElements[0] as HTMLElement;
-    const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
     const handleTabKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab' || typeof document === 'undefined') return;
+      if (e.key !== 'Tab' || showDiscardDialog) return;
+      const focusableElements = Array.from(drawer.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter(el => el.getClientRects().length > 0);
+      if (!focusableElements.length) return;
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
       if (e.shiftKey) {
         if (document.activeElement === firstElement) {
           e.preventDefault();
@@ -206,7 +212,7 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
     };
     drawer.addEventListener('keydown', handleTabKey);
     return () => drawer.removeEventListener('keydown', handleTabKey);
-  }, []);
+  }, [showDiscardDialog]);
 
   // Margin calculation
   const margin = useMemo(() => {
@@ -346,7 +352,8 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
 
   if (!product) return null;
 
-  return (
+  // A body portal is painted after the shell's z-50 mobile bottom navigation.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
       {/* Backdrop */}
       <div className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm transition-opacity z-40" onClick={() => { if (infoDirty || stockDirty || pricingDirty) { setShowDiscardDialog(true); } else { onClose(); } }} aria-hidden="true" />
@@ -358,7 +365,7 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
         className={`
           fixed z-50 bg-surface dark:bg-[#18181b] shadow-2xl flex flex-col
           lg:relative lg:ml-auto lg:w-full lg:max-w-[480px] lg:h-full lg:border-l lg:border-border dark:lg:border-border-strong lg:animate-slideInRight
-          max-lg:bottom-0 max-lg:left-0 max-lg:right-0 max-lg:max-h-[92dvh] max-lg:h-[90dvh] max-lg:rounded-t-3xl max-lg:border-t max-lg:border-border dark:max-lg:border-border-strong max-lg:animate-slideUp
+          max-lg:bottom-0 max-lg:left-0 max-lg:right-0 max-lg:max-h-[92dvh] max-lg:h-[90dvh] max-lg:overflow-hidden max-lg:rounded-t-3xl max-lg:border-t max-lg:border-border dark:max-lg:border-border-strong max-lg:animate-slideUp
         `}
       >
         {/* Drag handle for mobile */}
@@ -803,6 +810,7 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
           setShowDiscardDialog(false);
         }}
       />
-    </div>
+    </div>,
+    document.body,
   );
 }
