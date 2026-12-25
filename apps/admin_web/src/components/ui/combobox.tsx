@@ -10,13 +10,14 @@ interface ComboboxProps {
   allLabel: string;
   options: readonly ComboboxOption[];
   value: string | null;
+  selectedLabel?: string | null;
   onValueChange: (value: string | null) => void;
   disabled?: boolean;
   className?: string;
 }
 
 /** Searchable single-choice filter built on the existing Radix popover. */
-export function Combobox({ label, allLabel, options, value, onValueChange, disabled, className }: ComboboxProps) {
+export function Combobox({ label, allLabel, options, value, selectedLabel, onValueChange, disabled, className }: ComboboxProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [active, setActive] = useState(0);
@@ -41,11 +42,12 @@ export function Combobox({ label, allLabel, options, value, onValueChange, disab
       event.preventDefault(); select(choices[activeIndex].value);
     }
   };
+  const displayLabel = value === null ? allLabel : options.find(option => option.value === value)?.label ?? selectedLabel ?? value;
   return <Popover open={open} onOpenChange={changeOpen}>
     <PopoverTrigger asChild>
-      <Button type="button" variant="outline" aria-label={`${label}: ${value === null ? allLabel : options.find(option => option.value === value)?.label ?? value}`} disabled={disabled}
+      <Button type="button" variant="outline" aria-label={`${label}: ${displayLabel}`} disabled={disabled}
         className={cn('h-9 min-w-0 max-w-full justify-between gap-2 text-xs sm:text-sm', className)}>
-        <span className="truncate">{value === null ? allLabel : options.find(option => option.value === value)?.label ?? value}</span>
+        <span className="truncate">{displayLabel}</span>
         <ChevronsUpDown size={14} className="shrink-0 text-muted-foreground" />
       </Button>
     </PopoverTrigger>

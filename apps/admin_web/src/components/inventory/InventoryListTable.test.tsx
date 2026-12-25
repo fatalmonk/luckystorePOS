@@ -39,7 +39,8 @@ describe('Compact inventory list', () => {
     renderTable();
     const table = screen.getByRole('table');
     expect(table).toHaveAttribute('aria-colcount', '11');
-    expect(table).toHaveClass('dark:[&_td]:border-[#303036]', 'dark:[&_th]:border-[#303036]');
+    expect(table).toHaveClass('[&_th]:border-[var(--inventory-list-border)]', '[&_td]:border-[var(--inventory-list-td-border)]');
+    expect(table.className).not.toMatch(/\bdark:/);
     expect(within(table).getAllByRole('columnheader')).toHaveLength(11);
     expect(within(table).getAllByRole('cell')).toHaveLength(11);
     expect(within(table).getByRole('columnheader', {name:/Brand/})).toBeInTheDocument();

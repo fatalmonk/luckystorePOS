@@ -168,6 +168,26 @@
   --color-text-link: var(--color-accent);
   --color-link-text: #5c5200;
 
+  /* Inventory list palette (light defaults; calm dark overrides under [data-theme="dark"]) */
+  --inventory-list-border: var(--color-border-default);
+  --inventory-list-td-border: rgba(231, 229, 228, 0.5);
+  --inventory-list-sku-color: var(--color-text-muted);
+  --inventory-list-sku-size: 0.6875rem;
+  --inventory-list-status-ok-bg: var(--color-success-subtle);
+  --inventory-list-status-ok-text: var(--color-success-default);
+  --inventory-list-status-ok-border: rgba(30, 92, 58, 0.2);
+  --inventory-list-status-low-bg: var(--color-warning-subtle);
+  --inventory-list-status-low-text: var(--color-warning-default);
+  --inventory-list-status-low-border: rgba(140, 66, 0, 0.2);
+  --inventory-list-status-out-bg: var(--color-danger-subtle);
+  --inventory-list-status-out-text: var(--color-danger-default);
+  --inventory-list-status-out-border: rgba(163, 38, 36, 0.2);
+  --inventory-list-margin-healthy: var(--color-success-default);
+  --inventory-list-margin-moderate: var(--color-warning-default);
+  --inventory-list-margin-low: var(--color-danger-default);
+  --inventory-list-margin-below-cost: var(--color-danger-default);
+  --inventory-list-margin-unavailable: var(--color-text-muted);
+
   /* Font Family Compatibility */
   --font-family-primary: var(--font-body);
   --font-family-mono: var(--font-mono);
@@ -254,6 +274,26 @@
   --color-danger: #f47c7a;
   --color-danger-bg: rgba(244, 124, 122, 0.10);
   --color-link-text: #f0c444;
+
+  /* Inventory list calm dark palette (quiet normal states; color reserved for exceptions) */
+  --inventory-list-border: #303036;
+  --inventory-list-td-border: #303036;
+  --inventory-list-sku-color: #9B958E;
+  --inventory-list-sku-size: 0.75rem;
+  --inventory-list-status-ok-bg: #222225;
+  --inventory-list-status-ok-text: #B8B0A8;
+  --inventory-list-status-ok-border: #444248;
+  --inventory-list-status-low-bg: #30271B;
+  --inventory-list-status-low-text: #D0AA70;
+  --inventory-list-status-low-border: #665331;
+  --inventory-list-status-out-bg: #332323;
+  --inventory-list-status-out-text: #D99B98;
+  --inventory-list-status-out-border: #684341;
+  --inventory-list-margin-healthy: #B8B0A8;
+  --inventory-list-margin-moderate: #B8B0A8;
+  --inventory-list-margin-low: #D0AA70;
+  --inventory-list-margin-below-cost: #D99B98;
+  --inventory-list-margin-unavailable: #9B958E;
 
   /* Neutral colors in dark mode */
   --color-neutral-900: #020617;

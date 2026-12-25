@@ -42,4 +42,20 @@ describe('Inventory update drawer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('requires valid BDT pricing before any save, keeps existing values and MRP ceiling', () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Pricing' }));
+    const selling = screen.getByLabelText(/^Selling Price/);
+
+    fireEvent.change(selling, { target: { value: '61' } });
+    expect(screen.getByText('Selling price cannot exceed MRP.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save Price Only' })).toBeDisabled();
+
+    fireEvent.change(selling, { target: { value: '55.50' } });
+    expect(screen.getByRole('button', { name: 'Save Price Only' })).toBeEnabled();
+
+    fireEvent.change(screen.getByLabelText('Cost Price'), { target: { value: '' } });
+    expect(screen.getByRole('button', { name: 'Save Price Only' })).toBeDisabled();
+  });
 });

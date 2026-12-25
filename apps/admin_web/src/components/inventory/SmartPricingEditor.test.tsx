@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -167,5 +167,39 @@ describe('SmartPricingEditor market-data states', () => {
 
     expect(screen.getByText('manual')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Clear Chaldal manual override' })).toBeEnabled();
+  });
+
+  it('validates positive decimal competitor overrides before enabling submit', () => {
+    mocks.useQuery.mockReturnValue({
+      data: [
+        {
+          item_id: 'item-1',
+          competitor_key: 'chaldal',
+          competitor_name: 'Chaldal',
+          competitor_price: 110,
+          our_price: 120,
+          source: 'scraper',
+          is_override_active: false,
+          observed_at: new Date().toISOString(),
+          status: 'fresh',
+        },
+      ],
+      isLoading: false,
+      isError: false,
+    } as never);
+    mocks.useMutation.mockReturnValue({ mutate: vi.fn(), isPending: false } as never);
+
+    renderEditor();
+    fireEvent.click(screen.getByRole('button', { name: 'Override Chaldal price' }));
+    const input = screen.getByLabelText(/^Competitor Price/);
+
+    fireEvent.change(input, { target: { value: '0' } });
+    expect(screen.getByRole('button', { name: 'Set Override' })).toBeDisabled();
+
+    fireEvent.change(input, { target: { value: '15.123' } });
+    expect(screen.getByRole('button', { name: 'Set Override' })).toBeDisabled();
+
+    fireEvent.change(input, { target: { value: '15.50' } });
+    expect(screen.getByRole('button', { name: 'Set Override' })).toBeEnabled();
   });
 });

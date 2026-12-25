@@ -61,8 +61,9 @@ export function InventoryListPage() {
   const [viewingProductId, setViewingProductId] = useState<string | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const brandScope = `${tenantId}:${storeId}`;
-  const [brandSelection, setBrandSelection] = useState<{ scope: string; value: string | null }>({ scope: brandScope, value: null });
+  const [brandSelection, setBrandSelection] = useState<{ scope: string; value: string | null; label: string | null }>({ scope: brandScope, value: null, label: null });
   const selectedBrand = !isWishlistMode && brandSelection.scope === brandScope ? brandSelection.value : null;
+  const selectedBrandLabel = !isWishlistMode && brandSelection.scope === brandScope ? brandSelection.label : null;
   const [highlightedProductId, setHighlightedProductId] = useState<string | null>(null);
   
   // Advanced Sorting
@@ -111,7 +112,7 @@ export function InventoryListPage() {
   const clearFilters = () => {
     setSearchTerm('');
     setSelectedCategoryId(null);
-    setBrandSelection({ scope: brandScope, value: null });
+    setBrandSelection({ scope: brandScope, value: null, label: null });
     setStockFilter('all');
     setMinPrice('');
     setMaxPrice('');
@@ -133,13 +134,21 @@ export function InventoryListPage() {
   });
 
   // The same tenant-scoped, cursor-qualified query used by the table; no per-item requests.
+  const brandsQueryEnabled = !!tenantId && !!storeId && !isWishlistMode && !!inventory?.length;
   const inventoryBrands = useQuery({
     queryKey: ['products', 'inventory-brands', tenantId],
     queryFn: () => fetchInventoryBrands(tenantId!),
-    enabled: !!tenantId && !!storeId && !isWishlistMode && !!inventory?.length,
+    enabled: brandsQueryEnabled,
   });
   const brandCoverage = inventoryBrandCoverage(inventory, inventoryBrands.data);
-  const brandState = isLoading || (!brandCoverage && inventoryBrands.isFetching) ? 'loading' : inventory?.length === 0 ? 'ready' : inventoryBrands.isError || !brandCoverage ? 'error' : 'ready';
+  const brandState =
+    isLoading || (!brandCoverage && (inventoryBrands.isFetching || (brandsQueryEnabled && inventoryBrands.isPending)))
+      ? 'loading'
+      : inventory?.length === 0
+        ? 'ready'
+        : inventoryBrands.isError || !brandCoverage
+          ? 'error'
+          : 'ready';
   const brandOptions = useMemo(() => brandCoverage && inventoryBrands.data ? inventoryBrandOptions(inventory ?? [], inventoryBrands.data) : [], [brandCoverage, inventory, inventoryBrands.data]);
   const brandFilterUnavailable = selectedBrand !== null && brandState !== 'ready';
 
@@ -197,13 +206,17 @@ export function InventoryListPage() {
   } = useInventoryBulkActions(storeId!, tenantId, inventory);
 
   const changeCategory = (value: string | null) => { setSelectedCategoryId(value); setSelectedIds(new Set()); };
-  const changeBrand = (value: string | null) => { setBrandSelection({ scope: brandScope, value }); setSelectedIds(new Set()); };
+  const changeBrand = (value: string | null) => {
+    const label = value === null ? null : brandOptions.find(option => option.value === value)?.label ?? value;
+    setBrandSelection({ scope: brandScope, value, label });
+    setSelectedIds(new Set());
+  };
 
   const handleListFilterChange = (nextFilter: InventoryListFilter) => {
     setSearchTerm('');
     setSelectedIds(new Set());
     setSelectedCategoryId(null);
-    setBrandSelection({ scope: brandScope, value: null });
+    setBrandSelection({ scope: brandScope, value: null, label: null });
     setStockFilter('all');
     setMinPrice('');
     setMaxPrice('');
@@ -562,7 +575,7 @@ export function InventoryListPage() {
             onViewChange={isWishlistMode ? undefined : handleViewChange}
             categoryOptions={enrichedCategories.map(c => ({ value: c.id, label: c.name }))}
             categoryValue={selectedCategoryId} onCategoryChange={changeCategory}
-            brandOptions={brandOptions} brandValue={selectedBrand} onBrandChange={changeBrand}
+            brandOptions={brandOptions} brandValue={selectedBrand} brandLabel={selectedBrandLabel} onBrandChange={changeBrand}
             brandState={brandState} onRetryBrands={() => { void inventoryBrands.refetch(); }}
           />
         </div>

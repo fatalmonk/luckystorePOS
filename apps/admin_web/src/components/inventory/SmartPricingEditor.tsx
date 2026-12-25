@@ -1,3 +1,5 @@
+import { BdtField } from '@/components/ui/bdt-field';
+import { parseBdtAmount } from '@/lib/bdtAmount';
 import { clsx } from 'clsx';
 import { AlertCircle, X, Loader2 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -48,6 +50,7 @@ export function SmartPricingEditor({
   const [overrideCompetitorKey, setOverrideCompetitorKey] = useState<string | null>(null);
   const [overridePrice, setOverridePrice] = useState<string>('');
   const [overrideReason, setOverrideReason] = useState('');
+  const overrideAmount = parseBdtAmount(overridePrice, { positive: true });
 
   // Fetch effective competitor prices
   const {
@@ -113,12 +116,12 @@ export function SmartPricingEditor({
   };
 
   const handleSubmitOverride = () => {
-    if (!overrideCompetitorKey || !overridePrice) return;
+    if (!overrideCompetitorKey || !overrideAmount.ok || overrideAmount.value === undefined || setOverrideMutation.isPending) return;
     const comp = competitors?.find((c) => c.competitor_key === overrideCompetitorKey);
     setOverrideMutation.mutate({
       competitorKey: overrideCompetitorKey,
       competitorName: comp?.competitor_name ?? overrideCompetitorKey,
-      price: parseFloat(overridePrice),
+      price: overrideAmount.value,
       reason: overrideReason || undefined,
     });
   };
@@ -239,15 +242,17 @@ export function SmartPricingEditor({
               <X size={12} />
             </button>
           </div>
-          <input
-            type="number"
-            step="0.01"
-            min="0"
-            value={overridePrice}
-            onChange={(e) => setOverridePrice(e.target.value)}
-            placeholder="Price"
-            className="w-full px-2 py-1 text-xs font-mono bg-surface border border-warm-border-warm rounded"
-          />
+          <div className="w-full">
+            <BdtField
+              id="manual-competitor-price"
+              label="Competitor Price"
+              value={overridePrice}
+              onChange={setOverridePrice}
+              required
+              compact
+              error={overridePrice !== '' && overrideAmount.ok === false ? overrideAmount.error : null}
+            />
+          </div>
           <input
             type="text"
             value={overrideReason}
@@ -257,7 +262,7 @@ export function SmartPricingEditor({
           />
           <button
             onClick={handleSubmitOverride}
-            disabled={!overridePrice || setOverrideMutation.isPending}
+            disabled={!overrideAmount.ok || setOverrideMutation.isPending}
             className="px-2 py-0.5 text-[10px] bg-warm-accent text-white rounded hover:bg-warm-accent/90 disabled:opacity-50"
           >
             {setOverrideMutation.isPending ? 'Saving...' : 'Set Override'}

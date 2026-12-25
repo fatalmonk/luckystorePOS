@@ -19,6 +19,7 @@ interface InventoryFilterToolbarProps {
   onCategoryChange?: (value: string | null) => void;
   brandOptions?: readonly ComboboxOption[];
   brandValue?: string | null;
+  brandLabel?: string | null;
   onBrandChange?: (value: string | null) => void;
   brandState?: 'loading' | 'error' | 'ready';
   onRetryBrands?: () => void;
@@ -35,7 +36,7 @@ export function InventoryFilterToolbar({
   view = 'card',
   onViewChange,
   categoryOptions, categoryValue = null, onCategoryChange,
-  brandOptions, brandValue = null, onBrandChange, brandState, onRetryBrands,
+  brandOptions, brandValue = null, brandLabel = null, onBrandChange, brandState, onRetryBrands,
 }: InventoryFilterToolbarProps) {
   return (
     <div className="flex flex-col sm:flex-row items-stretch sm:items-center sm:flex-wrap gap-2 w-full min-w-0">
@@ -55,7 +56,7 @@ export function InventoryFilterToolbar({
       {listFilter !== 'wishlist' && (onCategoryChange || onBrandChange) && <div className="flex items-start gap-2 w-full sm:w-auto min-w-0">
         {onCategoryChange && categoryOptions && <Combobox label="Category" allLabel="All categories" options={categoryOptions} value={categoryValue} onValueChange={onCategoryChange} className="flex-1 sm:w-36 sm:flex-none border border-input bg-background" />}
         {onBrandChange && <div className="flex-1 sm:flex-none min-w-0 flex flex-col gap-1">
-          <Combobox label="Brand" allLabel="All brands" options={brandOptions ?? []} value={brandValue} onValueChange={onBrandChange} disabled={brandState !== 'ready'} className="w-full sm:w-36 border border-input bg-background" />
+          <Combobox label="Brand" allLabel="All brands" options={brandOptions ?? []} value={brandValue} selectedLabel={brandLabel} onValueChange={onBrandChange} disabled={brandState !== 'ready'} className="w-full sm:w-36 border border-input bg-background" />
           {brandState === 'loading' && <span role="status" className="text-xs text-muted-foreground">Loading brands…</span>}
           {brandState === 'error' && <div className="flex flex-wrap gap-1 items-center"><span role="status" className="text-xs text-muted-foreground">Brands unavailable</span><Button type="button" size="sm" variant="outline" onClick={onRetryBrands}>Retry brands</Button></div>}
           {brandValue !== null && brandState !== 'ready' && <Button type="button" size="sm" variant="outline" onClick={() => onBrandChange(null)}>Clear brand</Button>}
