@@ -60,6 +60,15 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
     enabled: !!productId && !!storeId,
   });
 
+  // Fetch inventory data for consistent stock display
+  const { data: inventoryItem, isLoading: isInventoryLoading, error: inventoryError } = useQuery({
+    queryKey: ['inventory', storeId, productId],
+    queryFn: () => api.inventory.listForPricing(storeId!).then(items =>
+      items.find((item: any) => item.id === productId)
+    ),
+    enabled: !!productId && !!storeId,
+  });
+
 
   // Fetch inventory data for consistent stock display
   const { data: inventoryItem, isLoading: isInventoryLoading, error: inventoryError } = useQuery({
