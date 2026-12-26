@@ -18,6 +18,19 @@ type EffectiveRow = Omit<InventoryCompetitorPrice, 'status'> & {
 };
 
 const PAGE_SIZE = 500;
+const DAY_MS = 86_400_000;
+
+type WishlistCompetitorRow = {
+  item_id: string | null;
+  competitor_key: string | null;
+  competitor_name: string | null;
+  competitor_price: number | null;
+  scraped_at: string | null;
+  source: string | null;
+  is_override_active: boolean | null;
+  matcher_version: string | null;
+  scrape_status: string | null;
+};
 
 // Prefer usable fresh/manual prices, then the lowest within that set.
 // If only stale observations exist, display the lowest with an explicit stale label.
@@ -89,6 +102,67 @@ export async function fetchInventoryBrands(tenantId: string) {
     if (expected === 0) return brands;
     cursor = data[data.length - 1].id;
   }
+}
+
+// Inactive Wishlist drafts usually have price 0, so get_effective_competitor_prices
+// intentionally excludes them via its our_price > 0 comparison guard. Read only
+// store/item-scoped verified observations for these drafts, then apply the same
+// manual/scraper freshness rules before summarizing.
+export async function fetchWishlistCompetitorPrices(
+  storeId: string,
+  itemIds: string[],
+  now: number = Date.now(),
+): Promise<Map<string, InventoryCompetitorPrice>> {
+  if (!storeId) throw new Error('Store context required');
+  const ids = [...new Set(itemIds.filter(Boolean))];
+  if (ids.length === 0) return new Map();
+
+  const rows: EffectiveRow[] = [];
+  const freshCutoff = now - 8 * DAY_MS;
+  const recentCutoff = now - 30 * DAY_MS;
+
+  for (let start = 0; ; start += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('competitor_prices')
+      .select('item_id,competitor_key,competitor_name,competitor_price,scraped_at,source,is_override_active,matcher_version,scrape_status')
+      .eq('store_id', storeId)
+      .in('item_id', ids)
+      .gt('competitor_price', 0)
+      .order('id', { ascending: true })
+      .range(start, start + PAGE_SIZE - 1);
+    if (error) throw error;
+    if (!data) throw new Error('Incomplete wishlist competitor price coverage');
+
+    const page = data as unknown as WishlistCompetitorRow[];
+    for (const row of page) {
+      if (!row.item_id || !row.competitor_key || !row.competitor_name ||
+          typeof row.competitor_price !== 'number' || !Number.isFinite(row.competitor_price) ||
+          row.competitor_price <= 0 || !row.scraped_at ||
+          (row.source !== 'manual' && row.source !== 'scraper')) continue;
+
+      const observed = Date.parse(row.scraped_at);
+      if (!Number.isFinite(observed)) continue;
+      const manual = row.source === 'manual' && row.is_override_active === true;
+      const scraped = row.source === 'scraper' && row.scrape_status === 'success' &&
+        observed > recentCutoff;
+      if (!manual && !scraped) continue;
+
+      rows.push({
+        item_id: row.item_id,
+        competitor_key: row.competitor_key,
+        competitor_name: row.competitor_name,
+        competitor_price: row.competitor_price,
+        observed_at: row.scraped_at,
+        status: manual ? 'manual' : observed > freshCutoff ? 'fresh' : 'stale',
+        source: row.source,
+        matcher_version: row.matcher_version ?? '',
+        is_override_active: row.is_override_active === true,
+      });
+    }
+    if (page.length < PAGE_SIZE) break;
+  }
+
+  return summarizeInventoryCompetitorPrices(rows);
 }
 
 // RPC applies store authorization, verified identity, effective override and freshness

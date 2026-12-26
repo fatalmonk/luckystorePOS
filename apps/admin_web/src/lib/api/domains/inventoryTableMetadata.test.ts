@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createClient } from '@supabase/supabase-js';
 
 const mocks = vi.hoisted(() => ({
-  from: vi.fn(), rpc: vi.fn(), select: vi.fn(), eq: vi.fn(), order: vi.fn(), range: vi.fn(), limit: vi.fn(), gt: vi.fn(), or: vi.fn(),
+  from: vi.fn(), rpc: vi.fn(), select: vi.fn(), eq: vi.fn(), in: vi.fn(), order: vi.fn(), range: vi.fn(), limit: vi.fn(), gt: vi.fn(), or: vi.fn(),
 }));
 vi.mock('@/lib/supabase', () => ({ supabase: { from: mocks.from, rpc: mocks.rpc } }));
-import { fetchInventoryBrands, fetchInventoryCompetitorPrices, summarizeInventoryCompetitorPrices } from './inventoryTableMetadata';
+import { fetchInventoryBrands, fetchInventoryCompetitorPrices, fetchWishlistCompetitorPrices, summarizeInventoryCompetitorPrices } from './inventoryTableMetadata';
 
 const observation = (overrides = {}) => ({
   item_id: 'item-1', competitor_key: 'shwapno', competitor_name: 'Shwapno',
@@ -16,11 +16,12 @@ const observation = (overrides = {}) => ({
 describe('Inventory table metadata', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    const query = { select: mocks.select, eq: mocks.eq, order: mocks.order, range: mocks.range, limit: mocks.limit, gt: mocks.gt, or: mocks.or };
+    const query = { select: mocks.select, eq: mocks.eq, in: mocks.in, order: mocks.order, range: mocks.range, limit: mocks.limit, gt: mocks.gt, or: mocks.or };
     mocks.from.mockReturnValue(query);
     mocks.rpc.mockReturnValue(query);
     mocks.select.mockReturnValue(query);
     mocks.eq.mockReturnValue(query);
+    mocks.in.mockReturnValue(query);
     mocks.order.mockReturnValue(query);
     mocks.gt.mockReturnValue(query);
     mocks.or.mockReturnValue(query);
@@ -141,6 +142,51 @@ describe('Inventory table metadata', () => {
     expect(urls[1].searchParams.get('or')).toBe('(item_id.gt."0499",and(item_id.eq."0499",competitor_key.gt."shop,(a)"))');
     expect(urls[1].searchParams.get('order')).toBe('item_id.asc,competitor_key.asc');
   });
+  it('fetches verified linked competitor prices for Wishlist drafts without requiring our_price', async () => {
+    const now = Date.parse('2026-12-26T00:00:00Z');
+    const linkedRow = (overrides = {}) => ({
+      item_id: 'draft-1', competitor_key: 'shwapno', competitor_name: 'Shwapno',
+      competitor_price: 100, scraped_at: '2026-12-25T00:00:00Z', source: 'scraper',
+      is_override_active: false, matcher_version: 'safe-v2:VERIFIED:user-confirmed',
+      scrape_status: 'success', ...overrides,
+    });
+    mocks.range.mockResolvedValueOnce({ data: [
+      linkedRow({ competitor_key: 'fresh', competitor_price: 120 }),
+      linkedRow({ competitor_key: 'stale-low', competitor_price: 90, scraped_at: '2026-12-10T00:00:00Z' }),
+      linkedRow({ competitor_key: 'unverified', competitor_price: 20, matcher_version: 'safe-v2:PROBABLE:name' }),
+      linkedRow({ item_id: 'draft-2', competitor_key: 'manual', source: 'manual', is_override_active: true, competitor_price: 80 }),
+      linkedRow({ item_id: 'draft-3', competitor_key: 'too-old', scraped_at: '2026-10-01T00:00:00Z' }),
+      linkedRow({ item_id: 'draft-4', competitor_key: 'stale-only', competitor_price: 70, scraped_at: '2026-12-10T00:00:00Z' }),
+    ], error: null });
+
+    const result = await fetchWishlistCompetitorPrices('store-a', ['draft-1', 'draft-1', 'draft-2', 'draft-3', 'draft-4'], now);
+
+    expect(mocks.from).toHaveBeenCalledWith('competitor_prices');
+    expect(mocks.eq).toHaveBeenCalledWith('store_id', 'store-a');
+    expect(mocks.in).toHaveBeenCalledWith('item_id', ['draft-1', 'draft-2', 'draft-3', 'draft-4']);
+    expect(mocks.gt).toHaveBeenCalledWith('competitor_price', 0);
+    expect(mocks.gt).not.toHaveBeenCalledWith('our_price', expect.anything());
+    expect(mocks.range).toHaveBeenCalledWith(0, 499);
+    expect(result.get('draft-1')?.competitor_price).toBe(120);
+    expect(result.get('draft-1')?.status).toBe('fresh');
+    expect(result.get('draft-2')?.competitor_price).toBe(80);
+    expect(result.get('draft-2')?.status).toBe('manual');
+    expect(result.get('draft-3')).toBeUndefined();
+    expect(result.get('draft-4')?.competitor_price).toBe(70);
+    expect(result.get('draft-4')?.status).toBe('stale');
+  });
+
+  it('returns no Wishlist competitor prices without querying when there are no drafts', async () => {
+    await expect(fetchWishlistCompetitorPrices('store-a', [])).resolves.toEqual(new Map());
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+
+  it('rejects incomplete Wishlist competitor price pages instead of reporting false missing values', async () => {
+    mocks.range.mockResolvedValueOnce({ data: null, error: null });
+    await expect(fetchWishlistCompetitorPrices('store-a', ['draft-1']))
+      .rejects.toThrow('Incomplete wishlist competitor price coverage');
+  });
+
   it('rejects incomplete effective price data instead of showing false missing values', async () => {
     mocks.limit.mockResolvedValueOnce({ data:[observation()], count: 2 });
     await expect(fetchInventoryCompetitorPrices('store-a')).rejects.toThrow('Incomplete competitor price coverage');

@@ -17,6 +17,9 @@ const mockState = vi.hoisted(() => ({
   ],
   fetchInventoryBrands: vi.fn(),
   brandsPaused: false,
+  listWishlist: vi.fn(() => Promise.resolve([] as unknown[])),
+  fetchWishlistCompetitorPrices: vi.fn(() => Promise.resolve(new Map())),
+  wishlistTableProps: null as null | { items?: { id: string }[]; competitorPrices?: unknown; competitorState?: string },
 }));
 
 vi.mock('../../lib/AuthContext', () => ({
@@ -32,7 +35,7 @@ vi.mock('../../lib/api', () => ({
   api: {
     inventory: {
       listForPricing: vi.fn(() => Promise.resolve(mockState.items)),
-      listWishlist: vi.fn(() => Promise.resolve([])),
+      listWishlist: (...args: unknown[]) => mockState.listWishlist(...args),
       updateWishlistDraft: vi.fn(),
       activateWishlistDraft: vi.fn(),
     },
@@ -44,6 +47,7 @@ vi.mock('../../lib/api', () => ({
 vi.mock('../../lib/api/domains/inventoryTableMetadata', () => ({
   fetchInventoryBrands: (...args: unknown[]) => mockState.fetchInventoryBrands(...args),
   fetchInventoryCompetitorPrices: vi.fn(() => Promise.resolve(new Map())),
+  fetchWishlistCompetitorPrices: (...args: unknown[]) => mockState.fetchWishlistCompetitorPrices(...args),
 }));
 vi.mock('@/hooks', () => ({
   useDebounce: <T,>(value: T) => value,
@@ -62,7 +66,16 @@ vi.mock('@/hooks', () => ({
 vi.mock('../../components/inventory/AnalyticsWidgets', () => ({ AnalyticsWidgets: () => null }));
 vi.mock('../products/CategoryThumbnailGrid', () => ({ CategoryThumbnailGrid: () => null }));
 vi.mock('../../components/inventory/BulkEditBar', () => ({ BulkEditBar: () => null }));
-vi.mock('../../components/inventory/WishlistInventoryTable', () => ({ WishlistInventoryTable: () => null }));
+vi.mock('../../components/inventory/WishlistInventoryTable', () => ({
+  WishlistInventoryTable: (props: {
+    items?: { id: string }[];
+    competitorPrices?: unknown;
+    competitorState?: string;
+  }) => {
+    mockState.wishlistTableProps = props;
+    return null;
+  },
+}));
 vi.mock('../../components/inventory/WishlistProductEditor', () => ({ WishlistProductEditor: () => null }));
 vi.mock('../../components/inventory/InventoryListTable', () => ({
   InventoryListTable: ({ items }: { items: { id: string; name: string }[] }) => (
@@ -74,10 +87,10 @@ vi.mock('../../components/inventory/InventoryListTable', () => ({
   ),
 }));
 
-function renderPage(queryClient: QueryClient) {
+function renderPage(queryClient: QueryClient, initialEntries: string[] = ['/']) {
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={initialEntries}>
         <InventoryListPage />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -87,6 +100,11 @@ function renderPage(queryClient: QueryClient) {
 describe('InventoryListPage brand & category filter integration', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockState.wishlistTableProps = null;
+    mockState.listWishlist.mockReset();
+    mockState.listWishlist.mockResolvedValue([]);
+    mockState.fetchWishlistCompetitorPrices.mockReset();
+    mockState.fetchWishlistCompetitorPrices.mockResolvedValue(new Map());
     if (typeof globalThis.ResizeObserver === 'undefined') {
       globalThis.ResizeObserver = class ResizeObserver {
         observe() {}
@@ -94,6 +112,29 @@ describe('InventoryListPage brand & category filter integration', () => {
         disconnect() {}
       };
     }
+  });
+
+  it('passes verified linked competitor prices to the Wishlist table', async () => {
+    const draft = {
+      id: 'draft-1', name: 'Draft 1', sku: 'WL-261221-1', current_qty: 0,
+      reorder_status: 'OUT', is_active: false, mrp: 150,
+    };
+    mockState.listWishlist.mockResolvedValue([draft]);
+    const competitorPrices = new Map([['draft-1', {
+      item_id: 'draft-1', competitor_key: 'shwapno', competitor_name: 'Shwapno',
+      competitor_price: 120, observed_at: '2026-12-25T00:00:00Z', status: 'fresh',
+    }]]);
+    mockState.fetchWishlistCompetitorPrices.mockResolvedValue(competitorPrices);
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    renderPage(queryClient, ['/inventory?filter=wishlist']);
+
+    await waitFor(() => {
+      expect(mockState.wishlistTableProps?.items).toHaveLength(1);
+      expect(mockState.wishlistTableProps?.competitorState).toBe('ready');
+    });
+    expect(mockState.listWishlist).toHaveBeenCalledWith('tenant-1', 'store-1');
+    expect(mockState.fetchWishlistCompetitorPrices).toHaveBeenCalledWith('store-1', ['draft-1']);
+    expect(mockState.wishlistTableProps?.competitorPrices).toBe(competitorPrices);
   });
 
   it('combines category and brand filters using the shared tenant brand query key', async () => {

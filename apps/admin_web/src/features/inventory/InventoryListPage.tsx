@@ -3,7 +3,7 @@ import { useState, useMemo, useRef, useEffect, useDeferredValue, useCallback, la
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
-import { fetchInventoryBrands } from '../../lib/api/domains/inventoryTableMetadata';
+import { fetchInventoryBrands, fetchWishlistCompetitorPrices } from '../../lib/api/domains/inventoryTableMetadata';
 import { inventoryBrandCoverage, inventoryBrandOptions, matchesInventoryBrand } from './inventoryBrandFilter';
 import { useAuth } from '../../lib/AuthContext';
 import { ADMIN_ROUTE_PATHS } from '../../app/routePaths';
@@ -157,6 +157,17 @@ export function InventoryListPage() {
     queryFn: () => api.inventory.listWishlist(tenantId!, storeId!),
     enabled: !!tenantId && !!storeId && isWishlistMode,
   });
+  const wishlistItemIds = useMemo(() => wishlist?.map((item) => item.id) ?? [], [wishlist]);
+  const wishlistCompetitorPrices = useQuery({
+    queryKey: ['competitorPrices', 'wishlist-effective', tenantId, storeId, wishlistItemIds],
+    queryFn: () => fetchWishlistCompetitorPrices(storeId!, wishlistItemIds),
+    enabled: isWishlistMode && !!tenantId && !!storeId && wishlistItemIds.length > 0,
+    staleTime: 5 * 60_000,
+  });
+  const wishlistCompetitorState: 'loading' | 'error' | 'ready' =
+    wishlistCompetitorPrices.isError ? 'error'
+      : wishlistCompetitorPrices.isLoading ? 'loading'
+        : 'ready';
 
   const saveWishlistMutation = useMutation({
     mutationFn: ({ itemId, updates }: { itemId: string; updates: WishlistDraftUpdates }) => {
@@ -623,6 +634,8 @@ export function InventoryListPage() {
             totalCount={wishlist?.length ?? 0}
             canManage={user?.role === 'admin'}
             pendingId={activateWishlistMutation.isPending ? activateWishlistMutation.variables?.id : null}
+            competitorPrices={wishlistCompetitorPrices.data}
+            competitorState={wishlistCompetitorState}
             onEdit={(item) => {
               if (user?.role === 'admin') setEditingWishlistItem(item);
             }}
