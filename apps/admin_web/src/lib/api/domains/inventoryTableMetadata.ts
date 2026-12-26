@@ -19,8 +19,10 @@ type EffectiveRow = Omit<InventoryCompetitorPrice, 'status'> & {
 
 const PAGE_SIZE = 500;
 const DAY_MS = 86_400_000;
+const WISHLIST_ITEM_CHUNK_SIZE = 100;
 
 type WishlistCompetitorRow = {
+  id: string | null;
   item_id: string | null;
   competitor_key: string | null;
   competitor_name: string | null;
@@ -118,48 +120,64 @@ export async function fetchWishlistCompetitorPrices(
   if (ids.length === 0) return new Map();
 
   const rows: EffectiveRow[] = [];
+  const seen = new Set<string>();
   const freshCutoff = now - 8 * DAY_MS;
   const recentCutoff = now - 30 * DAY_MS;
 
-  for (let start = 0; ; start += PAGE_SIZE) {
-    const { data, error } = await supabase
-      .from('competitor_prices')
-      .select('item_id,competitor_key,competitor_name,competitor_price,scraped_at,source,is_override_active,matcher_version,scrape_status')
-      .eq('store_id', storeId)
-      .in('item_id', ids)
-      .gt('competitor_price', 0)
-      .order('id', { ascending: true })
-      .range(start, start + PAGE_SIZE - 1);
-    if (error) throw error;
-    if (!data) throw new Error('Incomplete wishlist competitor price coverage');
+  for (let offset = 0; offset < ids.length; offset += WISHLIST_ITEM_CHUNK_SIZE) {
+    const chunk = ids.slice(offset, offset + WISHLIST_ITEM_CHUNK_SIZE);
+    let expected: number | null = null;
+    let cursor: string | null = null;
+    for (;;) {
+      let query = supabase
+        .from('competitor_prices')
+        .select('id,item_id,competitor_key,competitor_name,competitor_price,scraped_at,source,is_override_active,matcher_version,scrape_status', { count: 'exact' })
+        .eq('store_id', storeId)
+        .in('item_id', chunk)
+        .gt('competitor_price', 0);
+      if (cursor !== null) query = query.gt('id', cursor);
+      const { data, error, count } = await query
+        .order('id', { ascending: true })
+        .limit(PAGE_SIZE);
+      if (error) throw error;
+      if (!data) throw new Error('Incomplete wishlist competitor price coverage');
+      expected = remainingAfterPage(count, data.length, expected, 'Incomplete wishlist competitor price coverage');
 
-    const page = data as unknown as WishlistCompetitorRow[];
-    for (const row of page) {
-      if (!row.item_id || !row.competitor_key || !row.competitor_name ||
-          typeof row.competitor_price !== 'number' || !Number.isFinite(row.competitor_price) ||
-          row.competitor_price <= 0 || !row.scraped_at ||
-          (row.source !== 'manual' && row.source !== 'scraper')) continue;
+      const page = data as unknown as WishlistCompetitorRow[];
+      for (const row of page) {
+        if (!row.id || seen.has(row.id)) {
+          throw new Error('Duplicate or invalid wishlist competitor price row');
+        }
+        seen.add(row.id);
+        if (!row.item_id || !row.competitor_key || !row.competitor_name ||
+            typeof row.competitor_price !== 'number' || !Number.isFinite(row.competitor_price) ||
+            row.competitor_price <= 0 || !row.scraped_at ||
+            (row.source !== 'manual' && row.source !== 'scraper')) continue;
 
-      const observed = Date.parse(row.scraped_at);
-      if (!Number.isFinite(observed)) continue;
-      const manual = row.source === 'manual' && row.is_override_active === true;
-      const scraped = row.source === 'scraper' && row.scrape_status === 'success' &&
-        observed > recentCutoff;
-      if (!manual && !scraped) continue;
+        const observed = Date.parse(row.scraped_at);
+        if (!Number.isFinite(observed)) continue;
+        const manual = row.source === 'manual' && row.is_override_active === true;
+        const scraped = row.source === 'scraper' && row.scrape_status === 'success' &&
+          observed > recentCutoff;
+        if (!manual && !scraped) continue;
 
-      rows.push({
-        item_id: row.item_id,
-        competitor_key: row.competitor_key,
-        competitor_name: row.competitor_name,
-        competitor_price: row.competitor_price,
-        observed_at: row.scraped_at,
-        status: manual ? 'manual' : observed > freshCutoff ? 'fresh' : 'stale',
-        source: row.source,
-        matcher_version: row.matcher_version ?? '',
-        is_override_active: row.is_override_active === true,
-      });
+        rows.push({
+          item_id: row.item_id,
+          competitor_key: row.competitor_key,
+          competitor_name: row.competitor_name,
+          competitor_price: row.competitor_price,
+          observed_at: row.scraped_at,
+          status: manual ? 'manual' : observed > freshCutoff ? 'fresh' : 'stale',
+          source: row.source,
+          matcher_version: row.matcher_version ?? '',
+          is_override_active: row.is_override_active === true,
+        });
+      }
+      if (expected === 0) break;
+      const nextCursor = page[page.length - 1]?.id;
+      if (!nextCursor) throw new Error('Incomplete wishlist competitor price coverage');
+      cursor = nextCursor;
     }
-    if (page.length < PAGE_SIZE) break;
   }
 
   return summarizeInventoryCompetitorPrices(rows);
