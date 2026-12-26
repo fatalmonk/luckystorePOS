@@ -1,3 +1,4 @@
+import { ExternalLink } from 'lucide-react';
 import type { InventoryItem } from '@/types/inventory';
 import type { InventoryCompetitorPrice } from '@/lib/api/domains/inventoryTableMetadata';
 
@@ -22,6 +23,16 @@ function formatDate(value?: string | null): string {
   return Number.isFinite(observed)
     ? new Date(observed).toLocaleDateString('en-BD', { day: '2-digit', month: 'short', year: 'numeric' })
     : '—';
+}
+
+function safeSourceUrl(value?: string | null): string | null {
+  if (!value) return null;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Inactive draft list: admin controls are explicit; non-admins can only inspect. */
@@ -54,6 +65,7 @@ export function WishlistInventoryTable({
           <tbody>
             {items.map((item) => {
               const competitor = competitorPrices?.get(item.id);
+              const sourceUrl = safeSourceUrl(competitor?.competitor_product_url);
               return (
                 <tr key={item.id} className="border-t border-border/60">
                   <td className="px-4 py-3 font-medium text-foreground">
@@ -91,6 +103,19 @@ export function WishlistInventoryTable({
                         <div className="truncate text-[11px] text-muted-foreground">
                           {competitor.competitor_name}{competitor.status !== 'fresh' ? ` · ${competitor.status}` : ''}
                         </div>
+                        {sourceUrl && (
+                          <a
+                            href={sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(event) => event.stopPropagation()}
+                            className="mt-0.5 inline-flex items-center gap-1 rounded text-[11px] font-medium text-text-secondary underline decoration-border-default underline-offset-2 hover:text-text-primary focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-1"
+                            aria-label={`View source page for ${item.name} on ${competitor.competitor_name}`}
+                            title={`View source page: ${sourceUrl}`}
+                          >
+                            View source <ExternalLink size={11} aria-hidden="true" />
+                          </a>
+                        )}
                       </div>
                     ) : (
                       <span className="text-muted-foreground" title="No verified linked competitor price">—</span>

@@ -11,6 +11,7 @@ const observation = (overrides = {}) => ({
   item_id: 'item-1', competitor_key: 'shwapno', competitor_name: 'Shwapno',
   competitor_price: 100, observed_at: '2026-12-25T00:00:00Z', status: 'fresh',
   source: 'scraper', matcher_version: 'safe-v2:VERIFIED:attribute-exact', is_override_active: false,
+  competitor_product_url: 'https://shwapno.com/product/item-1',
   ...overrides,
 });
 describe('Inventory table metadata', () => {
@@ -53,6 +54,7 @@ describe('Inventory table metadata', () => {
     expect(mocks.rpc).toHaveBeenCalledWith('get_effective_competitor_prices',
       {p_store_id:'store-a',p_item_id:null},{count:'exact'});
     expect(result.get('item-1')?.competitor_price).toBe(100);
+    expect(result.get('item-1')?.competitor_product_url).toBe('https://shwapno.com/product/item-1');
     expect(result.get('item-2')?.status).toBe('stale');
     expect(result.get('unmatched')).toBeUndefined();
   });
@@ -165,6 +167,7 @@ describe('Inventory table metadata', () => {
       scrape_status: 'success',
       product_name: `Draft ${itemId.replace('draft-', '')}`,
       raw_data: {},
+      competitor_product_url: `https://khulshimart.com/product/${itemId}/${competitorKey}`,
       ...overrides,
     };
   };
@@ -194,7 +197,9 @@ describe('Inventory table metadata', () => {
     expect(mocks.range).not.toHaveBeenCalled();
     expect(mocks.select.mock.calls[0][0]).toContain('product_name');
     expect(mocks.select.mock.calls[0][0]).toContain('raw_data');
+    expect(mocks.select.mock.calls[0][0]).toContain('competitor_product_url');
     expect(result.get('draft-1')?.competitor_price).toBe(120);
+    expect(result.get('draft-1')?.competitor_product_url).toBe('https://khulshimart.com/product/draft-1/fresh');
     expect(result.get('draft-1')?.status).toBe('fresh');
     expect(result.get('draft-2')?.competitor_price).toBe(80);
     expect(result.get('draft-2')?.status).toBe('manual');
@@ -248,12 +253,19 @@ describe('Inventory table metadata', () => {
   it('ranks newest effective observation per competitor before choosing the cheapest', async () => {
     const now = Date.parse('2026-12-26T00:00:00Z');
     mocks.limit.mockResolvedValueOnce({ data: [
-      linkedRow({ id: 'older-cheaper', competitor_price: 90, scraped_at: '2026-12-20T00:00:00Z' }),
-      linkedRow({ id: 'newer-higher', competitor_price: 120, scraped_at: '2026-12-25T00:00:00Z' }),
+      linkedRow({
+        id: 'older-cheaper', competitor_price: 90, scraped_at: '2026-12-20T00:00:00Z',
+        competitor_product_url: 'https://khulshimart.com/product/older',
+      }),
+      linkedRow({
+        id: 'newer-higher', competitor_price: 120, scraped_at: '2026-12-25T00:00:00Z',
+        competitor_product_url: 'https://khulshimart.com/product/newer',
+      }),
     ], error: null, count: 2 });
 
     const result = await fetchWishlistCompetitorPrices('store-a', [wishlistItem('draft-1')], now);
     expect(result.get('draft-1')?.competitor_price).toBe(120);
+    expect(result.get('draft-1')?.competitor_product_url).toBe('https://khulshimart.com/product/newer');
   });
 
   it('ranks an active manual override ahead of a newer scraper observation for the same competitor', async () => {
@@ -263,13 +275,18 @@ describe('Inventory table metadata', () => {
         id: 'manual', source: 'manual', is_override_active: true, scrape_status: null,
         matcher_version: 'safe-v2:PROBABLE:manual', competitor_price: 95,
         scraped_at: '2026-12-24T00:00:00Z',
+        competitor_product_url: 'https://khulshimart.com/product/manual',
       }),
-      linkedRow({ id: 'scraper', competitor_price: 80, scraped_at: '2026-12-25T00:00:00Z' }),
+      linkedRow({
+        id: 'scraper', competitor_price: 80, scraped_at: '2026-12-25T00:00:00Z',
+        competitor_product_url: 'https://khulshimart.com/product/scraper',
+      }),
     ], error: null, count: 2 });
 
     const result = await fetchWishlistCompetitorPrices('store-a', [wishlistItem('draft-1')], now);
     expect(result.get('draft-1')?.competitor_price).toBe(95);
     expect(result.get('draft-1')?.status).toBe('manual');
+    expect(result.get('draft-1')?.competitor_product_url).toBe('https://khulshimart.com/product/manual');
   });
 
   it('chunks large Wishlist item lists and verifies each chunk count', async () => {

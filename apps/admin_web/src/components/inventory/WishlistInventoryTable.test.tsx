@@ -100,6 +100,45 @@ describe('WishlistInventoryTable', () => {
     expect(within(screen.getByText('Priced product').closest('tr')!).getByText('Unavailable')).toBeInTheDocument();
   });
 
+  it('shows the verified source page link and rejects unsafe URLs', () => {
+    const base: InventoryItem = {
+      id: 'draft-safe',
+      name: 'Safe product',
+      sku: 'WL-261221-SAFE',
+      current_qty: 0,
+      reorder_status: 'OUT',
+      is_active: false,
+    };
+    const items: InventoryItem[] = [
+      base,
+      { ...base, id: 'draft-unsafe', name: 'Unsafe product', sku: 'WL-261221-UNSAFE' },
+      { ...base, id: 'draft-no-url', name: 'No URL product', sku: 'WL-261221-NOURL' },
+    ];
+    const price = (item_id: string, competitor_product_url: string | null) => ({
+      item_id,
+      competitor_key: 'khulshi-mart',
+      competitor_name: 'Khulshi Mart',
+      competitor_price: 1145,
+      observed_at: '2026-12-25T00:00:00Z',
+      status: 'fresh' as const,
+      competitor_product_url,
+    });
+    const competitorPrices = new Map<string, InventoryCompetitorPrice>([
+      ['draft-safe', price('draft-safe', 'https://khulshimart.com/product/safe')],
+      ['draft-unsafe', price('draft-unsafe', 'javascript:alert(1)')],
+      ['draft-no-url', price('draft-no-url', null)],
+    ]);
+    render(<WishlistInventoryTable items={items} totalCount={3} canManage={false}
+      competitorPrices={competitorPrices} onEdit={vi.fn()} onActivate={vi.fn()} />);
+
+    const link = screen.getByRole('link', { name: 'View source page for Safe product on Khulshi Mart' });
+    expect(link).toHaveAttribute('href', 'https://khulshimart.com/product/safe');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.queryByRole('link', { name: /Unsafe product/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /No URL product/ })).toBeNull();
+  });
+
   it('gives admins per-item Edit and Activate controls for all 50 drafts', () => {
     const items: InventoryItem[] = Array.from({ length: 50 }, (_, n) => ({
       id: `draft-${n + 1}`,

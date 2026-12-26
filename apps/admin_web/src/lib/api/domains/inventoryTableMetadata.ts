@@ -15,6 +15,7 @@ export type InventoryCompetitorPrice = {
   competitor_price: number;
   observed_at: string;
   status: 'fresh' | 'stale' | 'manual';
+  competitor_product_url?: string | null;
 };
 
 type EffectiveRow = Omit<InventoryCompetitorPrice, 'status'> & {
@@ -41,6 +42,7 @@ type WishlistCompetitorRow = {
   scrape_status: string | null;
   product_name: string | null;
   raw_data: unknown;
+  competitor_product_url: string | null;
 };
 
 type WishlistCandidate = {
@@ -66,6 +68,7 @@ export function summarizeInventoryCompetitorPrices(rows: EffectiveRow[]) {
       item_id: row.item_id, competitor_key: row.competitor_key,
       competitor_name: row.competitor_name, competitor_price: row.competitor_price,
       observed_at: row.observed_at, status: row.status as InventoryCompetitorPrice['status'],
+      competitor_product_url: typeof row.competitor_product_url === 'string' ? row.competitor_product_url : null,
     };
     const existing = byItem.get(row.item_id);
     if (!existing ||
@@ -172,7 +175,7 @@ export async function fetchWishlistCompetitorPrices(
     for (;;) {
       let query = supabase
         .from('competitor_prices')
-        .select('id,item_id,competitor_key,competitor_name,competitor_price,scraped_at,source,is_override_active,matcher_version,scrape_status,product_name,raw_data', { count: 'exact' })
+        .select('id,item_id,competitor_key,competitor_name,competitor_price,scraped_at,source,is_override_active,matcher_version,scrape_status,product_name,raw_data,competitor_product_url', { count: 'exact' })
         .eq('store_id', storeId)
         .in('item_id', chunk)
         .gt('competitor_price', 0);
@@ -236,6 +239,7 @@ export async function fetchWishlistCompetitorPrices(
             source: row.source,
             matcher_version: row.matcher_version ?? '',
             is_override_active: row.is_override_active === true,
+            competitor_product_url: row.competitor_product_url,
           },
         };
         const key = JSON.stringify([row.item_id, row.competitor_key]);
