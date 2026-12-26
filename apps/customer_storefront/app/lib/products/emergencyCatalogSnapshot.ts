@@ -375,7 +375,7 @@ export const EMERGENCY_CATALOG_SNAPSHOT = [
   {"id":"b48bf15b-d5c9-4cb5-8d4d-d356cc8a3e6c","name":"Tastemaker - Tasting Salt","price":50.0,"image_url":"https://images.luckystore1947.com/products/CK-TSM-GEN.webp","brand":"Tastemaker"},
   {"id":"b4da7e6a-a2bf-4e15-a499-70ab5c1357e0","name":"Toffeeto Chocolate","price":450.0,"image_url":"https://images.luckystore1947.com/products/CC-TFT-CHL.webp","brand":"Toffeeto"},
   {"id":"b4e513b8-25c5-4f29-bcf9-19b414c19368","name":"Dano Daily Pusti 200 g","price":180.0,"image_url":"https://images.luckystore1947.com/products/DE-DNO-DPS-200G.webp","brand":"Dano"},
-  {"id":"b54e03c0-3a1b-4818-a642-8520f907fca0","name":"Jirashail 25 kg (Bashir)","price":82.0,"image_url":"https://images.luckystore1947.com/products/RG-JRS-GEN-2.webp","brand":"Jirashail"},
+  {"id":"b54e03c0-3a1b-4818-a642-8520f907fca0","name":"Jirashail 25 kg (Bashir)","price":82.0,"image_url":"https://images.luckystore1947.com/products/RG-JRS-GEN.webp","brand":"Jirashail"},
   {"id":"b60edb93-3a6f-4142-a276-7919a3a8f96d","name":"Lux Soap Soft Touch 25 g","price":15.0,"image_url":"https://images.luckystore1947.com/products/PC-LUX-GEN-25G.webp","brand":"Lux"},
   {"id":"b623976e-4f16-44f5-bbfd-84d0ae3b290e","name":"Freedom Sanitary Napkin Heavy Flow Wings - 16Pads","price":200.0,"image_url":"https://images.luckystore1947.com/products/BY-FRD-SNN.webp","brand":"Freedom"},
   {"id":"b6ced47f-d3cb-415a-bfdd-3c5ebed17aee","name":"Nazirshail 25 kg (Rahman)","price":2225.0,"image_url":"https://images.luckystore1947.com/products/RG-NZR-GEN.webp","brand":"Nazirshail"},
