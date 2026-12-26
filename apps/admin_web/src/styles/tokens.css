@@ -186,7 +186,7 @@
   --inventory-list-margin-moderate: var(--color-warning-default);
   --inventory-list-margin-low: var(--color-danger-default);
   --inventory-list-margin-below-cost: var(--color-danger-default);
-  --inventory-list-margin-unavailable: var(--color-text-muted);
+  --inventory-list-margin-unavailable: var(--color-text-secondary);
 
   /* Font Family Compatibility */
   --font-family-primary: var(--font-body);

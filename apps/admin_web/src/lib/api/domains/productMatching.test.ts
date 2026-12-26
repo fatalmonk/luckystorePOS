@@ -136,6 +136,22 @@ describe('conservative competitor product matching', () => {
     ).status).toBe('VERIFIED');
   });
 
+  it('rejects an explicit brand conflict even for a previously verified mapping', () => {
+    expect(classifyCompetitorProductMatch(
+      { name: 'Other Laundry Powder 1kg Original', brand: 'Other' },
+      catalog(),
+      { previouslyVerified: true },
+    ).status).toBe('REJECTED');
+  });
+
+  it('rejects conflicting raw barcode digits even for a previously verified mapping', () => {
+    expect(classifyCompetitorProductMatch(
+      { name: 'Acme Laundry Powder 1kg Original', brand: 'Acme', barcode: '12345678' },
+      catalog({ barcode: '87654321' }),
+      { previouslyVerified: true },
+    ).status).toBe('REJECTED');
+  });
+
   it('allows only VERIFIED matches to produce actionable price gaps', () => {
     expect(calculateVerifiedPriceGap('VERIFIED', 945, 1300)).toBeCloseTo(-0.2730769, 6);
     expect(calculateVerifiedPriceGap('PROBABLE', 945, 1300)).toBeNull();

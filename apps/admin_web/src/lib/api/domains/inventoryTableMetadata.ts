@@ -1,5 +1,12 @@
 import { supabase } from '@/lib/supabase';
-import { resolveProductMatchStatus } from './productMatching';
+import { classifyCompetitorProductMatch, resolveProductMatchStatus } from './productMatching';
+
+export type WishlistCompetitorItem = {
+  id: string;
+  name: string;
+  brand?: string | null;
+  barcode?: string | null;
+};
 
 export type InventoryCompetitorPrice = {
   item_id: string;
@@ -32,6 +39,15 @@ type WishlistCompetitorRow = {
   is_override_active: boolean | null;
   matcher_version: string | null;
   scrape_status: string | null;
+  product_name: string | null;
+  raw_data: unknown;
+};
+
+type WishlistCandidate = {
+  row: EffectiveRow;
+  id: string;
+  sourceRank: 0 | 1;
+  observedMs: number;
 };
 
 // Prefer usable fresh/manual prices, then the lowest within that set.
@@ -106,20 +122,45 @@ export async function fetchInventoryBrands(tenantId: string) {
   }
 }
 
+function rawDataText(rawData: unknown, field: 'brand' | 'barcode'): string | null {
+  if (!rawData || typeof rawData !== 'object' || Array.isArray(rawData)) return null;
+  const value = (rawData as Record<string, unknown>)[field];
+  if (value === null || value === undefined) return null;
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
+
+function hasPreferredWishlistRank(candidate: WishlistCandidate, current: WishlistCandidate): boolean {
+  if (candidate.sourceRank !== current.sourceRank) return candidate.sourceRank < current.sourceRank;
+  if (candidate.observedMs !== current.observedMs) return candidate.observedMs > current.observedMs;
+  return candidate.id > current.id;
+}
+
 // Inactive Wishlist drafts usually have price 0, so get_effective_competitor_prices
 // intentionally excludes them via its our_price > 0 comparison guard. Read only
-// store/item-scoped verified observations for these drafts, then apply the same
-// manual/scraper freshness rules before summarizing.
+// store/item-scoped verified observations for these drafts, applying the same
+// current-item conflict validation, manual/freshness eligibility, and effective-row
+// ranking (manual override, newest scraped_at, newest id) as that RPC before summarizing.
 export async function fetchWishlistCompetitorPrices(
   storeId: string,
-  itemIds: string[],
+  items: WishlistCompetitorItem[],
   now: number = Date.now(),
 ): Promise<Map<string, InventoryCompetitorPrice>> {
   if (!storeId) throw new Error('Store context required');
-  const ids = [...new Set(itemIds.filter(Boolean))];
+  const itemsById = new Map<string, WishlistCompetitorItem>();
+  for (const item of items) {
+    if (!item?.id) continue;
+    const existing = itemsById.get(item.id);
+    if (existing && (existing.name !== item.name ||
+        (existing.brand ?? null) !== (item.brand ?? null) ||
+        (existing.barcode ?? null) !== (item.barcode ?? null))) {
+      throw new Error('Conflicting duplicate wishlist item');
+    }
+    itemsById.set(item.id, item);
+  }
+  const ids = [...itemsById.keys()];
   if (ids.length === 0) return new Map();
 
-  const rows: EffectiveRow[] = [];
+  const candidates = new Map<string, WishlistCandidate>();
   const seen = new Set<string>();
   const freshCutoff = now - 8 * DAY_MS;
   const recentCutoff = now - 30 * DAY_MS;
@@ -131,7 +172,7 @@ export async function fetchWishlistCompetitorPrices(
     for (;;) {
       let query = supabase
         .from('competitor_prices')
-        .select('id,item_id,competitor_key,competitor_name,competitor_price,scraped_at,source,is_override_active,matcher_version,scrape_status', { count: 'exact' })
+        .select('id,item_id,competitor_key,competitor_name,competitor_price,scraped_at,source,is_override_active,matcher_version,scrape_status,product_name,raw_data', { count: 'exact' })
         .eq('store_id', storeId)
         .in('item_id', chunk)
         .gt('competitor_price', 0);
@@ -161,17 +202,47 @@ export async function fetchWishlistCompetitorPrices(
           observed > recentCutoff;
         if (!manual && !scraped) continue;
 
-        rows.push({
-          item_id: row.item_id,
-          competitor_key: row.competitor_key,
-          competitor_name: row.competitor_name,
-          competitor_price: row.competitor_price,
-          observed_at: row.scraped_at,
-          status: manual ? 'manual' : observed > freshCutoff ? 'fresh' : 'stale',
-          source: row.source,
-          matcher_version: row.matcher_version ?? '',
-          is_override_active: row.is_override_active === true,
-        });
+        if (resolveProductMatchStatus(row.matcher_version, null, row.item_id,
+          row.source, row.is_override_active === true) !== 'VERIFIED') continue;
+
+        const item = itemsById.get(row.item_id);
+        if (!item) continue;
+        const currentMatch = classifyCompetitorProductMatch(
+          {
+            name: row.product_name ?? '',
+            brand: rawDataText(row.raw_data, 'brand'),
+            barcode: rawDataText(row.raw_data, 'barcode'),
+          },
+          {
+            name: item.name,
+            brand: item.brand ?? null,
+            barcode: item.barcode ?? null,
+          },
+          { previouslyVerified: true },
+        );
+        if (currentMatch.status !== 'VERIFIED') continue;
+
+        const candidate: WishlistCandidate = {
+          id: row.id,
+          sourceRank: manual ? 0 : 1,
+          observedMs: observed,
+          row: {
+            item_id: row.item_id,
+            competitor_key: row.competitor_key,
+            competitor_name: row.competitor_name,
+            competitor_price: row.competitor_price,
+            observed_at: row.scraped_at,
+            status: manual ? 'manual' : observed > freshCutoff ? 'fresh' : 'stale',
+            source: row.source,
+            matcher_version: row.matcher_version ?? '',
+            is_override_active: row.is_override_active === true,
+          },
+        };
+        const key = JSON.stringify([row.item_id, row.competitor_key]);
+        const existing = candidates.get(key);
+        if (!existing || hasPreferredWishlistRank(candidate, existing)) {
+          candidates.set(key, candidate);
+        }
       }
       if (expected === 0) break;
       const nextCursor = page[page.length - 1]?.id;
@@ -180,7 +251,7 @@ export async function fetchWishlistCompetitorPrices(
     }
   }
 
-  return summarizeInventoryCompetitorPrices(rows);
+  return summarizeInventoryCompetitorPrices([...candidates.values()].map((candidate) => candidate.row));
 }
 
 // RPC applies store authorization, verified identity, effective override and freshness

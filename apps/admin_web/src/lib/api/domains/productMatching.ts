@@ -134,8 +134,17 @@ export function classifyCompetitorProductMatch(
   const hasExplicitBrandEvidence = Boolean(observed.brand?.trim() && catalog.brand?.trim());
   const observedGtin = validGtin(observed.barcode);
   const catalogGtin = validGtin(catalog.barcode);
-  if (observed.barcode && catalog.barcode && observedGtin !== catalogGtin) {
+  const observedBarcodeDigits = (observed.barcode ?? '').replace(/[^0-9]/g, '');
+  const catalogBarcodeDigits = (catalog.barcode ?? '').replace(/[^0-9]/g, '');
+  if (observedBarcodeDigits && catalogBarcodeDigits && observedBarcodeDigits !== catalogBarcodeDigits) {
     return { status: 'REJECTED', reason: 'barcode-conflict' };
+  }
+
+  const observedBrand = normalizedBrand(observed);
+  const catalogBrand = normalizedBrand(catalog);
+  const explicitObservedBrand = observed.brand?.trim().toLowerCase() ?? '';
+  if (explicitObservedBrand && catalogBrand && explicitObservedBrand !== catalogBrand) {
+    return { status: 'REJECTED', reason: 'brand-conflict' };
   }
 
   const observedPackage = packageDetails(observed.name);
@@ -158,8 +167,6 @@ export function classifyCompetitorProductMatch(
     return { status: 'VERIFIED', reason: 'previously-verified-mapping' };
   }
 
-  const observedBrand = normalizedBrand(observed);
-  const catalogBrand = normalizedBrand(catalog);
   if (!observedBrand || !catalogBrand || observedBrand !== catalogBrand) {
     return { status: 'AMBIGUOUS', reason: 'brand-not-established' };
   }

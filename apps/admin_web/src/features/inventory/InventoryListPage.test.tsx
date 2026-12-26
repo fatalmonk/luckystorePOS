@@ -133,7 +133,9 @@ describe('InventoryListPage brand & category filter integration', () => {
       expect(mockState.wishlistTableProps?.competitorState).toBe('ready');
     });
     expect(mockState.listWishlist).toHaveBeenCalledWith('tenant-1', 'store-1');
-    expect(mockState.fetchWishlistCompetitorPrices).toHaveBeenCalledWith('store-1', ['draft-1']);
+    expect(mockState.fetchWishlistCompetitorPrices).toHaveBeenCalledWith('store-1', [{
+      id: 'draft-1', name: 'Draft 1', brand: null, barcode: null,
+    }]);
     expect(mockState.wishlistTableProps?.competitorPrices).toBe(competitorPrices);
   });
 

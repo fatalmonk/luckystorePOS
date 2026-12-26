@@ -3,7 +3,7 @@ import { useState, useMemo, useRef, useEffect, useDeferredValue, useCallback, la
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
-import { fetchInventoryBrands, fetchWishlistCompetitorPrices } from '../../lib/api/domains/inventoryTableMetadata';
+import { fetchInventoryBrands, fetchWishlistCompetitorPrices, type WishlistCompetitorItem } from '../../lib/api/domains/inventoryTableMetadata';
 import { inventoryBrandCoverage, inventoryBrandOptions, matchesInventoryBrand } from './inventoryBrandFilter';
 import { useAuth } from '../../lib/AuthContext';
 import { ADMIN_ROUTE_PATHS } from '../../app/routePaths';
@@ -157,11 +157,19 @@ export function InventoryListPage() {
     queryFn: () => api.inventory.listWishlist(tenantId!, storeId!),
     enabled: !!tenantId && !!storeId && isWishlistMode,
   });
-  const wishlistItemIds = useMemo(() => wishlist?.map((item) => item.id) ?? [], [wishlist]);
+  const wishlistMatchItems = useMemo<WishlistCompetitorItem[]>(
+    () => wishlist?.map((item) => ({
+      id: item.id,
+      name: item.name,
+      brand: item.brand ?? null,
+      barcode: item.barcode ?? null,
+    })) ?? [],
+    [wishlist],
+  );
   const wishlistCompetitorPrices = useQuery({
-    queryKey: ['competitorPrices', 'wishlist-effective', tenantId, storeId, wishlistItemIds],
-    queryFn: () => fetchWishlistCompetitorPrices(storeId!, wishlistItemIds),
-    enabled: isWishlistMode && !!tenantId && !!storeId && wishlistItemIds.length > 0,
+    queryKey: ['competitorPrices', 'wishlist-effective', tenantId, storeId, wishlistMatchItems],
+    queryFn: () => fetchWishlistCompetitorPrices(storeId!, wishlistMatchItems),
+    enabled: isWishlistMode && !!tenantId && !!storeId && wishlistMatchItems.length > 0,
     staleTime: 5 * 60_000,
   });
   const wishlistCompetitorState: 'loading' | 'error' | 'ready' =

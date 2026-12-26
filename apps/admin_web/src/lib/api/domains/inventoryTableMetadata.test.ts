@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   from: vi.fn(), rpc: vi.fn(), select: vi.fn(), eq: vi.fn(), in: vi.fn(), order: vi.fn(), range: vi.fn(), limit: vi.fn(), gt: vi.fn(), or: vi.fn(),
 }));
 vi.mock('@/lib/supabase', () => ({ supabase: { from: mocks.from, rpc: mocks.rpc } }));
-import { fetchInventoryBrands, fetchInventoryCompetitorPrices, fetchWishlistCompetitorPrices, summarizeInventoryCompetitorPrices } from './inventoryTableMetadata';
+import { fetchInventoryBrands, fetchInventoryCompetitorPrices, fetchWishlistCompetitorPrices, summarizeInventoryCompetitorPrices, type WishlistCompetitorItem } from './inventoryTableMetadata';
 
 const observation = (overrides = {}) => ({
   item_id: 'item-1', competitor_key: 'shwapno', competitor_name: 'Shwapno',
@@ -142,21 +142,35 @@ describe('Inventory table metadata', () => {
     expect(urls[1].searchParams.get('or')).toBe('(item_id.gt."0499",and(item_id.eq."0499",competitor_key.gt."shop,(a)"))');
     expect(urls[1].searchParams.get('order')).toBe('item_id.asc,competitor_key.asc');
   });
+  const wishlistItem = (id: string, overrides: Partial<WishlistCompetitorItem> = {}): WishlistCompetitorItem => ({
+    id,
+    name: `Draft ${id.replace('draft-', '')}`,
+    brand: null,
+    barcode: null,
+    ...overrides,
+  });
+  const linkedRow = (overrides: Record<string, unknown> = {}) => {
+    const itemId = typeof overrides.item_id === 'string' ? overrides.item_id : 'draft-1';
+    const competitorKey = typeof overrides.competitor_key === 'string' ? overrides.competitor_key : 'shwapno';
+    return {
+      id: `${itemId}:${competitorKey}`,
+      item_id: itemId,
+      competitor_key: competitorKey,
+      competitor_name: 'Shwapno',
+      competitor_price: 100,
+      scraped_at: '2026-12-25T00:00:00Z',
+      source: 'scraper',
+      is_override_active: false,
+      matcher_version: 'safe-v2:VERIFIED:user-confirmed',
+      scrape_status: 'success',
+      product_name: `Draft ${itemId.replace('draft-', '')}`,
+      raw_data: {},
+      ...overrides,
+    };
+  };
+
   it('fetches verified linked competitor prices for Wishlist drafts without requiring our_price', async () => {
     const now = Date.parse('2026-12-26T00:00:00Z');
-    const linkedRow = (overrides: Record<string, unknown> = {}) => {
-      const itemId = typeof overrides.item_id === 'string' ? overrides.item_id : 'draft-1';
-      const competitorKey = typeof overrides.competitor_key === 'string' ? overrides.competitor_key : 'shwapno';
-      return {
-        id: `${itemId}:${competitorKey}`,
-        item_id: itemId,
-        competitor_key: competitorKey,
-        competitor_name: 'Shwapno',
-        competitor_price: 100, scraped_at: '2026-12-25T00:00:00Z', source: 'scraper',
-        is_override_active: false, matcher_version: 'safe-v2:VERIFIED:user-confirmed',
-        scrape_status: 'success', ...overrides,
-      };
-    };
     mocks.limit.mockResolvedValueOnce({ data: [
       linkedRow({ competitor_key: 'fresh', competitor_price: 120 }),
       linkedRow({ competitor_key: 'stale-low', competitor_price: 90, scraped_at: '2026-12-10T00:00:00Z' }),
@@ -166,7 +180,10 @@ describe('Inventory table metadata', () => {
       linkedRow({ item_id: 'draft-4', competitor_key: 'stale-only', competitor_price: 70, scraped_at: '2026-12-10T00:00:00Z' }),
     ], error: null, count: 6 });
 
-    const result = await fetchWishlistCompetitorPrices('store-a', ['draft-1', 'draft-1', 'draft-2', 'draft-3', 'draft-4'], now);
+    const result = await fetchWishlistCompetitorPrices('store-a', [
+      wishlistItem('draft-1'), wishlistItem('draft-1'), wishlistItem('draft-2'),
+      wishlistItem('draft-3'), wishlistItem('draft-4'),
+    ], now);
 
     expect(mocks.from).toHaveBeenCalledWith('competitor_prices');
     expect(mocks.eq).toHaveBeenCalledWith('store_id', 'store-a');
@@ -175,6 +192,8 @@ describe('Inventory table metadata', () => {
     expect(mocks.gt).not.toHaveBeenCalledWith('our_price', expect.anything());
     expect(mocks.limit).toHaveBeenCalledWith(500);
     expect(mocks.range).not.toHaveBeenCalled();
+    expect(mocks.select.mock.calls[0][0]).toContain('product_name');
+    expect(mocks.select.mock.calls[0][0]).toContain('raw_data');
     expect(result.get('draft-1')?.competitor_price).toBe(120);
     expect(result.get('draft-1')?.status).toBe('fresh');
     expect(result.get('draft-2')?.competitor_price).toBe(80);
@@ -184,25 +203,84 @@ describe('Inventory table metadata', () => {
     expect(result.get('draft-4')?.status).toBe('stale');
   });
 
+  it('rechecks the current Wishlist item before accepting a persisted VERIFIED link', async () => {
+    const now = Date.parse('2026-12-26T00:00:00Z');
+    const baseItem = wishlistItem('draft-1', { name: 'Watsons Hand Wash 500 ML', brand: 'Watsons' });
+    const baseRow = () => linkedRow({
+      competitor_name: 'Khulshi Mart',
+      competitor_key: 'khulshi-mart',
+      competitor_price: 1145,
+      product_name: 'Watsons Hand Wash 500 ML',
+      raw_data: { brand: 'Watsons' },
+    });
+    const cases: Array<[WishlistCompetitorItem, Record<string, unknown>]> = [
+      [{ ...baseItem, name: 'Watsons Hand Wash 1000 ML' }, baseRow()],
+      [{ ...baseItem, barcode: '4006381333931' }, linkedRow({
+        competitor_price: 1145,
+        product_name: 'Watsons Hand Wash 500 ML',
+        raw_data: { brand: 'Watsons', barcode: '4006381333948' },
+      })],
+      [
+        { ...baseItem, name: 'Watsons Hand Wash 500 ML Lemon' },
+        linkedRow({
+          competitor_price: 1145,
+          product_name: 'Watsons Hand Wash 500 ML Mint',
+          raw_data: { brand: 'Watsons' },
+        }),
+      ],
+      [baseItem, linkedRow({
+        source: 'manual',
+        is_override_active: true,
+        scrape_status: null,
+        competitor_price: 1145,
+        product_name: 'Watsons Hand Wash 1000 ML',
+        raw_data: { brand: 'Watsons' },
+      })],
+    ];
+
+    for (const [item, row] of cases) {
+      mocks.limit.mockResolvedValueOnce({ data: [row], error: null, count: 1 });
+      const result = await fetchWishlistCompetitorPrices('store-a', [item], now);
+      expect(result.size).toBe(0);
+    }
+  });
+
+  it('ranks newest effective observation per competitor before choosing the cheapest', async () => {
+    const now = Date.parse('2026-12-26T00:00:00Z');
+    mocks.limit.mockResolvedValueOnce({ data: [
+      linkedRow({ id: 'older-cheaper', competitor_price: 90, scraped_at: '2026-12-20T00:00:00Z' }),
+      linkedRow({ id: 'newer-higher', competitor_price: 120, scraped_at: '2026-12-25T00:00:00Z' }),
+    ], error: null, count: 2 });
+
+    const result = await fetchWishlistCompetitorPrices('store-a', [wishlistItem('draft-1')], now);
+    expect(result.get('draft-1')?.competitor_price).toBe(120);
+  });
+
+  it('ranks an active manual override ahead of a newer scraper observation for the same competitor', async () => {
+    const now = Date.parse('2026-12-26T00:00:00Z');
+    mocks.limit.mockResolvedValueOnce({ data: [
+      linkedRow({
+        id: 'manual', source: 'manual', is_override_active: true, scrape_status: null,
+        matcher_version: 'safe-v2:PROBABLE:manual', competitor_price: 95,
+        scraped_at: '2026-12-24T00:00:00Z',
+      }),
+      linkedRow({ id: 'scraper', competitor_price: 80, scraped_at: '2026-12-25T00:00:00Z' }),
+    ], error: null, count: 2 });
+
+    const result = await fetchWishlistCompetitorPrices('store-a', [wishlistItem('draft-1')], now);
+    expect(result.get('draft-1')?.competitor_price).toBe(95);
+    expect(result.get('draft-1')?.status).toBe('manual');
+  });
+
   it('chunks large Wishlist item lists and verifies each chunk count', async () => {
     const now = Date.parse('2026-12-26T00:00:00Z');
     const ids = Array.from({ length: 101 }, (_, n) => `draft-${n + 1}`);
-    const linkedRow = (item_id: string) => ({
-      id: `row-${item_id}`,
-      item_id,
-      competitor_key: 'shwapno',
-      competitor_name: 'Shwapno',
-      competitor_price: 100,
-      scraped_at: '2026-12-25T00:00:00Z',
-      source: 'scraper',
-      is_override_active: false,
-      matcher_version: 'safe-v2:VERIFIED:user-confirmed',
-      scrape_status: 'success',
-    });
-    mocks.limit.mockResolvedValueOnce({ data: ids.slice(0, 100).map(linkedRow), error: null, count: 100 })
-      .mockResolvedValueOnce({ data: [linkedRow(ids[100])], error: null, count: 1 });
+    const items = ids.map((id) => wishlistItem(id));
+    const chunkRow = (item_id: string) => linkedRow({ id: `row-${item_id}`, item_id, competitor_key: 'shwapno' });
+    mocks.limit.mockResolvedValueOnce({ data: ids.slice(0, 100).map(chunkRow), error: null, count: 100 })
+      .mockResolvedValueOnce({ data: [chunkRow(ids[100])], error: null, count: 1 });
 
-    const result = await fetchWishlistCompetitorPrices('store-a', ids, now);
+    const result = await fetchWishlistCompetitorPrices('store-a', items, now);
 
     expect(mocks.in.mock.calls).toEqual([
       ['item_id', ids.slice(0, 100)],
@@ -214,12 +292,8 @@ describe('Inventory table metadata', () => {
 
   it('fails closed when Wishlist competitor price coverage count does not match the page', async () => {
     const now = Date.parse('2026-12-26T00:00:00Z');
-    mocks.limit.mockResolvedValueOnce({ data: [{
-      id: 'row-1', item_id: 'draft-1', competitor_key: 'shwapno', competitor_name: 'Shwapno',
-      competitor_price: 100, scraped_at: '2026-12-25T00:00:00Z', source: 'scraper',
-      is_override_active: false, matcher_version: 'safe-v2:VERIFIED:user-confirmed', scrape_status: 'success',
-    }], error: null, count: 2 });
-    await expect(fetchWishlistCompetitorPrices('store-a', ['draft-1'], now))
+    mocks.limit.mockResolvedValueOnce({ data: [linkedRow({ id: 'row-1' })], error: null, count: 2 });
+    await expect(fetchWishlistCompetitorPrices('store-a', [wishlistItem('draft-1')], now))
       .rejects.toThrow('Incomplete wishlist competitor price coverage');
   });
 
@@ -230,7 +304,7 @@ describe('Inventory table metadata', () => {
 
   it('rejects incomplete Wishlist competitor price pages instead of reporting false missing values', async () => {
     mocks.limit.mockResolvedValueOnce({ data: null, error: null, count: null });
-    await expect(fetchWishlistCompetitorPrices('store-a', ['draft-1']))
+    await expect(fetchWishlistCompetitorPrices('store-a', [wishlistItem('draft-1')]))
       .rejects.toThrow('Incomplete wishlist competitor price coverage');
   });
 
