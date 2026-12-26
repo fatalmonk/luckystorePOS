@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.unmock('@tanstack/react-query');
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, onlineManager } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { InventoryListPage } from './InventoryListPage';
@@ -138,16 +138,19 @@ describe('InventoryListPage brand & category filter integration', () => {
     });
     // Pre-populate inventory so brands query becomes enabled immediately, while brands stays pending
     queryClient.setQueryData(['inventory', 'store-1'], mockState.items);
-    const originalOnline = navigator.onLine;
-    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    const wasOnline = onlineManager.isOnline();
+    onlineManager.setOnline(false);
     try {
       renderPage(queryClient);
       await waitFor(() => {
         expect(screen.getByText('Loading brands…')).toBeInTheDocument();
       });
+      const brandQuery = queryClient.getQueryState(['products', 'inventory-brands', 'tenant-1']);
+      expect(brandQuery?.status).toBe('pending');
+      expect(brandQuery?.fetchStatus).toBe('paused');
       expect(screen.queryByText('Brands unavailable')).toBeNull();
     } finally {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, value: originalOnline });
+      onlineManager.setOnline(wasOnline);
     }
   });
 

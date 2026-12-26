@@ -1,7 +1,7 @@
 export type BdtAmount = { ok: true; value: number | undefined } | { ok: false; error: string };
 
 export const BDT_AMOUNT_LIMITS = {
-  itemPrice: '9999999999999.99', // items.price/cost/mrp numeric(15,2)
+  itemPrice: '9999999999999.99', // items.price/cost numeric(15,2); items.mrp is unbounded numeric but shares this safe UI cap
   competitorPrice: '9999999999.99', // competitor_prices.competitor_price numeric(12,2)
 } as const;
 
