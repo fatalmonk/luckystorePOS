@@ -114,7 +114,7 @@ const PRODUCT_GALLERY_IMAGES: Record<string, ProductGalleryImage[]> = {
   // Rice & Grain authentic packshots
   'b54e03c0': [
     {
-      url: 'https://images.luckystore1947.com/products/RG-JRS-GEN.webp',
+      url: `${R2_RADHUNI_BASE.replace('/radhuni', '')}/RG-JRS-GEN.webp`,
       alt: 'Jirashail 25KG (Bashir) premium parboiled rice bag',
     },
   ],
