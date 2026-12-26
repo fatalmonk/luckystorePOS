@@ -39,4 +39,34 @@ describe('InventoryFilterToolbar', () => {
     fireEvent.change(filter, { target: { value: 'wishlist' } });
     expect(onListFilterChange).toHaveBeenCalledWith('wishlist');
   });
+
+  it('offers both search filters only for active inventory and exposes brand retry instead of pretending empty', () => {
+    const onRetryBrands = vi.fn();
+    const baseProps = {
+      searchTerm: '',
+      onSearchChange: vi.fn(),
+      onListFilterChange: vi.fn(),
+      sortBy: 'name-asc',
+      onSortChange: vi.fn(),
+      onOpenBarcode: vi.fn(),
+      categoryOptions: [{ value: 'c', label: 'Grocery' }],
+      onCategoryChange: vi.fn(),
+      brandOptions: [] as { value: string; label: string }[],
+      brandValue: 'fresh',
+      brandLabel: 'Fresh',
+      onBrandChange: vi.fn(),
+      onRetryBrands,
+      brandState: 'error' as const,
+    };
+
+    const view = render(<InventoryFilterToolbar {...baseProps} listFilter="all" />);
+    expect(screen.getByRole('button', { name: 'Category: All categories' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Brand: Fresh' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Retry brands' }));
+    expect(onRetryBrands).toHaveBeenCalled();
+
+    view.rerender(<InventoryFilterToolbar {...baseProps} listFilter="wishlist" />);
+    expect(screen.queryByRole('button', { name: /Brand:/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Category: All categories' })).toBeNull();
+  });
 });

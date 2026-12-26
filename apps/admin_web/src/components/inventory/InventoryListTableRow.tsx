@@ -10,12 +10,25 @@ import { useImageUpload } from '@/hooks';
 import { useMagneticHover } from '@/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
-import { calcMarginRounded, getMarginColor } from '@/lib/format';
+import { calcMarginRounded } from '@/lib/format';
 
+// List-only palette backed by [data-theme="dark"] CSS tokens: quiet normal states, color reserved for exceptions.
 const STATUS_STYLES: Record<string, { bg: string; text: string; border: string }> = {
-  OK: { bg: 'bg-success-subtle', text: 'text-success', border: 'border-success/20' },
-  LOW: { bg: 'bg-warning-subtle', text: 'text-warning', border: 'border-warning/20' },
-  OUT: { bg: 'bg-danger-subtle', text: 'text-danger', border: 'border-danger/20' },
+  OK: {
+    bg: 'bg-[var(--inventory-list-status-ok-bg)]',
+    text: 'text-[color:var(--inventory-list-status-ok-text)]',
+    border: 'border-[var(--inventory-list-status-ok-border)]',
+  },
+  LOW: {
+    bg: 'bg-[var(--inventory-list-status-low-bg)]',
+    text: 'text-[color:var(--inventory-list-status-low-text)]',
+    border: 'border-[var(--inventory-list-status-low-border)]',
+  },
+  OUT: {
+    bg: 'bg-[var(--inventory-list-status-out-bg)]',
+    text: 'text-[color:var(--inventory-list-status-out-text)]',
+    border: 'border-[var(--inventory-list-status-out-border)]',
+  },
 };
 
 function formatBDT(value?: number | null): string {
@@ -97,6 +110,19 @@ function InventoryListTableRowComponent({
 
   const margin = calcMarginRounded(item.cost, item.price);
   const profitMarginVal = (typeof item.cost === 'number' && typeof item.price === 'number' && item.price > 0 && item.cost > 0) ? (item.price - item.cost) : null;
+  // Use the actual price difference so a tiny loss rounded to 0% is still critical.
+  const belowCost = profitMarginVal !== null && profitMarginVal < 0;
+  const lowMargin = !belowCost && margin !== null && margin < 10;
+  const marginLabel = belowCost ? 'Below cost' : margin === null ? 'Margin unavailable' : margin < 10 ? 'Low margin' : margin <= 25 ? 'Moderate margin' : 'Healthy margin';
+  const marginColorClass = belowCost
+    ? 'text-[color:var(--inventory-list-margin-below-cost)]'
+    : margin === null
+      ? 'text-[color:var(--inventory-list-margin-unavailable)]'
+      : margin < 10
+        ? 'text-[color:var(--inventory-list-margin-low)]'
+        : margin <= 25
+          ? 'text-[color:var(--inventory-list-margin-moderate)]'
+          : 'text-[color:var(--inventory-list-margin-healthy)]';
 
   const isEditing = (field: string) =>
     editingCell?.rowId === item.id && editingCell?.field === field;
@@ -250,7 +276,7 @@ function InventoryListTableRowComponent({
               </div>
             )}
             {item.sku && (
-              <div className="text-[11px] leading-tight text-text-muted font-mono truncate">{item.sku}</div>
+              <div className="text-[length:var(--inventory-list-sku-size)] leading-tight text-[color:var(--inventory-list-sku-color)] font-mono truncate">{item.sku}</div>
             )}
             <div className="leading-tight">
               {isEditing('category_id') ? (
@@ -369,6 +395,7 @@ function InventoryListTableRowComponent({
           <EditableCell
             value={item.cost || 0}
             type="currency"
+            bdtLabel="Cost"
             onSave={(val) => handleSave('cost', val)}
             onCancel={() => setEditingCell(null)}
             inputClassName="w-full text-right font-mono text-sm"
@@ -396,6 +423,7 @@ function InventoryListTableRowComponent({
           <EditableCell
             value={item.mrp || 0}
             type="currency"
+            bdtLabel="MRP"
             onSave={(val) => handleSave('mrp', val)}
             onCancel={() => setEditingCell(null)}
             inputClassName="w-full text-right font-mono text-sm"
@@ -423,6 +451,7 @@ function InventoryListTableRowComponent({
           <EditableCell
             value={item.price || 0}
             type="currency"
+            bdtLabel="Selling price"
             onSave={(val) => handleSave('price', val)}
             onCancel={() => setEditingCell(null)}
             validate={validatePrice}
@@ -466,9 +495,18 @@ function InventoryListTableRowComponent({
             <span className="text-sm font-semibold text-text-primary">
               ৳{(item.price - item.cost).toLocaleString('en-BD')}
             </span>
-            <span className={clsx('text-[11px] font-bold', getMarginColor(margin))}>
+            <span
+              title={marginLabel}
+              aria-label={`${margin}% (${marginLabel})`}
+              className={clsx('text-[11px] font-bold tabular-nums', marginColorClass)}
+            >
               {margin}%
             </span>
+            {(belowCost || lowMargin) && (
+              <span className={clsx('text-[10px] leading-tight font-medium', marginColorClass)}>
+                {marginLabel}
+              </span>
+            )}
           </div>
         ) : (
           <span className="text-text-muted">—</span>

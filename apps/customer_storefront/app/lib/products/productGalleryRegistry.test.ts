@@ -151,4 +151,13 @@ describe('product gallery registry', () => {
       },
     ]);
   });
+
+  it('maps correct rice packshot for Jirashail 25KG Bashir', () => {
+    expect(getProductGalleryImages('b54e03c0-3a1b-4818-a642-8520f907fca0')).toEqual([
+      {
+        url: 'https://images.luckystore1947.com/products/RG-JRS-LSE.webp',
+        alt: 'Jirashail 25KG (Bashir) premium rice grains',
+      },
+    ]);
+  });
 });

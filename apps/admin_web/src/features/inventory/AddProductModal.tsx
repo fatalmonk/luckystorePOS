@@ -153,6 +153,9 @@ export function ProductAddModal({ isOpen, categories, onClose }: ProductAddModal
     onSuccess: () => {
       notify(`"${name}" added to inventory.`, 'success');
       queryClient.invalidateQueries({ queryKey: ['inventory', storeId] });
+      if (tenantId) {
+        queryClient.invalidateQueries({ queryKey: ['products', 'inventory-brands', tenantId] });
+      }
       // Reset form
       setName('');
       setSku('');

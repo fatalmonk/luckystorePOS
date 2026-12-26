@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { WishlistInventoryTable } from './WishlistInventoryTable';
 import type { InventoryItem } from '@/types/inventory';
+import type { InventoryCompetitorPrice } from '@/lib/api/domains/inventoryTableMetadata';
 
 describe('WishlistInventoryTable', () => {
   it('renders all 50 inactive drafts without mutation controls for non-admins', () => {
@@ -52,6 +53,51 @@ describe('WishlistInventoryTable', () => {
       is_active: false,
     }]} totalCount={1} canManage={false} onEdit={vi.fn()} onActivate={vi.fn()} />);
     expect(screen.getByRole('alert')).toHaveTextContent('Stock mismatch');
+  });
+
+  it('shows MRP and verified linked competitor prices, with explicit missing and loading/error states', () => {
+    const base: InventoryItem = {
+      id: 'draft-priced',
+      name: 'Priced product',
+      sku: 'WL-261221-1',
+      current_qty: 0,
+      reorder_status: 'OUT',
+      is_active: false,
+      mrp: 175,
+    };
+    const items: InventoryItem[] = [
+      base,
+      { ...base, id: 'draft-missing', name: 'Missing product', sku: 'WL-261221-2', mrp: undefined },
+    ];
+    const competitorPrices = new Map<string, InventoryCompetitorPrice>([
+      ['draft-priced', {
+        item_id: 'draft-priced',
+        competitor_key: 'shwapno',
+        competitor_name: 'Shwapno',
+        competitor_price: 120,
+        observed_at: '2026-12-25T00:00:00Z',
+        status: 'stale',
+      }],
+    ]);
+    const props = { items, totalCount: 2, canManage: false, onEdit: vi.fn(), onActivate: vi.fn() };
+    const { rerender } = render(
+      <WishlistInventoryTable {...props} competitorPrices={competitorPrices} />,
+    );
+
+    expect(screen.getByRole('columnheader', { name: 'MRP' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Competitor Price' })).toBeInTheDocument();
+    const pricedRow = screen.getByText('Priced product').closest('tr')!;
+    expect(within(pricedRow).getByText('৳175')).toBeInTheDocument();
+    expect(within(pricedRow).getByText('৳120')).toBeInTheDocument();
+    expect(within(pricedRow).getByText('Shwapno · stale')).toBeInTheDocument();
+    const missingCells = within(screen.getByText('Missing product').closest('tr')!).getAllByRole('cell');
+    expect(missingCells[3]).toHaveTextContent('—');
+    expect(within(missingCells[4]).getByTitle('No verified linked competitor price')).toBeInTheDocument();
+
+    rerender(<WishlistInventoryTable {...props} competitorPrices={competitorPrices} competitorState="loading" />);
+    expect(within(screen.getByText('Priced product').closest('tr')!).getByText('Loading…')).toBeInTheDocument();
+    rerender(<WishlistInventoryTable {...props} competitorPrices={competitorPrices} competitorState="error" />);
+    expect(within(screen.getByText('Priced product').closest('tr')!).getByText('Unavailable')).toBeInTheDocument();
   });
 
   it('gives admins per-item Edit and Activate controls for all 50 drafts', () => {
