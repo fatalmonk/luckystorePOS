@@ -11,7 +11,7 @@ import { useMagneticHover } from '@/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { calcMarginRounded } from '@/lib/format';
-import { safeHttpUrl } from '@/lib/url';
+import { safeHttpsUrl } from '@/lib/url';
 
 // List-only palette backed by [data-theme="dark"] CSS tokens: quiet normal states, color reserved for exceptions.
 const STATUS_STYLES: Record<string, { bg: string; text: string; border: string }> = {
@@ -124,7 +124,7 @@ function InventoryListTableRowComponent({
         : margin <= 25
           ? 'text-[color:var(--inventory-list-margin-moderate)]'
           : 'text-[color:var(--inventory-list-margin-healthy)]';
-  const competitorSourceUrl = safeHttpUrl(competitorPrice?.competitor_product_url);
+  const competitorSourceUrl = safeHttpsUrl(competitorPrice?.competitor_product_url);
 
   const isEditing = (field: string) =>
     editingCell?.rowId === item.id && editingCell?.field === field;

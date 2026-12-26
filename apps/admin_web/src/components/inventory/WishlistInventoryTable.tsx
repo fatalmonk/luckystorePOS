@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 import type { InventoryItem } from '@/types/inventory';
 import type { InventoryCompetitorPrice } from '@/lib/api/domains/inventoryTableMetadata';
-import { safeHttpUrl } from '@/lib/url';
+import { safeHttpsUrl } from '@/lib/url';
 
 interface WishlistInventoryTableProps {
   items: InventoryItem[];
@@ -56,7 +56,7 @@ export function WishlistInventoryTable({
           <tbody>
             {items.map((item) => {
               const competitor = competitorPrices?.get(item.id);
-              const sourceUrl = safeHttpUrl(competitor?.competitor_product_url);
+              const sourceUrl = safeHttpsUrl(competitor?.competitor_product_url);
               return (
                 <tr key={item.id} className="border-t border-border/60">
                   <td className="px-4 py-3 font-medium text-foreground">

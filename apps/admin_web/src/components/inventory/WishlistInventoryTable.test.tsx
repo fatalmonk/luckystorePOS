@@ -112,6 +112,7 @@ describe('WishlistInventoryTable', () => {
     const items: InventoryItem[] = [
       base,
       { ...base, id: 'draft-unsafe', name: 'Unsafe product', sku: 'WL-261221-UNSAFE' },
+      { ...base, id: 'draft-http', name: 'HTTP product', sku: 'WL-261221-HTTP' },
       { ...base, id: 'draft-no-url', name: 'No URL product', sku: 'WL-261221-NOURL' },
     ];
     const price = (item_id: string, competitor_product_url: string | null) => ({
@@ -126,9 +127,10 @@ describe('WishlistInventoryTable', () => {
     const competitorPrices = new Map<string, InventoryCompetitorPrice>([
       ['draft-safe', price('draft-safe', 'https://khulshimart.com/product/safe')],
       ['draft-unsafe', price('draft-unsafe', 'javascript:alert(1)')],
+      ['draft-http', price('draft-http', 'http://khulshimart.com/product/http')],
       ['draft-no-url', price('draft-no-url', null)],
     ]);
-    render(<WishlistInventoryTable items={items} totalCount={3} canManage={false}
+    render(<WishlistInventoryTable items={items} totalCount={4} canManage={false}
       competitorPrices={competitorPrices} onEdit={vi.fn()} onActivate={vi.fn()} />);
 
     const link = screen.getByRole('link', { name: 'View source page for Safe product on Khulshi Mart' });
@@ -136,6 +138,7 @@ describe('WishlistInventoryTable', () => {
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.queryByRole('link', { name: /Unsafe product/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /HTTP product/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /No URL product/ })).toBeNull();
   });
 
