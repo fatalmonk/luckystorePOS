@@ -606,8 +606,8 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
             /* Pricing Tab */
             <>
               <BdtField id="selling-price" label="Selling Price" value={sellingInput} onChange={setSellingInput} required error={sellingError} />
-              <BdtField id="mrp" label="MRP" value={mrpInput} onChange={setMrpInput} error={mrpError} description="Shown to customers as reference / sticker price" />
-              <BdtField id="cost-price" label="Cost Price" value={costInput} onChange={setCostInput} error={costError} description="Used for accurate gross profit margin calculations" />
+              <BdtField id="mrp" label="MRP" value={mrpInput} onChange={setMrpInput} required={product?.mrp != null} error={mrpError} description="Shown to customers as reference / sticker price" />
+              <BdtField id="cost-price" label="Cost Price" value={costInput} onChange={setCostInput} required={product?.cost != null} error={costError} description="Used for accurate gross profit margin calculations" />
 
               {/* Live Margin Preview */}
               <div className="p-4 rounded-xl bg-primary/10 dark:bg-primary/20 border border-primary/30 dark:border-primary/40">

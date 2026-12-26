@@ -11,8 +11,8 @@ export function InventoryProductSheet({ open, onRequestClose, title, description
   return <Sheet open={open} onOpenChange={next => { if (!next) onRequestClose(); }}>
     <SheetContent side="right" showCloseButton={!editing} style={style}
       className={cn('flex flex-col w-full max-w-full sm:max-w-none bg-surface border-border gap-0 p-0 overflow-hidden min-h-0',
-        'max-lg:top-auto max-lg:bottom-0 max-lg:left-0 max-lg:right-0 max-lg:h-[90dvh] max-lg:max-h-[92dvh] max-lg:rounded-t-3xl max-lg:border-t lg:max-w-[480px] lg:h-full lg:inset-y-0 lg:right-0 lg:left-auto',
-        'max-lg:data-[state=open]:slide-in-from-bottom max-lg:data-[state=closed]:slide-out-to-bottom')}
+        'max-lg:top-auto max-lg:bottom-0 max-lg:left-0 max-lg:right-0 max-lg:h-[90dvh] max-lg:max-h-[92dvh] max-lg:rounded-t-3xl max-lg:border-t max-lg:border-l-0 lg:max-w-[480px] lg:h-full lg:inset-y-0 lg:right-0 lg:left-auto',
+        'max-lg:data-[state=open]:slide-in-from-bottom max-lg:data-[state=closed]:slide-out-to-bottom max-lg:data-[state=open]:[--tw-enter-translate-x:0%] max-lg:data-[state=closed]:[--tw-exit-translate-x:0%]')}
       onOpenAutoFocus={event => {
         trigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         if (closeButtonRef?.current) { event.preventDefault(); closeButtonRef.current.focus(); }
