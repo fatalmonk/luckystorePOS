@@ -1,6 +1,6 @@
 import type { InventoryItem } from '../../types/inventory';
 import React, { useCallback } from 'react';
-import { MoreVertical, History, Pencil, Trash2, TrendingUp } from 'lucide-react';
+import { MoreVertical, History, Pencil, Trash2, TrendingUp, ExternalLink } from 'lucide-react';
 import { clsx } from 'clsx';
 import { EditableCell } from '@/components';
 import { ImageUploadZone } from '@/components';
@@ -11,6 +11,7 @@ import { useMagneticHover } from '@/hooks';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api';
 import { calcMarginRounded } from '@/lib/format';
+import { safeHttpUrl } from '@/lib/url';
 
 // List-only palette backed by [data-theme="dark"] CSS tokens: quiet normal states, color reserved for exceptions.
 const STATUS_STYLES: Record<string, { bg: string; text: string; border: string }> = {
@@ -123,6 +124,7 @@ function InventoryListTableRowComponent({
         : margin <= 25
           ? 'text-[color:var(--inventory-list-margin-moderate)]'
           : 'text-[color:var(--inventory-list-margin-healthy)]';
+  const competitorSourceUrl = safeHttpUrl(competitorPrice?.competitor_product_url);
 
   const isEditing = (field: string) =>
     editingCell?.rowId === item.id && editingCell?.field === field;
@@ -483,7 +485,22 @@ function InventoryListTableRowComponent({
          : competitorPrice ? (
           <div title={`${competitorPrice.competitor_name} · ${competitorPrice.status} · ${formatDate(competitorPrice.observed_at)}`}>
             <div className="text-sm font-semibold text-text-primary">{formatBDT(competitorPrice.competitor_price)}</div>
-            <div className="truncate text-[11px] text-text-secondary">{competitorPrice.competitor_name}{competitorPrice.status !== 'fresh' ? ` · ${competitorPrice.status}` : ''}</div>
+            <div className="flex items-center justify-end gap-1 text-[11px] text-text-secondary">
+              <span className="truncate">{competitorPrice.competitor_name}{competitorPrice.status !== 'fresh' ? ` · ${competitorPrice.status}` : ''}</span>
+              {competitorSourceUrl && (
+                <a
+                  href={competitorSourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => event.stopPropagation()}
+                  className="inline-flex shrink-0 items-center justify-center rounded text-text-secondary hover:text-text-primary focus:outline-none focus:ring-1 focus:ring-primary focus:ring-offset-1"
+                  aria-label={`View source page for ${item.name} on ${competitorPrice.competitor_name}`}
+                  title={`View source page: ${competitorSourceUrl}`}
+                >
+                  <ExternalLink size={12} aria-hidden="true" />
+                </a>
+              )}
+            </div>
           </div>
         ) : <span className="text-text-muted" title="No verified effective competitor price">—</span>}
       </td>
