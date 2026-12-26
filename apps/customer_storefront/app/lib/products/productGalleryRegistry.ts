@@ -112,7 +112,12 @@ const PRODUCT_GALLERY_IMAGES: Record<string, ProductGalleryImage[]> = {
     { url: `${R2_POLAR_BASE}/IC-POL-ROY-BARCODE.webp`, alt: 'Polar Royal Sundae Cup barcode' },
   ],
   // Rice & Grain authentic packshots
-  'b54e03c0': [],
+  'b54e03c0': [
+    {
+      url: `${R2_RADHUNI_BASE.replace('/radhuni', '')}/RG-JRS-LSE.webp`,
+      alt: 'Jirashail 25KG (Bashir) premium rice grains',
+    },
+  ],
   // Radhuni authentic packshots (Square Food & Beverage Ltd)
   '218e328e': [{ url: `${R2_RADHUNI_BASE}/radhuni-kacchi-biriyani-masala-40g.webp`, alt: 'Radhuni Kacchi Biriyani Masala 40g' }],
   'f083e180': [{ url: `${R2_RADHUNI_BASE}/radhuni-tehari-masala-40g.webp`, alt: 'Radhuni Tehari Masala 40g' }],
