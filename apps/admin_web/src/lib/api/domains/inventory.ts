@@ -113,7 +113,7 @@ export const inventory = {
   listWishlist: async (tenantId: string, storeId: string): Promise<InventoryItem[]> => {
     const { data, count, error } = await supabase
       .from('items')
-      .select('id,name,sku,barcode,category_id,image_url,price,cost,mrp,is_active', { count: 'exact' })
+      .select('id,name,sku,barcode,brand,category_id,image_url,price,cost,mrp,is_active', { count: 'exact' })
       .eq('tenant_id', tenantId)
       .eq('is_active', false)
       .like('sku', 'WL-261221-%')
@@ -147,6 +147,7 @@ export const inventory = {
         name: row.name,
         sku: row.sku,
         barcode: row.barcode ?? undefined,
+        brand: row.brand ?? undefined,
         category_id: row.category_id ?? undefined,
         image_url: row.image_url ?? undefined,
         price: row.price ?? undefined,

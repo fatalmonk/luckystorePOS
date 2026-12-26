@@ -1,5 +1,6 @@
 import { ArrowUpDown, LayoutGrid, List, ScanLine, Search } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { InventoryListFilter } from '../../features/inventory/inventoryFilterParams';
 
@@ -13,6 +14,15 @@ interface InventoryFilterToolbarProps {
   onOpenBarcode: () => void;
   view?: 'card' | 'table';
   onViewChange?: (view: 'card' | 'table') => void;
+  categoryOptions?: readonly ComboboxOption[];
+  categoryValue?: string | null;
+  onCategoryChange?: (value: string | null) => void;
+  brandOptions?: readonly ComboboxOption[];
+  brandValue?: string | null;
+  brandLabel?: string | null;
+  onBrandChange?: (value: string | null) => void;
+  brandState?: 'loading' | 'error' | 'ready';
+  onRetryBrands?: () => void;
 }
 
 export function InventoryFilterToolbar({
@@ -25,9 +35,11 @@ export function InventoryFilterToolbar({
   onOpenBarcode,
   view = 'card',
   onViewChange,
+  categoryOptions, categoryValue = null, onCategoryChange,
+  brandOptions, brandValue = null, brandLabel = null, onBrandChange, brandState, onRetryBrands,
 }: InventoryFilterToolbarProps) {
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full min-w-0">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center sm:flex-wrap gap-2 w-full min-w-0">
       {/* Search Bar - expands to fill space */}
       <div className="relative w-full sm:flex-1 min-w-0">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
@@ -40,6 +52,16 @@ export function InventoryFilterToolbar({
           className="w-full h-9 pl-9 pr-3 py-1.5 rounded-md border border-input bg-background text-foreground text-xs sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shadow-xs placeholder:text-muted-foreground transition-colors"
         />
       </div>
+
+      {listFilter !== 'wishlist' && (onCategoryChange || onBrandChange) && <div className="flex items-start gap-2 w-full sm:w-auto min-w-0">
+        {onCategoryChange && categoryOptions && <Combobox label="Category" allLabel="All categories" options={categoryOptions} value={categoryValue} onValueChange={onCategoryChange} className="flex-1 sm:w-36 sm:flex-none border border-input bg-background" />}
+        {onBrandChange && <div className="flex-1 sm:flex-none min-w-0 flex flex-col gap-1">
+          <Combobox label="Brand" allLabel="All brands" options={brandOptions ?? []} value={brandValue} selectedLabel={brandLabel} onValueChange={onBrandChange} disabled={brandState !== 'ready'} className="w-full sm:w-36 border border-input bg-background" />
+          {brandState === 'loading' && <span role="status" className="text-xs text-muted-foreground">Loading brands…</span>}
+          {brandState === 'error' && <div className="flex flex-wrap gap-1 items-center"><span role="status" className="text-xs text-muted-foreground">Brands unavailable</span><Button type="button" size="sm" variant="outline" onClick={onRetryBrands}>Retry brands</Button></div>}
+          {brandValue !== null && brandState !== 'ready' && <Button type="button" size="sm" variant="outline" onClick={() => onBrandChange(null)}>Clear brand</Button>}
+        </div>}
+      </div>}
 
       {/* Controls Group */}
       <div className="flex w-full sm:w-auto items-center gap-1.5 sm:gap-2 sm:flex-shrink-0 flex-wrap">

@@ -5,6 +5,7 @@ import { InventoryListTable } from './InventoryListTable';
 const states = vi.hoisted(() => ({ brand: new Map([['p', 'Aarong']]), competitor: new Map([['p', {
   item_id: 'p', competitor_key: 'shwapno', competitor_name: 'Shwapno',
   competitor_price: 95, observed_at: '2026-12-21T00:00:00Z', status: 'stale',
+  competitor_product_url: 'https://shwapno.com/product/milk-1l',
 }]]), error: false }));
 vi.mock('@tanstack/react-query', () => ({
   useQuery: ({queryKey}: { queryKey: string[] }) => ({
@@ -39,12 +40,18 @@ describe('Compact inventory list', () => {
     renderTable();
     const table = screen.getByRole('table');
     expect(table).toHaveAttribute('aria-colcount', '11');
+    expect(table).toHaveClass('[&_th]:border-[var(--inventory-list-border)]', '[&_td]:border-[var(--inventory-list-td-border)]');
+    expect(table.className).not.toMatch(/\bdark:/);
     expect(within(table).getAllByRole('columnheader')).toHaveLength(11);
     expect(within(table).getAllByRole('cell')).toHaveLength(11);
     expect(within(table).getByRole('columnheader', {name:/Brand/})).toBeInTheDocument();
     expect(within(table).getByText('Aarong')).toBeInTheDocument();
     expect(within(table).getByText('৳95')).toBeInTheDocument();
     expect(within(table).getByText('Shwapno · stale')).toBeInTheDocument();
+    const sourceLink = within(table).getByRole('link', { name: 'View source page for Milk 1L on Shwapno' });
+    expect(sourceLink).toHaveAttribute('href', 'https://shwapno.com/product/milk-1l');
+    expect(sourceLink).toHaveAttribute('target', '_blank');
+    expect(sourceLink).toHaveAttribute('rel', 'noopener noreferrer');
     const stock = screen.getByRole('button', {name:/Adjust stock/}).closest('td')!;
     expect(within(stock).getByRole('button', {name:/On-hand status/})).toBeInTheDocument();
     expect(within(stock).getByText('20 on hand')).toBeInTheDocument();

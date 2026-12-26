@@ -11,6 +11,7 @@ function mockWishlist(draftCount = 50, count: number | null = draftCount, stockR
     name: `Draft ${n + 1}`,
     sku: `WL-261221-${String(n + 1).padStart(3, '0')}`,
     barcode: null,
+    brand: null,
     category_id: null,
     image_url: null,
     price: null,
@@ -50,7 +51,7 @@ describe('inventory wishlist drafts', () => {
       item.sku?.startsWith('WL-261221-') && item.is_active === false && item.current_qty === 0,
     )).toBe(true);
     expect(itemSelect).toHaveBeenCalledWith(
-      'id,name,sku,barcode,category_id,image_url,price,cost,mrp,is_active',
+      'id,name,sku,barcode,brand,category_id,image_url,price,cost,mrp,is_active',
       { count: 'exact' },
     );
     expect(itemQuery.eq).toHaveBeenCalledWith('tenant_id', 'tenant-1');

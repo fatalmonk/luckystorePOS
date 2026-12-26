@@ -1,5 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, useRef, useMemo } from 'react';
 import { X, Save, Plus, Minus, RotateCcw, Upload, ImageIcon, Package, DollarSign, Info, Activity } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
@@ -14,6 +13,9 @@ import type { Database } from '../../lib/database.types';
 import { PriceHistoryMini } from './PriceHistoryMini';
 import { CategoryPicker } from '@/components';
 import { calcMargin } from '@/lib/format';
+import { parseBdtAmount } from '@/lib/bdtAmount';
+import { BdtField } from '@/components/ui/bdt-field';
+import { InventoryProductSheet } from '@/components/inventory/InventoryProductSheet';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 type ProductWithExtras = {
@@ -62,7 +64,6 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
   const { tenantId } = useAuth();
   const queryClient = useQueryClient();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const drawerRef = useRef<HTMLDivElement>(null);
 
   // Mobile swipe down to dismiss
   const touchStartY = useRef<number | null>(null);
@@ -82,11 +83,7 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
 
   const handleTouchEnd = () => {
     if (dragOffset > 90) {
-      if (infoDirty || stockDirty || pricingDirty) {
-        setShowDiscardDialog(true);
-      } else {
-        onClose();
-      }
+      requestClose();
     }
     setDragOffset(0);
     touchStartY.current = null;
@@ -105,9 +102,19 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Pricing tab state
-  const [sellingPrice, setSellingPrice] = useState<number>(product?.price || 0);
-  const [mrp, setMrp] = useState<number | undefined>(product?.mrp ?? undefined);
-  const [costPrice, setCostPrice] = useState<number | undefined>(product?.cost ?? undefined);
+  const [sellingInput, setSellingInput] = useState(String(product?.price ?? 0));
+  const [mrpInput, setMrpInput] = useState(product?.mrp == null ? '' : String(product.mrp));
+  const [costInput, setCostInput] = useState(product?.cost == null ? '' : String(product.cost));
+  const sellingResult = parseBdtAmount(sellingInput, { required: true });
+  const mrpResult = parseBdtAmount(mrpInput, { required: product?.mrp != null });
+  const costResult = parseBdtAmount(costInput, { required: product?.cost != null });
+  const sellingPrice = sellingResult.ok ? sellingResult.value : undefined;
+  const mrp = mrpResult.ok ? mrpResult.value : undefined;
+  const costPrice = costResult.ok ? costResult.value : undefined;
+  const sellingError = sellingResult.ok === false ? sellingResult.error : mrp !== undefined && mrp > 0 && sellingPrice !== undefined && sellingPrice > mrp ? 'Selling price cannot exceed MRP.' : null;
+  const mrpError = mrpResult.ok === false ? mrpResult.error : null;
+  const costError = costResult.ok === false ? costResult.error : null;
+  const pricingError = sellingError || mrpError || costError;
   const [categoryId, setCategoryId] = useState<string | null>(product?.category_id ?? null);
 
   // Min qty editing state
@@ -129,9 +136,9 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
 
   // Derived Dirty tracking
   const pricingDirty = product ? (
-    (sellingPrice || 0) !== (product.price || 0) ||
-    (mrp ?? null) !== (product.mrp ?? null) ||
-    (costPrice ?? null) !== (product.cost ?? null)
+    sellingInput !== String(product.price ?? 0) ||
+    mrpInput !== (product.mrp == null ? '' : String(product.mrp)) ||
+    costInput !== (product.cost == null ? '' : String(product.cost))
   ) : false;
 
   const stockDirty = quantity > 0 || notes.trim() !== '';
@@ -147,9 +154,9 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
 
   if (product && product.id !== prevProductId) {
     setPrevProductId(product.id);
-    setSellingPrice(product.price || 0);
-    setMrp(product.mrp ?? undefined);
-    setCostPrice(product.cost ?? undefined);
+    setSellingInput(String(product.price ?? 0));
+    setMrpInput(product.mrp == null ? '' : String(product.mrp));
+    setCostInput(product.cost == null ? '' : String(product.cost));
     setCategoryId(product.category_id ?? null);
     setQuantity(0);
     setNotes('');
@@ -157,62 +164,6 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
     setStockMode('add');
     setShowDiscardDialog(false);
   }
-
-  // Focus the close button when drawer opens
-  useEffect(() => {
-    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const timer = setTimeout(() => {
-      closeButtonRef.current?.focus();
-    }, 100);
-    return () => {
-      clearTimeout(timer);
-      if (trigger?.isConnected) trigger.focus();
-    };
-  }, []);
-
-  // Handle Escape key — only client-side
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !showDiscardDialog) {
-        if (infoDirty || stockDirty || pricingDirty) {
-          setShowDiscardDialog(true);
-        } else {
-          onClose();
-        }
-      }
-    };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [onClose, infoDirty, stockDirty, pricingDirty, showDiscardDialog]);
-
-  // Focus trap
-  useEffect(() => {
-    const drawer = drawerRef.current;
-    if (!drawer) return;
-    const handleTabKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab' || showDiscardDialog) return;
-      const focusableElements = Array.from(drawer.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      )).filter(el => el.getClientRects().length > 0);
-      if (!focusableElements.length) return;
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-      if (e.shiftKey) {
-        if (document.activeElement === firstElement) {
-          e.preventDefault();
-          lastElement.focus();
-        }
-      } else {
-        if (document.activeElement === lastElement) {
-          e.preventDefault();
-          firstElement.focus();
-        }
-      }
-    };
-    drawer.addEventListener('keydown', handleTabKey);
-    return () => drawer.removeEventListener('keydown', handleTabKey);
-  }, [showDiscardDialog]);
 
   // Margin calculation
   const margin = useMemo(() => {
@@ -263,6 +214,8 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
     mutationFn: async () => {
       if (!product) throw new Error('No product selected');
 
+      // Validate the whole pricing edit before any stock, catalog or category request starts.
+      if (pricingDirty && pricingError) throw new Error(pricingError);
       const promises: Promise<any>[] = [];
 
       // 1. Stock adjustment
@@ -278,7 +231,7 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
       // 2. Pricing updates
       if (pricingDirty) {
         const updates: Partial<Database['public']['Tables']['items']['Update']> = {
-          price: sellingPrice,
+          price: sellingPrice!,
         };
         if (typeof mrp === 'number') updates.mrp = mrp;
         if (typeof costPrice === 'number') updates.cost = costPrice;
@@ -304,6 +257,12 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
     },
     onError: (err: Error) => notify(err.message || 'Failed to save changes.', 'error'),
   });
+
+  const requestClose = () => {
+    if (saveMutation.isPending || showDiscardDialog) return;
+    if (infoDirty || stockDirty || pricingDirty) setShowDiscardDialog(true);
+    else onClose();
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -348,26 +307,13 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
     return `Save ${dirtyParts.join(' & ')}`;
   };
 
-  const isButtonDisabled = (!stockDirty && !pricingDirty && !infoDirty) || saveMutation.isPending;
+  const isButtonDisabled = (!stockDirty && !pricingDirty && !infoDirty) || saveMutation.isPending || (pricingDirty && !!pricingError);
 
   if (!product) return null;
 
-  // A body portal is painted after the shell's z-50 mobile bottom navigation.
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-      {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/50 dark:bg-black/70 backdrop-blur-sm transition-opacity z-40" onClick={() => { if (infoDirty || stockDirty || pricingDirty) { setShowDiscardDialog(true); } else { onClose(); } }} aria-hidden="true" />
-
-      {/* Drawer Panel */}
-      <div
-        ref={drawerRef}
-        style={dragOffset > 0 ? { transform: `translateY(${dragOffset}px)` } : undefined}
-        className={`
-          fixed z-50 bg-surface dark:bg-[#18181b] shadow-2xl flex flex-col
-          lg:relative lg:ml-auto lg:w-full lg:max-w-[480px] lg:h-full lg:border-l lg:border-border dark:lg:border-border-strong lg:animate-slideInRight
-          max-lg:bottom-0 max-lg:left-0 max-lg:right-0 max-lg:max-h-[92dvh] max-lg:h-[90dvh] max-lg:overflow-hidden max-lg:rounded-t-3xl max-lg:border-t max-lg:border-border dark:max-lg:border-border-strong max-lg:animate-slideUp
-        `}
-      >
+  return (
+    <InventoryProductSheet open={!!product} title="Update Product" description={product.name} onRequestClose={requestClose} editing closeButtonRef={closeButtonRef}
+      style={dragOffset > 0 ? { transform: `translateY(${dragOffset}px)` } : undefined}>
         {/* Drag handle for mobile */}
         <div 
           className="lg:hidden flex justify-center pt-3 pb-2 cursor-grab active:cursor-grabbing touch-none select-none"
@@ -420,13 +366,7 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
           </div>
           <button
             ref={closeButtonRef}
-            onClick={() => {
-              if (infoDirty || stockDirty || pricingDirty) {
-                setShowDiscardDialog(true);
-              } else {
-                onClose();
-              }
-            }}
+            type="button" onClick={requestClose} disabled={saveMutation.isPending}
             className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full text-text-secondary dark:text-[#a1a1aa] hover:text-text-primary dark:hover:text-[#f4f4f5] hover:bg-background-subtle dark:hover:bg-[#27272a] active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-primary"
             aria-label="Close drawer"
           >
@@ -665,61 +605,9 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
           ) : (
             /* Pricing Tab */
             <>
-              {/* Selling Price */}
-              <div className="form-group">
-                <label htmlFor="selling-price" className="block text-xs font-semibold text-text-secondary dark:text-[#a1a1aa] mb-1.5">
-                  Selling Price <span className="text-danger">*</span>
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary dark:text-[#a1a1aa] font-bold">৳</span>
-                  <input
-                    id="selling-price"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    required
-                    value={sellingPrice || ''}
-                    onChange={(e) => setSellingPrice(parseFloat(e.target.value) || 0)}
-                    className="w-full pl-9 pr-3.5 rounded-xl border border-border dark:border-[#3f3f46] bg-surface dark:bg-[#18181b] text-text-primary dark:text-[#f4f4f5] focus:ring-2 focus:ring-primary focus:border-transparent transition-all h-12 text-base tabular-nums"
-                  />
-                </div>
-              </div>
-
-              {/* MRP */}
-              <div className="form-group">
-                <label htmlFor="mrp" className="block text-xs font-semibold text-text-secondary dark:text-[#a1a1aa] mb-1.5">MRP</label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary dark:text-[#a1a1aa] font-bold">৳</span>
-                  <input
-                    id="mrp"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={mrp ?? ''}
-                    onChange={(e) => setMrp(e.target.value === '' ? undefined : parseFloat(e.target.value) || 0)}
-                    className="w-full pl-9 pr-3.5 rounded-xl border border-border dark:border-[#3f3f46] bg-surface dark:bg-[#18181b] text-text-primary dark:text-[#f4f4f5] focus:ring-2 focus:ring-primary focus:border-transparent transition-all h-12 text-base tabular-nums"
-                  />
-                </div>
-                <p className="text-[11px] text-text-secondary dark:text-[#a1a1aa] mt-1">Shown to customers as reference / sticker price</p>
-              </div>
-
-              {/* Cost Price */}
-              <div className="form-group">
-                <label htmlFor="cost-price" className="block text-xs font-semibold text-text-secondary dark:text-[#a1a1aa] mb-1.5">Cost Price</label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary dark:text-[#a1a1aa] font-bold">৳</span>
-                  <input
-                    id="cost-price"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    value={costPrice ?? ''}
-                    onChange={(e) => setCostPrice(e.target.value === '' ? undefined : parseFloat(e.target.value) || 0)}
-                    className="w-full pl-9 pr-3.5 rounded-xl border border-border dark:border-[#3f3f46] bg-surface dark:bg-[#18181b] text-text-primary dark:text-[#f4f4f5] focus:ring-2 focus:ring-primary focus:border-transparent transition-all h-12 text-base tabular-nums"
-                  />
-                </div>
-                <p className="text-[11px] text-text-secondary dark:text-[#a1a1aa] mt-1">Used for accurate gross profit margin calculations</p>
-              </div>
+              <BdtField id="selling-price" label="Selling Price" value={sellingInput} onChange={setSellingInput} required error={sellingError} />
+              <BdtField id="mrp" label="MRP" value={mrpInput} onChange={setMrpInput} required={product?.mrp != null} error={mrpError} description="Shown to customers as reference / sticker price" />
+              <BdtField id="cost-price" label="Cost Price" value={costInput} onChange={setCostInput} required={product?.cost != null} error={costError} description="Used for accurate gross profit margin calculations" />
 
               {/* Live Margin Preview */}
               <div className="p-4 rounded-xl bg-primary/10 dark:bg-primary/20 border border-primary/30 dark:border-primary/40">
@@ -780,6 +668,7 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
 
           {/* Sticky Submit Footer */}
           <div className="p-4 sm:px-6 sm:py-4 bg-surface dark:bg-[#18181b] border-t border-border dark:border-border-strong shadow-[0_-4px_20px_rgba(0,0,0,0.05)] dark:shadow-[0_-8px_24px_rgba(0,0,0,0.4)] pb-[max(env(safe-area-inset-bottom,20px),20px)] flex-shrink-0">
+            {pricingDirty && pricingError && activeTab !== 'pricing' && <p role="alert" className="mb-2 text-xs text-danger">Fix the invalid pricing fields before saving.</p>}
             <button
               type="submit"
               disabled={isButtonDisabled}
@@ -791,7 +680,6 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
             </button>
           </div>
         </form>
-      </div>
 
       {/* Discard Confirmation Dialog */}
       <ConfirmDialog
@@ -810,7 +698,6 @@ export function ProductUpdateDrawer({ product, storeId, onClose, onSuccess }: Pr
           setShowDiscardDialog(false);
         }}
       />
-    </div>,
-    document.body,
+    </InventoryProductSheet>
   );
 }

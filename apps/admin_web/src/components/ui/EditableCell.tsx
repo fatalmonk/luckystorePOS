@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback, KeyboardEvent } from 'react';
 import { clsx } from 'clsx';
+import { parseBdtAmount } from '@/lib/bdtAmount';
+import { CurrencyInput } from './input-group';
 
 export type EditableType = 'text' | 'number' | 'currency' | 'date';
 
@@ -24,6 +26,8 @@ interface EditableCellProps {
   flashOnSave?: boolean;
   /** Auto focus the input when entering edit mode */
   autoFocus?: boolean;
+  /** Opt in for inventory BDT editors; other currency callers retain existing behavior. */
+  bdtLabel?: string;
 }
 
 export function EditableCell({
@@ -43,6 +47,7 @@ export function EditableCell({
   validate,
   inputClassName,
   flashOnSave = true,
+  bdtLabel,
 }: EditableCellProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState(String(value ?? ''));
@@ -125,7 +130,9 @@ export function EditableCell({
   const handleSave = async () => {
     if (isSaving) return;
 
-    const parsedValue = parseValue(editValue);
+    const amount = bdtLabel ? parseBdtAmount(editValue, { required: true }) : null;
+    if (amount?.ok === false) { setError(amount.error); return; }
+    const parsedValue = amount?.ok ? amount.value! : parseValue(editValue);
 
     // Validation
     if (validate) {
@@ -182,6 +189,11 @@ export function EditableCell({
       handleSave();
     } else if (e.key === 'Tab') {
       e.preventDefault();
+      if (bdtLabel) {
+        const amount = parseBdtAmount(editValue, { required: true });
+        const message = amount.ok === false ? amount.error : validate?.(amount.value!);
+        if (message) { setError(message); return; }
+      }
       // Dispatch custom event for parent to handle tab navigation
       const event = new CustomEvent('editablecell:tab', {
         detail: { direction: e.shiftKey ? 'backward' : 'forward' },
@@ -228,6 +240,9 @@ export function EditableCell({
   // Edit mode
   return (
     <div ref={containerRef} className="relative">
+      {bdtLabel ? <CurrencyInput ref={inputRef} compact aria-label={bdtLabel} aria-invalid={!!error} value={editValue}
+        onChange={e => { setEditValue(e.target.value); setError(null); }} onKeyDown={handleKeyDown} disabled={isSaving}
+        className={clsx('text-right', inputClassName)} /> : (
       <input
         ref={inputRef}
         type={getInputType()}
@@ -250,8 +265,9 @@ export function EditableCell({
           inputClassName
         )}
       />
+      )}
       {error && (
-        <div className="absolute left-0 top-full z-50 mt-1 rounded bg-danger px-2 py-1 text-xs text-white shadow-lg">
+        <div role="alert" className="absolute left-0 top-full z-50 mt-1 rounded bg-danger px-2 py-1 text-xs text-white shadow-lg">
           {error}
         </div>
       )}

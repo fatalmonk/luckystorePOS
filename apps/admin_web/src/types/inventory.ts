@@ -11,6 +11,7 @@ export interface InventoryItem {
   name: string;
   sku?: string;
   barcode?: string;
+  brand?: string;
   current_qty: number;
   available_qty?: number;
   reserved_qty?: number;

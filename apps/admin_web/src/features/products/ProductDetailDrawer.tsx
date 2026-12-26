@@ -1,7 +1,7 @@
 
 
 import React, { useState } from 'react';
-import { Drawer } from '@/components';
+import { InventoryProductSheet } from '@/components/inventory/InventoryProductSheet';
 import { Button } from '@/components';
 import { Edit2, Package, TrendingUp, Trash2, AlertCircle } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -96,30 +96,30 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
   // Show loading skeleton if either product or inventory data is loading
   if (isProductLoading || inventoryQuery.isLoading) {
     return (
-      <Drawer isOpen={!!productId} onClose={onClose} title="Product Details" className="w-[500px]">
+      <InventoryProductSheet open={!!productId} onRequestClose={onClose} title="Product Details" description="Stock, product information and history">
         <div className="flex flex-col gap-4 p-6">
           <SkeletonBlock className="w-full h-32 rounded-lg" />
           <SkeletonBlock className="w-1/2 h-6" />
           <SkeletonBlock className="w-full h-40 rounded-lg" />
         </div>
-      </Drawer>
+      </InventoryProductSheet>
     );
   }
 
   // Show error state if product failed to load
   if (!product) {
     return (
-      <Drawer isOpen={!!productId} onClose={onClose} title="Product Details" className="w-[500px]">
+      <InventoryProductSheet open={!!productId} onRequestClose={onClose} title="Product Details" description="Stock, product information and history">
         <div className="flex flex-col items-center justify-center p-12 text-center">
           <AlertCircle className="w-12 h-12 text-text-muted mb-4" />
           <p className="text-text-muted">Product not found</p>
         </div>
-      </Drawer>
+      </InventoryProductSheet>
     );
   }
 
   return (
-    <Drawer isOpen={!!productId} onClose={onClose} title="Product Details" className="w-[500px]">
+    <InventoryProductSheet open={!!productId} onRequestClose={onClose} title="Product Details" description="Stock, product information and history">
       {product ? (
         <div className="flex flex-col gap-6">
           {/* Header Info */}
@@ -242,6 +242,6 @@ export function ProductDetailDrawer({ productId, onClose, onEdit }: ProductDetai
         onConfirm={() => deactivateMutation.mutate()}
         onCancel={() => setShowDeactivate(false)}
       />
-    </Drawer>
+    </InventoryProductSheet>
   );
 }
