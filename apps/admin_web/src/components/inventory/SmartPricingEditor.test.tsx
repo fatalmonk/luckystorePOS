@@ -199,6 +199,13 @@ describe('SmartPricingEditor market-data states', () => {
     fireEvent.change(input, { target: { value: '15.123' } });
     expect(screen.getByRole('button', { name: 'Set Override' })).toBeDisabled();
 
+    fireEvent.change(input, { target: { value: '10000000000' } });
+    expect(screen.getByText('Amount is outside the supported range.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Set Override' })).toBeDisabled();
+
+    fireEvent.change(input, { target: { value: '9999999999.99' } });
+    expect(screen.getByRole('button', { name: 'Set Override' })).toBeEnabled();
+
     fireEvent.change(input, { target: { value: '15.50' } });
     expect(screen.getByRole('button', { name: 'Set Override' })).toBeEnabled();
   });

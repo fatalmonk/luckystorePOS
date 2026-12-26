@@ -1,5 +1,5 @@
 import { BdtField } from '@/components/ui/bdt-field';
-import { parseBdtAmount } from '@/lib/bdtAmount';
+import { BDT_AMOUNT_LIMITS, parseBdtAmount } from '@/lib/bdtAmount';
 import { clsx } from 'clsx';
 import { AlertCircle, X, Loader2 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -50,7 +50,7 @@ export function SmartPricingEditor({
   const [overrideCompetitorKey, setOverrideCompetitorKey] = useState<string | null>(null);
   const [overridePrice, setOverridePrice] = useState<string>('');
   const [overrideReason, setOverrideReason] = useState('');
-  const overrideAmount = parseBdtAmount(overridePrice, { positive: true });
+  const overrideAmount = parseBdtAmount(overridePrice, { positive: true, max: BDT_AMOUNT_LIMITS.competitorPrice });
 
   // Fetch effective competitor prices
   const {

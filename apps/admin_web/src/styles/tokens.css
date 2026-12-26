@@ -171,7 +171,7 @@
   /* Inventory list palette (light defaults; calm dark overrides under [data-theme="dark"]) */
   --inventory-list-border: var(--color-border-default);
   --inventory-list-td-border: rgba(231, 229, 228, 0.5);
-  --inventory-list-sku-color: var(--color-text-muted);
+  --inventory-list-sku-color: var(--color-text-secondary);
   --inventory-list-sku-size: 0.6875rem;
   --inventory-list-status-ok-bg: var(--color-success-subtle);
   --inventory-list-status-ok-text: var(--color-success-default);
