@@ -414,7 +414,56 @@ export function InventoryListPage() {
 
 
 
-  if (isWishlistMode ? wishlistError : (error || competitorFilterError)) {
+  if (isWishlistMode && wishlistError) {
+    return (
+      <div className="inventory-container pt-6">
+        <PageHeader
+          title="Stock Inventory"
+          subtitle="Monitor and adjust stock levels."
+        />
+        <Card className="mt-6">
+          <ErrorState
+            message="Failed to load wishlist drafts."
+            onRetry={() => void refetchWishlist()}
+          />
+        </Card>
+      </div>
+    );
+  }
+
+  if (error && !isWishlistMode) {
+    return (
+      <div className="inventory-container pt-6">
+        <PageHeader
+          title="Stock Inventory"
+          subtitle="Monitor and adjust stock levels."
+        />
+        <Card className="mt-6">
+          <ErrorState
+            message="Failed to load inventory."
+            onRetry={() => void refetch()}
+          />
+        </Card>
+      </div>
+    );
+  }
+
+  if (competitorFilterError && !isWishlistMode) {
+    return (
+      <div className="inventory-container pt-6">
+        <PageHeader
+          title="Stock Inventory"
+          subtitle="Monitor and adjust stock levels."
+        />
+        <Card className="mt-6">
+          <ErrorState
+            message="Failed to load competitor prices."
+            onRetry={() => void inventoryCompetitorPrices.refetch()}
+          />
+        </Card>
+      </div>
+    );
+  }
     return (
       <div className="inventory-container pt-6">
         <PageHeader
