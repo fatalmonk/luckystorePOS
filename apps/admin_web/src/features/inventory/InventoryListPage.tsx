@@ -464,21 +464,6 @@ export function InventoryListPage() {
       </div>
     );
   }
-    return (
-      <div className="inventory-container pt-6">
-        <PageHeader
-          title="Stock Inventory"
-          subtitle="Monitor and adjust stock levels."
-        />
-        <Card className="mt-6">
-          <ErrorState
-            message={isWishlistMode ? 'Failed to load wishlist drafts.' : competitorFilterError ? 'Failed to load competitor prices.' : 'Failed to load inventory.'}
-            onRetry={() => { if (isWishlistMode) void refetchWishlist(); else if (competitorFilterError) void inventoryCompetitorPrices.refetch(); else void refetch(); }}
-          />
-        </Card>
-      </div>
-    );
-  }
 
   return (
     <div ref={inventoryRegionRef} tabIndex={-1} className="inventory-container flex flex-col pt-6">
