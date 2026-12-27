@@ -16,6 +16,7 @@ const mockState = vi.hoisted(() => ({
     { id: 'c2', name: 'Dairy', parent_id: null },
   ],
   fetchInventoryBrands: vi.fn(),
+  fetchInventoryCompetitorPrices: vi.fn(() => Promise.resolve(new Map())),
   brandsPaused: false,
   listWishlist: vi.fn(() => Promise.resolve([] as unknown[])),
   fetchWishlistCompetitorPrices: vi.fn(() => Promise.resolve(new Map())),
@@ -46,7 +47,7 @@ vi.mock('../../lib/api', () => ({
 }));
 vi.mock('../../lib/api/domains/inventoryTableMetadata', () => ({
   fetchInventoryBrands: (...args: unknown[]) => mockState.fetchInventoryBrands(...args),
-  fetchInventoryCompetitorPrices: vi.fn(() => Promise.resolve(new Map())),
+  fetchInventoryCompetitorPrices: (...args: unknown[]) => mockState.fetchInventoryCompetitorPrices(...args),
   fetchWishlistCompetitorPrices: (...args: unknown[]) => mockState.fetchWishlistCompetitorPrices(...args),
 }));
 vi.mock('@/hooks', () => ({
@@ -105,6 +106,8 @@ describe('InventoryListPage brand & category filter integration', () => {
     mockState.listWishlist.mockResolvedValue([]);
     mockState.fetchWishlistCompetitorPrices.mockReset();
     mockState.fetchWishlistCompetitorPrices.mockResolvedValue(new Map());
+    mockState.fetchInventoryCompetitorPrices.mockReset();
+    mockState.fetchInventoryCompetitorPrices.mockResolvedValue(new Map());
     if (typeof globalThis.ResizeObserver === 'undefined') {
       globalThis.ResizeObserver = class ResizeObserver {
         observe() {}
@@ -234,6 +237,41 @@ describe('InventoryListPage brand & category filter integration', () => {
     await waitFor(() => {
       expect(screen.getByText('Fresh Rice')).toBeInTheDocument();
       expect(screen.getByText('Aarong Milk')).toBeInTheDocument();
+    });
+  });
+
+  it('filters active inventory to items with a verified competitor price', async () => {
+    mockState.fetchInventoryCompetitorPrices.mockResolvedValue(
+      new Map([['p2', {
+        item_id: 'p2', competitor_key: 'shwapno', competitor_name: 'Shwapno',
+        competitor_price: 85, observed_at: '2026-12-27T00:00:00Z', status: 'fresh',
+      }]]),
+    );
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    renderPage(queryClient);
+
+    await waitFor(() => {
+      expect(screen.getByText('Fresh Rice')).toBeInTheDocument();
+    });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Inventory filter' }), {
+      target: { value: 'with-competitor-price' },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Fresh Milk')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('Fresh Rice')).toBeNull();
+    expect(screen.queryByText('Aarong Milk')).toBeNull();
+    expect(mockState.fetchInventoryCompetitorPrices).toHaveBeenCalledWith('store-1');
+  });
+
+  it('shows an error with retry when competitor prices fail to load for the filter', async () => {
+    mockState.fetchInventoryCompetitorPrices.mockRejectedValue(new Error('boom'));
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    renderPage(queryClient, ['/inventory?filter=with-competitor-price']);
+
+    await waitFor(() => {
+      expect(screen.getByText('Failed to load competitor prices.')).toBeInTheDocument();
     });
   });
 });

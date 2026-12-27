@@ -38,6 +38,9 @@ describe('InventoryFilterToolbar', () => {
     expect(filter).toHaveValue('all');
     fireEvent.change(filter, { target: { value: 'wishlist' } });
     expect(onListFilterChange).toHaveBeenCalledWith('wishlist');
+    expect(screen.getByRole('option', { name: 'With competitor price' })).toBeInTheDocument();
+    fireEvent.change(filter, { target: { value: 'with-competitor-price' } });
+    expect(onListFilterChange).toHaveBeenCalledWith('with-competitor-price');
   });
 
   it('offers both search filters only for active inventory and exposes brand retry instead of pretending empty', () => {

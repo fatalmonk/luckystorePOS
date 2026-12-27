@@ -18,4 +18,10 @@ describe('inventory price filter URL params', () => {
     expect(parseInventoryListFilter(new URLSearchParams('filter=wishlist'))).toBe('wishlist');
     expect(parseInventoryListFilter(new URLSearchParams(''))).toBe('all');
   });
+
+  it('recognises the items-with-competitor-price filter', () => {
+    expect(parseInventoryListFilter(new URLSearchParams('filter=with-competitor-price'))).toBe(
+      'with-competitor-price',
+    );
+  });
 });

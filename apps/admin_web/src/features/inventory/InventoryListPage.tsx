@@ -3,7 +3,7 @@ import { useState, useMemo, useRef, useEffect, useDeferredValue, useCallback, la
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api';
-import { fetchInventoryBrands, fetchWishlistCompetitorPrices, type WishlistCompetitorItem } from '../../lib/api/domains/inventoryTableMetadata';
+import { fetchInventoryBrands, fetchInventoryCompetitorPrices, fetchWishlistCompetitorPrices, type WishlistCompetitorItem } from '../../lib/api/domains/inventoryTableMetadata';
 import { inventoryBrandCoverage, inventoryBrandOptions, matchesInventoryBrand } from './inventoryBrandFilter';
 import { useAuth } from '../../lib/AuthContext';
 import { ADMIN_ROUTE_PATHS } from '../../app/routePaths';
@@ -54,6 +54,7 @@ export function InventoryListPage() {
   const listFilter = useMemo(() => parseInventoryListFilter(searchParams), [searchParams]);
   const belowCostOnly = listFilter === 'below-cost';
   const isWishlistMode = listFilter === 'wishlist';
+  const withCompetitorPriceOnly = listFilter === 'with-competitor-price';
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 300);
   const [editingProduct, setEditingProduct] = useState<InventoryItem | null>(null);
@@ -176,6 +177,17 @@ export function InventoryListPage() {
     wishlistCompetitorPrices.isError ? 'error'
       : wishlistCompetitorPrices.isLoading ? 'loading'
         : 'ready';
+
+  // Shared cache key with InventoryListTable so the filter and table use one fetch.
+  const inventoryCompetitorPrices = useQuery({
+    queryKey: ['competitorPrices', 'inventory-effective', storeId],
+    queryFn: () => fetchInventoryCompetitorPrices(storeId!),
+    enabled: withCompetitorPriceOnly && !!storeId && !!inventory?.length,
+    staleTime: 5 * 60_000,
+  });
+  const competitorFilterLoading =
+    withCompetitorPriceOnly && !!inventory?.length && inventoryCompetitorPrices.isPending;
+  const competitorFilterError = withCompetitorPriceOnly && inventoryCompetitorPrices.isError;
 
   const saveWishlistMutation = useMutation({
     mutationFn: ({ itemId, updates }: { itemId: string; updates: WishlistDraftUpdates }) => {
@@ -322,12 +334,13 @@ export function InventoryListPage() {
       }
 
       const matchesBelowCost = !belowCostOnly || isBelowCostItem(p);
+      const matchesCompetitorPrice = !withCompetitorPriceOnly || inventoryCompetitorPrices.data?.has(p.id) === true;
 
-      return matchesSearch && matchesCategory && matchesInventoryBrand(p.id, selectedBrand, inventoryBrands.data) && matchesStock && matchesPrice && matchesBelowCost;
+      return matchesSearch && matchesCategory && matchesInventoryBrand(p.id, selectedBrand, inventoryBrands.data) && matchesStock && matchesPrice && matchesBelowCost && matchesCompetitorPrice;
     }) ?? [];
 
     return sortInventoryItems(filtered, sortBy);
-  }, [inventory, wishlist, isWishlistMode, categories, deferredSearch, selectedCategoryId, sortBy, stockFilter, minPrice, maxPrice, belowCostOnly, selectedBrand, inventoryBrands.data, brandFilterUnavailable]);
+  }, [inventory, wishlist, isWishlistMode, categories, deferredSearch, selectedCategoryId, sortBy, stockFilter, minPrice, maxPrice, belowCostOnly, withCompetitorPriceOnly, inventoryCompetitorPrices.data, selectedBrand, inventoryBrands.data, brandFilterUnavailable]);
 
   useInventoryKeyboardShortcuts({
     regionRef: inventoryRegionRef,
@@ -401,7 +414,7 @@ export function InventoryListPage() {
 
 
 
-  if (isWishlistMode ? wishlistError : error) {
+  if (isWishlistMode ? wishlistError : (error || competitorFilterError)) {
     return (
       <div className="inventory-container pt-6">
         <PageHeader
@@ -409,7 +422,10 @@ export function InventoryListPage() {
           subtitle="Monitor and adjust stock levels."
         />
         <Card className="mt-6">
-          <ErrorState message={isWishlistMode ? 'Failed to load wishlist drafts.' : 'Failed to load inventory.'} onRetry={() => { if (isWishlistMode) void refetchWishlist(); else void refetch(); }} />
+          <ErrorState
+            message={isWishlistMode ? 'Failed to load wishlist drafts.' : competitorFilterError ? 'Failed to load competitor prices.' : 'Failed to load inventory.'}
+            onRetry={() => { if (isWishlistMode) void refetchWishlist(); else if (competitorFilterError) void inventoryCompetitorPrices.refetch(); else void refetch(); }}
+          />
         </Card>
       </div>
     );
@@ -602,7 +618,7 @@ export function InventoryListPage() {
 
       {/* Content Area */}
       <div className="flex-1 min-h-0">
-        {(isWishlistMode ? wishlistLoading : isLoading) ? (
+        {(isWishlistMode ? wishlistLoading : isLoading) || competitorFilterLoading ? (
           <div className="p-4 space-y-4 bg-surface border border-border-default rounded-xl">
             {Array(5).fill(0).map((_, i) => (
               <div key={i} className="flex gap-4 items-center">
