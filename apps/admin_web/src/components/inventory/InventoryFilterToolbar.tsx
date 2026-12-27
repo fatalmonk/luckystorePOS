@@ -74,6 +74,7 @@ export function InventoryFilterToolbar({
           <option value="all">Active inventory</option>
           <option value="wishlist">Wishlist (inactive)</option>
           <option value="below-cost">Below cost</option>
+          <option value="with-competitor-price">With competitor price</option>
         </select>
         {/* Sort Dropdown */}
         <div className="relative flex-1 sm:flex-none">
