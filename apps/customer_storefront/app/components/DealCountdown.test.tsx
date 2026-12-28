@@ -1,0 +1,71 @@
+import React from 'react';
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DealCountdown } from './DealCountdown';
+
+describe('DealCountdown', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-27T10:00:00Z'));
+  });
+
+  afterEach(() => {
+    vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('renders nothing when no expiry is configured (no fabricated timer)', () => {
+    const { container } = render(<DealCountdown locale="en" workerUrl={undefined} />);
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByText(/Loading deal timer/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Deal ended/i)).not.toBeInTheDocument();
+  });
+
+  it('renders nothing for a past (invalid/expired) expiry instead of a live countdown', () => {
+    const { container } = render(
+      <DealCountdown initialEndTime="2026-12-20T00:00:00Z" locale="en" workerUrl={undefined} />,
+    );
+    expect(screen.getByText(/Deal ended/i)).toBeInTheDocument();
+    expect(container.querySelector('time')).toBeNull();
+  });
+
+  it('renders nothing for a malformed expiry', () => {
+    const { container } = render(
+      <DealCountdown initialEndTime="not-a-date" locale="en" workerUrl={undefined} />,
+    );
+    expect(screen.getByText(/Deal ended/i)).toBeInTheDocument();
+    expect(container.querySelector('time')).toBeNull();
+  });
+
+  it('shows a countdown only for a valid future expiry and ticks down', () => {
+    render(
+      <DealCountdown initialEndTime="2026-12-27T12:00:00Z" locale="en" workerUrl={undefined} />,
+    );
+
+    const time = screen.getByRole('time');
+    expect(time).toHaveAttribute('dateTime', '2026-12-27T12:00:00Z');
+    // 10:00 -> 12:00 = 2 hours.
+    expect(time).toHaveAttribute('aria-label', expect.stringContaining('2 hours, 0 minutes'));
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByRole('time')).toHaveAttribute('aria-label', expect.stringContaining('1 hours, 59 minutes'));
+  });
+
+  it('accepts a verified expiry from the worker', async () => {
+    const fetchSpy = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ endTime: '2026-12-27T12:00:00Z', serverTime: '2026-12-27T10:00:00Z' }),
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+
+    render(<DealCountdown workerUrl="https://timer.example.com/deal" locale="en" />);
+    await act(async () => {
+      // Flush pending promise continuations.
+    });
+    expect(screen.getByRole('time')).toHaveAttribute('dateTime', '2026-12-27T12:00:00Z');
+    expect(fetchSpy).toHaveBeenCalledWith('https://timer.example.com/deal', expect.anything());
+  });
+});

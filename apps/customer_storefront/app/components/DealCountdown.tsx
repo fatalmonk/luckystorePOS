@@ -48,28 +48,6 @@ function calculateTimeLeft(targetIsoString: string, timeSkewMs = 0): TimeLeft {
   return { days, hours, minutes, seconds, isExpired: false };
 }
 
-/**
- * Default fallback deadline generator: Next Sunday 23:59:59 Asia/Dhaka time.
- */
-function getFallbackSundayDeadline(): string {
-  const now = new Date();
-  const dhakaOffsetMs = 6 * 60 * 60 * 1000;
-  const dhakaTime = new Date(now.getTime() + dhakaOffsetMs);
-
-  const year = dhakaTime.getUTCFullYear();
-  const month = dhakaTime.getUTCMonth();
-  const date = dhakaTime.getUTCDate();
-  const day = dhakaTime.getUTCDay();
-
-  let daysUntilSunday = (7 - day) % 7;
-  if (day === 0 && dhakaTime.getUTCHours() >= 23 && dhakaTime.getUTCMinutes() >= 59) {
-    daysUntilSunday = 7;
-  }
-
-  const deadline = new Date(Date.UTC(year, month, date + daysUntilSunday, 17, 59, 59, 999));
-  return deadline.toISOString();
-}
-
 export function DealCountdown({
   workerUrl,
   initialEndTime,
@@ -77,10 +55,12 @@ export function DealCountdown({
   onExpire,
   locale = 'en',
 }: DealCountdownProps) {
-  const [targetEndTime, setTargetEndTime] = useState<string>(initialEndTime || getFallbackSundayDeadline());
+  const [targetEndTime, setTargetEndTime] = useState<string | null>(initialEndTime ?? null);
   const [timeSkewMs, setTimeSkewMs] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(!initialEndTime);
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => calculateTimeLeft(targetEndTime, 0));
+  const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
+    targetEndTime ? calculateTimeLeft(targetEndTime, 0) : { days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true },
+  );
 
   // Fetch accurate promotion end-time from Cloudflare Worker edge function
   const fetchEdgePromotionTime = useCallback(async () => {
@@ -122,8 +102,9 @@ export function DealCountdown({
     fetchEdgePromotionTime();
   }, [fetchEdgePromotionTime]);
 
-  // Main tick timer loop
+  // Main tick timer loop (only when a verified expiry exists)
   useEffect(() => {
+    if (!targetEndTime) return;
     const updateCountdown = () => {
       const remaining = calculateTimeLeft(targetEndTime, timeSkewMs);
       setTimeLeft(remaining);
@@ -138,6 +119,9 @@ export function DealCountdown({
 
     return () => clearInterval(interval);
   }, [targetEndTime, timeSkewMs, onExpire]);
+
+  // No verified expiry configured — render nothing rather than a fabricated timer.
+  if (!targetEndTime) return null;
 
   if (isLoading) {
     return (

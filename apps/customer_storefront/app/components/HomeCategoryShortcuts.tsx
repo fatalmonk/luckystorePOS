@@ -1,0 +1,71 @@
+import Link from 'next/link';
+import { getCategoryIcon } from './icons/CategoryIcons';
+import { CATEGORY_GROUPS, type CategoryGroup } from '../lib/types';
+import { withLocale, type Locale } from '../lib/i18n/config';
+
+export interface HomeCategoryShortcutsProps {
+  locale?: Locale;
+  groups?: readonly CategoryGroup[];
+  limit?: number;
+}
+
+export function HomeCategoryShortcuts({ locale = 'en', groups, limit = 8 }: HomeCategoryShortcutsProps) {
+  const isBn = locale === 'bn';
+  const source = groups ?? CATEGORY_GROUPS;
+  const seen = new Set<string>();
+  const shortcuts: { slug: string; label: string }[] = [];
+
+  for (const group of source) {
+    const slug = group.slug.trim();
+    if (!slug || seen.has(slug)) continue;
+    seen.add(slug);
+    shortcuts.push({ slug, label: group.label });
+    if (shortcuts.length >= limit) break;
+  }
+
+  if (shortcuts.length === 0) return null;
+
+  const title = isBn ? 'ক্যাটাগরিতে বাজার' : 'Shop by Category';
+  const viewAll = isBn ? 'সব দেখুন' : 'View All';
+
+  return (
+    <section aria-label={title} className="py-1">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="min-w-0 text-balance text-lg font-black leading-tight tracking-tight text-warm-fg sm:text-xl">
+          {title}
+        </h2>
+        <Link
+          href={withLocale('/category', locale)}
+          className="shrink-0 text-xs font-extrabold text-warm-muted transition-colors hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+        >
+          {viewAll} →
+        </Link>
+      </div>
+
+      <ul
+        role="region"
+        aria-label={title}
+        className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide"
+      >
+        {shortcuts.map((item) => (
+          <li key={item.slug} className="shrink-0">
+            <Link
+              href={withLocale(`/category/${item.slug}`, locale)}
+              className="group flex min-w-[4.5rem] flex-col items-center gap-1.5 rounded-warm-card border border-warm-border bg-warm-surface px-2 py-3 text-center transition-[border-color,background-color,transform] hover:border-warm-accent hover:bg-warm-bg motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+            >
+              <span
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-warm-border bg-warm-image-well text-warm-fg transition-colors group-hover:border-warm-accent group-hover:bg-warm-accent group-hover:text-warm-accent-text"
+                aria-hidden="true"
+              >
+                {getCategoryIcon(item.slug, 24)}
+              </span>
+              <span className="line-clamp-2 max-w-[6rem] text-xs font-extrabold leading-tight text-warm-fg">
+                {item.label}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

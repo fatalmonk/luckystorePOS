@@ -15,6 +15,7 @@ import type { Product, Category } from '../lib/types';
 import { withLocale, type Locale } from '../lib/i18n/config';
 import { getDictionary } from '../lib/i18n/dictionaries';
 import { DeferredHomeShelves, type DeferredHomeShelvesProps } from './DeferredHomeShelves';
+import { HomeCategoryShortcuts } from './HomeCategoryShortcuts';
 import { InstallPromptBootstrap } from './InstallPromptBootstrap';
 import { getDealOfTheWeekProducts, getDiscountBadgePercentage, WEEKLY_DEALS_LIMIT } from '../lib/deals';
 
@@ -114,6 +115,7 @@ export function HomeShell({
 
 
             {bundles.length > 0 ? <QuickBundles bundles={bundles} locale={locale} /> : <HomeTeaBanner locale={locale} />}
+            <HomeCategoryShortcuts locale={locale} />
             <nav aria-label={dict.popularBazaar.label} className="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold text-warm-muted scrollbar-hide">
               <span className="shrink-0 font-bold text-warm-fg">{dict.popularBazaar.label}</span>
               <Link

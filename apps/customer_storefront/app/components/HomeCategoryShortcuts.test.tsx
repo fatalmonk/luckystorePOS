@@ -1,0 +1,57 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { HomeCategoryShortcuts } from './HomeCategoryShortcuts';
+import { CATEGORY_GROUPS, getCanonicalCategorySlug } from '../lib/types';
+import type { CategoryGroup } from '../lib/types';
+
+describe('HomeCategoryShortcuts', () => {
+  it('renders English shortcuts whose hrefs resolve to canonical categories', () => {
+    render(<HomeCategoryShortcuts locale="en" />);
+
+    const links = screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/category/'));
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.length).toBeLessThanOrEqual(8);
+
+    for (const link of links) {
+      const href = link.getAttribute('href')!;
+      const slug = href.replace('/category/', '');
+      expect(getCanonicalCategorySlug(slug)).toBe(slug);
+      expect(CATEGORY_GROUPS.some((g) => g.slug === slug)).toBe(true);
+    }
+
+    expect(screen.getByRole('link', { name: /View All/i })).toHaveAttribute('href', '/category');
+  });
+
+  it('localizes hrefs for Bengali and never duplicates a category slug', () => {
+    render(<HomeCategoryShortcuts locale="bn" />);
+
+    const links = screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/bn/category/'));
+    const slugs = links.map((a) => a.getAttribute('href')!.replace('/bn/category/', ''));
+    expect(new Set(slugs).size).toBe(slugs.length);
+
+    for (const slug of slugs) {
+      expect(getCanonicalCategorySlug(slug)).toBe(slug);
+    }
+    expect(screen.getByRole('link', { name: /সব দেখুন/i })).toHaveAttribute('href', '/bn/category');
+  });
+
+  it('collapses duplicate source slugs and skips empty ones', () => {
+    const groups: CategoryGroup[] = [
+      { slug: 'snacks', label: 'Snacks', emoji: '', subCategories: [] },
+      { slug: 'snacks', label: 'Snacks (dup)', emoji: '', subCategories: [] },
+      { slug: '', label: 'Empty', emoji: '', subCategories: [] },
+      { slug: 'noodles', label: 'Noodles', emoji: '', subCategories: [] },
+    ];
+    render(<HomeCategoryShortcuts groups={groups} locale="en" />);
+
+    expect(screen.getAllByRole('link')).toHaveLength(3); // 2 shortcuts + View All
+    const hrefs = screen.getAllByRole('link').filter((a) => a.getAttribute('href')?.startsWith('/category/'));
+    expect(hrefs.map((a) => a.getAttribute('href'))).toEqual(['/category/snacks', '/category/noodles']);
+  });
+
+  it('renders nothing when no groups resolve', () => {
+    const { container } = render(<HomeCategoryShortcuts groups={[]} locale="en" />);
+    expect(container).toBeEmptyDOMElement();
+  });
+});
