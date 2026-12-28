@@ -50,6 +50,7 @@ export function Header({ className = '', locale, hideOnMobile = false }: HeaderP
       fallback={(
         <div
           aria-hidden="true"
+          data-desktop-rail-reservation={!isDistractionFreePage ? 'true' : undefined}
           className={hideOnMobile ? 'hidden md:block md:h-[var(--store-header-height)]' : isDistractionFreePage ? 'h-14' : 'h-[var(--store-header-height)]'}
         />
       )}

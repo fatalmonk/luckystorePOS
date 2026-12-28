@@ -28,6 +28,8 @@ import { getDictionary } from '../../lib/i18n/dictionaries';
 import { DELIVERY_POLICY } from '../../lib/deliveryData';
 import { normalizeBangladeshPhone } from '../../lib/phone';
 
+const CHECKOUT_CONTENT_SHELL = 'mx-auto w-full max-w-5xl p-4 pb-24 sm:p-6 lg:p-8';
+
 interface FormErrors {
   name?: string;
   phone?: string;
@@ -342,20 +344,22 @@ function CheckoutContent() {
       <>
         <Header />
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div
-            role="status"
-            aria-live="polite"
-            className="mx-auto flex min-h-[45vh] max-w-md flex-col items-center justify-center px-6 text-center"
-          >
-            <div className="mb-4 h-12 w-12 animate-pulse rounded-full bg-warm-accent-muted" aria-hidden="true" />
-            <h1 className="text-lg font-extrabold text-warm-fg">
-              {isLoaded ? 'Your cart is empty' : 'Loading your cart…'}
-            </h1>
-            <p className="mt-2 text-sm text-warm-muted">
-              {isLoaded
-                ? 'Taking you back so you can add your everyday essentials.'
-                : 'Checking the items saved on this device.'}
-            </p>
+          <div className={CHECKOUT_CONTENT_SHELL}>
+            <div
+              role="status"
+              aria-live="polite"
+              className="mx-auto flex min-h-[45vh] max-w-md flex-col items-center justify-center px-6 text-center"
+            >
+              <div className="mb-4 h-12 w-12 animate-pulse rounded-full bg-warm-accent-muted" aria-hidden="true" />
+              <h1 className="text-lg font-extrabold text-warm-fg">
+                {isLoaded ? 'Your cart is empty' : 'Loading your cart…'}
+              </h1>
+              <p className="mt-2 text-sm text-warm-muted">
+                {isLoaded
+                  ? 'Taking you back so you can add your everyday essentials.'
+                  : 'Checking the items saved on this device.'}
+              </p>
+            </div>
           </div>
         </main>
       </>
@@ -366,7 +370,7 @@ function CheckoutContent() {
     <>
       <Header />
       <main className="flex-1 overflow-y-auto overflow-x-hidden">
-        <div className="mx-auto w-full max-w-5xl p-4 pb-24 sm:p-6 lg:p-8">
+        <div className={CHECKOUT_CONTENT_SHELL}>
           <h1 className="text-2xl font-extrabold tracking-tight text-warm-fg">{dict.checkout.title}</h1>
           <p className="mt-1 text-sm text-warm-muted">
             {locale === 'bn' ? 'অর্ডারের বিবরণ পূরণ করে সহজেই অর্ডার সম্পন্ন করুন।' : 'A few details, then we’ll prepare your order.'}

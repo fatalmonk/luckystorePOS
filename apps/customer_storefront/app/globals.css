@@ -39,7 +39,8 @@
   }
 
   @media (min-width: 768px) {
-    .app-container:has(header[data-desktop-shell='true']) {
+    .app-container:has(header[data-desktop-shell='true']),
+    .app-container:has([data-desktop-rail-reservation='true']) {
       padding-inline-start: 72px;
     }
   }
