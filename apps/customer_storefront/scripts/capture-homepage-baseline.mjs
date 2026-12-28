@@ -1,3 +1,5 @@
+// Prerequisite: Playwright Chromium (`npx playwright install chromium`), or run
+// via `npm run baseline:capture --workspace=customer_storefront`, which installs it first.
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -5,7 +7,7 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const baseUrl = process.env.BASELINE_BASE_URL || 'http://127.0.0.1:3002';
+const baseUrl = process.env.BASELINE_BASE_URL || 'http://127.0.0.1:3000';
 const environment = process.env.BASELINE_ENVIRONMENT || 'local dev server; NEXT_PUBLIC_SUPABASE_URL unwired (catalogue fallback)';
 const headSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const shortSha = headSha.slice(0, 8);
@@ -25,7 +27,19 @@ const scenarios = [
   { id: 'desktop-bn-dark', label: 'Desktop BN Dark', route: '/bn', locale: 'bn', theme: 'dark', width: 1440, height: 900 },
 ];
 
-const browser = await chromium.launch({ headless: true });
+let browser;
+try {
+  browser = await chromium.launch({ headless: true });
+} catch (error) {
+  const message = error instanceof Error ? error.message : String(error);
+  if (message.includes("Executable doesn't exist") || message.includes('Please run the following command')) {
+    throw new Error(
+      'Playwright Chromium is not installed. Run `npm run baseline:capture --workspace=customer_storefront` or `npx playwright install chromium` and retry.',
+      { cause: error },
+    );
+  }
+  throw error;
+}
 const captures = [];
 
 try {
@@ -38,6 +52,14 @@ try {
     await context.addInitScript((theme) => {
       localStorage.setItem('lucky-theme', theme);
     }, scenario.theme);
+    await context.addInitScript(() => {
+      window.__homepageBaselineLcpMs = null;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          window.__homepageBaselineLcpMs = entry.startTime;
+        }
+      }).observe({ type: 'largest-contentful-paint', buffered: true });
+    });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
@@ -54,7 +76,9 @@ try {
       const longtasks = performance.getEntriesByType('longtask').length;
       return {
         fcpMs: paints['first-contentful-paint'] ?? null,
-        lcpMs: paints['largest-contentful-paint'] ?? null,
+        lcpMs: typeof window.__homepageBaselineLcpMs === 'number'
+          ? Math.round(window.__homepageBaselineLcpMs)
+          : null,
         cls: Number(cls.toFixed(4)),
         longtasks,
         ttfbMs: nav ? Math.round(nav.responseStart) : null,

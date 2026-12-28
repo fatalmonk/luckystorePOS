@@ -17,6 +17,26 @@ if (typeof originalFetch !== 'function') {
   throw new Error('The deterministic Supabase fixture requires Node.js global fetch.');
 }
 
+const LOOPBACK_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
+const LOCAL_SUPABASE_API_PORT = '54321';
+let configuredLocalSupabaseOrigin = null;
+{
+  const configuredUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  if (configuredUrl) {
+    try {
+      const parsed = new URL(configuredUrl);
+      if (LOOPBACK_HOSTNAMES.has(parsed.hostname)) configuredLocalSupabaseOrigin = parsed.origin;
+    } catch {
+      // Ignore malformed optional configuration; the default local API port still applies.
+    }
+  }
+}
+
+function isLocalSupabaseApiRequest(url) {
+  if (!LOOPBACK_HOSTNAMES.has(url.hostname)) return false;
+  return url.port === LOCAL_SUPABASE_API_PORT || url.origin === configuredLocalSupabaseOrigin;
+}
+
 globalThis.fetch = async function fixtureSupabaseFetch(input, init) {
   let url;
   try {
@@ -50,7 +70,7 @@ globalThis.fetch = async function fixtureSupabaseFetch(input, init) {
     });
   }
 
-  if (url.hostname === '127.0.0.1' && url.port === '54329' && !url.pathname.startsWith('/rest/v1/')) {
+  if (isLocalSupabaseApiRequest(url) && !url.pathname.startsWith('/rest/v1/')) {
     return new Response(JSON.stringify({
       code: 'PGRST000',
       details: null,
