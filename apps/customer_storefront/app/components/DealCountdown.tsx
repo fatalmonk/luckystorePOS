@@ -27,6 +27,9 @@ export interface DealCountdownProps {
   locale?: Locale;
 }
 
+function isValidDealDate(value: string): boolean {
+  return !Number.isNaN(new Date(value).getTime());
+}
 
 /**
  * Calculates time remaining until a given target date ISO string.
@@ -55,7 +58,9 @@ export function DealCountdown({
   onExpire,
   locale = 'en',
 }: DealCountdownProps) {
-  const [targetEndTime, setTargetEndTime] = useState<string | null>(initialEndTime ?? null);
+  const [targetEndTime, setTargetEndTime] = useState<string | null>(
+    initialEndTime && isValidDealDate(initialEndTime) ? initialEndTime : null,
+  );
   const [timeSkewMs, setTimeSkewMs] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(!initialEndTime);
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
@@ -80,7 +85,7 @@ export function DealCountdown({
 
       if (response.ok) {
         const data: DealTimeResponse = await response.json();
-        if (data.endTime) {
+        if (typeof data.endTime === 'string' && isValidDealDate(data.endTime)) {
           setTargetEndTime(data.endTime);
           if (data.serverTime) {
             const serverMs = new Date(data.serverTime).getTime();

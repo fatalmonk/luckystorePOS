@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getCategoryIcon } from './icons/CategoryIcons';
-import { CATEGORY_GROUPS, type CategoryGroup } from '../lib/types';
+import { BENGALI_CATEGORY_NAMES, CATEGORY_GROUPS, type CategoryGroup } from '../lib/types';
 import { withLocale, type Locale } from '../lib/i18n/config';
 
 export interface HomeCategoryShortcutsProps {
@@ -19,7 +19,8 @@ export function HomeCategoryShortcuts({ locale = 'en', groups, limit = 8 }: Home
     const slug = group.slug.trim();
     if (!slug || seen.has(slug)) continue;
     seen.add(slug);
-    shortcuts.push({ slug, label: group.label });
+    const label = isBn ? (BENGALI_CATEGORY_NAMES[slug] || group.label) : group.label;
+    shortcuts.push({ slug, label });
     if (shortcuts.length >= limit) break;
   }
 
@@ -42,11 +43,7 @@ export function HomeCategoryShortcuts({ locale = 'en', groups, limit = 8 }: Home
         </Link>
       </div>
 
-      <ul
-        role="region"
-        aria-label={title}
-        className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide"
-      >
+      <ul className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
         {shortcuts.map((item) => (
           <li key={item.slug} className="shrink-0">
             <Link

@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { HomeCategoryShortcuts } from './HomeCategoryShortcuts';
-import { CATEGORY_GROUPS, getCanonicalCategorySlug } from '../lib/types';
+import { BENGALI_CATEGORY_NAMES, CATEGORY_GROUPS, getCanonicalCategorySlug } from '../lib/types';
 import type { CategoryGroup } from '../lib/types';
 
 describe('HomeCategoryShortcuts', () => {
@@ -32,8 +32,14 @@ describe('HomeCategoryShortcuts', () => {
 
     for (const slug of slugs) {
       expect(getCanonicalCategorySlug(slug)).toBe(slug);
+      expect(screen.getByRole('link', { name: BENGALI_CATEGORY_NAMES[slug] })).toHaveAttribute(
+        'href',
+        `/bn/category/${slug}`,
+      );
     }
     expect(screen.getByRole('link', { name: /সব দেখুন/i })).toHaveAttribute('href', '/bn/category');
+    expect(screen.getAllByRole('list')).toHaveLength(1);
+    expect(screen.getAllByRole('region')).toHaveLength(1);
   });
 
   it('collapses duplicate source slugs and skips empty ones', () => {

@@ -17,7 +17,8 @@ if (typeof originalFetch !== 'function') {
   throw new Error('The deterministic Supabase fixture requires Node.js global fetch.');
 }
 
-const LOOPBACK_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
+// WHATWG URL serializes IPv6 loopback hostnames with brackets (`[::1]`).
+const LOOPBACK_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '[::1]']);
 const LOCAL_SUPABASE_API_PORT = '54321';
 let configuredLocalSupabaseOrigin = null;
 {

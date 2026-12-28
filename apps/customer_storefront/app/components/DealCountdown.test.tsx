@@ -22,7 +22,7 @@ describe('DealCountdown', () => {
     expect(screen.queryByText(/Deal ended/i)).not.toBeInTheDocument();
   });
 
-  it('renders nothing for a past (invalid/expired) expiry instead of a live countdown', () => {
+  it('shows the ended state for a past expiry instead of a live countdown', () => {
     const { container } = render(
       <DealCountdown initialEndTime="2026-12-20T00:00:00Z" locale="en" workerUrl={undefined} />,
     );
@@ -34,8 +34,22 @@ describe('DealCountdown', () => {
     const { container } = render(
       <DealCountdown initialEndTime="not-a-date" locale="en" workerUrl={undefined} />,
     );
-    expect(screen.getByText(/Deal ended/i)).toBeInTheDocument();
-    expect(container.querySelector('time')).toBeNull();
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('renders nothing when the worker returns a malformed expiry', async () => {
+    const fetchSpy = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ endTime: 'not-a-date' }),
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const { container } = render(<DealCountdown workerUrl="https://timer.example.com/deal" locale="en" />);
+    await act(async () => {
+      // Flush pending promise continuations.
+    });
+    expect(container).toBeEmptyDOMElement();
+    expect(fetchSpy).toHaveBeenCalled();
   });
 
   it('shows a countdown only for a valid future expiry and ticks down', () => {
