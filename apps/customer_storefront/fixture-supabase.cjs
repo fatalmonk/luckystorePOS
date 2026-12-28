@@ -1,0 +1,102 @@
+'use strict';
+
+const PRODUCT_ID = '3d7c76cf-0b13-423e-be2f-c472982f6cfd';
+const publishedTranslation = {
+  item_id: PRODUCT_ID,
+  locale: 'bn',
+  name: 'আরং স্ট্যান্ডার্ডাইজড মিল্ক ৫০০ মিলি',
+  description: null,
+  origin: null,
+  search_terms: [],
+  details: null,
+  review_status: 'published',
+};
+
+const originalFetch = globalThis.fetch;
+if (typeof originalFetch !== 'function') {
+  throw new Error('The deterministic Supabase fixture requires Node.js global fetch.');
+}
+
+globalThis.fetch = async function fixtureSupabaseFetch(input, init) {
+  let url;
+  try {
+    url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
+  } catch {
+    return originalFetch(input, init);
+  }
+
+  if (url.hostname === 'notfair-fixture.invalid' && url.pathname === '/api/seo/content') {
+    return new Response(JSON.stringify({ posts: [] }), {
+      status: 200,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+      },
+    });
+  }
+
+  if (url.hostname.endsWith('.supabase.co') && !url.pathname.startsWith('/rest/v1/')) {
+    return new Response(JSON.stringify({
+      code: 'PGRST000',
+      details: null,
+      hint: null,
+      message: 'Deterministic storefront fixture: unsupported Supabase service request.',
+    }), {
+      status: 400,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+      },
+    });
+  }
+
+  if (url.hostname === '127.0.0.1' && url.port === '54329' && !url.pathname.startsWith('/rest/v1/')) {
+    return new Response(JSON.stringify({
+      code: 'PGRST000',
+      details: null,
+      hint: null,
+      message: 'Deterministic storefront fixture: unsupported local service request.',
+    }), {
+      status: 400,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+      },
+    });
+  }
+
+  if (!url.pathname.startsWith('/rest/v1/')) {
+    return originalFetch(input, init);
+  }
+
+  if (url.pathname === '/rest/v1/item_translations') {
+    const itemFilter = url.searchParams.get('item_id') || '';
+    const localeFilter = url.searchParams.get('locale');
+    const reviewFilter = url.searchParams.get('review_status');
+    const isRequestedPublishedFixture = itemFilter.includes(PRODUCT_ID)
+      && localeFilter === 'eq.bn'
+      && reviewFilter === 'eq.published';
+
+    return new Response(JSON.stringify(isRequestedPublishedFixture ? [publishedTranslation] : []), {
+      status: 200,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'content-range': isRequestedPublishedFixture ? '0-0/1' : '*/0',
+        'cache-control': 'no-store',
+      },
+    });
+  }
+
+  return new Response(JSON.stringify({
+    code: 'PGRST000',
+    details: null,
+    hint: null,
+    message: 'Deterministic storefront fixture: unsupported Supabase REST request.',
+  }), {
+    status: 400,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+    },
+  });
+};
