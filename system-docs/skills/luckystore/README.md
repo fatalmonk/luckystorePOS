@@ -1,8 +1,9 @@
 # Lucky Store skill source
 
-This directory owns the Lucky Store deployment, design system and monthly
-flyer skills. The source is `skills/`; `SHA256.json` inventories every
-installed file. Versions are 1.3.0, 1.0.1 and 1.0.0 respectively.
+This directory owns the Lucky Store deployment, design system, monthly
+flyer and branch-cleanup skills. The source is `skills/`; `SHA256.json`
+inventories every installed file. Versions are 1.3.0, 1.0.2, 1.0.0 and
+2.1.0 respectively.
 The separately maintained addyosmani/agent-skills checkout contains an older
 deployment skill; it is not this source. Do not sync it automatically.
 
@@ -47,8 +48,8 @@ installation on `NODE_PATH` and Chrome executable on `CHROME_PATH`. Use
   28 documented light tokens, affected dark tokens, compatibility aliases,
   and negative color/cycle fixtures. Use `--revision <sha>` for a frozen
   comparison baseline.
-- `SKILL_UNDER_TEST=<branch-cleanup-SKILL.md> python3 qualification/branch-cleanup-acceptance.py`
-  exercises the separate branch-cleanup test dependency.
+- `SKILL_UNDER_TEST=skills/luckystore-branch-cleanup/SKILL.md python3 qualification/branch-cleanup-acceptance.py`
+  exercises the tracked branch-cleanup skill source.
 - `python3 qualification/assets.py` checks source hashes and PNG assets.
 - Set `HTML2CANVAS_PATH` to the pinned 1.4.1 CDN script vendored at
   `qualification/html2canvas.min.js`

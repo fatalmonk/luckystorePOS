@@ -41,5 +41,9 @@
   "lucky-store-design-system/templates/ice-cream-campaign-flyer.html": "dcca878bc6854779417ccf52c2a58db4340cf69bee700280413d50221a04d952",
   "lucky-store-design-system/templates/social-media-kit.html": "93791b2d21715adfe66fdf0ebfabb95c2fde34556298a1f019faa9c0b236ca9e",
   "lucky-store-design-system/templates/weekly-deals-flyer.html": "551e9d2fcd920c663611978a6c90a92c1d6b9ea99b496b03577923d3b0d70ea9",
-  "lucky-store-design-system/tests/skill_remediation.py": "3cadc150c77ef29e21d3118cc28b844a1bc911bec34a2db2324f127f2274d752"
+  "lucky-store-design-system/tests/skill_remediation.py": "3cadc150c77ef29e21d3118cc28b844a1bc911bec34a2db2324f127f2274d752",
+  "luckystore-branch-cleanup/SKILL.md": "bcef0ea6c0476faa4895cccef7312efb2a7fde1228f7ac65dc7c4471c0410cca",
+  "luckystore-branch-cleanup/agents/openai.yaml": "c5de275cca7661d3d68c35c77b1c63a67d32aca5ac70cd0b0fac97be7a8bcf8d",
+  "luckystore-branch-cleanup/tests/acceptance.py": "a33ab1e567a8124f946c99794021ec0dac7d8b42da7478955423477603929ea5",
+  "luckystore-branch-cleanup/tests/skill_remediation.py": "d710f67c068dac4ae4139c7bd48163014417b36956858247c3b8ee996a85ebba"
 }

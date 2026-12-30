@@ -7,7 +7,7 @@ from pathlib import Path
 import shutil
 
 NAMES = ("lucky-store-deploy-pipeline", "lucky-store-design-system",
-         "artifact-template-lucky-store-monthly-flyer")
+         "artifact-template-lucky-store-monthly-flyer", "luckystore-branch-cleanup")
 HERE = Path(__file__).resolve().parent
 
 
