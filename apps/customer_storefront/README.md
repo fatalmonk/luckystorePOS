@@ -30,10 +30,8 @@ Install Chromium from this workspace: `bloodwright-core` requires nested Playwri
 The following suites remain on stock `@playwright/test` / Chromium with inline rationale comments:
 - `auth-boundary.spec.ts` — auth runtime/TLS flows are not qualified on Blood Browser.
 - `checkout.spec.ts` — checkout mutation flows are not qualified on Blood Browser.
-- `commerce-surfaces.spec.ts` — multi-viewport full-page screenshots exceed Blood Browser's page memory limit.
-- `delivery-skip-link.spec.ts` — Blood Browser 0.1.12 does not focus `#main-content` after skip-link activation.
+- `delivery-skip-link.spec.ts` — Blood Browser 0.1.13 still does not focus `#main-content` after skip-link activation.
 - `seo-response-contract.spec.ts` — launches stock Chromium directly and requires seeded catalog fixtures.
-- `visual-audit.spec.ts` — full-page homepage screenshots exceed Blood Browser's page memory limit.
 
 Auth/checkout mutation suites require the isolated test Supabase project and its preflight guard; never run them with production credentials. See [ADR-001](docs/adr/0001-blood-browser-e2e-default.md) for the adoption decision and qualification scope.
 
