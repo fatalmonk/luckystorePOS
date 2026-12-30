@@ -1,13 +1,11 @@
-// Chromium-only: response-contract suite launches stock Chromium and requires seeded catalog fixtures.
 import {
   expect,
   test,
   type APIRequestContext,
   type APIResponse,
-  type Browser,
   type Page,
   type TestInfo,
-} from '@playwright/test';
+} from 'bloodwright-core/test';
 
 const PUBLIC_ORIGIN = 'https://www.luckystore1947.com';
 const PRODUCT_PATH = '/product/aarong-dairy-pure-liquid-milk--a0740002';
@@ -448,24 +446,9 @@ test.describe('raw response and browser DOM SEO contract', () => {
       assertRawSeoContract(route, { head, body }, response);
     });
 
-    test(`[browser] ${route.label} matches the raw SEO contract`, async ({ playwright }, testInfo) => {
+    test(`[browser] ${route.label} matches the raw SEO contract`, async ({ page }, testInfo) => {
       const baseUrl = configuredBaseUrl(testInfo);
-      let browser: Browser;
-      try {
-        browser = await playwright.chromium.launch();
-      } catch (error) {
-        return failForLimitation(
-          `${route.label} Chromium could not launch: ${String(error)}`,
-          testInfo.annotations,
-        );
-      }
-
-      try {
-        const page = await browser.newPage({ baseURL: baseUrl.href });
-        await assertBrowserSeoContract(page, route, baseUrl);
-      } finally {
-        await browser.close();
-      }
+      await assertBrowserSeoContract(page, route, baseUrl);
     });
   }
 });
