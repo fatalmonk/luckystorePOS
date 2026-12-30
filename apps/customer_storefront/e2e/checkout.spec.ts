@@ -1,5 +1,4 @@
-// Chromium-only: checkout includes mutation flows against the isolated Supabase project; Blood Browser 0.1.12 is not qualified for them.
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page } from 'bloodwright-core/test';
 import { getMutationSafety } from './support/mutationSafety';
 
 const mutationSafety = getMutationSafety();
@@ -115,6 +114,16 @@ async function addFirstInStockProductToCart(page: Page): Promise<boolean> {
   await page
     .getByRole('button', { name: /Cart \(\d+ items?/ })
     .waitFor({ state: 'visible', timeout: 5000 });
+  // Ensure cart state has flushed to localStorage before full-page navigation to /checkout.
+  await page.waitForFunction(() => {
+    try {
+      const raw = localStorage.getItem('lucky-cart');
+      const items = raw ? JSON.parse(raw) : [];
+      return Array.isArray(items) && items.length > 0;
+    } catch {
+      return false;
+    }
+  }, undefined, { timeout: 5000 });
   return true;
 }
 
