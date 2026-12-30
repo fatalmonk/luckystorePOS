@@ -30,7 +30,7 @@ export function HomeCategoryShortcuts({ locale = 'en', groups, limit = 8 }: Home
   const viewAll = isBn ? 'সব দেখুন' : 'View All';
 
   return (
-    <section aria-label={title} className="py-1">
+    <section aria-label={title} className="py-1 md:hidden">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="min-w-0 text-balance text-lg font-black leading-tight tracking-tight text-warm-fg sm:text-xl">
           {title}
@@ -43,12 +43,12 @@ export function HomeCategoryShortcuts({ locale = 'en', groups, limit = 8 }: Home
         </Link>
       </div>
 
-      <ul className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+      <ul className="flex items-stretch gap-3 overflow-x-auto pb-2 scrollbar-hide">
         {shortcuts.map((item) => (
           <li key={item.slug} className="shrink-0">
             <Link
               href={withLocale(`/category/${item.slug}`, locale)}
-              className="group flex min-w-[4.5rem] flex-col items-center gap-1.5 rounded-warm-card border border-warm-border bg-warm-surface px-2 py-3 text-center transition-[border-color,background-color,transform] hover:border-warm-accent hover:bg-warm-bg motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+              className="group flex h-full w-24 flex-col items-center gap-1.5 rounded-warm-card border border-warm-border bg-warm-surface px-2 py-3 text-center transition-[border-color,background-color,transform] hover:border-warm-accent hover:bg-warm-bg motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
             >
               <span
                 className="flex h-12 w-12 items-center justify-center rounded-full border border-warm-border bg-warm-image-well text-warm-fg transition-colors group-hover:border-warm-accent group-hover:bg-warm-accent group-hover:text-warm-accent-text"
@@ -56,7 +56,7 @@ export function HomeCategoryShortcuts({ locale = 'en', groups, limit = 8 }: Home
               >
                 {getCategoryIcon(item.slug, 24)}
               </span>
-              <span className="line-clamp-2 max-w-[6rem] text-xs font-extrabold leading-tight text-warm-fg">
+              <span className="line-clamp-2 text-xs font-extrabold leading-tight text-warm-fg">
                 {item.label}
               </span>
             </Link>

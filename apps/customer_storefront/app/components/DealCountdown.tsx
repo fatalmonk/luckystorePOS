@@ -62,7 +62,6 @@ export function DealCountdown({
     initialEndTime && isValidDealDate(initialEndTime) ? initialEndTime : null,
   );
   const [timeSkewMs, setTimeSkewMs] = useState<number>(0);
-  const [isLoading, setIsLoading] = useState<boolean>(!initialEndTime);
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
     targetEndTime ? calculateTimeLeft(targetEndTime, 0) : { days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true },
   );
@@ -72,7 +71,6 @@ export function DealCountdown({
     const endpoint = workerUrl || process.env.NEXT_PUBLIC_DEAL_TIMER_WORKER_URL;
 
     if (!endpoint) {
-      setIsLoading(false);
       return;
     }
 
@@ -86,20 +84,21 @@ export function DealCountdown({
       if (response.ok) {
         const data: DealTimeResponse = await response.json();
         if (typeof data.endTime === 'string' && isValidDealDate(data.endTime)) {
-          setTargetEndTime(data.endTime);
+          let nextSkewMs = 0;
           if (data.serverTime) {
             const serverMs = new Date(data.serverTime).getTime();
             const clientMs = Date.now();
             if (!isNaN(serverMs)) {
-              setTimeSkewMs(serverMs - clientMs);
+              nextSkewMs = serverMs - clientMs;
+              setTimeSkewMs(nextSkewMs);
             }
           }
+          setTargetEndTime(data.endTime);
+          setTimeLeft(calculateTimeLeft(data.endTime, nextSkewMs));
         }
       }
     } catch {
-      // Fallback silently to client-calculated Sunday deadline on worker unreachable
-    } finally {
-      setIsLoading(false);
+      // Ignore worker errors and render nothing unless a verified expiry exists.
     }
   }, [workerUrl]);
 
@@ -127,16 +126,6 @@ export function DealCountdown({
 
   // No verified expiry configured — render nothing rather than a fabricated timer.
   if (!targetEndTime) return null;
-
-  if (isLoading) {
-    return (
-      <div aria-live="polite" className={`deal-countdown rounded-[18px] border px-4 py-3 ${className}`}>
-        <span className="text-xs font-bold text-warm-muted">
-          {locale === 'bn' ? 'অফার লোড হচ্ছে…' : 'Loading deal timer…'}
-        </span>
-      </div>
-    );
-  }
 
   if (timeLeft.isExpired) {
     return (

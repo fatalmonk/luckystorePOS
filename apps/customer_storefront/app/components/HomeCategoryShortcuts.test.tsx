@@ -20,6 +20,12 @@ describe('HomeCategoryShortcuts', () => {
       expect(CATEGORY_GROUPS.some((g) => g.slug === slug)).toBe(true);
     }
 
+    expect(screen.getByRole('region', { name: /Shop by Category/i })).toHaveClass('md:hidden');
+    expect(screen.getByRole('list')).toHaveClass('items-stretch');
+    for (const link of links) {
+      expect(link).toHaveClass('h-full', 'w-24');
+    }
+
     expect(screen.getByRole('link', { name: /View All/i })).toHaveAttribute('href', '/category');
   });
 
