@@ -1,7 +1,8 @@
 // Prerequisite: Playwright Chromium (`npx playwright install chromium`), or run
 // via `npm run baseline:capture --workspace=customer_storefront`, which installs it first.
 import { execFileSync } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -14,7 +15,7 @@ const shortSha = headSha.slice(0, 8);
 const capturedAt = new Date().toISOString();
 const outputRoot = join(homedir(), '.local/share/luckystore/visual-evidence/working/baseline-homepage');
 const finalDir = join(outputRoot, shortSha);
-await mkdir(finalDir, { recursive: true });
+await mkdir(outputRoot, { recursive: true });
 
 const scenarios = [
   { id: 'mobile-en-light', label: 'Mobile EN Light', route: '/', locale: 'en', theme: 'light', width: 412, height: 915 },
@@ -26,6 +27,50 @@ const scenarios = [
   { id: 'desktop-bn-light', label: 'Desktop BN Light', route: '/bn', locale: 'bn', theme: 'light', width: 1440, height: 900 },
   { id: 'desktop-bn-dark', label: 'Desktop BN Dark', route: '/bn', locale: 'bn', theme: 'dark', width: 1440, height: 900 },
 ];
+
+async function waitForHomepageReady(page, scenario) {
+  await page.waitForLoadState('load');
+  const marker = page.locator('main#main-content #campaign-hero-title');
+  try {
+    await marker.waitFor({ state: 'visible', timeout: 30000 });
+  } catch (error) {
+    throw new Error(`[${scenario.id}] Homepage hero marker did not become visible at ${scenario.route}`, { cause: error });
+  }
+
+  await page.evaluate(async () => {
+    if (document.fonts?.ready) await document.fonts.ready;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+
+  // Wait for layout dimensions and layout-shift entries to stop changing so late
+  // hydration or content settling is included in the recorded metrics.
+  const deadline = Date.now() + 10000;
+  const pollIntervalMs = 200;
+  const requiredStablePolls = 3;
+  let previous = null;
+  let stablePolls = 0;
+  while (Date.now() < deadline) {
+    const state = await page.evaluate(() => ({
+      layoutShiftCount: window.__homepageBaselineLayoutShifts?.length ?? 0,
+      scrollHeight: document.documentElement.scrollHeight,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    if (
+      previous
+      && state.layoutShiftCount === previous.layoutShiftCount
+      && state.scrollHeight === previous.scrollHeight
+      && state.scrollWidth === previous.scrollWidth
+    ) {
+      stablePolls += 1;
+    } else {
+      stablePolls = 0;
+    }
+    if (stablePolls >= requiredStablePolls) return;
+    previous = state;
+    await page.waitForTimeout(pollIntervalMs);
+  }
+  throw new Error(`[${scenario.id}] Homepage layout did not stabilize within 10s at ${scenario.route}`);
+}
 
 let browser;
 try {
@@ -40,6 +85,11 @@ try {
   }
   throw error;
 }
+
+const tempDir = await mkdtemp(join(outputRoot, `.${shortSha}-capture-`));
+const backupPath = join(outputRoot, `.${shortSha}-backup-${process.pid}-${Date.now()}`);
+let committed = false;
+let backupDir = null;
 const captures = [];
 
 try {
@@ -54,32 +104,67 @@ try {
     }, scenario.theme);
     await context.addInitScript(() => {
       window.__homepageBaselineLcpMs = null;
+      window.__homepageBaselineLayoutShifts = [];
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
           window.__homepageBaselineLcpMs = entry.startTime;
         }
       }).observe({ type: 'largest-contentful-paint', buffered: true });
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          window.__homepageBaselineLayoutShifts.push({
+            startTime: entry.startTime,
+            value: entry.value,
+            hadRecentInput: entry.hadRecentInput,
+          });
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
     });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
-    await page.goto(new URL(scenario.route, baseUrl).href, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.waitForTimeout(2500);
+    const url = new URL(scenario.route, baseUrl).href;
+    const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    if (!response || !response.ok()) {
+      const status = response ? response.status() : 'no response';
+      await context.close();
+      throw new Error(`[${scenario.id}] Homepage returned HTTP ${status} for ${url}`);
+    }
+    await waitForHomepageReady(page, scenario);
 
     const metrics = await page.evaluate(async () => {
       await new Promise((r) => requestAnimationFrame(() => r()));
       const nav = performance.getEntriesByType('navigation')[0];
       const paints = Object.fromEntries(performance.getEntriesByType('paint').map((p) => [p.name, Math.round(p.startTime)]));
-      const clsEntries = performance.getEntriesByType('layout-shift').filter((e) => !e.hadRecentInput);
-      const cls = clsEntries.reduce((sum, e) => sum + e.value, 0);
+      const clsEntries = (window.__homepageBaselineLayoutShifts ?? [])
+        .filter((e) => !e.hadRecentInput && e.value > 0)
+        .sort((a, b) => a.startTime - b.startTime);
+      let maxSessionValue = 0;
+      let sessionValue = 0;
+      let sessionStart = 0;
+      let lastEntryTime = 0;
+      for (const entry of clsEntries) {
+        if (
+          sessionValue === 0
+          || entry.startTime - lastEntryTime >= 1000
+          || entry.startTime - sessionStart >= 5000
+        ) {
+          sessionValue = entry.value;
+          sessionStart = entry.startTime;
+        } else {
+          sessionValue += entry.value;
+        }
+        lastEntryTime = entry.startTime;
+        maxSessionValue = Math.max(maxSessionValue, sessionValue);
+      }
       const longtasks = performance.getEntriesByType('longtask').length;
       return {
         fcpMs: paints['first-contentful-paint'] ?? null,
         lcpMs: typeof window.__homepageBaselineLcpMs === 'number'
           ? Math.round(window.__homepageBaselineLcpMs)
           : null,
-        cls: Number(cls.toFixed(4)),
+        cls: Number(maxSessionValue.toFixed(4)),
         longtasks,
         ttfbMs: nav ? Math.round(nav.responseStart) : null,
         transferSize: nav?.transferSize ?? null,
@@ -89,26 +174,50 @@ try {
     });
 
     const file = `${scenario.id}.png`;
-    const path = join(finalDir, file);
+    const path = join(tempDir, file);
     await page.screenshot({ path, fullPage: false, animations: 'disabled' });
     const meta = await sharp(path).metadata();
     captures.push({ ...scenario, file, sha256: '', width: meta.width, height: meta.height, errors, ...metrics });
     await context.close();
   }
 
-  const { createHash } = await import('node:crypto');
-  const { readFile } = await import('node:fs/promises');
   for (const c of captures) {
-    c.sha256 = createHash('sha256').update(await readFile(join(finalDir, c.file))).digest('hex');
+    c.sha256 = createHash('sha256').update(await readFile(join(tempDir, c.file))).digest('hex');
   }
 
   const manifest = { schemaVersion: 1, headSha, capturedAt, environment, baseUrl, captures };
-  await writeFile(join(finalDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  await writeFile(join(tempDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 
   const esc = (v) => String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;');
   const cards = captures.map((c) => `<section><h2>${esc(c.label)} — <code>${c.width}×${c.height}</code></h2><p><code>${esc(c.route)}</code> · LCP ${c.lcpMs}ms · CLS ${c.cls} · FCP ${c.fcpMs}ms</p><img src="${c.file}" alt="${esc(c.label)}" style="max-width:100%"></section>`).join('');
-  await writeFile(join(finalDir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Homepage baseline — ${shortSha}</title><style>body{margin:0 auto;max-width:1500px;padding:24px;font:16px/1.5 system-ui;background:#f5f2ea}section{margin-bottom:28px;padding:20px;border:1px solid #c9c0af;border-radius:16px;background:#fff}img{display:block;max-width:100%;height:auto;border:1px solid #aaa}</style></head><body><header><h1>Homepage baseline — ${shortSha}</h1><p>${capturedAt} · ${esc(environment)}</p></header>${cards}</body></html>`);
+  await writeFile(join(tempDir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Homepage baseline — ${shortSha}</title><style>body{margin:0 auto;max-width:1500px;padding:24px;font:16px/1.5 system-ui;background:#f5f2ea}section{margin-bottom:28px;padding:20px;border:1px solid #c9c0af;border-radius:16px;background:#fff}img{display:block;max-width:100%;height:auto;border:1px solid #aaa}</style></head><body><header><h1>Homepage baseline — ${shortSha}</h1><p>${capturedAt} · ${esc(environment)}</p></header>${cards}</body></html>`);
+
+  // Swap the completed capture into place only after every file has been written.
+  try {
+    await rename(finalDir, backupPath);
+    backupDir = backupPath;
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+  }
+  try {
+    await rename(tempDir, finalDir);
+  } catch (error) {
+    if (backupDir) {
+      await rename(backupDir, finalDir).catch(() => {});
+      backupDir = null;
+    }
+    throw error;
+  }
+  committed = true;
+  if (backupDir) {
+    await rm(backupDir, { recursive: true, force: true });
+    backupDir = null;
+  }
   console.log(finalDir);
 } finally {
   await browser.close();
+  if (!committed) {
+    await rm(tempDir, { recursive: true, force: true });
+    if (backupDir) await rename(backupDir, finalDir).catch(() => {});
+  }
 }
