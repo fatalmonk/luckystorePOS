@@ -1,4 +1,8 @@
 import { test, expect, Page } from 'bloodwright-core/test';
+import { getMutationSafety } from './support/mutationSafety';
+
+const mutationSafety = getMutationSafety();
+const canMutatePreview = mutationSafety.allowed;
 
 async function mockSuccessfulCheckout(page: Page, orderNumber: string) {
   const trackingToken = 'ea8a43b4-42bb-49f7-a4b5-6f3b603e7b0f';
