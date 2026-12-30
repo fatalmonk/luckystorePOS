@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/apply-next-dev-manifest-memory-patch.mjs && cross-env NEXT_DEV_DIST_DIR=.next-turbo next dev --turbo",
-    "dev:webpack": "node scripts/apply-next-dev-manifest-memory-patch.mjs && cross-env NEXT_DEV_DIST_DIR=.next-webpack next dev --webpack",
+    "dev": "cross-env NEXT_DEV_DIST_DIR=.next-turbo next dev --turbo",
+    "dev:webpack": "cross-env NEXT_DEV_DIST_DIR=.next-webpack next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",

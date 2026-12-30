@@ -8,9 +8,9 @@ const nextPackagePath = require.resolve('next/package.json');
 const nextRoot = path.dirname(nextPackagePath);
 const nextVersion = JSON.parse(fs.readFileSync(nextPackagePath, 'utf8')).version;
 
-if (nextVersion !== '16.5.2') {
+if (nextVersion !== '16.4.5') {
   throw new Error(
-    `The local manifest memory patch targets Next.js 16.5.2; found ${nextVersion}. Review or remove this patch after changing Next.js.`,
+    `The local manifest memory patch targets Next.js 16.4.5; found ${nextVersion}. Review or remove this patch after changing Next.js.`,
   );
 }
 
