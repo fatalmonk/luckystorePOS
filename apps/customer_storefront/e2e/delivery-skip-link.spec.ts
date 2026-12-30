@@ -1,3 +1,4 @@
+// Chromium-only: Blood Browser 0.1.12 does not focus #main-content after skip-link activation.
 import { expect, test } from '@playwright/test';
 
 for (const [path, label, home] of [

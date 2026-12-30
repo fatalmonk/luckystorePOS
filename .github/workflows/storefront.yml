@@ -155,7 +155,9 @@ jobs:
           cp -a public/. .next/standalone/apps/customer_storefront/public/
           cp -a .next/static/. .next/standalone/apps/customer_storefront/.next/static/
 
-      - run: npx playwright install chromium
+      - name: Install storefront Playwright Chromium
+        working-directory: apps/customer_storefront
+        run: npx playwright install chromium
       - name: Capture responsive storefront evidence
         env:
           STOREFRONT_CAPTURE_EVIDENCE: '1'

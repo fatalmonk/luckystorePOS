@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'bloodwright-core/test';
 
 test('previews a product and returns focus to the same spot in the aisle', async ({ page }) => {
   await page.goto('/');

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'bloodwright-core/test';
 
 test('server-renders the document language for English and Bengali routes', async ({ request }) => {
   const englishResponse = await request.get('/');

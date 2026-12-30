@@ -1,3 +1,4 @@
+// Chromium-only: checkout includes mutation flows against the isolated Supabase project; Blood Browser 0.1.12 is not qualified for them.
 import { test, expect, Page } from '@playwright/test';
 import { getMutationSafety } from './support/mutationSafety';
 

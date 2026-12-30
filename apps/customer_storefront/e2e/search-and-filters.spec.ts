@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'bloodwright-core/test';
 
 test.describe('Search suggestions and catalog filters', () => {
   test('search suggestions use a readable foreground and surface', async ({ page }) => {
