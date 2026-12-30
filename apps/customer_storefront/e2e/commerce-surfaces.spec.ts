@@ -1,5 +1,5 @@
 // Chromium-only: multi-viewport full-page screenshots exceed Blood Browser 0.1.12 page memory limits.
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'bloodwright-core/test';
 
 test.describe('Storefront commerce surfaces', () => {
   test('keeps card hierarchy, weekly-deal treatment, and themes consistent', async ({ page, context }, testInfo) => {
