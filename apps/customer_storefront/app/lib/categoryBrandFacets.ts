@@ -10,6 +10,7 @@ Object.assign(BRAND_ALIASES, {
   '鈦aril': 'Aril',
 });
 const NON_BRAND_WORDS = new Set(['chicken', 'chocolate', 'ata', 'basmati', 'others']);
+const brandParser = new RuleBasedBrandParser();
 
 export function cleanBrandName(raw?: string | null): string {
   if (!raw) return 'Others';
@@ -33,11 +34,10 @@ export function resolveBrandName(
   rawBrand?: string | null,
   productName?: string | null,
 ): string {
-  const parser = new RuleBasedBrandParser();
   const parsed = rawBrand
-    ? (parser.parse(rawBrand) ?? rawBrand)
+    ? (brandParser.parse(rawBrand) ?? rawBrand)
     : productName
-      ? parser.parse(productName)
+      ? brandParser.parse(productName)
       : undefined;
   return cleanBrandName(parsed);
 }
@@ -55,7 +55,6 @@ export async function getCategoryBrandCounts(
     throw new Error('Category brand facets are unavailable');
   }
   if (data.length > 1000) throw new Error('Category exceeds safe facet limit');
-  const parser = new RuleBasedBrandParser();
   const counts: Record<string, number> = {};
   for (const row of data) {
     if (!row || typeof row.name !== 'string' ||
