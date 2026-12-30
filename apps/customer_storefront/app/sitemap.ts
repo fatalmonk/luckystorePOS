@@ -11,10 +11,54 @@ import { getSeoPosts } from '../lib/notfair-client';
 import { getBlogCanonicalUrl, getBlogPublicationDate } from '../lib/blog-seo';
 import { isLocalContentOverrideSlug } from '../lib/notfair-local-overrides';
 import { buildProductAlternateLanguages } from './lib/seo/productAlternates';
+import { getProductGalleryImages } from './lib/products/productGalleryRegistry';
 
 const BASE_URL = 'https://www.luckystore1947.com';
 const STORE_ID = '4acf0fb2-f831-4205-b9f8-e1e8b4e6e8fd';
+const IMAGE_HOST = 'images.luckystore1947.com';
+const MAX_SITEMAP_IMAGES_PER_PRODUCT = 3;
 export const revalidate = 86_400;
+
+/**
+ * Returns crawlable, canonical R2 image URLs for a product sitemap entry.
+ *
+ * Only URLs on the verified image host under the `/products/` bucket prefix are
+ * eligible; external hotlinks and placeholder assets stay out because they are
+ * not part of the verified image delivery pipeline, and Google requires every
+ * image host to be verified in Search Console.
+ *
+ * Normalization is restricted to two verified transformations: stripping the
+ * query string and the fragment. Catalog rows store some images with
+ * `?t=<timestamp>` cache busters; the image worker serves byte-identical content
+ * for the bare path (verified 2026-12-04: all 181 query-bearing catalog URLs
+ * return HTTP 200 image/webp with identical SHA-256 with and without the query),
+ * so stripping keeps one canonical URL instead of dropping those products.
+ */
+export function buildProductSitemapImages(product: { id: string; imageUrl?: string | null }): string[] {
+  const curated = getProductGalleryImages(product.id)?.map((image) => image.url) ?? [];
+  const candidates = [...curated, product.imageUrl ?? ''];
+
+  const images: string[] = [];
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    try {
+      const url = new URL(candidate, BASE_URL);
+      if (url.protocol !== 'https:' || url.hostname !== IMAGE_HOST) continue;
+      if (url.username || url.password || url.port) continue;
+      if (!url.pathname.startsWith('/products/')) continue;
+      if (/\/default\.svg$/i.test(url.pathname)) continue;
+      url.search = '';
+      url.hash = '';
+      const normalized = url.toString();
+      if (!images.includes(normalized)) images.push(normalized);
+      if (images.length >= MAX_SITEMAP_IMAGES_PER_PRODUCT) break;
+    } catch {
+      // Ignore malformed image URLs instead of emitting an invalid sitemap entry.
+    }
+  }
+
+  return images;
+}
 
 // Dynamic index pairs — reciprocal alternates & real DB-derived newest lastMod
 const dynamicIndexRoutes = [
@@ -147,14 +191,14 @@ export function isProductSitemapEligible(item: {
 }
 
 // Dynamic product pages: enforces strict sitemap eligibility contract
-async function getProducts(): Promise<{ id: string; name: string; brand: string; category: string; categoryId: string; updatedAt: string | null }[]> {
+async function getProducts(): Promise<{ id: string; name: string; brand: string; category: string; categoryId: string; imageUrl: string | null; updatedAt: string | null }[]> {
   try {
     // Protocol limit: 50,000 URLs per sitemap file. With up to 2 URLs per product (EN & BN),
     // cap at 24,000 products to strictly prevent crawlers rejecting an oversized single file.
     const MAX_SITEMAP_PRODUCTS = 24_000;
     const PAGE_SIZE = 1000;
     let offset = 0;
-    const allProducts: { id: string; name: string; brand: string; category: string; categoryId: string; updatedAt: string | null }[] = [];
+    const allProducts: { id: string; name: string; brand: string; category: string; categoryId: string; imageUrl: string | null; updatedAt: string | null }[] = [];
 
     while (allProducts.length < MAX_SITEMAP_PRODUCTS) {
       const fetchLimit = Math.min(PAGE_SIZE, MAX_SITEMAP_PRODUCTS - allProducts.length);
@@ -179,6 +223,7 @@ async function getProducts(): Promise<{ id: string; name: string; brand: string;
             brand: String(i.brand || '').trim(),
             category: String(i.category || '').trim(),
             categoryId: String(i.category_id || '').trim(),
+            imageUrl: typeof i.image_url === 'string' && i.image_url.trim() ? i.image_url.trim() : null,
             updatedAt: i.updated_at || i.created_at || null,
           });
           if (allProducts.length >= MAX_SITEMAP_PRODUCTS) break;
@@ -419,6 +464,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const slug = toProductSlug(product.name, product.id);
     const url = `${BASE_URL}/product/${slug}`;
     const bnUrl = `${BASE_URL}/bn/product/${slug}`;
+    const sitemapImages = buildProductSitemapImages(product);
+    const imageEntries = sitemapImages.length > 0 ? { images: sitemapImages } : {};
     const lastMod = product.updatedAt
       ? { lastModified: new Date(product.updatedAt).toISOString().split('.')[0] + 'Z' }
       : {};
@@ -433,6 +480,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     productEntries.push({
       url,
       ...lastMod,
+      ...imageEntries,
       changeFrequency: 'daily',
       priority: 0.8,
       alternates: {
@@ -444,6 +492,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       productEntries.push({
         url: bnUrl,
         ...lastMod,
+        ...imageEntries,
         changeFrequency: 'daily',
         priority: 0.8,
         alternates: {

@@ -5,6 +5,7 @@ import Autoplay from 'embla-carousel-autoplay';
 import { toBengaliNumerals, type Locale } from '../../lib/i18n/config';
 import { getDictionary } from '../../lib/i18n/dictionaries';
 import type { ProductGalleryImage } from '../../lib/products/productEnrichmentTypes';
+import { buildProductImageAlt } from '../../lib/seo/productImageAlt';
 import type { CarouselApi } from '../ui/carousel';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '../ui/carousel';
 import { ProductImage } from './ProductImage';
@@ -25,9 +26,13 @@ export function ProductImageGallery({ images, productName, category, sizes, loca
   const [current, setCurrent] = React.useState(0);
   const copy = getDictionary(locale).productGallery;
   const number = (value: number) => locale === 'bn' ? toBengaliNumerals(value) : String(value);
-  const imageAlt = (image: ProductGalleryImage, index: number) => image.alt || copy.fallbackAlt
-    .replace('{name}', productName)
-    .replace('{current}', number(index + 1));
+  // Precedence: curated registry alt (human-verified image description) wins;
+  // the attribute-derived builder is only the fallback.
+  const imageAlt = (image: ProductGalleryImage, index: number) => image.alt || buildProductImageAlt({
+    name: productName,
+    locale,
+    index,
+  });
 
   React.useEffect(() => {
     if (!api) return;
@@ -43,7 +48,7 @@ export function ProductImageGallery({ images, productName, category, sizes, loca
     return (
       <div className="relative aspect-square overflow-hidden rounded-warm-gallery border border-warm-image-well-border bg-white">
         <ProductImage
-          alt={productName}
+          alt={buildProductImageAlt({ name: productName, locale })}
           category={category}
           sizes={sizes}
           locale={locale}

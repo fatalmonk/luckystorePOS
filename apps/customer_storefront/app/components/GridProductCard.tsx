@@ -10,6 +10,7 @@ import { localizeDisplayUnit } from '../lib/products/displayLabels';
 import { getDiscountBadgePercentage } from '../lib/dealSelection';
 import { toProductSlug } from '../lib/products/slugify';
 import { getProductGalleryImages } from '../lib/products/productGalleryRegistry';
+import { buildProductImageAlt } from '../lib/seo/productImageAlt';
 import { toBengaliNumerals, withLocale, type Locale } from '../lib/i18n/config';
 import { getDictionary } from '../lib/i18n/dictionaries';
 import type { Product } from '../lib/types';
@@ -50,6 +51,11 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
   const outOfStock = product.stock <= 0;
   const availabilityUnknown = product.availabilityUnknown === true;
   const localGalleryImage = getProductGalleryImages(product.id)?.[0];
+  const productImageAlt = localGalleryImage?.alt || buildProductImageAlt({
+    name: product.name,
+    brand: product.brand,
+    locale,
+  });
   const productImageSrc = localGalleryImage?.url || product.image_url;
   const cartProduct = localGalleryImage?.url && localGalleryImage.url !== product.image_url
     ? { ...product, image_url: localGalleryImage.url }
@@ -170,7 +176,7 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
         >
           <ProductImage
             src={productImageSrc}
-            alt={localGalleryImage?.alt || product.name}
+            alt={productImageAlt}
             category={product.category}
             sizes="(max-width: 640px) calc(50vw - 24px), (max-width: 1024px) calc(33vw - 24px), (max-width: 1280px) calc(25vw - 24px), 301px"
             imageClassName="product-image-on-well object-contain p-1"
@@ -312,7 +318,7 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
               <div className="relative mx-auto flex h-52 max-w-sm items-center justify-center overflow-hidden rounded-warm-panel border border-warm-image-well-border bg-warm-image-well sm:h-60">
                 <ProductImage
                   src={productImageSrc}
-                  alt={localGalleryImage?.alt || product.name}
+                  alt={productImageAlt}
                   category={product.category}
                   sizes="(max-width: 640px) 90vw, 400px"
                   imageClassName="product-image-on-well object-contain p-3"

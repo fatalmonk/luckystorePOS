@@ -1,6 +1,7 @@
 import { formatBdt } from '../formatPrice';
 import { toBengaliNumerals } from '../i18n/config';
 import { buildProductAlternateLanguages } from '../seo/productAlternates';
+import { buildProductImageAlt } from '../seo/productImageAlt';
 import type { Metadata } from 'next';
 
 const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
@@ -23,6 +24,7 @@ export interface ProductMetadataInput {
   imageUrl: string;
   images?: Array<{ url: string; alt: string }>;
   brand?: string;
+  netQuantity?: string | null;
   category?: string;
   canonicalBnUrl: string;
   isBengaliIndexable: boolean;
@@ -64,7 +66,14 @@ export function buildProductMetaKeywords(name: string, brand?: string, category?
 
 export function buildProductMetadata(input: ProductMetadataInput): Metadata {
   const title = formatProductMetaTitle(input.name, input.price, input.unit);
-  const images = input.images?.length ? input.images : [{ url: input.imageUrl, alt: input.name }];
+  const images = input.images?.length ? input.images : [{
+    url: input.imageUrl,
+    alt: buildProductImageAlt({
+      name: input.name,
+      brand: input.brand,
+      netQuantity: input.netQuantity,
+    }),
+  }];
 
   return {
     title: { absolute: title },
