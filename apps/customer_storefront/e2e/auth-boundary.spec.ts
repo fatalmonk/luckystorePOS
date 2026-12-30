@@ -1,3 +1,4 @@
+// Chromium-only: auth runtime checks rely on TLS/auth flows that Blood Browser 0.1.12 is not qualified for.
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';

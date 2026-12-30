@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from 'bloodwright-core/test';
 import { getMutationSafety } from './e2e/support/mutationSafety';
 
 const mutationSafety = getMutationSafety();
@@ -10,6 +10,7 @@ if (mutationSafety.requested && !mutationSafety.allowed) {
 const hasIsolatedPreview = mutationSafety.allowed;
 const E2E_PORT = 3001;
 const E2E_BASE_URL = `http://localhost:${E2E_PORT}`;
+const E2E_BROWSER_ENGINE = process.env.BLOODWRIGHT_ENGINE === 'chromium' ? 'chromium' : 'blood';
 
 export default defineConfig({
   testDir: './e2e',
@@ -31,6 +32,9 @@ export default defineConfig({
   use: {
     baseURL: process.env.BASE_URL || E2E_BASE_URL,
     trace: 'on-first-retry',
+    // Default to Blood Browser through Bloodwright; set BLOODWRIGHT_ENGINE=chromium to roll back.
+    ...(E2E_BROWSER_ENGINE === 'chromium' ? { channel: 'chromium' as const } : {}),
+    bloodwright: { engine: E2E_BROWSER_ENGINE as 'blood' | 'chromium' },
   },
   projects: [
     {

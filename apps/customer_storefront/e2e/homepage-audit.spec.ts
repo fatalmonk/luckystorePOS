@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'bloodwright-core/test';
 
 test.describe('Storefront homepage shell audit', () => {
   test('publishes evidence-safe homepage metadata and structured data', async ({ page }) => {

@@ -1,3 +1,4 @@
+// Chromium-only: response-contract suite launches stock Chromium and requires seeded catalog fixtures.
 import {
   expect,
   test,

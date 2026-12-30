@@ -1,3 +1,4 @@
+// Chromium-only: Blood Browser 0.1.12 exceeds its page memory limit on the full-page homepage screenshot.
 import { expect, test } from '@playwright/test';
 
 test.describe('Storefront visual audit evidence', () => {

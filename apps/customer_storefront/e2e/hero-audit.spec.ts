@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'bloodwright-core/test';
 
 test.describe('Storefront campaign hero audit', () => {
   test('meets semantic, responsive, typography, image, control, and focus requirements', async ({
