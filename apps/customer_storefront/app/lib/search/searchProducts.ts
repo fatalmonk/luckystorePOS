@@ -31,6 +31,7 @@ export interface SearchProductsResponse {
 }
 
 const DEFAULT_STORE_ID = STOREFRONT_STORE_ID;
+export const MAX_STOREFRONT_OFFSET = 100_000;
 const DEFAULT_SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
   || process.env.SUPABASE_URL
   || 'supabase-url-not-configured';
@@ -132,7 +133,13 @@ async function searchStorefrontProductsUncached({
   const cleanQuery = query.trim().toLowerCase();
   const safeQuery = sanitizePostgrestSearchTerm(cleanQuery);
 
+  // Consistent-snapshot requests are bounded: fail fast before any database lookups.
+  if (consistentSnapshot && (categoryId === null || (categoryIds && categoryIds.length > 0) || actualOffset !== 0 || limit !== 1000)) {
+    throw new Error("Consistent snapshot requires one bounded exact-category request");
+  }
+
   let translationMatchedItemIds: string[] = [];
+  let preQueryTranslationDegraded = false;
   let translationDegraded = false;
 
   // 1. If searching with a text query, match published Bengali translations before pagination using sanitized predicate
@@ -149,7 +156,7 @@ async function searchStorefrontProductsUncached({
       if (transError) {
         if (!isMissingItemTranslationsTableError(transError)) {
           console.error('Failed to match item translations for search:', transError);
-          translationDegraded = true;
+          preQueryTranslationDegraded = true;
         }
       } else if (transMatches) {
         translationMatchedItemIds = transMatches
@@ -158,7 +165,7 @@ async function searchStorefrontProductsUncached({
       }
     } catch (err) {
       console.error('Unexpected error matching translations:', err);
-      translationDegraded = true;
+      preQueryTranslationDegraded = true;
     }
   }
 
@@ -168,9 +175,6 @@ async function searchStorefrontProductsUncached({
     targetCategoryIds = categoryIds;
   }
 
-  if (consistentSnapshot && (categoryId === null || (categoryIds && categoryIds.length > 0) || actualOffset !== 0 || limit !== 1000)) {
-    throw new Error("Consistent snapshot requires one bounded exact-category request");
-  }
   const rawRowsMap = new Map<string, any>();
   let snapshotHasMore = false;
   let snapshotTotalCount: number | null = null;
@@ -202,10 +206,17 @@ async function searchStorefrontProductsUncached({
         snapshotTotalCount = data?.total_count;
       }
 
-      if (posError || !Array.isArray(posItems) || (consistentSnapshot &&
-          (typeof data?.has_more !== 'boolean' || !Number.isSafeInteger(data?.total_count) ||
-           data.total_count < 0 || data.has_more !== (data.total_count > 1000)))) {
+      if (posError || !Array.isArray(posItems)) {
         console.error('storefront catalog RPC failed:', posError);
+        throw new Error('Search service temporarily unavailable');
+      }
+      if (consistentSnapshot &&
+          (typeof data?.has_more !== 'boolean' || !Number.isSafeInteger(data?.total_count) ||
+           data.total_count < 0 || data.has_more !== (data.total_count > 1000))) {
+        console.error('storefront catalog snapshot contract violation:', {
+          has_more: data?.has_more,
+          total_count: data?.total_count,
+        });
         throw new Error('Search service temporarily unavailable');
       }
       for (const item of posItems) {
@@ -323,7 +334,7 @@ async function searchStorefrontProductsUncached({
     hasMore,
   };
 
-  if (translationDegraded) {
+  if (preQueryTranslationDegraded && consistentSnapshot) {
     throw new DegradedSearchError(response);
   }
 
