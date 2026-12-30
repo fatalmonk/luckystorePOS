@@ -23,6 +23,8 @@ npx playwright install chromium
 npx playwright test --project=chromium
 ```
 
+`--project=chromium` runs the Desktop Chrome project only. The Pixel 5 `Mobile Chrome` project is defined in `playwright.config.ts` but is not part of the Blood-default or CI-gated run; run it explicitly with `npx playwright test --project="Mobile Chrome"`.
+
 Install Chromium from this workspace: `bloodwright-core` requires nested Playwright 1.66.1 (Chromium revision 1260), while the repository-root Playwright 1.62.1 installs a different revision.
 
 The following suites remain on stock `@playwright/test` / Chromium with inline rationale comments:

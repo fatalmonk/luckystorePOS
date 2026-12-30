@@ -278,9 +278,9 @@
 <br>
 
 - **Vitest** unit tests (5 suites): cart, wishlist, orders, validation, price formatting
-- **Playwright** E2E: desktop + Pixel 5 mobile storefront suites, defaulting to Blood Browser via `bloodwright-core/test` with Chromium rollback (`BLOODWRIGHT_ENGINE=chromium`) and documented Chromium-only exceptions
+- **Playwright** E2E: Blood Browser default for the gated Desktop Chrome (`chromium`) project, with Chromium rollback (`BLOODWRIGHT_ENGINE=chromium`) and documented Chromium-only exceptions; the Pixel 5 `Mobile Chrome` project is defined in `playwright.config.ts` but is not included in this command
 - Lighthouse-ready, sitemap + robots.ts generation
-- Run: `cd apps/customer_storefront && npm test`, then `npx playwright install chromium && npx playwright test --project=chromium`
+- Run: `cd apps/customer_storefront && npm test`, then `npx playwright install chromium && npx playwright test --project=chromium` (add `--project="Mobile Chrome"` to run mobile emulation separately)
 
 </details>
 
