@@ -40,7 +40,7 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@context-dot-dev/blood-browser": "^0.1.12",
+    "@context-dot-dev/blood-browser": "^0.1.13",
     "@next/bundle-analyzer": "16.5.2",
     "@next/eslint-plugin-next": "16.5.2",
     "@playwright/test": "^1.45.0",

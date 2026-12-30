@@ -1,5 +1,5 @@
-// Chromium-only: Blood Browser 0.1.12 exceeds its page memory limit on the full-page homepage screenshot.
-import { expect, test } from '@playwright/test';
+// Blood Browser 0.1.13: full-page homepage screenshots no longer hit the 0.1.12 page-memory limit (ADR-001).
+import { expect, test } from 'bloodwright-core/test';
 
 test.describe('Storefront visual audit evidence', () => {
   test('captures the complete homepage with clean runtime text sizing', async ({ page, context }, testInfo) => {

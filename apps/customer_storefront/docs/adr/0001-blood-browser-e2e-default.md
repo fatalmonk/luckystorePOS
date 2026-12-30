@@ -12,15 +12,14 @@ The customer storefront E2E suite runs on Playwright against the Next.js storefr
 `bloodwright-core` 0.1.0 peer-requires Playwright `^1.66.1`, so the storefront workspace resolves nested Playwright 1.66.1 while the repository root remains on Playwright 1.62.1. Chromium installation must therefore run from `apps/customer_storefront` to install the matching Chromium revision (1260).
 
 ## Decision
-1. Default customer storefront E2E tests to Blood Browser through `bloodwright-core/test` and `@context-dot-dev/blood-browser` 0.1.12 in `apps/customer_storefront/playwright.config.ts`.
+1. Default customer storefront E2E tests to Blood Browser through `bloodwright-core/test` and `@context-dot-dev/blood-browser` 0.1.13 in `apps/customer_storefront/playwright.config.ts`.
 2. Provide `BLOODWRIGHT_ENGINE=chromium` as the rollback mode for Blood-supported suites.
-3. Keep six suites on stock `@playwright/test` / Chromium with inline rationale comments:
+3. Keep four suites on stock `@playwright/test` / Chromium with inline rationale comments:
    - `auth-boundary.spec.ts` — auth runtime/TLS flows are not qualified on Blood Browser.
    - `checkout.spec.ts` — checkout mutation flows are not qualified on Blood Browser.
-   - `commerce-surfaces.spec.ts` — multi-viewport full-page screenshots exceed Blood Browser page memory limits.
-   - `delivery-skip-link.spec.ts` — Blood Browser 0.1.12 does not focus `#main-content` after skip-link activation.
+   - `delivery-skip-link.spec.ts` — Blood Browser 0.1.13 still does not focus `#main-content` after skip-link activation.
    - `seo-response-contract.spec.ts` — launches stock Chromium directly and requires seeded catalog fixtures.
-   - `visual-audit.spec.ts` — full-page homepage screenshots exceed Blood Browser page memory limits.
+   (Updated 2026-12-30 on `0.1.13`: `commerce-surfaces.spec.ts` and `visual-audit.spec.ts` passed parity without full-page screenshot OOM/crashes and moved to `bloodwright-core/test`.)
 4. New E2E specs import from `bloodwright-core/test` by default. Auth, credentials, and Supabase mutation/checkout flows remain Chromium-only unless Blood Browser is explicitly qualified for them; mutations stay restricted to test project `grxxenvdhfwzafzyykgo` with the existing preflight guard.
 5. Install Chromium from `apps/customer_storefront` in CI and local setup (`npx playwright install chromium`).
 
