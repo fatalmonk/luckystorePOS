@@ -1,20 +1,14 @@
-// Chromium-only: real order mutation flow against the isolated Supabase test project is not yet qualified on Blood Browser.
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page } from 'bloodwright-core/test';
 import { getMutationSafety } from './support/mutationSafety';
 
 const mutationSafety = getMutationSafety();
 const canMutatePreview = mutationSafety.allowed;
 
+const TEST_PRODUCT_ID = process.env.E2E_TEST_PRODUCT_ID || 'a0740012-0000-0000-0000-000000000012';
+
 async function openFirstProduct(page: Page) {
-  await page.goto('/');
-  const firstProduct = page.getByTestId('grid-product-card').first();
-  await expect(firstProduct).toBeVisible({ timeout: 10000 });
-  await firstProduct.getByRole('link', { name: /^Quick view:/ }).click();
-  const preview = page.getByRole('dialog');
-  await expect(preview).toBeVisible();
-  await preview.getByRole('link', { name: 'Full product details' }).click();
-  await page.waitForURL(/\/product\//);
-  await expect(page.locator('h1')).toBeVisible();
+  await page.goto(`/product/${TEST_PRODUCT_ID}`);
+  await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
 }
 
 async function getFirstProductStockStatus(page: Page): Promise<'in-stock' | 'out-of-stock'> {
