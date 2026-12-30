@@ -14,11 +14,10 @@ The customer storefront E2E suite runs on Playwright against the Next.js storefr
 ## Decision
 1. Default customer storefront E2E tests to Blood Browser through `bloodwright-core/test` and `@context-dot-dev/blood-browser` 0.1.13 in `apps/customer_storefront/playwright.config.ts`.
 2. Provide `BLOODWRIGHT_ENGINE=chromium` as the rollback mode for Blood-supported suites.
-3. Keep three suites on stock `@playwright/test` / Chromium with inline rationale comments:
-   - `checkout.spec.ts` — checkout mutation flows are not qualified on Blood Browser.
+3. Keep two suites on stock `@playwright/test` / Chromium with inline rationale comments:
    - `delivery-skip-link.spec.ts` — Blood Browser 0.1.13 still does not focus `#main-content` after skip-link activation.
    - `seo-response-contract.spec.ts` — launches stock Chromium directly and requires seeded catalog fixtures.
-   (Updated 2026-12-30 on `0.1.13`: `commerce-surfaces.spec.ts` and `visual-audit.spec.ts` passed parity without full-page screenshot OOM/crashes and moved to `bloodwright-core/test`; `auth-boundary.spec.ts` passed homepage auth-leak and profile initialization checks on both Blood Browser and Chromium after removing eager `GoTrueClient` client-graph imports, and moved to `bloodwright-core/test`.)
+   (Updated 2026-12-30 on `0.1.13`: `commerce-surfaces.spec.ts` and `visual-audit.spec.ts` passed parity without full-page screenshot OOM/crashes and moved to `bloodwright-core/test`; `auth-boundary.spec.ts` passed homepage auth-leak and profile initialization checks on both Blood Browser and Chromium after removing eager `GoTrueClient` client-graph imports, and moved to `bloodwright-core/test`; `checkout.spec.ts` matched stock Chromium parity 5/6 pass with identical pre-existing `useCart.ts` emergency-snapshot filter redirect on test #6 and moved to `bloodwright-core/test`.)
 4. New E2E specs import from `bloodwright-core/test` by default. Auth, credentials, and Supabase mutation/checkout flows remain Chromium-only unless Blood Browser is explicitly qualified for them; mutations stay restricted to test project `grxxenvdhfwzafzyykgo` with the existing preflight guard.
 5. Install Chromium from `apps/customer_storefront` in CI and local setup (`npx playwright install chromium`).
 
