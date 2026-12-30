@@ -1,0 +1,3 @@
+interface:
+  display_name: "Lucky Store Branch Cleanup"
+  short_description: "Prune merged Lucky Store branches and stale worktrees"
