@@ -40,17 +40,51 @@ export const PRODUCT_IMAGE_ALT_MAX_GRAPHEMES = 180;
 
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'] as const;
 
-/** Unit table normalized to { base: 'g' | 'ml', factor }. Only net-quantity units. */
-const QUANTITY_UNITS: Record<string, { base: 'g' | 'ml'; factor: number }> = {
+/** Unit table normalized to { base: 'g' | 'ml' | 'count', factor }. Only net-quantity units. */
+const QUANTITY_UNITS: Record<string, { base: 'g' | 'ml' | 'count'; factor: number }> = {
   g: { base: 'g', factor: 1 },
   gm: { base: 'g', factor: 1 },
+  gram: { base: 'g', factor: 1 },
+  grams: { base: 'g', factor: 1 },
   kg: { base: 'g', factor: 1000 },
+  kilogram: { base: 'g', factor: 1000 },
+  kilograms: { base: 'g', factor: 1000 },
   ml: { base: 'ml', factor: 1 },
   l: { base: 'ml', factor: 1000 },
   ltr: { base: 'ml', factor: 1000 },
   litre: { base: 'ml', factor: 1000 },
+  litres: { base: 'ml', factor: 1000 },
   liter: { base: 'ml', factor: 1000 },
+  liters: { base: 'ml', factor: 1000 },
+  pc: { base: 'count', factor: 1 },
+  pcs: { base: 'count', factor: 1 },
+  piece: { base: 'count', factor: 1 },
+  pieces: { base: 'count', factor: 1 },
+  pack: { base: 'count', factor: 1 },
+  packs: { base: 'count', factor: 1 },
 };
+
+const QUANTITY_UNIT_PATTERN = Object.keys(QUANTITY_UNITS)
+  .sort((a, b) => b.length - a.length)
+  .join('|');
+
+// Matches integers, decimals, and simple fractions (e.g. "1/2 L", "1.5 kg", "100 g", "6 pieces").
+const QUANTITY_PATTERN = new RegExp(
+  `(\\d+\\s*/\\s*\\d+|\\d+(?:\\.\\d+)?)\\s*(${QUANTITY_UNIT_PATTERN})\\b`,
+  'gi',
+);
+
+function parseQuantityNumber(raw: string): number | null {
+  if (raw.includes('/')) {
+    const [numStr, denStr] = raw.split('/');
+    const num = Number.parseFloat(numStr);
+    const den = Number.parseFloat(denStr);
+    if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return null;
+    return num / den;
+  }
+  const value = Number.parseFloat(raw);
+  return Number.isFinite(value) ? value : null;
+}
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -78,14 +112,15 @@ function containsBrand(name: string, brand: string): boolean {
   return pattern.test(name);
 }
 
-/** Parse strings like "100g", "100 g", "1L", "1.5 kg" into normalized (base, value). */
-function parseQuantity(value: string): { base: 'g' | 'ml'; amount: number } | null {
-  const match = value.match(/(\d+(?:\.\d+)?)\s*(g|gm|kg|ml|l|ltr|litre|liter)\b/i);
+/** Parse strings like "100g", "1/2 L", "1.5 kg", "6 pieces" into normalized (base, value). */
+function parseQuantity(value: string): { base: 'g' | 'ml' | 'count'; amount: number } | null {
+  const regex = new RegExp(QUANTITY_PATTERN.source, 'i');
+  const match = value.match(regex);
   if (!match) return null;
   const unit = QUANTITY_UNITS[match[2].toLowerCase()];
-  const amount = Number.parseFloat(match[1]);
-  if (!Number.isFinite(amount)) return null;
-  return { base: unit.base, amount: amount * unit.factor };
+  const parsed = parseQuantityNumber(match[1]);
+  if (parsed === null) return null;
+  return { base: unit.base, amount: parsed * unit.factor };
 }
 
 /**
@@ -94,15 +129,18 @@ function parseQuantity(value: string): { base: 'g' | 'ml'; amount: number } | nu
  *
  * - "50g" is NOT matched inside "150g" (50 ≠ 150).
  * - "100 g" matches "100g" (whitespace-insensitive).
+ * - "1/2 L" matches "500ml" (0.5 L → 500 ml).
  * - "1L" matches "1000ml" (l → 1000 ml).
  */
 export function statesQuantity(text: string, quantity: string): boolean {
   const target = parseQuantity(quantity);
   if (!target) return false;
-  const regex = /(\d+(?:\.\d+)?)\s*(g|gm|kg|ml|l|ltr|litre|liter)\b/gi;
+  const regex = new RegExp(QUANTITY_PATTERN.source, 'gi');
   for (const match of text.matchAll(regex)) {
     const unit = QUANTITY_UNITS[match[2].toLowerCase()];
-    const amount = Number.parseFloat(match[1]) * unit.factor;
+    const parsed = parseQuantityNumber(match[1]);
+    if (parsed === null) continue;
+    const amount = parsed * unit.factor;
     if (unit.base === target.base && Math.abs(amount - target.amount) < 1e-6) return true;
   }
   return false;
@@ -110,7 +148,7 @@ export function statesQuantity(text: string, quantity: string): boolean {
 
 /** True when `text` states any net-quantity figure at all. */
 function statesAnyQuantity(text: string): boolean {
-  return /(\d+(?:\.\d+)?)\s*(g|gm|kg|ml|l|ltr|litre|liter)\b/i.test(text);
+  return new RegExp(QUANTITY_PATTERN.source, 'i').test(text);
 }
 
 /** Grapheme-safe segmentation with a code-point fallback for older runtimes. */

@@ -44,6 +44,7 @@ export function buildProductSitemapImages(product: { id: string; imageUrl?: stri
     try {
       const url = new URL(candidate, BASE_URL);
       if (url.protocol !== 'https:' || url.hostname !== IMAGE_HOST) continue;
+      if (url.username || url.password || url.port) continue;
       if (!url.pathname.startsWith('/products/')) continue;
       if (/\/default\.svg$/i.test(url.pathname)) continue;
       url.search = '';

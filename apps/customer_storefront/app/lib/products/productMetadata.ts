@@ -24,6 +24,7 @@ export interface ProductMetadataInput {
   imageUrl: string;
   images?: Array<{ url: string; alt: string }>;
   brand?: string;
+  netQuantity?: string | null;
   category?: string;
   canonicalBnUrl: string;
   isBengaliIndexable: boolean;
@@ -70,6 +71,7 @@ export function buildProductMetadata(input: ProductMetadataInput): Metadata {
     alt: buildProductImageAlt({
       name: input.name,
       brand: input.brand,
+      netQuantity: input.netQuantity,
     }),
   }];
 
