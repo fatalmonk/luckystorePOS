@@ -6,8 +6,6 @@ import { usePathname } from 'next/navigation';
 import { Header } from '../../components/updated/Header';
 import { BottomNav } from '../../components/BottomNav';
 import { getLocalWishlist } from '../../lib/wishlistHelpers';
-import { createProductRepository, createProductId } from '../../lib/products/index';
-import { createClient as createBrowserSupabaseClient } from '../../lib/supabase/client';
 import { toProductSlug } from '../../lib/products/slugify';
 import { formatBdt } from '../../lib/formatPrice';
 import type { Product } from '../../lib/types';
@@ -47,19 +45,24 @@ export default function WishlistPage() {
       return;
     }
 
-    const client = createBrowserSupabaseClient();
-    if (!client) {
-      setLoading(false);
-      return;
-    }
-
-    const { repo } = createProductRepository(client);
-
-    Promise.all(ids.map((id) => repo.getById(createProductId(id))))
-      .then((products) => {
+    Promise.all([
+      import('../../lib/supabase/client'),
+      import('../../lib/products/index'),
+    ])
+      .then(([{ createClient: createBrowserSupabaseClient }, { createProductRepository, createProductId }]) => {
         if (cancelled) return;
-        setItems(products.filter(Boolean) as any[]);
-        setLoading(false);
+        const client = createBrowserSupabaseClient();
+        if (!client) {
+          setLoading(false);
+          return;
+        }
+
+        const { repo } = createProductRepository(client);
+        return Promise.all(ids.map((id) => repo.getById(createProductId(id)))).then((products) => {
+          if (cancelled) return;
+          setItems(products.filter(Boolean) as any[]);
+          setLoading(false);
+        });
       })
       .catch((err) => {
         console.error('Failed to load wishlist products', err);
