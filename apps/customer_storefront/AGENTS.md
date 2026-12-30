@@ -10,6 +10,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Storefront Playwright E2E
+
+- **Default browser:** Blood Browser through `bloodwright-core/test` (`@context-dot-dev/blood-browser`), configured by `bloodwright.engine` in `playwright.config.ts`. Roll back the Blood-supported suites with `BLOODWRIGHT_ENGINE=chromium`.
+- **Browser installation:** Run `npx playwright install chromium` from `apps/customer_storefront`. This workspace resolves nested Playwright 1.66.1 required by `bloodwright-core` (Chromium revision 1260); the repository-root Playwright 1.62.1 installs a different revision and will not satisfy these tests.
+- **Spec authoring:** Import `test`/`expect` from `bloodwright-core/test` by default. The six stock-`@playwright/test` Chromium exceptions and their reasons are listed in `README.md`; keep each file's leading `Chromium-only` rationale comment and re-qualify before moving a suite or removing an exception.
+- **Mutation safety:** Blood Browser is not qualified for auth, credentials, or checkout/Supabase mutation flows. Keep `E2E_CAN_MUTATE=true` restricted to the isolated test Supabase project `grxxenvdhfwzafzyykgo`; the mutation preflight must continue to reject production (`hvmyxyccfnkrbxqbhlnm`).
+- **Reference:** [ADR-001: Blood Browser as default storefront E2E browser](docs/adr/0001-blood-browser-e2e-default.md) and root [`AGENTS.md`](../../AGENTS.md).
+
 <!-- workspace-proportional-operation: begin -->
 ## Proportional operation and resource efficiency (8 December 2026)
 

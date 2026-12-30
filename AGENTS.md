@@ -14,6 +14,13 @@
 - Shared root dependency files such as `package.json` and `package-lock.json` can trigger `lucky-store-pos` builds even when no `apps/admin_web` source files changed.
 - Supabase test project ref: `grxxenvdhfwzafzyykgo`. Production ref: `hvmyxyccfnkrbxqbhlnm`. Storefront E2E mutations must stay on the test project; retain the preflight that rejects production.
 
+## Storefront Playwright E2E Browser Policy
+- Customer storefront E2E defaults to Blood Browser through `bloodwright-core/test` and `@context-dot-dev/blood-browser`, configured by `bloodwright.engine` in `apps/customer_storefront/playwright.config.ts`. Set `BLOODWRIGHT_ENGINE=chromium` to roll back the Blood-supported suites to the Chromium engine.
+- New storefront E2E specs import `test`/`expect` from `bloodwright-core/test` by default. Keep the documented stock-`@playwright/test` Chromium exceptions in `apps/customer_storefront/README.md` (auth, checkout mutations, skip-link focus, full-page screenshot memory limits, and the direct stock-Chromium SEO response contract) with their inline rationale comments unless the suite is re-qualified and the docs are updated.
+- Blood Browser 0.1.12 is not qualified for auth, credentials, or checkout/Supabase mutation flows; keep those on Chromium. E2E mutations may run only against the approved isolated test project `grxxenvdhfwzafzyykgo` with the preflight guard intact.
+- The storefront workspace resolves its own nested Playwright version required by `bloodwright-core`. Install Chromium from the storefront workspace (`cd apps/customer_storefront && npx playwright install chromium`) before local E2E or rollback runs and in CI; do not rely on the repository-root Playwright version.
+- Decision record: [apps/customer_storefront/docs/adr/0001-blood-browser-e2e-default.md](apps/customer_storefront/docs/adr/0001-blood-browser-e2e-default.md).
+
 ## Workflow
 1. **Research:** Target relevant files and understand the task.
 2. **Implementation:** Apply changes surgically.
