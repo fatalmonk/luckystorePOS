@@ -62,6 +62,7 @@ export function responsiveHeroBanner(
   base: string,
   alt: string,
   candidates: ResponsiveImageCandidate[] = DEFAULT_HERO_CANDIDATES,
+  options: { includeAvif?: boolean } = {},
 ): ResponsiveImage {
   const buildSet = (extension: 'avif' | 'webp') => candidates
     .map(({ fileWidth, intrinsicWidth }) => (
@@ -70,17 +71,20 @@ export function responsiveHeroBanner(
     .join(', ');
 
   const largestCandidate = candidates.at(-1) ?? DEFAULT_HERO_CANDIDATES.at(-1)!;
+  const includeAvif = options.includeAvif ?? true;
 
   return {
     src: img(`/banners/${base}_${largestCandidate.fileWidth}.webp`),
     srcSet: srcSet(buildSet('webp')),
     sizes: '(max-width: 768px) 100vw, (max-width: 1280px) 90vw, 1200px',
-    sources: [
-      {
-        srcSet: srcSet(buildSet('avif')),
-        type: 'image/avif',
-      },
-    ],
+    sources: includeAvif
+      ? [
+          {
+            srcSet: srcSet(buildSet('avif')),
+            type: 'image/avif',
+          },
+        ]
+      : [],
     alt,
   };
 }
