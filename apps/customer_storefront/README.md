@@ -28,7 +28,6 @@ npx playwright test --project=chromium
 Install Chromium from this workspace: `bloodwright-core` requires nested Playwright 1.66.1 (Chromium revision 1260), while the repository-root Playwright 1.62.1 installs a different revision.
 
 The following suites remain on stock `@playwright/test` / Chromium with inline rationale comments:
-- `checkout-mutation.spec.ts` — live Supabase order mutation flow is not yet qualified on Blood Browser.
 - `delivery-skip-link.spec.ts` — Blood Browser 0.1.13 still does not focus `#main-content` after skip-link activation.
 - `seo-response-contract.spec.ts` — launches stock Chromium directly and requires seeded catalog fixtures.
 
