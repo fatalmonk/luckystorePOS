@@ -157,10 +157,17 @@ for (const path of ['/', '/bn']) {
       const banner = page.locator('.home-consent-slot #lucky-consent-banner');
       const toggle = page.locator('.home-privacy-toggle');
       const search = width < 768 ? page.locator('.campaign-hero form input[name="q"]') : page.locator('header input[type="search"]:visible');
-      const shortcuts = page.getByRole('group', {
+      const suggestedGroup = page.getByRole('group', {
         name: path === '/' ? 'Suggested grocery searches' : 'কেনাকাটার জন্য জনপ্রিয় অনুসন্ধান',
-      }).getByRole('link');
+      });
+      const categoryShortcuts = page
+        .getByRole('region', { name: path === '/' ? 'Shop by Category' : 'ক্যাটাগরিতে বাজার' })
+        .getByRole('link');
+      const shortcuts = width >= 768 ? suggestedGroup.getByRole('link') : categoryShortcuts;
       await expect(shortcuts.first()).toBeVisible();
+      if (width < 768) {
+        await expect(suggestedGroup).toBeHidden();
+      }
       await expect(toggle).toHaveCount(1);
       await expect(page.locator('#lucky-consent-banner')).toHaveCount(1);
       const desktop = width >= 768 && height >= 700;

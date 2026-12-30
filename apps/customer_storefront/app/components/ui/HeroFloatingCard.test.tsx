@@ -41,6 +41,10 @@ describe('HeroDiscoveryRail', () => {
       '/category',
     );
     expect(screen.getByRole('searchbox')).toHaveAttribute('name', 'q');
+    expect(screen.getByRole('group', { name: 'Suggested grocery searches' })).toHaveClass(
+      'hidden',
+      'md:flex',
+    );
     expect(screen.getByRole('link', { name: 'Rice' })).toHaveAttribute('href', '/category?q=rice');
     expect(screen.getByRole('link', { name: 'Snacks' })).toHaveAttribute('href', '/category/snacks');
     expect(screen.getByRole('link', { name: 'Cleaning' })).toHaveAttribute(
