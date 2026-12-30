@@ -12,13 +12,12 @@ import { Sparkle } from '@phosphor-icons/react/dist/csr/Sparkle';
 import { Tag } from '@phosphor-icons/react/dist/csr/Tag';
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { GridProductCard } from './GridProductCard';
-import { CATEGORY_GROUPS, normalizeCategorySlug, getCanonicalCategorySlug } from '../lib/types';
+import { BENGALI_CATEGORY_NAMES, CATEGORY_GROUPS, normalizeCategorySlug, getCanonicalCategorySlug } from '../lib/types';
 import type { Product, CategoryGroup } from '../lib/types';
 import { getCategoryIcon } from './icons/CategoryIcons';
 import { trackViewItemList } from '../lib/analytics';
 import type { Locale } from '../lib/i18n/config';
 import { withLocale, getLocaleFromPathname } from '../lib/i18n/config';
-import { BENGALI_CATEGORY_NAMES } from '../lib/products/getHomePageData';
 import { getDictionary } from '../lib/i18n/dictionaries';
 import { cleanBrandName, normalizeBrand, resolveBrandName } from '../lib/categoryBrandFacets';
 
