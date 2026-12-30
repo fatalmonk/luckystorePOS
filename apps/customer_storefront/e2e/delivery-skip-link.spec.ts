@@ -1,5 +1,4 @@
-// Chromium-only: Blood Browser 0.1.12 does not focus #main-content after skip-link activation.
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'bloodwright-core/test';
 
 for (const [path, label, home] of [
   ['/delivery', 'Skip to main content', '/'],
