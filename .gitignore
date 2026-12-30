@@ -430,10 +430,6 @@ data/catalog/templates/*
 
 # One-off operator and integration scripts.
 /references/canva-automation
-/integrations/lucky-store-canva/src/intents/content_publisher/index.tsx
-/integrations/lucky-store-canva/scripts/canva-rest.ts
-/integrations/lucky-store-canva/scripts/generate-posts.ts
-/integrations/lucky-store-canva/scripts/generate-weekly-posts.ts
 /scripts/receipts/reconcile_google_sheet.py
 /scripts/products/sync_expenses_csv.py
 /scripts/products/record_missing_receipts.py
