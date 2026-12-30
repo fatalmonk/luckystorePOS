@@ -21,5 +21,7 @@ experience.
 
 ## Decisions
 
+- [ADR-001: Blood Browser as default storefront E2E browser](docs/adr/0001-blood-browser-e2e-default.md)
+
 Context decisions belong in `apps/customer_storefront/docs/adr/`, created when
 the first decision is recorded. System-wide decisions belong in `docs/adr/`.

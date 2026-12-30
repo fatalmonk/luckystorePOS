@@ -44,6 +44,7 @@ The baseline currently includes tracked Markdown plus visible untracked Markdown
 
 - `apps/*/README.md` — app setup and commands
 - `apps/*/CONTEXT.md` — app boundaries and invariants
+- `apps/*/docs/adr/` — application-specific architecture decision records
 - `supabase/README.md` and `supabase/CONTEXT.md` — database-local guidance
 - `cloudflare/workers/**/README.md` — worker-local operations
 - `apps/customer_storefront/public/**/*.md` — deployed, runtime-facing agent resources

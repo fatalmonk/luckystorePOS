@@ -278,9 +278,9 @@
 <br>
 
 - **Vitest** unit tests (5 suites): cart, wishlist, orders, validation, price formatting
-- **Playwright** E2E: checkout + wishlist flows (desktop Chrome + Pixel 5 mobile)
+- **Playwright** E2E: desktop + Pixel 5 mobile storefront suites, defaulting to Blood Browser via `bloodwright-core/test` with Chromium rollback (`BLOODWRIGHT_ENGINE=chromium`) and documented Chromium-only exceptions
 - Lighthouse-ready, sitemap + robots.ts generation
-- Run: `cd apps/customer_storefront && npm test && npx playwright test`
+- Run: `cd apps/customer_storefront && npm test`, then `npx playwright install chromium && npx playwright test --project=chromium`
 
 </details>
 
