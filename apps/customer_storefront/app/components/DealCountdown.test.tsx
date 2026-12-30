@@ -68,6 +68,39 @@ describe('DealCountdown', () => {
     expect(screen.getByRole('time')).toHaveAttribute('aria-label', expect.stringContaining('1 hours, 59 minutes'));
   });
 
+  it('reserves the countdown slot while the worker request is pending', async () => {
+    let resolveFetch: ((value: unknown) => void) | undefined;
+    const fetchSpy = vi.fn().mockReturnValue(
+      new Promise((resolve) => {
+        resolveFetch = resolve;
+      }),
+    );
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const { container } = render(
+      <DealCountdown
+        workerUrl="https://timer.example.com/deal"
+        locale="en"
+        className="justify-self-end"
+      />,
+    );
+
+    const placeholder = container.firstElementChild;
+    expect(placeholder).toHaveClass('deal-countdown', 'invisible', 'justify-self-end');
+    expect(placeholder).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByRole('time')).not.toBeInTheDocument();
+
+    await act(async () => {
+      resolveFetch?.({
+        ok: true,
+        json: async () => ({ endTime: '2026-12-27T12:00:00Z' }),
+      });
+    });
+
+    expect(container.firstElementChild).not.toHaveClass('invisible');
+    expect(screen.getByRole('time')).toHaveAttribute('dateTime', '2026-12-27T12:00:00Z');
+  });
+
   it('accepts a verified expiry from the worker', async () => {
     const fetchSpy = vi.fn().mockResolvedValue({
       ok: true,

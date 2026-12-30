@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getCategoryIcon } from './icons/CategoryIcons';
-import { BENGALI_CATEGORY_NAMES, CATEGORY_GROUPS, type CategoryGroup } from '../lib/types';
+import { BENGALI_CATEGORY_NAMES, CATEGORY_GROUPS, getCanonicalCategorySlug, type CategoryGroup } from '../lib/types';
 import { withLocale, type Locale } from '../lib/i18n/config';
 
 export interface HomeCategoryShortcutsProps {
@@ -10,13 +10,15 @@ export interface HomeCategoryShortcutsProps {
 }
 
 export function HomeCategoryShortcuts({ locale = 'en', groups, limit = 8 }: HomeCategoryShortcutsProps) {
+  if (limit <= 0) return null;
+
   const isBn = locale === 'bn';
   const source = groups ?? CATEGORY_GROUPS;
   const seen = new Set<string>();
   const shortcuts: { slug: string; label: string }[] = [];
 
   for (const group of source) {
-    const slug = group.slug.trim();
+    const slug = getCanonicalCategorySlug(group.slug);
     if (!slug || seen.has(slug)) continue;
     seen.add(slug);
     const label = isBn ? (BENGALI_CATEGORY_NAMES[slug] || group.label) : group.label;
@@ -37,7 +39,7 @@ export function HomeCategoryShortcuts({ locale = 'en', groups, limit = 8 }: Home
         </h2>
         <Link
           href={withLocale('/category', locale)}
-          className="shrink-0 text-xs font-extrabold text-warm-muted transition-colors hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+          className="-my-3 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center px-1 text-xs font-extrabold text-warm-muted transition-colors hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
         >
           {viewAll} →
         </Link>

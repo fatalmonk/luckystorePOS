@@ -126,6 +126,19 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
     expect(deliveryBox!.width).toBeGreaterThanOrEqual(44);
     expect(deliveryBox!.height).toBeGreaterThanOrEqual(44);
 
+    const viewAll = page.getByRole('link', { name: /View All/i });
+    const viewAllBox = await viewAll.boundingBox();
+    expect(viewAllBox!.width).toBeGreaterThanOrEqual(44);
+    expect(viewAllBox!.height).toBeGreaterThanOrEqual(44);
+
+    const factTextSizes = await page
+      .locator('.grocer-facts li strong, .grocer-facts li div span')
+      .evaluateAll((elements) =>
+        elements.map((element) => Number.parseFloat(getComputedStyle(element).fontSize)),
+      );
+    expect(factTextSizes.length).toBeGreaterThan(0);
+    expect(factTextSizes.every((size) => size >= 11)).toBe(true);
+
     // Verify normal text contrast >= 4.5:1
     const deliveryColors = await deliveryCta.evaluate((el) => {
       const style = window.getComputedStyle(el);
@@ -174,9 +187,6 @@ for (const path of ['/', '/bn']) {
         await expect(toggle).toBeHidden();
       }
       await expect(banner).toBeVisible();
-      const origin = page.locator('.grocer-origin');
-      await expect(origin).toBeVisible();
-      expect(await origin.evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12);
       const notice = await banner.boundingBox();
       const field = await search.boundingBox();
       expect(field!.y + field!.height).toBeLessThanOrEqual(notice!.y);

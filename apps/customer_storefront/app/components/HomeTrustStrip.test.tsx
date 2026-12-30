@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { HomeTrustStrip } from './HomeTrustStrip';
 
 describe('HomeTrustStrip', () => {
-  it('uses the family-grocer brand line and higher-contrast fact dividers', () => {
+  it('omits the eyebrow while keeping higher-contrast fact dividers', () => {
     render(<HomeTrustStrip />);
 
-    expect(screen.getByText('Your Neighborhood Family Grocer')).toBeInTheDocument();
+    expect(screen.queryByText('Your Neighborhood Family Grocer')).not.toBeInTheDocument();
 
     const facts = screen.getByText('Delivery coverage').closest('dl');
     expect(facts).toHaveClass('grid-cols-2', 'border-[#b8b1a4]', 'lg:grid-cols-4');

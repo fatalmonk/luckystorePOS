@@ -58,9 +58,11 @@ export function DealCountdown({
   onExpire,
   locale = 'en',
 }: DealCountdownProps) {
+  const endpoint = workerUrl || process.env.NEXT_PUBLIC_DEAL_TIMER_WORKER_URL;
   const [targetEndTime, setTargetEndTime] = useState<string | null>(
     initialEndTime && isValidDealDate(initialEndTime) ? initialEndTime : null,
   );
+  const [isLoading, setIsLoading] = useState<boolean>(() => !targetEndTime && Boolean(endpoint));
   const [timeSkewMs, setTimeSkewMs] = useState<number>(0);
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
     targetEndTime ? calculateTimeLeft(targetEndTime, 0) : { days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true },
@@ -68,9 +70,8 @@ export function DealCountdown({
 
   // Fetch accurate promotion end-time from Cloudflare Worker edge function
   const fetchEdgePromotionTime = useCallback(async () => {
-    const endpoint = workerUrl || process.env.NEXT_PUBLIC_DEAL_TIMER_WORKER_URL;
-
     if (!endpoint) {
+      setIsLoading(false);
       return;
     }
 
@@ -99,8 +100,10 @@ export function DealCountdown({
       }
     } catch {
       // Ignore worker errors and render nothing unless a verified expiry exists.
+    } finally {
+      setIsLoading(false);
     }
-  }, [workerUrl]);
+  }, [endpoint]);
 
   useEffect(() => {
     fetchEdgePromotionTime();
@@ -124,10 +127,11 @@ export function DealCountdown({
     return () => clearInterval(interval);
   }, [targetEndTime, timeSkewMs, onExpire]);
 
-  // No verified expiry configured — render nothing rather than a fabricated timer.
-  if (!targetEndTime) return null;
+  // Reserve the countdown's exact footprint while the verified expiry loads so the
+  // DealOfTheWeek header grid does not shift when the timer appears.
+  if (!targetEndTime && !isLoading) return null;
 
-  if (timeLeft.isExpired) {
+  if (targetEndTime && timeLeft.isExpired) {
     return (
       <div className={`deal-countdown rounded-[18px] border p-4 text-center ${className}`}>
         <p className="text-xs font-black uppercase tracking-wider text-warm-fg">
@@ -140,28 +144,35 @@ export function DealCountdown({
     );
   }
 
+  const isPlaceholder = !targetEndTime;
+  const displayTime = isPlaceholder
+    ? { days: 0, hours: 0, minutes: 0, seconds: 0 }
+    : timeLeft;
   const timeSegments = locale === 'bn'
     ? [
-        ['দিন', toBengaliNumerals(String(timeLeft.days).padStart(2, '0'))],
-        ['ঘণ্টা', toBengaliNumerals(String(timeLeft.hours).padStart(2, '0'))],
-        ['মিনিট', toBengaliNumerals(String(timeLeft.minutes).padStart(2, '0'))],
-        ['সেকেন্ড', toBengaliNumerals(String(timeLeft.seconds).padStart(2, '0'))],
+        ['দিন', toBengaliNumerals(String(displayTime.days).padStart(2, '0'))],
+        ['ঘণ্টা', toBengaliNumerals(String(displayTime.hours).padStart(2, '0'))],
+        ['মিনিট', toBengaliNumerals(String(displayTime.minutes).padStart(2, '0'))],
+        ['সেকেন্ড', toBengaliNumerals(String(displayTime.seconds).padStart(2, '0'))],
       ]
     : [
-        ['Days', String(timeLeft.days).padStart(2, '0')],
-        ['Hrs', String(timeLeft.hours).padStart(2, '0')],
-        ['Min', String(timeLeft.minutes).padStart(2, '0')],
-        ['Sec', String(timeLeft.seconds).padStart(2, '0')],
+        ['Days', String(displayTime.days).padStart(2, '0')],
+        ['Hrs', String(displayTime.hours).padStart(2, '0')],
+        ['Min', String(displayTime.minutes).padStart(2, '0')],
+        ['Sec', String(displayTime.seconds).padStart(2, '0')],
       ];
 
   return (
-    <div className={`deal-countdown flex min-w-0 max-w-full items-center gap-2 rounded-warm-card border px-2.5 py-2 sm:gap-3 sm:px-4 sm:py-3 ${className}`}>
+    <div
+      aria-hidden={isPlaceholder || undefined}
+      className={`deal-countdown flex min-w-0 max-w-full items-center gap-2 rounded-warm-card border px-2.5 py-2 sm:gap-3 sm:px-4 sm:py-3 ${isPlaceholder ? 'invisible' : ''} ${className}`}
+    >
       <span className="hidden text-xs font-extrabold uppercase tracking-wider text-warm-muted sm:inline">
         {locale === 'bn' ? 'বাকি আছে' : 'Ends in'}
       </span>
       <time
-        dateTime={targetEndTime}
-        aria-label={`${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes, ${timeLeft.seconds} seconds remaining`}
+        dateTime={targetEndTime ?? undefined}
+        aria-label={isPlaceholder ? undefined : `${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes, ${timeLeft.seconds} seconds remaining`}
         className="flex min-w-0 items-center gap-1 font-mono text-center sm:gap-1.5"
       >
         {timeSegments.map(([label, value], index) => (

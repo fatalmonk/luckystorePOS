@@ -122,11 +122,6 @@ export function CampaignGrid({ locale = 'en' }: CampaignGridProps) {
             />
           </div>
           <div className="grocer-copy">
-            <p className="grocer-origin">
-              <span>{bn ? 'আপনার পাড়ার দোকান' : 'Your Neighborhood Family Grocer'}</span>
-              <span aria-hidden="true"> · </span>
-              <span>{bn ? '১৯৪৭ সাল থেকে' : 'Est. 1947'}</span>
-            </p>
             <h1 id="campaign-hero-title" className="grocer-headline font-display">
               {bn ? dict.campaign.headline : <>A well-stocked <br />home <em>starts here.
                 <svg aria-hidden="true" viewBox="0 0 260 14" preserveAspectRatio="none">

@@ -27,6 +27,7 @@ describe('HomeCategoryShortcuts', () => {
     }
 
     expect(screen.getByRole('link', { name: /View All/i })).toHaveAttribute('href', '/category');
+    expect(screen.getByRole('link', { name: /View All/i })).toHaveClass('inline-flex', 'min-h-11', 'min-w-11');
   });
 
   it('localizes hrefs for Bengali and never duplicates a category slug', () => {
@@ -62,8 +63,28 @@ describe('HomeCategoryShortcuts', () => {
     expect(hrefs.map((a) => a.getAttribute('href'))).toEqual(['/category/snacks', '/category/noodles']);
   });
 
+  it('canonicalizes aliased source slugs', () => {
+    const groups: CategoryGroup[] = [
+      { slug: 'tea-coffee', label: 'Tea', emoji: '', subCategories: [] },
+    ];
+    render(<HomeCategoryShortcuts groups={groups} locale="en" />);
+
+    expect(screen.getByRole('link', { name: 'Tea' })).toHaveAttribute(
+      'href',
+      '/category/tea-and-coffee',
+    );
+  });
+
   it('renders nothing when no groups resolve', () => {
     const { container } = render(<HomeCategoryShortcuts groups={[]} locale="en" />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('renders nothing when the limit is zero or negative', () => {
+    const { container, rerender } = render(<HomeCategoryShortcuts locale="en" limit={0} />);
+    expect(container).toBeEmptyDOMElement();
+
+    rerender(<HomeCategoryShortcuts locale="en" limit={-1} />);
     expect(container).toBeEmptyDOMElement();
   });
 });

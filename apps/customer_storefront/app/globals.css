@@ -712,14 +712,8 @@ html.store-pull-enabled {
   padding: 3% 4%;
   min-height: clamp(19rem, 31vw, 26rem);
 }
-.grocer-origin {
-  font-size: clamp(.75rem, .86vw, .8rem);
-  font-weight: 800;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
 .grocer-headline {
-  margin: 1.25rem 0 2.25rem;
+  margin: 0 0 2.25rem;
   font-size: clamp(2.6rem, 5.15vw, 4.65rem);
   line-height: 1;
   font-weight: 750;
@@ -754,15 +748,13 @@ html.store-pull-enabled {
 @media (max-width: 767px) {
   .grocer-copy { padding: 1.2rem; min-height: clamp(15.5rem, 50vw, 20rem); }
   .grocer-headline { font-size: 5.7vw; }
-  .grocer-origin { letter-spacing: .07em; max-width: 52%; line-height: 1.55; }
   .grocer-actions { align-items: flex-start; flex-direction: column; gap: 0; }
   .grocer-actions a { font-size: .75rem; }
   .grocer-actions a + a { padding-inline: .25rem; }
 }
 @media (max-width: 575px) {
   .grocer-copy { padding: 1.25rem 0 .45rem 4.5%; }
-  .grocer-origin { font-size: .75rem; max-width: 60%; text-wrap: balance; }
-  .grocer-headline { font-size: 7.1vw; line-height: 1.06; margin: .85rem 0 1.2rem; }
+  .grocer-headline { font-size: 7.1vw; line-height: 1.06; margin: 0 0 1.2rem; }
   .grocer-headline em { display: block; width: fit-content; font-size: 1.17em; }
   .grocer-photo {
     top: auto;
@@ -779,7 +771,7 @@ html.store-pull-enabled {
   .grocer-actions a + a { padding-left: 0; }
   .grocer-facts li > span { width: 1.5rem; height: 1.5rem; }
   .grocer-facts li svg { width: 1rem; }
-  .grocer-facts li strong, .grocer-facts li div span { font-size: .65rem; }
+  .grocer-facts li strong, .grocer-facts li div span { font-size: .7rem; }
   .grocer-photo img { object-position: 70% center; }
 }
 .bundle-offer { background: #ffedba; }
