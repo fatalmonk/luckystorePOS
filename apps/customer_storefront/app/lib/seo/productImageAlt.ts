@@ -62,17 +62,29 @@ const QUANTITY_UNITS: Record<string, { base: 'g' | 'ml' | 'count'; factor: numbe
   pieces: { base: 'count', factor: 1 },
   pack: { base: 'count', factor: 1 },
   packs: { base: 'count', factor: 1 },
+  // Bengali net-quantity units.
+  গ্রাম: { base: 'g', factor: 1 },
+  কেজি: { base: 'g', factor: 1000 },
+  মিলি: { base: 'ml', factor: 1 },
+  লিটার: { base: 'ml', factor: 1000 },
+  পিস: { base: 'count', factor: 1 },
+  প্যাক: { base: 'count', factor: 1 },
 };
 
 const QUANTITY_UNIT_PATTERN = Object.keys(QUANTITY_UNITS)
   .sort((a, b) => b.length - a.length)
   .join('|');
 
-// Matches integers, decimals, and simple fractions (e.g. "1/2 L", "1.5 kg", "100 g", "6 pieces").
+// Matches integers, decimals, and simple fractions (e.g. "1/2 L", "1.5 kg", "৪০ গ্রাম", "6 pieces").
+// Uses a Unicode-aware trailing boundary because `\b` does not match after Bengali characters.
 const QUANTITY_PATTERN = new RegExp(
-  `(\\d+\\s*/\\s*\\d+|\\d+(?:\\.\\d+)?)\\s*(${QUANTITY_UNIT_PATTERN})\\b`,
-  'gi',
+  `(\\d+\\s*/\\s*\\d+|\\d+(?:\\.\\d+)?)\\s*(${QUANTITY_UNIT_PATTERN})(?![\\p{L}\\p{N}])`,
+  'giu',
 );
+
+function toAsciiDigits(value: string): string {
+  return value.replace(/[০-৯]/g, (digit) => String(BN_DIGITS.indexOf(digit as (typeof BN_DIGITS)[number])));
+}
 
 function parseQuantityNumber(raw: string): number | null {
   if (raw.includes('/')) {
@@ -112,10 +124,10 @@ function containsBrand(name: string, brand: string): boolean {
   return pattern.test(name);
 }
 
-/** Parse strings like "100g", "1/2 L", "1.5 kg", "6 pieces" into normalized (base, value). */
+/** Parse strings like "100g", "1/2 L", "৪০ গ্রাম", "1.5 kg", "6 pieces" into normalized (base, value). */
 function parseQuantity(value: string): { base: 'g' | 'ml' | 'count'; amount: number } | null {
-  const regex = new RegExp(QUANTITY_PATTERN.source, 'i');
-  const match = value.match(regex);
+  const regex = new RegExp(QUANTITY_PATTERN.source, 'iu');
+  const match = toAsciiDigits(value).match(regex);
   if (!match) return null;
   const unit = QUANTITY_UNITS[match[2].toLowerCase()];
   const parsed = parseQuantityNumber(match[1]);
@@ -130,13 +142,13 @@ function parseQuantity(value: string): { base: 'g' | 'ml' | 'count'; amount: num
  * - "50g" is NOT matched inside "150g" (50 ≠ 150).
  * - "100 g" matches "100g" (whitespace-insensitive).
  * - "1/2 L" matches "500ml" (0.5 L → 500 ml).
- * - "1L" matches "1000ml" (l → 1000 ml).
+ * - "৪০ গ্রাম" matches "40g" (Bengali numerals/units normalized).
  */
 export function statesQuantity(text: string, quantity: string): boolean {
   const target = parseQuantity(quantity);
   if (!target) return false;
-  const regex = new RegExp(QUANTITY_PATTERN.source, 'gi');
-  for (const match of text.matchAll(regex)) {
+  const regex = new RegExp(QUANTITY_PATTERN.source, 'giu');
+  for (const match of toAsciiDigits(text).matchAll(regex)) {
     const unit = QUANTITY_UNITS[match[2].toLowerCase()];
     const parsed = parseQuantityNumber(match[1]);
     if (parsed === null) continue;
@@ -148,7 +160,7 @@ export function statesQuantity(text: string, quantity: string): boolean {
 
 /** True when `text` states any net-quantity figure at all. */
 function statesAnyQuantity(text: string): boolean {
-  return new RegExp(QUANTITY_PATTERN.source, 'i').test(text);
+  return new RegExp(QUANTITY_PATTERN.source, 'iu').test(toAsciiDigits(text));
 }
 
 /** Grapheme-safe segmentation with a code-point fallback for older runtimes. */
