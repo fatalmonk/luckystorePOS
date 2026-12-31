@@ -14,7 +14,6 @@ import { MapPin } from '@phosphor-icons/react/dist/csr/MapPin';
 import { Phone } from '@phosphor-icons/react/dist/csr/Phone';
 import { Heart } from '@phosphor-icons/react/dist/csr/Heart';
 import { Question } from '@phosphor-icons/react/dist/csr/Question';
-import { CaretRight } from '@phosphor-icons/react/dist/csr/CaretRight';
 import { Sun } from '@phosphor-icons/react/dist/csr/Sun';
 import { Moon } from '@phosphor-icons/react/dist/csr/Moon';
 import { BENGALI_CATEGORY_NAMES, CATEGORY_GROUPS } from '../lib/types';
@@ -201,17 +200,17 @@ export function AppDrawer({ open, onClose, onReady, locale }: AppDrawerProps) {
 
         {/* Footer */}
         <div className="px-4 py-4 border-t border-warm-border shrink-0 flex flex-col gap-3">
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-1.5">
             <Link
               href={withLocale('/delivery', effectiveLocale)}
               onClick={onClose}
-              className="flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold leading-5 text-warm-fg transition-colors hover:bg-warm-border hover:text-warm-accent-ink"
+              className="text-xs font-semibold leading-5 text-warm-fg hover:text-warm-accent-ink transition-colors block"
             >
               {dict.appDrawer.freeDeliveryPromo}
             </Link>
             <a
               href="tel:+8801731944544"
-              className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-xs font-semibold text-warm-muted transition-colors hover:bg-warm-border hover:text-warm-accent-ink"
+              className="flex items-center gap-2 text-xs font-semibold text-warm-muted hover:text-warm-accent-ink transition-colors"
             >
               <Phone weight="bold" size={14} aria-hidden="true" />
               +880 1731-944544
@@ -219,20 +218,18 @@ export function AppDrawer({ open, onClose, onReady, locale }: AppDrawerProps) {
             <Link
               href={withLocale('/delivery', effectiveLocale)}
               onClick={onClose}
-              className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-xs font-semibold text-warm-muted transition-colors hover:bg-warm-border hover:text-warm-accent-ink"
+              className="flex items-center gap-2 text-xs font-semibold text-warm-muted transition-colors hover:text-warm-accent-ink"
             >
               <MapPin weight="bold" size={14} aria-hidden="true" />
-              <span className="min-w-0 flex-1">{dict.appDrawer.deliveryInfo}</span>
-              <CaretRight weight="bold" size={14} aria-hidden="true" className="shrink-0" />
+              {dict.appDrawer.deliveryInfo}
             </Link>
             <Link
               href={withLocale('/#how-it-works', effectiveLocale)}
               onClick={onClose}
-              className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-xs font-semibold text-warm-muted transition-colors hover:bg-warm-border hover:text-warm-accent-ink"
+              className="flex items-center gap-2 text-xs font-semibold text-warm-muted transition-colors hover:text-warm-accent-ink"
             >
               <Question weight="bold" size={14} aria-hidden="true" />
-              <span className="min-w-0 flex-1">{dict.appDrawer.helpCenter}</span>
-              <CaretRight weight="bold" size={14} aria-hidden="true" className="shrink-0" />
+              {dict.appDrawer.helpCenter}
             </Link>
           </div>
           <ThemeToggler direction="ltr">

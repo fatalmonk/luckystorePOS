@@ -26,13 +26,13 @@ const SECURITY_HEADERS = [
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https://images.luckystore1947.com https://www.google-analytics.com https://www.googletagmanager.com https://www.facebook.com https://*.facebook.com https://maps.gstatic.com https://maps.googleapis.com https://*.google.com https://*.gstatic.com",
-      "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://connect.facebook.net https://www.facebook.com https://*.facebook.com https://maps.googleapis.com https://images.luckystore1947.com https://*.us-central1.run.app https://agent.luckystore1947.com https://notfair.co https://cloudflareinsights.com https://*.cloudflare.com",
+      "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://connect.facebook.net https://www.facebook.com https://*.facebook.com https://maps.googleapis.com https://images.luckystore1947.com https://agent.luckystore1947.com https://notfair.co https://cloudflareinsights.com https://*.cloudflare.com",
       "frame-src 'self' https://www.google.com https://maps.google.com https://www.googletagmanager.com https://www.facebook.com",
     ].join('; '),
   },
   {
     key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), payment=(), usb=(), geolocation=(self)',
+    value: 'camera=(), microphone=(), payment=(), usb=(), interest-cohort=(), browsing-topics=(), geolocation=(self)',
   },
 ];
 

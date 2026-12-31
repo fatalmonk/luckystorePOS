@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
-import { CaretRight } from '@phosphor-icons/react/dist/csr/CaretRight';
 import { ProductImage } from '../product/ProductImage';
 import { getCategoryIcon } from '../icons/CategoryIcons';
 import { formatBdt } from '../../lib/formatPrice';
@@ -221,18 +220,10 @@ export function HeroDiscoveryRail({
 
       {picks.length > 0 ? (
         <section aria-labelledby="hero-discovery-title" className="min-w-0">
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <h2 id="hero-discovery-title" className="min-w-0 text-balance text-lg font-black tracking-tight text-warm-fg sm:text-xl">
+          <div className="mb-2">
+            <h2 id="hero-discovery-title" className="text-balance text-lg font-black tracking-tight text-warm-fg sm:text-xl">
               {discoveryTitle}
             </h2>
-            <Link
-              href={withLocale('/category', locale)}
-              prefetch={false}
-              aria-label={`${dict.reels.seeAll} — ${discoveryTitle}`}
-              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-warm-border bg-warm-surface text-warm-muted transition-colors hover:bg-warm-bg hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
-            >
-              <CaretRight size={18} weight="bold" aria-hidden="true" />
-            </Link>
           </div>
 
           <div className="relative min-w-0">
@@ -258,7 +249,7 @@ export function HeroDiscoveryRail({
                     category={product.category}
                     sizes="164px"
                     imageClassName="product-image-on-well object-contain p-2 transition-transform duration-300 group-hover/product:scale-108 motion-reduce:transition-none"
-                    priority={index < 2}
+                    priority={false}
                     showLoadingState
                   />
                 </span>

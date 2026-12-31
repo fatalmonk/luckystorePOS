@@ -16,7 +16,7 @@ export function WhatsAppFloat() {
     ? 'left-4 right-auto bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] max-[360px]:left-auto max-[360px]:right-4 max-[360px]:bottom-auto max-[360px]:top-[calc(3.5rem+env(safe-area-inset-top,0px))] md:top-auto md:bottom-6 md:left-auto md:right-6'
     : `right-4 ${
         isProductPage
-          ? 'bottom-[calc(var(--bottom-nav-height)+6.125rem+env(safe-area-inset-bottom,0px))]'
+          ? 'bottom-[calc(var(--bottom-nav-height)+5.25rem+env(safe-area-inset-bottom,0px))]'
           : 'bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))]'
       } md:bottom-6 md:right-6`;
 

@@ -95,8 +95,6 @@ export function CatalogLayout({
   const urlParams = useSearchParams();
 
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
-  const [showAllBrands, setShowAllBrands] = useState(false);
-  const [brandQuery, setBrandQuery] = useState('');
   const [renderedAt] = useState(() => Date.now());
 
   // Extract active query params
@@ -706,7 +704,7 @@ export function CatalogLayout({
 
       {/* Mobile Accessible Filter Bottom Sheet */}
       {isMobileFilterOpen && (
-        <div className="fixed inset-0 z-[90] flex flex-col justify-end bg-warm-fg/60 backdrop-blur-sm md:hidden animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-warm-fg/60 backdrop-blur-sm md:hidden animate-in fade-in duration-200">
           <div
             id="mobile-filter-drawer"
             ref={modalRef}
@@ -733,6 +731,30 @@ export function CatalogLayout({
 
             {/* Sheet Body (Scrollable) */}
             <div className="p-5 overflow-y-auto space-y-6 flex-1">
+              {/* Mobile Brand Filter */}
+              {availableBrands.length > 1 && (
+                <div className="space-y-2">
+                  <h4 className="text-xs font-extrabold uppercase tracking-wider text-warm-muted">{dict.catalog.brands}</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {availableBrands.map((b) => (
+                      <button
+                        key={b}
+                        type="button"
+                        onClick={() => toggleBrandFilter(b)}
+                        aria-pressed={activeBrands.includes(b)}
+                        className={`min-h-11 px-3 py-2 rounded-warm-control border text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring ${
+                          activeBrands.includes(b)
+                            ? 'bg-warm-fg text-warm-accent border-warm-fg'
+                            : 'bg-warm-bg text-warm-fg border-warm-border/60'
+                        }`}
+                      >
+                        {b} ({brandCounts[b]})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Mobile Price Filter */}
               <div className="space-y-2">
                 <h4 className="text-xs font-extrabold uppercase tracking-wider text-warm-muted">{dict.catalog.priceRange}</h4>
@@ -776,66 +798,6 @@ export function CatalogLayout({
                   ))}
                 </div>
               </div>
-
-              {/* Mobile Brand Filter */}
-              {availableBrands.length > 1 && (() => {
-                const BRAND_PREVIEW_COUNT = 8;
-                const trimmedBrandQuery = brandQuery.trim().toLowerCase();
-                const matchingBrands = trimmedBrandQuery
-                  ? availableBrands.filter((b) => b.toLowerCase().includes(trimmedBrandQuery))
-                  : availableBrands;
-                const visibleBrands = trimmedBrandQuery || showAllBrands
-                  ? matchingBrands
-                  : matchingBrands.slice(0, BRAND_PREVIEW_COUNT);
-                return (
-                  <div className="space-y-2">
-                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-warm-muted">{dict.catalog.brands}</h4>
-                    {availableBrands.length > BRAND_PREVIEW_COUNT && (
-                      <input
-                        type="search"
-                        value={brandQuery}
-                        onChange={(event) => setBrandQuery(event.target.value)}
-                        placeholder={dict.catalog.searchBrands}
-                        aria-label={dict.catalog.searchBrands}
-                        className="h-11 w-full rounded-warm-control border border-warm-border bg-warm-bg px-3 text-xs font-semibold text-warm-fg outline-none placeholder:text-warm-muted focus:border-warm-accent focus:ring-2 focus:ring-warm-focus-ring/30"
-                      />
-                    )}
-                    {visibleBrands.length > 0 ? (
-                      <div className="flex flex-wrap gap-2">
-                        {visibleBrands.map((b) => (
-                          <button
-                            key={b}
-                            type="button"
-                            onClick={() => toggleBrandFilter(b)}
-                            aria-pressed={activeBrands.includes(b)}
-                            className={`min-h-11 px-3 py-2 rounded-warm-control border text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring ${
-                              activeBrands.includes(b)
-                                ? 'bg-warm-fg text-warm-accent border-warm-fg'
-                                : 'bg-warm-bg text-warm-fg border-warm-border/60'
-                            }`}
-                          >
-                            {b} ({brandCounts[b]})
-                          </button>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-xs font-semibold text-warm-muted">{dict.catalog.noBrandsMatch}</p>
-                    )}
-                    {!trimmedBrandQuery && matchingBrands.length > BRAND_PREVIEW_COUNT && (
-                      <button
-                        type="button"
-                        onClick={() => setShowAllBrands((value) => !value)}
-                        aria-expanded={showAllBrands}
-                        className="min-h-11 w-full rounded-warm-control border border-warm-border bg-warm-bg px-3 text-xs font-extrabold text-warm-fg transition-colors hover:bg-warm-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
-                      >
-                        {showAllBrands
-                          ? dict.catalog.showFewerBrands
-                          : dict.catalog.showAllBrands.replace('{count}', String(availableBrands.length))}
-                      </button>
-                    )}
-                  </div>
-                );
-              })()}
             </div>
 
             {/* Sheet Footer */}
@@ -843,14 +805,14 @@ export function CatalogLayout({
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="min-h-11 flex-1 rounded-warm-control border border-warm-border bg-warm-bg py-3 text-xs font-black uppercase tracking-wider text-warm-fg transition-colors hover:bg-warm-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
+                className="min-h-11 flex-1 rounded-warm-control bg-warm-bg py-3 text-xs font-black uppercase tracking-wider text-warm-fg transition-colors hover:bg-warm-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 {dict.catalog.clearAll}
               </button>
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(false)}
-                className="min-h-11 flex-1 rounded-warm-control bg-warm-accent py-3 text-xs font-black uppercase tracking-wider text-warm-accent-text shadow-warm-sm transition-colors hover:bg-warm-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
+                className="min-h-11 flex-1 rounded-warm-control bg-warm-fg py-3 text-xs font-black uppercase tracking-wider text-warm-accent shadow-warm-sm transition-colors hover:bg-warm-fg-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
               >
                 {dict.catalog.applyFilters.replace(
                   '{count}',

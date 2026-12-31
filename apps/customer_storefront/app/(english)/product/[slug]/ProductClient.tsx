@@ -552,10 +552,7 @@ function ProductContent({
       </main>
 
       {/* Sticky Mobile Add-to-Cart Bar */}
-      <div
-        data-sticky-add-to-cart="true"
-        className="fixed bottom-[calc(var(--bottom-nav-height)+0.875rem+env(safe-area-inset-bottom,0px))] left-0 right-0 z-40 bg-warm-bg/95 backdrop-blur-md border-t border-warm-border p-3 px-4 flex items-center justify-between shadow-warm-lg md:hidden"
-      >
+      <div className="fixed bottom-[var(--bottom-nav-height)] left-0 right-0 z-40 bg-warm-bg/95 backdrop-blur-md border-t border-warm-border p-3 px-4 flex items-center justify-between shadow-warm-lg md:hidden">
         <div className="flex flex-col">
           <span className="text-xs font-bold text-warm-fg line-clamp-1">{displayName}</span>
           <span className="text-sm font-black text-warm-fg">{formatBdt(product.price)}</span>

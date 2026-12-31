@@ -81,7 +81,6 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [drawerLoaded, setDrawerLoaded] = useState(false);
   const [isHeaderHidden, setIsHeaderHidden] = useState<boolean>(false);
-  const [isHeaderCondensed, setIsHeaderCondensed] = useState<boolean>(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const popularSearches = dict.header.popularSearches as unknown as string[];
 
@@ -95,14 +94,10 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
           const currentY = window.scrollY ?? window.pageYOffset ?? 0;
           if (currentY <= 20) {
             setIsHeaderHidden(false);
-            setIsHeaderCondensed(false);
-          } else {
-            setIsHeaderCondensed(currentY > 80);
-            if (currentY > lastScrollY + 8 && currentY > 60 && window.innerHeight >= 700) {
-              setIsHeaderHidden(true);
-            } else if (currentY < lastScrollY - 8) {
-              setIsHeaderHidden(false);
-            }
+          } else if (currentY > lastScrollY + 8 && currentY > 60 && window.innerHeight >= 700) {
+            setIsHeaderHidden(true);
+          } else if (currentY < lastScrollY - 8) {
+            setIsHeaderHidden(false);
           }
           lastScrollY = Math.max(0, currentY);
           ticking = false;
@@ -336,7 +331,6 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
         data-store-header="true"
         data-desktop-shell={isDistractionFreePage ? 'false' : 'true'}
         data-desktop-categories={hasCategoryBar ? 'true' : 'false'}
-        data-header-condensed={isHeaderCondensed ? 'true' : 'false'}
         className={`fixed top-0 left-0 right-0 z-50 w-full border-b border-transparent bg-warm-bg transition-transform duration-300 ease-in-out motion-reduce:transition-none dark:border-transparent ${
           isHeaderHidden && !isDrawerOpen && !isMobileSearchOpen ? '-translate-y-full' : 'translate-y-0'
         } ${hideOnMobile ? 'hidden md:block' : ''} ${className}`}
@@ -485,7 +479,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
       </div>
 
       {showDesktopCategories && !isDistractionFreePage && (
-        <div className={`relative ${isHeaderCondensed ? 'hidden md:flex' : 'flex'} h-12 lg:h-14 items-center gap-1 border-t border-transparent bg-warm-bg px-3 lg:px-6 dark:border-transparent md:ml-[72px]`}>
+        <div className="relative flex h-12 lg:h-14 items-center gap-1 border-t border-transparent bg-warm-bg px-3 lg:px-6 dark:border-transparent md:ml-[72px]">
           <nav
             ref={desktopCategoriesRef}
             aria-label={currentLocale === 'bn' ? 'পণ্যের ক্যাটাগরি' : 'Product categories'}

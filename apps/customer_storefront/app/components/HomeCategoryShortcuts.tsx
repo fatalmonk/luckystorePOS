@@ -39,7 +39,6 @@ export function HomeCategoryShortcuts({ locale = 'en', groups, limit = 8 }: Home
         </h2>
         <Link
           href={withLocale('/category', locale)}
-          prefetch={false}
           className="-my-3 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center px-1 text-xs font-extrabold text-warm-muted transition-colors hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
         >
           {viewAll} →
@@ -51,7 +50,6 @@ export function HomeCategoryShortcuts({ locale = 'en', groups, limit = 8 }: Home
           <li key={item.slug} className="shrink-0">
             <Link
               href={withLocale(`/category/${item.slug}`, locale)}
-              prefetch={false}
               className="group flex h-full w-24 flex-col items-center gap-1.5 rounded-warm-card border border-warm-border bg-warm-surface px-2 py-3 text-center transition-[border-color,background-color,transform] hover:border-warm-accent hover:bg-warm-bg motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
             >
               <span

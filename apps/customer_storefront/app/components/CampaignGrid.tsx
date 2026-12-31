@@ -130,14 +130,13 @@ export function CampaignGrid({ locale = 'en' }: CampaignGridProps) {
               </em></>}
             </h1>
             <div className="grocer-actions">
-              <Link href={withLocale('/category', locale)} prefetch={false} data-cro="hero-primary-cta"
+              <Link href={withLocale('/category', locale)} data-cro="hero-primary-cta"
                 className="store-press inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-campaign-action)] px-4 text-xs font-bold text-white transition-colors hover:bg-[var(--color-campaign-action-hover)] sm:px-6 sm:py-3.5 sm:text-sm">
                 {dict.campaign.primaryCta}
                 <ArrowRight size={17} weight="bold" aria-hidden="true" />
               </Link>
               <Link
                 href={withLocale('/delivery', locale)}
-                prefetch={false}
                 data-cro="hero-delivery-eligibility"
                 aria-haspopup="dialog"
                 onClick={event => {

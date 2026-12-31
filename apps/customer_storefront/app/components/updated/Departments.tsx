@@ -31,7 +31,7 @@ export function Departments({ locale, selected, activeCatalogTheme, allLabel }: 
     <dialog onClose={() => setActive(null)} ref={dialog} aria-labelledby="department-heading"
       className="m-auto w-[min(92vw,28rem)] rounded-3xl bg-warm-surface p-5 text-warm-fg backdrop:bg-black/40">
       <div className="flex items-center justify-between gap-3">
-        {active && <h2 id="department-heading" className="text-lg font-bold">{active[locale]}</h2>}
+        <h2 id="department-heading" className="text-lg font-bold">{active?.[locale]}</h2>
         <button type="button" className="grid size-11 place-items-center text-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring" aria-label={bn ? 'বন্ধ করুন' : 'Close'} onClick={() => dialog.current?.close()}>×</button>
       </div>
       {active && CATEGORY_RAIL_ITEMS.filter(item => active.slugs.includes(item.slug)).map(item => (
