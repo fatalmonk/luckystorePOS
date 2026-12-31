@@ -71,7 +71,7 @@ export function CategoryGrid({ searchParams, locale = 'en' }: CategoryGridProps)
       <div className="space-y-4">
         <div className="space-y-1">
           <h1 className="font-display text-xl font-black tracking-tight text-warm-fg sm:text-2xl">
-            {isBn ? 'সব ক্যাটাগরি' : 'Browse Categories'}
+            {isBn ? 'পণ্য ব্রাউজ করুন' : 'Browse Products'}
           </h1>
           <p className="text-sm text-warm-muted">
             {isBn ? 'লাকি স্টোরের বিভাগ অনুযায়ী নিত্যপ্রয়োজনীয় পণ্য খুঁজে নিন।' : 'Find everyday essentials by category at Lucky Store.'}

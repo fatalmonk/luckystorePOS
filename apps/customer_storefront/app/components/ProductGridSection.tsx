@@ -52,6 +52,7 @@ export function ProductGridSection({
         </div>
         <Link
           href={ctaHref}
+          prefetch={false}
           className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-warm-border bg-warm-surface text-warm-muted transition-colors hover:bg-warm-bg hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
           aria-label={`${resolvedCtaLabel} — ${title}`}
         >
@@ -69,7 +70,7 @@ export function ProductGridSection({
           <div key={product.id} className="grid-slide">
             <GridProductCard
               product={product}
-              priority={index === 0}
+              priority={index < 2}
               listId={id}
               listName={title}
               index={index}
