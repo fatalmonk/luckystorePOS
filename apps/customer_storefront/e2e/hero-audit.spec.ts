@@ -19,6 +19,9 @@ test.describe('Storefront campaign hero audit', () => {
     const reel = page.locator('section[aria-labelledby="hero-discovery-title"] .hero-product-strip');
     await expect(reel).toBeVisible();
 
+    // Suggested-search chips are hidden below md; mobile discovery uses the Shop by Category rail.
+    await page.setViewportSize({ width: 768, height: 844 });
+
     const destinations = [
       ['Rice', '/category?q=rice'],
       ['Snacks', '/category/snacks'],
@@ -33,6 +36,8 @@ test.describe('Storefront campaign hero audit', () => {
       expect(box?.width).toBeGreaterThanOrEqual(44);
       expect(box?.height).toBeGreaterThanOrEqual(44);
     }
+
+    await page.setViewportSize({ width: 390, height: 844 });
 
     const primaryCta = hero.locator('[data-cro="hero-primary-cta"]');
     await expect(primaryCta).toHaveText('Shop groceries');

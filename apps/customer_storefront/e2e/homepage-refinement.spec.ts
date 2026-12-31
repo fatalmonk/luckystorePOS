@@ -69,7 +69,10 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
         }
       }, theme);
 
-      const shortcutLink = page.locator('.hero-discovery .group').first();
+      const shortcutLink = page
+        .getByRole('region', { name: 'Shop by Category' })
+        .locator('a.group')
+        .first();
       await expect(shortcutLink).toBeVisible();
 
       const iconWell = shortcutLink.locator('span.rounded-full').first();
@@ -274,12 +277,15 @@ for (const path of ['/', '/bn']) {
       await page.mouse.click(x, y);
       await expect(fourth).toHaveAttribute('aria-expanded', 'true');
       await page.evaluate(() => window.scrollTo(0, 0));
-      const bundles = page.locator('.bundle-grid');
-      const bundleInViewport = await bundles.count() > 0 && await bundles.evaluate(el => {
-        const rect = el.getBoundingClientRect();
-        return rect.top < window.innerHeight && rect.bottom > 0;
-      });
-      if (bundleInViewport) await expect(chat).toBeHidden();
+      const avoidInViewport = await page
+        .locator('section[aria-labelledby="home-faq"], [data-whatsapp-avoid], .bundle-grid')
+        .evaluateAll((elements) =>
+          elements.some((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0;
+          }),
+        );
+      if (avoidInViewport) await expect(chat).toBeHidden();
       else await expect(chat).toBeVisible();
     });
   }
