@@ -17,6 +17,8 @@ export interface ProductGridSectionProps {
   ctaLabel?: string;
   ctaHref?: string;
   locale?: Locale;
+  /** Number of leading cards to eager-load; use 0 for offscreen shelves. */
+  priorityCount?: number;
 }
 
 export function ProductGridSection({
@@ -27,6 +29,7 @@ export function ProductGridSection({
   ctaLabel,
   ctaHref = '/category',
   locale = 'en',
+  priorityCount = 1,
 }: ProductGridSectionProps) {
   const resolvedCtaLabel = ctaLabel ?? (locale === 'bn' ? 'সব দেখুন' : 'See all');
 
@@ -70,7 +73,7 @@ export function ProductGridSection({
           <div key={product.id} className="grid-slide">
             <GridProductCard
               product={product}
-              priority={index < 2}
+              priority={index < priorityCount}
               listId={id}
               listName={title}
               index={index}

@@ -45,6 +45,7 @@ export function DeferredHomeShelves({
         ctaHref={withLocale('/category/cooking-essentials', locale)}
         ctaLabel={dict.reels.seeAllPantry}
         locale={locale}
+        priorityCount={0}
       />
       <DealOfTheWeek
         products={weeklyDealProducts}
@@ -62,6 +63,7 @@ export function DeferredHomeShelves({
         ctaHref={withLocale('/category/snacks', locale)}
         ctaLabel={dict.reels.seeAllSnacks}
         locale={locale}
+        priorityCount={0}
       />
       <ProductGridSection
         id="home-personal-care"
@@ -71,6 +73,7 @@ export function DeferredHomeShelves({
         ctaHref={withLocale('/category/personal-care', locale)}
         ctaLabel={dict.reels.seeAllCare}
         locale={locale}
+        priorityCount={0}
       />
       <PopularBrandsSection locale={locale} />
       <HomeTrustStrip locale={locale} />

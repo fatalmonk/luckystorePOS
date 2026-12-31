@@ -42,9 +42,14 @@ describe('next.config.js security headers', () => {
     }
     expect(applied.get('Content-Security-Policy')).toBeUndefined();
     expect(applied.get('Content-Security-Policy-Report-Only')).toContain("default-src 'self'");
+    const csp = applied.get('Content-Security-Policy-Report-Only') ?? '';
+    expect(csp).toContain('https://mpc-prod-21-1053047382554.us-central1.run.app');
+    expect(csp).not.toContain('*.us-central1.run.app');
     expect(applied.get('Strict-Transport-Security')).toContain('max-age=31536000');
     expect(applied.get('Strict-Transport-Security')).toContain('preload');
     expect(applied.get('Permissions-Policy')).toContain('geolocation=(self)');
+    expect(applied.get('Permissions-Policy')).toContain('browsing-topics=()');
+    expect(applied.get('Permissions-Policy')).not.toContain('interest-cohort');
   });
 
   it('does not advertise the storefront OAuth metadata documents that return 404', () => {
