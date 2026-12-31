@@ -58,36 +58,38 @@ export function useProductWishlist(productId: string, productName: string) {
     const nextState = !getLocalWishlist().includes(productId);
     pendingProductIds.add(productId);
     setIsPending(true);
-    const savedLocally = writeWishlist(productId, nextState);
-    const persistedState = savedLocally ? nextState : getLocalWishlist().includes(productId);
-    setIsWishlisted(persistedState);
-    notifyWishlistChange({ productId, isWishlisted: persistedState, isPending: true });
+    try {
+      const savedLocally = writeWishlist(productId, nextState);
+      const persistedState = savedLocally ? nextState : getLocalWishlist().includes(productId);
+      setIsWishlisted(persistedState);
+      notifyWishlistChange({ productId, isWishlisted: persistedState, isPending: true });
 
-    if (!savedLocally) {
-      showToast(`Couldn't save wishlist change for ${productName} on this device`);
-    } else {
-      try {
-        await toggleWishlistItemServer(productId, productName, nextState);
-        showToast(nextState ? `Saved ${productName} to wishlist` : `Removed ${productName} from wishlist`);
-      } catch (error) {
-        // Local-first: keep the guest/local state even when server sync fails,
-        // and make the toast say exactly what persisted.
-        console.error(error);
-        showToast(
-          nextState
-            ? `Couldn't sync wishlist - saved ${productName} on this device`
-            : `Couldn't sync wishlist - removed ${productName} on this device`,
-        );
+      if (!savedLocally) {
+        showToast(`Couldn't save wishlist change for ${productName} on this device`);
+      } else {
+        try {
+          await toggleWishlistItemServer(productId, productName, nextState);
+          showToast(nextState ? `Saved ${productName} to wishlist` : `Removed ${productName} from wishlist`);
+        } catch (error) {
+          // Local-first: keep the guest/local state even when server sync fails,
+          // and make the toast say exactly what persisted.
+          console.error(error);
+          showToast(
+            nextState
+              ? `Couldn't sync wishlist - saved ${productName} on this device`
+              : `Couldn't sync wishlist - removed ${productName} on this device`,
+          );
+        }
       }
+    } finally {
+      pendingProductIds.delete(productId);
+      setIsPending(false);
+      notifyWishlistChange({
+        productId,
+        isWishlisted: getLocalWishlist().includes(productId),
+        isPending: false,
+      });
     }
-
-    pendingProductIds.delete(productId);
-    setIsPending(false);
-    notifyWishlistChange({
-      productId,
-      isWishlisted: getLocalWishlist().includes(productId),
-      isPending: false,
-    });
   }, [productId, productName, showToast]);
 
   return {

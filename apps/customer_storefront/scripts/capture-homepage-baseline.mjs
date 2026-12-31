@@ -72,6 +72,13 @@ async function waitForHomepageReady(page, scenario) {
   throw new Error(`[${scenario.id}] Homepage layout did not stabilize within 10s at ${scenario.route}`);
 }
 
+function assertNoPageErrors(scenario, errors) {
+  if (errors.length === 0) return;
+  throw new Error(
+    `[${scenario.id}] Unexpected page error(s) at ${scenario.route}:\n${errors.map((message) => `- ${message}`).join('\n')}`,
+  );
+}
+
 let browser;
 try {
   browser = await chromium.launch({ headless: true });
@@ -91,6 +98,21 @@ const backupPath = join(outputRoot, `.${shortSha}-backup-${process.pid}-${Date.n
 let committed = false;
 let backupDir = null;
 const captures = [];
+
+async function restorePreviousBaseline() {
+  if (!backupDir) return;
+  const source = backupDir;
+  try {
+    await rename(source, finalDir);
+    backupDir = null;
+  } catch (restoreError) {
+    const reason = restoreError instanceof Error ? restoreError.message : String(restoreError);
+    throw new Error(
+      `Could not restore previous baseline from ${source} to ${finalDir}: ${reason}`,
+      { cause: restoreError },
+    );
+  }
+}
 
 try {
   for (const scenario of scenarios) {
@@ -132,6 +154,7 @@ try {
       throw new Error(`[${scenario.id}] Homepage returned HTTP ${status} for ${url}`);
     }
     await waitForHomepageReady(page, scenario);
+    assertNoPageErrors(scenario, errors);
 
     const metrics = await page.evaluate(async () => {
       await new Promise((r) => requestAnimationFrame(() => r()));
@@ -176,6 +199,7 @@ try {
     const file = `${scenario.id}.png`;
     const path = join(tempDir, file);
     await page.screenshot({ path, fullPage: false, animations: 'disabled' });
+    assertNoPageErrors(scenario, errors);
     const meta = await sharp(path).metadata();
     captures.push({ ...scenario, file, sha256: '', width: meta.width, height: meta.height, errors, ...metrics });
     await context.close();
@@ -199,25 +223,30 @@ try {
   } catch (error) {
     if (error?.code !== 'ENOENT') throw error;
   }
-  try {
-    await rename(tempDir, finalDir);
-  } catch (error) {
-    if (backupDir) {
-      await rename(backupDir, finalDir).catch(() => {});
-      backupDir = null;
-    }
-    throw error;
-  }
+  await rename(tempDir, finalDir);
   committed = true;
   if (backupDir) {
-    await rm(backupDir, { recursive: true, force: true });
+    const staleBackup = backupDir;
+    await rm(staleBackup, { recursive: true, force: true });
     backupDir = null;
   }
   console.log(finalDir);
+} catch (error) {
+  if (!committed && backupDir) {
+    const pendingBackup = backupDir;
+    try {
+      await restorePreviousBaseline();
+    } catch (restoreError) {
+      throw new AggregateError(
+        [error, restoreError],
+        `Baseline capture failed and the previous baseline could not be restored. Previous baseline remains at ${pendingBackup}; original error: ${error instanceof Error ? error.message : String(error)}; restore error: ${restoreError instanceof Error ? restoreError.message : String(restoreError)}`,
+      );
+    }
+  }
+  throw error;
 } finally {
   await browser.close();
   if (!committed) {
     await rm(tempDir, { recursive: true, force: true });
-    if (backupDir) await rename(backupDir, finalDir).catch(() => {});
   }
 }

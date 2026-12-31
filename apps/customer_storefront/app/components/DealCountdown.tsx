@@ -51,6 +51,46 @@ function calculateTimeLeft(targetIsoString: string, timeSkewMs = 0): TimeLeft {
   return { days, hours, minutes, seconds, isExpired: false };
 }
 
+function getSegmentLabels(locale: Locale): string[] {
+  return locale === 'bn'
+    ? ['দিন', 'ঘণ্টা', 'মিনিট', 'সেকেন্ড']
+    : ['Days', 'Hrs', 'Min', 'Sec'];
+}
+
+/**
+ * Layout-only reservation shown while a worker-verified expiry is loading.
+ * It matches the real countdown footprint but intentionally renders no
+ * countdown values or semantic <time> element.
+ */
+function DealCountdownPlaceholder({ locale, className }: { locale: Locale; className: string }) {
+  return (
+    <div
+      data-testid="deal-countdown-placeholder"
+      aria-hidden="true"
+      className={`deal-countdown invisible flex min-w-0 max-w-full items-center gap-2 rounded-warm-card border px-2.5 py-2 sm:gap-3 sm:px-4 sm:py-3 ${className}`}
+    >
+      <span className="hidden text-xs font-extrabold uppercase tracking-wider text-warm-muted sm:inline">
+        {locale === 'bn' ? 'বাকি আছে' : 'Ends in'}
+      </span>
+      <span className="flex min-w-0 items-center gap-1 font-mono text-center sm:gap-1.5">
+        {getSegmentLabels(locale).map((label, index) => (
+          <React.Fragment key={label}>
+            {index > 0 && <span className="mb-4 text-xs font-black text-warm-muted" aria-hidden="true">:</span>}
+            <span className="flex flex-col items-center">
+              <span className="deal-countdown-value flex min-w-[28px] items-center justify-center rounded-warm-control px-1.5 py-1 text-xs font-black sm:min-w-[32px] sm:px-2 sm:text-sm">
+                <span className="block h-4 w-[2ch] sm:h-5" />
+              </span>
+              <span className="mt-0.5 text-xs font-semibold uppercase leading-4 text-warm-muted">
+                {label}
+              </span>
+            </span>
+          </React.Fragment>
+        ))}
+      </span>
+    </div>
+  );
+}
+
 export function DealCountdown({
   workerUrl,
   initialEndTime,
@@ -64,8 +104,8 @@ export function DealCountdown({
   );
   const [isLoading, setIsLoading] = useState<boolean>(() => !targetEndTime && Boolean(endpoint));
   const [timeSkewMs, setTimeSkewMs] = useState<number>(0);
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
-    targetEndTime ? calculateTimeLeft(targetEndTime, 0) : { days: 0, hours: 0, minutes: 0, seconds: 0, isExpired: true },
+  const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(() =>
+    targetEndTime ? calculateTimeLeft(targetEndTime, 0) : null,
   );
 
   // Fetch accurate promotion end-time from Cloudflare Worker edge function
@@ -127,11 +167,13 @@ export function DealCountdown({
     return () => clearInterval(interval);
   }, [targetEndTime, timeSkewMs, onExpire]);
 
-  // Reserve the countdown's exact footprint while the verified expiry loads so the
-  // DealOfTheWeek header grid does not shift when the timer appears.
-  if (!targetEndTime && !isLoading) return null;
+  if (!targetEndTime) {
+    return isLoading ? <DealCountdownPlaceholder locale={locale} className={className} /> : null;
+  }
 
-  if (targetEndTime && timeLeft.isExpired) {
+  const currentTime = timeLeft ?? calculateTimeLeft(targetEndTime, timeSkewMs);
+
+  if (currentTime.isExpired) {
     return (
       <div className={`deal-countdown rounded-[18px] border p-4 text-center ${className}`}>
         <p className="text-xs font-black uppercase tracking-wider text-warm-fg">
@@ -144,35 +186,22 @@ export function DealCountdown({
     );
   }
 
-  const isPlaceholder = !targetEndTime;
-  const displayTime = isPlaceholder
-    ? { days: 0, hours: 0, minutes: 0, seconds: 0 }
-    : timeLeft;
-  const timeSegments = locale === 'bn'
-    ? [
-        ['দিন', toBengaliNumerals(String(displayTime.days).padStart(2, '0'))],
-        ['ঘণ্টা', toBengaliNumerals(String(displayTime.hours).padStart(2, '0'))],
-        ['মিনিট', toBengaliNumerals(String(displayTime.minutes).padStart(2, '0'))],
-        ['সেকেন্ড', toBengaliNumerals(String(displayTime.seconds).padStart(2, '0'))],
-      ]
-    : [
-        ['Days', String(displayTime.days).padStart(2, '0')],
-        ['Hrs', String(displayTime.hours).padStart(2, '0')],
-        ['Min', String(displayTime.minutes).padStart(2, '0')],
-        ['Sec', String(displayTime.seconds).padStart(2, '0')],
-      ];
+  const labels = getSegmentLabels(locale);
+  const values = [currentTime.days, currentTime.hours, currentTime.minutes, currentTime.seconds]
+    .map((value) => String(value).padStart(2, '0'))
+    .map((value) => (locale === 'bn' ? toBengaliNumerals(value) : value));
+  const timeSegments = labels.map((label, index) => [label, values[index]]);
 
   return (
     <div
-      aria-hidden={isPlaceholder || undefined}
-      className={`deal-countdown flex min-w-0 max-w-full items-center gap-2 rounded-warm-card border px-2.5 py-2 sm:gap-3 sm:px-4 sm:py-3 ${isPlaceholder ? 'invisible' : ''} ${className}`}
+      className={`deal-countdown flex min-w-0 max-w-full items-center gap-2 rounded-warm-card border px-2.5 py-2 sm:gap-3 sm:px-4 sm:py-3 ${className}`}
     >
       <span className="hidden text-xs font-extrabold uppercase tracking-wider text-warm-muted sm:inline">
         {locale === 'bn' ? 'বাকি আছে' : 'Ends in'}
       </span>
       <time
-        dateTime={targetEndTime ?? undefined}
-        aria-label={isPlaceholder ? undefined : `${timeLeft.days} days, ${timeLeft.hours} hours, ${timeLeft.minutes} minutes, ${timeLeft.seconds} seconds remaining`}
+        dateTime={targetEndTime}
+        aria-label={`${currentTime.days} days, ${currentTime.hours} hours, ${currentTime.minutes} minutes, ${currentTime.seconds} seconds remaining`}
         className="flex min-w-0 items-center gap-1 font-mono text-center sm:gap-1.5"
       >
         {timeSegments.map(([label, value], index) => (

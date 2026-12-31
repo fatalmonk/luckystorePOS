@@ -52,6 +52,52 @@ describe('DealCountdown', () => {
     expect(fetchSpy).toHaveBeenCalled();
   });
 
+  it('renders nothing when the worker is unavailable', async () => {
+    const fetchSpy = vi.fn().mockRejectedValue(new Error('network down'));
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const { container } = render(<DealCountdown workerUrl="https://timer.example.com/deal" locale="en" />);
+    expect(container.firstElementChild).toHaveAttribute('data-testid', 'deal-countdown-placeholder');
+
+    await act(async () => {
+      // Flush pending promise continuations.
+    });
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByText(/Deal ended/i)).not.toBeInTheDocument();
+    expect(fetchSpy).toHaveBeenCalled();
+  });
+
+  it('renders nothing when the worker responds with an error status', async () => {
+    const fetchSpy = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: async () => ({}),
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const { container } = render(<DealCountdown workerUrl="https://timer.example.com/deal" locale="en" />);
+    await act(async () => {
+      // Flush pending promise continuations.
+    });
+    expect(container).toBeEmptyDOMElement();
+    expect(fetchSpy).toHaveBeenCalled();
+  });
+
+  it('shows the ended state for a worker-reported past expiry', async () => {
+    const fetchSpy = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ endTime: '2026-12-20T00:00:00Z' }),
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+
+    render(<DealCountdown workerUrl="https://timer.example.com/deal" locale="en" />);
+    await act(async () => {
+      // Flush pending promise continuations.
+    });
+    expect(screen.getByText(/Deal ended/i)).toBeInTheDocument();
+    expect(screen.queryByRole('time')).not.toBeInTheDocument();
+  });
+
   it('shows a countdown only for a valid future expiry and ticks down', () => {
     render(
       <DealCountdown initialEndTime="2026-12-27T12:00:00Z" locale="en" workerUrl={undefined} />,
@@ -86,8 +132,10 @@ describe('DealCountdown', () => {
     );
 
     const placeholder = container.firstElementChild;
+    expect(placeholder).toHaveAttribute('data-testid', 'deal-countdown-placeholder');
     expect(placeholder).toHaveClass('deal-countdown', 'invisible', 'justify-self-end');
     expect(placeholder).toHaveAttribute('aria-hidden', 'true');
+    expect(placeholder).not.toHaveTextContent('00');
     expect(screen.queryByRole('time')).not.toBeInTheDocument();
 
     await act(async () => {
