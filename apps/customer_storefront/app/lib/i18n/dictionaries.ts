@@ -163,6 +163,11 @@ export const dictionaries = {
       available: 'In stock',
       stockRemaining: '{count} available',
       viewDetails: 'Full product details',
+      removeOne: 'Remove one',
+      addAnother: 'Add another',
+      availabilityUnverified: 'Availability unverified',
+      availabilityUnverifiedAria: '{name} availability is unverified',
+      outOfStockAria: '{name} is out of stock',
     },
     heritage: {
       badge: 'Roots & Heritage',
@@ -568,6 +573,11 @@ export const dictionaries = {
       available: 'স্টকে আছে',
       stockRemaining: '{count}টি আছে',
       viewDetails: 'পণ্যের বিস্তারিত দেখুন',
+      removeOne: 'একটি সরান',
+      addAnother: 'আরও যোগ করুন',
+      availabilityUnverified: 'স্টক যাচাই করা যায়নি',
+      availabilityUnverifiedAria: '{name} এর স্টক যাচাই করা যায়নি',
+      outOfStockAria: '{name} এর স্টক শেষ',
     },
     heritage: {
       badge: 'ঐতিহ্য ও বিশ্বাস',

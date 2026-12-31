@@ -183,7 +183,11 @@ export function ProductImage({
   const rawSrc = src?.trim() || null;
   const secureSrc = rawSrc?.startsWith('http://') ? 'https://' + rawSrc.slice('http://'.length) : rawSrc;
   const usableSrc = secureSrc === '/images/products/default.svg' ? null : secureSrc;
-  const resizeProductPhoto = Boolean(usableSrc && process.env.NEXT_PUBLIC_IMAGE_RESIZE === '1'
+  // Cloudflare resizing is verified on the production image host, so product
+  // photos get responsive candidates by default; NEXT_PUBLIC_IMAGE_RESIZE=0
+  // remains an explicit opt-out.
+  const resizeProductPhoto = Boolean(usableSrc
+    && process.env.NEXT_PUBLIC_IMAGE_RESIZE !== '0'
     && /^https:\/\/images\.luckystore1947\.com\//i.test(usableSrc));
 
   useEffect(() => {
@@ -240,6 +244,8 @@ export function ProductImage({
           srcSet={[160, 320, 480, 640, 960].map((width) =>
             `${buildOptimizedImageUrl(usableSrc, width, 75, { resize: true })} ${width}w`).join(', ')}
           alt={alt}
+          width={640}
+          height={640}
           sizes={sizes}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"

@@ -207,7 +207,7 @@ export function DealOfTheWeek({ products, discountedProductCount: totalDiscounte
                 ? (locale === 'bn' ? `${localizeNumerals(leadDiscount)}% ছাড় — ${leadProduct.name} দেখুন` : `${leadDiscount}% off — View ${leadProduct.name}`)
                 : (locale === 'bn' ? `${leadProduct.name} দেখুন` : `View ${leadProduct.name}`)
             }
-            className="deal-product-visual group/deal relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-warm-card border p-3 transition-[transform,box-shadow,border-color] duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 focus-visible:ring-offset-warm-bg motion-reduce:transform-none motion-reduce:transition-none sm:min-h-[270px]"
+            className="deal-product-visual group/deal relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-warm-card border p-3 transition-[transform,box-shadow,border-color] duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-warm-bg motion-reduce:transform-none motion-reduce:transition-none sm:min-h-[270px]"
           >
             {leadDiscount !== null && (
               <Badge variant="sale" className="deal-discount absolute left-3 top-3 z-10 px-3 py-1 text-xs shadow-md">
@@ -234,7 +234,7 @@ export function DealOfTheWeek({ products, discountedProductCount: totalDiscounte
             <h3 className="text-base font-black text-warm-fg sm:text-lg">
               <Link
                 href={withLocale(`/product/${catalogProductSlug(leadProduct)}`, locale)}
-                className="hover:text-warm-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 focus-visible:ring-offset-warm-bg"
+                className="inline-flex min-h-11 items-center hover:text-warm-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-warm-bg"
               >
                 {leadProduct.name}
               </Link>

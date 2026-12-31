@@ -251,7 +251,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
   // Early return for mobile search overlay state
   if (isMobileSearchOpen) {
     return (
-      <header id="mobile-search-header" className={`sticky top-0 z-50 w-full bg-warm-bg border-b border-warm-border p-3 shadow-warm-md ${className}`}>
+      <header data-store-header="true" id="mobile-search-header" className={`sticky top-0 z-50 w-full bg-warm-bg border-b border-warm-border p-3 shadow-warm-md ${className}`}>
         <div className="flex items-center gap-2 relative w-full" ref={mobileOverlaySearchRef}>
           <button
             type="button"
@@ -259,7 +259,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
               setIsMobileSearchOpen(false);
               setShowSuggestions(false);
             }}
-            className="store-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-warm-border bg-warm-surface text-warm-fg transition-colors hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+            className="store-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-warm-border bg-warm-surface text-warm-fg transition-colors hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
             aria-expanded="true"
             aria-controls="mobile-search-header"
             aria-label="Close search"
@@ -277,14 +277,14 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setShowSuggestions(true)}
               placeholder={dict.header.searchPlaceholder}
-              className="h-12 w-full rounded-full border border-warm-border bg-warm-surface pl-5 pr-14 text-base font-medium text-warm-fg shadow-inner transition-colors placeholder:text-warm-muted focus:outline-none focus:ring-2 focus:ring-warm-accent/40"
+              className="h-12 w-full rounded-full border border-warm-border bg-warm-surface pl-5 pr-14 text-base font-medium text-warm-fg shadow-inner transition-colors placeholder:text-warm-muted focus:outline-none focus:ring-2 focus:ring-warm-focus-ring/40"
               aria-label={currentLocale === 'bn' ? 'পণ্য খুঁজুন' : 'Search products'}
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-14 top-0.5 flex h-11 w-11 items-center justify-center text-warm-muted hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="absolute right-14 top-0.5 flex h-11 w-11 items-center justify-center text-warm-muted hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
                 aria-label={dict.header.clear}
               >
                 <X weight="bold" size={14} aria-hidden="true" />
@@ -292,7 +292,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
             )}
             <button
               type="submit"
-              className="absolute right-1 top-1 flex h-10 w-10 items-center justify-center rounded-full bg-warm-image-well font-bold text-warm-fg transition-colors hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+              className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-full bg-warm-image-well font-bold text-warm-fg transition-colors hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               aria-label={currentLocale === 'bn' ? 'অনুসন্ধান করুন' : 'Submit search'}
             >
               <ArrowRight weight="bold" size={18} aria-hidden="true" />
@@ -328,6 +328,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
   return (
     <>
       <header
+        data-store-header="true"
         data-desktop-shell={isDistractionFreePage ? 'false' : 'true'}
         data-desktop-categories={hasCategoryBar ? 'true' : 'false'}
         className={`fixed top-0 left-0 right-0 z-50 w-full border-b border-transparent bg-warm-bg transition-transform duration-300 ease-in-out motion-reduce:transition-none dark:border-transparent ${
@@ -335,12 +336,12 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
         } ${hideOnMobile ? 'hidden md:block' : ''} ${className}`}
       >
       {/* Mobile Bar: menu, compact brand, theme toggle, cart */}
-      <div className="header-corner-gradient mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 md:hidden">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+      <div data-header-mobile-bar className="header-corner-gradient mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 md:hidden">
+        <div data-header-start className="flex min-w-0 flex-1 items-center gap-2">
           <button
             type="button"
             onClick={openDrawer}
-            className="store-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-warm-fg shadow-none transition-colors hover:bg-transparent hover:shadow-none active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+            className="store-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-warm-fg shadow-none transition-colors hover:bg-transparent hover:shadow-none active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
             aria-expanded={isDrawerOpen}
             aria-haspopup="dialog"
             aria-label="Open menu"
@@ -351,14 +352,15 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
           <Logo className="header-brand-logo min-w-0 justify-start [&_img]:max-w-[min(11.5rem,calc(100vw-188px))] [&_img]:object-contain" locale={currentLocale} />
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div data-header-mobile-actions className="flex shrink-0 items-center gap-1">
           {/* Theme Toggle */}
           <ThemeToggler direction="ltr">
             {({ resolved, toggleTheme: handleToggle }) => (
               <button
                 type="button"
+                data-header-icon-action="true"
                 onClick={() => handleToggle()}
-                className="flex h-11 w-11 items-center justify-center rounded-full text-warm-fg transition-colors hover:bg-warm-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-warm-fg transition-colors hover:bg-warm-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
                 aria-label={resolved === 'dark' ? dict.header.themeLight : dict.header.themeDark}
               >
                 {resolved === 'dark' ? <Sun weight="bold" size={20} aria-hidden="true" /> : <Moon weight="bold" size={20} aria-hidden="true" />}
@@ -370,13 +372,13 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
       </div>
 
       {/* Main Bar: Logo, Central Search + Category Dropdown, Actions */}
-      <div className="header-corner-gradient mx-auto hidden h-14 max-w-7xl items-center justify-between gap-0 px-3 sm:px-6 md:flex md:pl-[14px] lg:max-w-none lg:px-4">
+      <div data-header-desktop-bar className="header-corner-gradient mx-auto hidden h-14 max-w-7xl items-center justify-between gap-0 px-3 sm:px-6 md:flex md:pl-[14px] lg:max-w-none lg:px-4">
         {/* Left cluster: drawer trigger and brand */}
         <div data-header-start className="flex min-w-0 shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={openDrawer}
-            className="store-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[13px] text-warm-fg shadow-none transition-colors hover:bg-transparent hover:shadow-none active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent md:flex"
+            className="store-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm text-warm-fg shadow-none transition-colors hover:bg-transparent hover:shadow-none active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring md:flex"
             aria-expanded={isDrawerOpen}
             aria-haspopup="dialog"
             aria-label="Open menu"
@@ -388,7 +390,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
         </div>
 
         {/* Central Search with Responsive Category Dropdown (Desktop/Tablet) */}
-        <div className="relative hidden mx-4 max-w-[560px] flex-1 md:block" ref={desktopSearchRef}>
+        <div data-header-search className="relative hidden mx-4 max-w-[560px] flex-1 md:block" ref={desktopSearchRef}>
           <form onSubmit={handleSearchSubmit} className="flex items-center w-full bg-warm-surface border border-warm-border rounded-full shadow-warm-sm hover:shadow-warm-md focus-within:border-warm-accent transition-[border-color,box-shadow] duration-300">
             {/* Main Search Input */}
             <div className="flex-1 relative">
@@ -407,7 +409,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-0.5 flex h-10 w-10 items-center justify-center text-warm-muted hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                  className="absolute right-1 top-0 flex h-11 w-11 items-center justify-center text-warm-muted hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
                   aria-label={dict.header.clear}
                 >
                   <X weight="bold" size={14} aria-hidden="true" />
@@ -418,7 +420,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
             {/* Search Submit Button */}
             <button
               type="submit"
-              className="mr-1 store-press flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warm-accent text-warm-accent-text transition-[background-color,transform] hover:bg-warm-accent-hover motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+              className="mr-1 store-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-warm-accent text-warm-accent-text transition-[background-color,transform] hover:bg-warm-accent-hover motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               aria-label={currentLocale === 'bn' ? 'অনুসন্ধান করুন' : 'Submit search'}
             >
               <ArrowRight weight="bold" size={16} aria-hidden="true" />
@@ -443,15 +445,16 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
         </div>
 
         {/* Right Actions: Theme, Wishlist, Cart */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        <div data-header-actions className="flex items-center gap-1 sm:gap-2 shrink-0">
           <LanguageSwitcher />
           {/* Theme Toggle */}
           <ThemeToggler direction="ltr">
             {({ resolved, toggleTheme: handleToggle }) => (
               <button
                 type="button"
+                data-header-icon-action="true"
                 onClick={() => handleToggle()}
-                className="hidden h-11 w-11 items-center justify-center rounded-full text-warm-fg transition-colors hover:bg-warm-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent md:flex"
+                className="hidden h-11 w-11 items-center justify-center rounded-full text-warm-fg transition-colors hover:bg-warm-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring md:flex"
                 aria-label={resolved === 'dark' ? dict.header.themeLight : dict.header.themeDark}
               >
                 {resolved === 'dark' ? <Sun weight="bold" size={20} aria-hidden="true" /> : <Moon weight="bold" size={20} aria-hidden="true" />}
@@ -463,7 +466,8 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
           <Link
             href={withLocale('/wishlist', currentLocale)}
             prefetch={false}
-            className="hidden h-11 w-11 items-center justify-center rounded-full text-warm-fg transition-colors hover:bg-warm-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent md:flex"
+            data-header-icon-action="true"
+            className="hidden h-11 w-11 items-center justify-center rounded-full text-warm-fg transition-colors hover:bg-warm-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring md:flex"
             aria-label={dict.footer.wishlist}
           >
             <Heart weight="bold" size={20} aria-hidden="true" />
@@ -493,7 +497,7 @@ function HeaderContent({ className = '', locale, hideOnMobile = false }: HeaderP
             hidden={railFits}
             style={railFits ? { display: 'none' } : undefined}
             aria-label={currentLocale === 'bn' ? 'আরও বিভাগ দেখুন' : 'Scroll categories forward'}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-warm-border bg-warm-bg text-warm-fg shadow-warm-md transition-colors hover:bg-warm-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-warm-border bg-warm-bg text-warm-fg shadow-warm-md transition-colors hover:bg-warm-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
           >
             <CaretRight aria-hidden="true" size={22} weight="bold" />
           </button>

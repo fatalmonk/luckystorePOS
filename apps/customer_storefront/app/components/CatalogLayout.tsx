@@ -393,7 +393,7 @@ export function CatalogLayout({
             <Funnel weight="fill" size={16} />
             <span>{dict.catalog.filters}</span>
             {totalActiveFilterCount > 0 && (
-              <span className="w-5 h-5 rounded-full bg-warm-accent text-warm-fg flex items-center justify-center text-[10px] font-black">
+              <span className="w-5 h-5 rounded-full bg-warm-accent text-warm-fg flex items-center justify-center text-xs font-black">
                 {totalActiveFilterCount}
               </span>
             )}
@@ -475,7 +475,7 @@ export function CatalogLayout({
                   <Link
                     key={sub.id}
                     href={withLocale(`/category/${canonicalSubSlug}`, effectiveLocale)}
-                    className={`group relative flex min-h-[44px] min-w-[7.5rem] snap-start flex-row items-center justify-center gap-2 rounded-warm-card border p-2 text-center transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent md:min-h-[90px] md:min-w-0 md:flex-col md:gap-2 md:p-3 ${
+                    className={`group relative flex min-h-[44px] min-w-[7.5rem] snap-start flex-row items-center justify-center gap-2 rounded-warm-card border p-2 text-center transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring md:min-h-[90px] md:min-w-0 md:flex-col md:gap-2 md:p-3 ${
                       isActive
                         ? 'border-warm-accent bg-warm-fg text-warm-accent shadow-warm-sm font-black'
                         : 'border-warm-border/70 bg-warm-bg text-warm-fg hover:border-warm-accent hover:bg-warm-surface'
@@ -508,7 +508,7 @@ export function CatalogLayout({
                 type="button"
                 onClick={() => togglePriceFilter(p)}
                 aria-label={`Remove ${label} filter`}
-                className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full bg-warm-surface border border-warm-border text-warm-fg text-xs font-bold hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent transition-colors shadow-warm-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full bg-warm-surface border border-warm-border text-warm-fg text-xs font-bold hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring transition-colors shadow-warm-sm"
               >
                 <span>{label}</span>
                 <X weight="bold" size={14} className="text-warm-muted" />
@@ -524,7 +524,7 @@ export function CatalogLayout({
                 type="button"
                 onClick={() => toggleAvailFilter(a)}
                 aria-label={`Remove ${label} filter`}
-                className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full bg-warm-surface border border-warm-border text-warm-fg text-xs font-bold hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent transition-colors shadow-warm-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full bg-warm-surface border border-warm-border text-warm-fg text-xs font-bold hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring transition-colors shadow-warm-sm"
               >
                 <span>{label}</span>
                 <X weight="bold" size={14} className="text-warm-muted" />
@@ -537,7 +537,7 @@ export function CatalogLayout({
               type="button"
               onClick={() => toggleBrandFilter(b)}
               aria-label={`Remove ${b} brand filter`}
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full bg-warm-surface border border-warm-border text-warm-fg text-xs font-bold hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent transition-colors shadow-warm-sm"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full bg-warm-surface border border-warm-border text-warm-fg text-xs font-bold hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring transition-colors shadow-warm-sm"
             >
               <span>{dict.catalog.brand}: {b}</span>
               <X weight="bold" size={14} className="text-warm-muted" />
@@ -546,7 +546,7 @@ export function CatalogLayout({
           <button
             type="button"
             onClick={clearAllFilters}
-            className="text-xs font-extrabold text-warm-danger hover:underline px-3 py-2 min-h-[44px] inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent rounded-full"
+            className="text-xs font-extrabold text-warm-danger-text hover:underline px-3 py-2 min-h-[44px] inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring rounded-full"
           >
             {dict.catalog.clearAll}
           </button>
@@ -565,7 +565,7 @@ export function CatalogLayout({
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="text-[11px] font-bold text-warm-danger hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-warm-accent rounded"
+                className="text-xs font-bold text-warm-danger-text hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-warm-focus-ring rounded"
               >
                 {dict.catalog.clearAll}
               </button>
@@ -589,11 +589,11 @@ export function CatalogLayout({
                         type="checkbox"
                         checked={activeBrands.includes(b)}
                         onChange={() => toggleBrandFilter(b)}
-                        className="w-4 h-4 rounded border-2 border-warm-border text-warm-fg accent-warm-fg focus:ring-1 focus:ring-warm-accent cursor-pointer"
+                        className="w-4 h-4 rounded border-2 border-warm-border text-warm-fg accent-warm-fg focus:ring-1 focus:ring-warm-focus-ring cursor-pointer"
                       />
                       <span>{b}</span>
                     </div>
-                    <span className="text-[10px] text-warm-muted font-bold">({brandCounts[b]})</span>
+                    <span className="text-xs text-warm-muted font-bold">({brandCounts[b]})</span>
                   </label>
                 ))}
               </div>
@@ -613,7 +613,7 @@ export function CatalogLayout({
                     type="checkbox"
                     checked={activePrices.includes(opt.value)}
                     onChange={() => togglePriceFilter(opt.value)}
-                    className="w-4 h-4 rounded border-2 border-warm-border text-warm-fg accent-warm-fg focus:ring-1 focus:ring-warm-accent cursor-pointer"
+                    className="w-4 h-4 rounded border-2 border-warm-border text-warm-fg accent-warm-fg focus:ring-1 focus:ring-warm-focus-ring cursor-pointer"
                   />
                   <span>{effectiveLocale === 'bn' ? opt.bn : opt.label}</span>
                 </label>
@@ -634,7 +634,7 @@ export function CatalogLayout({
                     type="checkbox"
                     checked={activeAvailabilities.includes(opt.value)}
                     onChange={() => toggleAvailFilter(opt.value)}
-                    className="w-4 h-4 rounded border-2 border-warm-border text-warm-fg accent-warm-fg focus:ring-1 focus:ring-warm-accent cursor-pointer"
+                    className="w-4 h-4 rounded border-2 border-warm-border text-warm-fg accent-warm-fg focus:ring-1 focus:ring-warm-focus-ring cursor-pointer"
                   />
                   <span>{effectiveLocale === 'bn' ? opt.bn : opt.label}</span>
                 </label>
@@ -689,7 +689,7 @@ export function CatalogLayout({
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                    className="min-h-[44px] px-8 py-3 rounded-full bg-warm-surface border border-warm-border text-warm-fg font-extrabold text-xs hover:bg-warm-bg hover:border-warm-accent transition-all shadow-warm-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                    className="min-h-[44px] px-8 py-3 rounded-full bg-warm-surface border border-warm-border text-warm-fg font-extrabold text-xs hover:bg-warm-bg hover:border-warm-accent transition-all shadow-warm-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
                   >
                     {dict.catalog.loadMore.replace(
                       '{count}',
@@ -723,7 +723,7 @@ export function CatalogLayout({
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(false)}
-                className="w-11 h-11 rounded-full bg-warm-bg flex items-center justify-center text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent transition-colors"
+                className="w-11 h-11 rounded-full bg-warm-bg flex items-center justify-center text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring transition-colors"
                 aria-label={dict.catalog.closeFilters}
               >
                 <X weight="bold" size={18} />
@@ -743,7 +743,7 @@ export function CatalogLayout({
                         type="button"
                         onClick={() => toggleBrandFilter(b)}
                         aria-pressed={activeBrands.includes(b)}
-                        className={`min-h-11 px-3 py-2 rounded-warm-control border text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent ${
+                        className={`min-h-11 px-3 py-2 rounded-warm-control border text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring ${
                           activeBrands.includes(b)
                             ? 'bg-warm-fg text-warm-accent border-warm-fg'
                             : 'bg-warm-bg text-warm-fg border-warm-border/60'
@@ -766,7 +766,7 @@ export function CatalogLayout({
                       type="button"
                       onClick={() => togglePriceFilter(opt.value)}
                       aria-pressed={activePrices.includes(opt.value)}
-                      className={`min-h-11 p-2.5 rounded-warm-control border text-xs font-bold transition-all text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent ${
+                      className={`min-h-11 p-2.5 rounded-warm-control border text-xs font-bold transition-all text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring ${
                         activePrices.includes(opt.value)
                           ? 'bg-warm-fg text-warm-accent border-warm-fg'
                           : 'bg-warm-bg text-warm-fg border-warm-border/60'
@@ -788,7 +788,7 @@ export function CatalogLayout({
                       type="button"
                       onClick={() => toggleAvailFilter(opt.value)}
                       aria-pressed={activeAvailabilities.includes(opt.value)}
-                      className={`min-h-11 p-2.5 rounded-warm-control border text-xs font-bold transition-all text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent ${
+                      className={`min-h-11 p-2.5 rounded-warm-control border text-xs font-bold transition-all text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring ${
                         activeAvailabilities.includes(opt.value)
                           ? 'bg-warm-fg text-warm-accent border-warm-fg'
                           : 'bg-warm-bg text-warm-fg border-warm-border/60'
@@ -806,7 +806,7 @@ export function CatalogLayout({
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="min-h-11 flex-1 rounded-warm-control bg-warm-bg py-3 text-xs font-black uppercase tracking-wider text-warm-fg transition-colors hover:bg-warm-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="min-h-11 flex-1 rounded-warm-control bg-warm-bg py-3 text-xs font-black uppercase tracking-wider text-warm-fg transition-colors hover:bg-warm-border/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 {dict.catalog.clearAll}
               </button>

@@ -171,7 +171,7 @@ export function SearchClientPage() {
                 <span className="text-warm-muted" aria-hidden="true">
                   {getCategoryIcon(shortcut.icon, 24)}
                 </span>
-                <span className="text-xs font-bold text-warm-fg">{shortcut.label}</span>
+                <span className="min-w-0 break-words text-xs font-bold text-warm-fg">{shortcut.label}</span>
               </Link>
             ))}
           </div>

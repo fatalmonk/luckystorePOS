@@ -89,9 +89,10 @@ export default function BengaliBrandsDirectoryPage() {
                       <Image
                         src={b.logoUrl}
                         alt={`${b.bengaliName} লোগো`}
-                        fill
+                        width={b.logoWidth ?? 160}
+                        height={b.logoHeight ?? 56}
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        className="object-contain p-2.5 transition-transform duration-200 group-hover:scale-105"
+                        className="h-full w-full object-contain p-2.5 transition-transform duration-200 group-hover:scale-105"
                       />
                     ) : (
                       <span className="text-sm font-black uppercase tracking-wider text-warm-muted">
@@ -99,10 +100,10 @@ export default function BengaliBrandsDirectoryPage() {
                       </span>
                     )}
                   </div>
-                  <span className="inline-block rounded-full bg-warm-bg px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-warm-muted group-hover:text-warm-fg">
+                  <span className="inline-block rounded-full bg-warm-bg px-2.5 py-0.5 text-xs font-black uppercase tracking-wider text-warm-muted group-hover:text-warm-fg">
                     {b.badgeBn}
                   </span>
-                  <h2 className="mt-2 text-xl font-black text-warm-fg group-hover:text-warm-accent transition-colors">
+                  <h2 className="mt-2 text-xl font-black text-warm-fg group-hover:text-warm-accent-ink transition-colors">
                     {b.bengaliName}
                   </h2>
                   <p className="mt-1 text-xs leading-relaxed text-warm-muted line-clamp-2">

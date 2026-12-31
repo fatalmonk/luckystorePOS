@@ -51,7 +51,7 @@ describe('BottomNav', () => {
     const nav = screen.getByRole('navigation');
     const links = screen.getAllByRole('link');
 
-    expect(nav).toHaveClass('h-[3.875rem]');
+    expect(nav).toHaveClass('min-h-[62px]');
     expect(nav).toHaveClass('max-w-[390px]');
     expect(links[0]).toHaveTextContent('Home');
 
@@ -63,7 +63,7 @@ describe('BottomNav', () => {
     });
 
     // Folds into compact Dynamic Island pill and hides text labels
-    expect(nav).toHaveClass('h-12');
+    expect(nav).toHaveClass('h-[48px]');
     expect(nav).toHaveClass('max-w-[280px]');
     expect(links[0]).not.toHaveTextContent('Home');
 
@@ -75,7 +75,7 @@ describe('BottomNav', () => {
     });
 
     // Expands back to full bottom nav with visible labels
-    expect(nav).toHaveClass('h-[3.875rem]');
+    expect(nav).toHaveClass('min-h-[62px]');
     expect(nav).toHaveClass('max-w-[390px]');
     expect(links[0]).toHaveTextContent('Home');
   });

@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '../components/Toast';
 import { getLocalWishlist } from '../lib/wishlistHelpers';
@@ -31,7 +31,7 @@ describe('useProductWishlist', () => {
     vi.unstubAllGlobals();
   });
 
-  it('rolls back optimistic state when server sync fails', async () => {
+  it('keeps the optimistic local save when server sync fails and says it was saved on this device', async () => {
     toggleWishlistItemServer.mockRejectedValueOnce(new Error('sync failed'));
     const { result } = renderHook(() => useProductWishlist('p1', 'Test Rice'), { wrapper });
 
@@ -39,8 +39,31 @@ describe('useProductWishlist', () => {
       await result.current.toggle();
     });
 
+    expect(result.current.isWishlisted).toBe(true);
+    expect(result.current.isPending).toBe(false);
+    expect(getLocalWishlist()).toContain('p1');
+    await waitFor(() => {
+      expect(screen.getByText("Couldn't sync wishlist - saved Test Rice on this device")).toBeInTheDocument();
+    });
+  });
+
+  it('keeps the local removal when server sync fails and says it was removed on this device', async () => {
+    localStorage.setItem('lucky_wishlist_ids', JSON.stringify(['p1']));
+    toggleWishlistItemServer.mockRejectedValueOnce(new Error('sync failed'));
+    const { result } = renderHook(() => useProductWishlist('p1', 'Test Rice'), { wrapper });
+
+    await waitFor(() => expect(result.current.isWishlisted).toBe(true));
+
+    await act(async () => {
+      await result.current.toggle();
+    });
+
     expect(result.current.isWishlisted).toBe(false);
+    expect(result.current.isPending).toBe(false);
     expect(getLocalWishlist()).not.toContain('p1');
+    await waitFor(() => {
+      expect(screen.getByText("Couldn't sync wishlist - removed Test Rice on this device")).toBeInTheDocument();
+    });
   });
 
   it('synchronizes duplicate same-page product instances', async () => {

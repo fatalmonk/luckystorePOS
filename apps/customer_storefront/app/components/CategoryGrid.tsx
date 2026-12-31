@@ -27,10 +27,10 @@ function FeaturedCollection({ href, label, icon, variant }: FeaturedChip) {
   return (
     <Link
       href={href}
-      className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent ${
+      className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-black transition-all focus-visible:outline-none focus-visible:ring-2 ${
         isPrimary
-          ? 'bg-warm-fg text-warm-accent shadow-warm-sm hover:bg-warm-fg/90'
-          : 'border border-warm-border bg-warm-surface text-warm-fg hover:border-warm-accent hover:bg-warm-bg'
+          ? 'bg-warm-fg text-warm-accent shadow-warm-sm hover:bg-warm-fg/90 focus-visible:ring-warm-accent'
+          : 'border border-warm-border bg-warm-surface text-warm-fg hover:border-warm-accent hover:bg-warm-bg focus-visible:ring-warm-focus-ring'
       }`}
     >
       <span className="text-warm-accent">{icon}</span>
@@ -44,7 +44,7 @@ function CategoryTile({ group, locale = 'en' }: { group: CategoryGroup; locale?:
   return (
     <Link
       href={withLocale(`/category/${group.slug}`, locale)}
-      className="group relative flex flex-col items-center justify-center gap-3 rounded-2xl border border-warm-border/60 bg-warm-surface p-4 shadow-warm-sm transition-all duration-200 hover:-translate-y-1 hover:border-warm-accent hover:shadow-warm-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent active:scale-[0.96] min-h-[120px] sm:min-h-[140px]"
+      className="group relative flex flex-col items-center justify-center gap-3 rounded-2xl border border-warm-border/60 bg-warm-surface p-4 shadow-warm-sm transition-all duration-200 hover:-translate-y-1 hover:border-warm-accent hover:shadow-warm-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring active:scale-[0.96] min-h-[120px] sm:min-h-[140px]"
     >
       <span className="text-warm-fg" aria-hidden="true">
         {getCategoryIcon(group.slug, 36)}
@@ -55,7 +55,7 @@ function CategoryTile({ group, locale = 'en' }: { group: CategoryGroup; locale?:
       <ArrowRight
         weight="bold"
         size={16}
-        className="absolute right-3 top-3 text-warm-muted opacity-0 transition-all group-hover:text-warm-accent group-hover:opacity-100 group-hover:translate-x-0.5"
+        className="absolute right-3 top-3 text-warm-muted opacity-0 transition-all group-hover:text-warm-accent-ink group-hover:opacity-100 group-hover:translate-x-0.5"
         aria-hidden="true"
       />
     </Link>
@@ -90,7 +90,7 @@ export function CategoryGrid({ searchParams, locale = 'en' }: CategoryGridProps)
             name="q"
             defaultValue={searchQuery}
             placeholder={isBn ? 'পণ্য, ব্র্যান্ড ও প্রয়োজনীয় জিনিস খুঁজুন...' : 'Search products, brands, essentials...'}
-            className="h-12 w-full rounded-full border border-warm-border bg-warm-surface pl-12 pr-4 text-sm font-semibold text-warm-fg shadow-warm-sm outline-none placeholder:text-warm-muted focus:border-warm-accent focus:ring-2 focus:ring-warm-accent/20"
+            className="h-12 w-full rounded-full border border-warm-border bg-warm-surface pl-12 pr-4 text-sm font-semibold text-warm-fg shadow-warm-sm outline-none placeholder:text-warm-muted focus:border-warm-accent focus:ring-2 focus:ring-warm-focus-ring/20"
             aria-label={isBn ? 'পণ্য খুঁজুন' : 'Search products'}
           />
           <MagnifyingGlass
@@ -104,7 +104,7 @@ export function CategoryGrid({ searchParams, locale = 'en' }: CategoryGridProps)
 
       {/* Featured collections strip */}
       <div className="space-y-2">
-        <span className="text-[11px] font-extrabold uppercase tracking-wider text-warm-muted">
+        <span className="text-xs font-extrabold uppercase tracking-wider text-warm-muted">
           {isBn ? 'বিশেষ কালেকশন' : 'Featured Collections'}
         </span>
         <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-1">
@@ -131,7 +131,7 @@ export function CategoryGrid({ searchParams, locale = 'en' }: CategoryGridProps)
 
       {/* Category grid */}
       <section aria-labelledby="category-grid-heading" className="space-y-3">
-        <h2 id="category-grid-heading" className="text-[11px] font-extrabold uppercase tracking-wider text-warm-muted">
+        <h2 id="category-grid-heading" className="text-xs font-extrabold uppercase tracking-wider text-warm-muted">
           {isBn ? 'ক্যাটাগরি অনুযায়ী বাজার' : 'Shop by Category'}
         </h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">

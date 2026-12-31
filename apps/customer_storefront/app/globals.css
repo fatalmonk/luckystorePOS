@@ -83,8 +83,9 @@ body:has(.home-consent-slot > #lucky-consent-banner[popover]:not([hidden])) > .h
 }
 
 :root {
-  --store-header-height: 105px;
-  --mobile-dock-footprint: calc(5rem + env(safe-area-inset-bottom, 0px));
+  /* rem-based so the fixed header's reservation grows with 200% text zoom. */
+  --store-header-height: calc(6.5rem + 1px);
+  --mobile-dock-footprint: calc(7rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* Consent takes priority over optional installation prompts. */
@@ -96,7 +97,7 @@ body:has(#lucky-consent-banner:not([hidden])) [data-install-prompt] {
   text-wrap: pretty;
 }
 @media (min-width: 1024px) {
-  :root { --store-header-height: 113px; }
+  :root { --store-header-height: calc(7rem + 1px); }
 }
 
 /* Delivery choices participate in layout so they cannot cover the details. */
@@ -159,7 +160,7 @@ body:has(.delivery-page) #lucky-consent-banner {
     overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
-    background: var(--color-paper);
+    background: var(--color-surface);
     box-shadow: var(--shadow-card-rest);
     transition:
       transform 250ms var(--ease-drawer),
@@ -272,7 +273,7 @@ body:has(.delivery-page) #lucky-consent-banner {
 
   .home-section-kicker {
     color: var(--color-section-kicker);
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     font-weight: 800;
     line-height: 1rem;
     letter-spacing: 0.06em;
@@ -282,7 +283,7 @@ body:has(.delivery-page) #lucky-consent-banner {
   .home-section-title {
     margin-top: 0.25rem;
     color: var(--color-foreground);
-    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-size: var(--text-h2);
     font-weight: 900;
     line-height: 1.15;
     letter-spacing: -0.025em;
@@ -344,7 +345,7 @@ body:has(.delivery-page) #lucky-consent-banner {
 
   [data-theme="dark"] .deal-panel-copy,
   html.dark .deal-panel-copy {
-    color: #d7d0c7;
+    color: var(--color-muted);
   }
 
   .deal-lead-card,
@@ -400,7 +401,7 @@ body:has(.delivery-page) #lucky-consent-banner {
     flex: 0 0 auto;
     place-items: center;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-full, 9999px);
+    border-radius: var(--radius-control);
     color: var(--color-foreground);
     background: var(--color-surface);
     transition: border-color 180ms ease, background-color 180ms ease, opacity 180ms ease;
@@ -455,10 +456,10 @@ body:has(.delivery-page) #lucky-consent-banner {
 
   [data-theme="dark"] .market-product-card button[aria-pressed],
   html.dark .market-product-card button[aria-pressed] {
-    background: #25231e;
-    color: #f7f4ec;
-    border-color: #8b8270;
-    box-shadow: 0 2px 6px rgb(0 0 0 / 35%);
+    background: var(--color-accent-muted);
+    color: var(--color-foreground);
+    border-color: var(--color-muted);
+    box-shadow: var(--shadow-rest);
   }
 
   .product-badge-neutral {
@@ -511,7 +512,7 @@ body:has(.delivery-page) #lucky-consent-banner {
 
   .site-footer-heading {
     color: var(--color-campaign-on-image);
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     font-weight: 800;
     line-height: 1rem;
     letter-spacing: 0.06em;
@@ -523,13 +524,13 @@ body:has(.delivery-page) #lucky-consent-banner {
     min-height: 2.75rem;
     align-items: center;
     color: var(--color-campaign-on-image-muted);
-    font-size: 0.8125rem;
+    font-size: var(--text-small);
     font-weight: 650;
     transition: color 200ms ease;
   }
 
   .site-footer-link:hover {
-    color: var(--color-accent);
+    color: var(--color-accent-ink);
   }
 
   .site-footer-bottom {
@@ -626,17 +627,17 @@ html.theme-transitioning .btn {
   outline-offset: 4px;
 }
 .grid-slide {
-  flex: 0 0 calc((100% - 0.625rem) / 2);
+  flex: 0 0 calc((100% - 0.625rem) / 1.5);
   scroll-snap-align: start;
 }
 @media (max-width: 639px) {
   .grid-reel-featured .grid-slide {
-    flex-basis: calc((100% - 0.625rem) / 1.9);
+    flex-basis: calc((100% - 0.625rem) / 1.4);
   }
 }
 @media (min-width: 640px) {
   .grid-slide {
-    flex: 0 0 min(calc((100% - 2.5rem) / 4), 17rem);
+    flex: 0 0 min(calc((100% - 1.75rem) / 3), 20rem);
   }
   .grid-reel {
     gap: 0.875rem;
@@ -644,7 +645,7 @@ html.theme-transitioning .btn {
 }
 @media (min-width: 1024px) {
   .grid-slide {
-    flex: 0 0 min(calc((100% - 3.75rem) / 5), 18rem);
+    flex: 0 0 min(calc((100% - 3rem) / 4), 20rem);
   }
   .grid-reel {
     gap: 1rem;
@@ -714,7 +715,7 @@ html.store-pull-enabled {
 }
 .grocer-headline {
   margin: 0 0 2.25rem;
-  font-size: clamp(2.6rem, 5.15vw, 4.65rem);
+  font-size: var(--text-campaign-display);
   line-height: 1;
   font-weight: 750;
   letter-spacing: -.052em;
@@ -732,7 +733,7 @@ html.store-pull-enabled {
   height: .18em;
   bottom: -.1em;
   left: 0;
-  color: #edae16;
+  color: var(--color-accent-dark);
 }
 .grocer-actions { display: flex; align-items: center; gap: 1.5rem; }
 .grocer-facts { padding: 1.2rem 0; row-gap: 1rem; }
@@ -743,13 +744,11 @@ html.store-pull-enabled {
   .grocer-facts li { padding: 0 7%; }
   .grocer-photo { left: 0; mask-image: linear-gradient(90deg, transparent 46%, black 66%); }
   .grocer-actions { gap: .85rem; }
-  .grocer-actions a { font-size: .8rem; }
 }
 @media (max-width: 767px) {
   .grocer-copy { padding: 1.2rem; min-height: clamp(15.5rem, 50vw, 20rem); }
   .grocer-headline { font-size: 5.7vw; }
   .grocer-actions { align-items: flex-start; flex-direction: column; gap: 0; }
-  .grocer-actions a { font-size: .75rem; }
   .grocer-actions a + a { padding-inline: .25rem; }
 }
 @media (max-width: 575px) {
@@ -767,16 +766,15 @@ html.store-pull-enabled {
   .grocer-facts li { padding: 0 5%; gap: .4rem; }
 }
 @media (max-width: 375px) {
-  .grocer-actions a { font-size: .7rem; padding-inline: .65rem; }
+  .grocer-actions a { padding-inline: .65rem; }
   .grocer-actions a + a { padding-left: 0; }
   .grocer-facts li > span { width: 1.5rem; height: 1.5rem; }
   .grocer-facts li svg { width: 1rem; }
-  .grocer-facts li strong, .grocer-facts li div span { font-size: .7rem; }
   .grocer-photo img { object-position: 70% center; }
 }
-.bundle-offer { background: #ffedba; }
+.bundle-offer { background: var(--color-campaign-surface-feature); }
 .bundle-offer img { mask-image: linear-gradient(90deg, transparent 53%, black 77%); }
-.bundle-offer[data-image="category-pantry"] { background: #ffe18a; }
+.bundle-offer[data-image="category-pantry"] { background: var(--color-campaign-surface-gold); }
 .bundle-offer[data-image="category-pantry"] img { left: auto !important; width: 51% !important; mask-image: linear-gradient(90deg, transparent, black 40%); }
 /* Give narrow cards a consistent artwork area above their content. */
 @media (max-width: 639px) {
@@ -812,7 +810,7 @@ html.dark .grocer-photo::after {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 85% 12%, rgb(255 196 76 / 16%), transparent 48%),
+    radial-gradient(ellipse at 85% 12%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 48%),
     linear-gradient(0deg, rgb(20 19 15 / 24%), transparent 38%);
 }
 
@@ -822,5 +820,195 @@ html.dark .market-product-card button[aria-pressed="false"] svg {
 }
 [data-theme="dark"] .market-product-card button[aria-pressed="true"] svg,
 html.dark .market-product-card button[aria-pressed="true"] svg {
-  color: #ff9890;
+  color: var(--color-danger-text);
+}
+
+/*
+ * Text-size adaptation (WCAG 1.4.4 / 1.4.10).
+ * Container queries in em respond to the user's text size, not just the
+ * viewport width: at 200% text the header switches to fixed-px chrome, the
+ * bottom dock wraps its labels instead of clipping, and the desktop rail
+ * becomes icon-only.
+ */
+header[data-store-header] {
+  container-type: inline-size;
+  /* Body text is fixed at 16px, so the container tracks the root text size
+     explicitly for em-based container queries. */
+  font-size: 1rem;
+}
+
+[data-quick-rail] {
+  container-type: inline-size;
+  font-size: 1rem;
+}
+
+[data-bottom-nav-shell] {
+  container-type: inline-size;
+  font-size: 1rem;
+}
+
+footer.site-footer {
+  container-type: inline-size;
+  font-size: 1rem;
+}
+
+@container (max-width: 40em) {
+  header[data-store-header] [data-header-mobile-bar],
+  header[data-store-header] [data-header-desktop-bar] {
+    gap: 4px;
+  }
+
+  header[data-store-header] [data-header-mobile-bar] {
+    padding-inline: 12px;
+  }
+
+  header[data-store-header] [data-header-desktop-bar] {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  header[data-store-header] [data-header-start] {
+    gap: 8px;
+  }
+
+  header[data-store-header] [data-header-desktop-bar] [data-header-start] {
+    gap: 4px;
+  }
+
+  header[data-store-header] [data-header-start] > button {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+  }
+
+  header[data-store-header] [data-header-start] .header-brand-logo,
+  header[data-store-header] [data-header-start] .header-brand-logo > a {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  header[data-store-header] [data-header-start] .header-brand-logo img {
+    max-height: 40px;
+    max-width: 100%;
+    width: auto;
+  }
+
+  header[data-store-header] [data-header-mobile-actions] {
+    gap: 4px;
+  }
+
+  header[data-store-header] [data-header-mobile-actions] [data-header-icon-action],
+  header[data-store-header] [data-header-mobile-actions] [data-header-cart-action] {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  header[data-store-header] [data-header-cart-action='compact']::before {
+    width: 40px;
+    height: 40px;
+  }
+
+  header[data-store-header] [data-header-actions] {
+    gap: 4px;
+  }
+
+  header[data-store-header] [data-header-actions] > a,
+  header[data-store-header] [data-header-actions] > button {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  header[data-store-header] [data-header-actions] > a[lang] {
+    padding-inline: 12px;
+  }
+
+  header[data-store-header] [data-header-actions] [data-header-icon-action] {
+    width: 44px;
+    padding-inline: 0;
+  }
+
+  header[data-store-header] [data-header-actions] [data-header-cart-action='full'] {
+    width: auto;
+    min-width: 44px;
+    padding-inline: 12px;
+  }
+
+  header[data-store-header] [data-header-search] {
+    margin-inline: 8px;
+  }
+
+  header[data-store-header] [data-header-search] input {
+    height: 44px;
+    padding-left: 12px;
+    padding-right: 48px;
+  }
+
+  header[data-store-header] [data-header-search] button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@container (max-width: 17em) {
+  .store-dock {
+    gap: 4px;
+    padding: 6px;
+    border-radius: 1.5rem;
+  }
+
+  .store-dock > a {
+    min-width: 0;
+    padding: 2px;
+  }
+
+  .store-dock[data-squeezed='false'] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 100%;
+  }
+
+  .store-dock[data-squeezed='false'] > a {
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 2px;
+  }
+
+  .store-dock[data-squeezed='false'] > a [data-bottom-nav-label] {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.1;
+  }
+}
+
+@container (max-width: 4em) {
+  [data-rail-label] {
+    display: none;
+  }
+}
+
+@container (max-width: 22em) {
+  [data-footer-grid] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-footer-links] {
+    grid-template-columns: minmax(0, 1fr);
+    gap-inline: 0;
+  }
+
+  [data-footer-help] {
+    text-align: left;
+  }
+
+  [data-footer-links] .site-footer-link {
+    width: auto;
+    max-width: 100%;
+    margin-inline: 0;
+    justify-content: flex-start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }

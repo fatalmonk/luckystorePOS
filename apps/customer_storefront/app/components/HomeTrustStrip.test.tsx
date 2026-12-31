@@ -11,6 +11,7 @@ describe('HomeTrustStrip', () => {
 
     const facts = screen.getByText('Delivery coverage').closest('dl');
     expect(facts).toHaveClass('grid-cols-2', 'border-[#b8b1a4]', 'lg:grid-cols-4');
+    expect(facts?.closest('section')).toHaveAttribute('data-whatsapp-avoid');
 
     const factItems = facts?.querySelectorAll(':scope > div');
     expect(factItems?.[0]).toHaveClass('border-b', 'border-r', 'border-[#b8b1a4]');

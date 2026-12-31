@@ -81,14 +81,14 @@ function TrustOrbit({ locale }: { locale: 'en' | 'bn' }) {
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-warm-surface text-warm-fg">
           <Truck size={17} weight="duotone" />
         </span>
-        <span className="text-left text-[11px] font-bold leading-tight text-warm-fg">{copy.localDelivery}</span>
+        <span className="text-left text-xs font-bold leading-tight text-warm-fg">{copy.localDelivery}</span>
       </div>
 
       <div aria-hidden="true" className="absolute right-0 top-1/2 flex w-[6.5rem] -translate-y-1/2 items-center gap-2 rounded-2xl border border-warm-border bg-warm-bg/95 px-2 py-2 shadow-warm-md backdrop-blur">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-warm-surface text-warm-fg">
           <Lock size={16} weight="duotone" />
         </span>
-        <span className="text-left text-[11px] font-bold leading-tight text-warm-fg">{copy.privateSignIn}</span>
+        <span className="text-left text-xs font-bold leading-tight text-warm-fg">{copy.privateSignIn}</span>
       </div>
     </div>
   );
@@ -204,7 +204,7 @@ function LoginForm() {
             {copy.newCustomer}{' '}
             <Link
               href={`${withLocale('/signup', locale)}?next=${encodeURIComponent(next)}`}
-              className="font-bold text-warm-fg underline decoration-warm-accent underline-offset-4 transition-colors hover:text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+              className="font-bold text-warm-fg underline decoration-warm-accent underline-offset-4 transition-colors hover:text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
             >
               {copy.createAccount}
             </Link>

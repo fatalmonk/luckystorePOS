@@ -68,7 +68,7 @@ describe('ProductImage', () => {
     expect(fallback.getAttribute('aria-label')).not.toMatch(/image|unavailable/i);
   });
 
-  it('requests responsive image candidates for product photos', () => {
+  it('requests responsive Cloudflare image candidates for product photos by default', () => {
     render(
       <ProductImage
         src="https://images.luckystore1947.com/products/item.webp"
@@ -79,8 +79,25 @@ describe('ProductImage', () => {
     );
 
     const image = screen.getByRole('img', { name: 'Product packshot' });
-    expect(image.getAttribute('srcSet')).toContain('/_next/image?url=');
+    expect(image.getAttribute('srcSet')).toContain('/cdn-cgi/image/width=320,quality=75,format=auto,fit=scale-down/products/item.webp 320w');
     expect(image).toHaveAttribute('sizes', '(max-width: 640px) 50vw, 240px');
+    expect(image).toHaveAttribute('width', '640');
+    expect(image).toHaveAttribute('height', '640');
+    expect(image).toHaveAttribute('loading', 'lazy');
+  });
+
+  it('keeps external product hosts off the Cloudflare resizer', () => {
+    render(
+      <ProductImage
+        src="https://example.com/product.webp"
+        alt="External packshot"
+        category="Snacks"
+        sizes="240px"
+      />,
+    );
+
+    const image = screen.getByRole('img', { name: 'External packshot' });
+    expect(image.getAttribute('srcSet') ?? '').not.toContain('/cdn-cgi/image/');
   });
   it('uses resized Cloudflare candidates when storefront image resizing is enabled', () => {
     vi.stubEnv('NEXT_PUBLIC_IMAGE_RESIZE', '1');

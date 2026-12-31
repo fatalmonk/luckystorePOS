@@ -80,6 +80,7 @@ describe('CampaignGrid', () => {
       .closest('section')!;
 
     expect(hero).toHaveClass('campaign-hero');
+    expect(hero).toHaveAttribute('data-whatsapp-avoid');
     expect(hero.querySelectorAll('.hero-discovery')).toHaveLength(0);
   });
 

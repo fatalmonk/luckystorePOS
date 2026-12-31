@@ -80,10 +80,10 @@ function ProductContent({
   const stockStatus = product.availabilityUnknown
     ? { text: isBn ? 'দাম পুরোনো হতে পারে · অর্ডার বন্ধ' : 'Snapshot: price may be outdated · ordering unavailable', color: 'text-warm-muted', bg: 'bg-warm-image-well', aria: isBn ? 'দাম পুরোনো হতে পারে · অর্ডার বন্ধ' : 'Snapshot: price may be outdated · ordering unavailable' }
     : product.stock <= 0
-      ? { text: dict.productPage.outOfStock, color: 'text-warm-danger', bg: 'bg-warm-danger-bg', aria: dict.productPage.outOfStock }
+      ? { text: dict.productPage.outOfStock, color: 'text-warm-danger-text', bg: 'bg-warm-danger-bg', aria: dict.productPage.outOfStock }
       : product.stock <= 5
       ? { text: dict.productPage.onlyLeft.replace('{count}', product.stock.toLocaleString(isBn ? 'bn-BD' : 'en')), color: 'text-warm-warning', bg: 'bg-warm-warning-bg', aria: dict.productPage.onlyLeft.replace('{count}', product.stock.toLocaleString(isBn ? 'bn-BD' : 'en')) }
-      : { text: dict.productPage.inStock, color: 'text-warm-success', bg: 'bg-warm-success-bg', aria: dict.productPage.inStock };
+      : { text: dict.productPage.inStock, color: 'text-warm-success-text', bg: 'bg-warm-success-bg', aria: dict.productPage.inStock };
 
   const handleAdd = () => {
     if (product.availabilityUnknown) return;
@@ -213,7 +213,7 @@ function ProductContent({
                         {' · '}
                         <Link
                           href={brandHref}
-                          className="font-medium text-warm-muted underline decoration-warm-border underline-offset-2 transition-colors hover:text-warm-fg hover:decoration-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent rounded-sm"
+                          className="font-medium text-warm-muted underline decoration-warm-border underline-offset-2 transition-colors hover:text-warm-fg hover:decoration-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring rounded-sm"
                         >
                           {productBrand}
                         </Link>
@@ -249,7 +249,7 @@ function ProductContent({
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => handleUpdateQty(-1)}
-                      className="store-press w-12 h-12 rounded-warm-control border-2 border-warm-accent bg-warm-image-well text-warm-fg flex items-center justify-center text-base font-bold hover:bg-warm-accent active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                      className="store-press w-12 h-12 rounded-warm-control border-2 border-warm-accent bg-warm-image-well text-warm-fg flex items-center justify-center text-base font-bold hover:bg-warm-accent active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
                       aria-label={isBn ? 'পরিমাণ কমান' : 'Decrease quantity'}
                     >
                       −
@@ -262,7 +262,7 @@ function ProductContent({
                     <button
                       onClick={() => handleUpdateQty(1)}
                       disabled={qtyInCart >= product.stock}
-                      className="store-press w-12 h-12 rounded-warm-control border-2 border-warm-accent bg-warm-image-well text-warm-fg flex items-center justify-center text-base font-bold hover:bg-warm-accent active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent disabled:opacity-50"
+                      className="store-press w-12 h-12 rounded-warm-control border-2 border-warm-accent bg-warm-image-well text-warm-fg flex items-center justify-center text-base font-bold hover:bg-warm-accent active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring disabled:opacity-50"
                       aria-label={isBn ? 'পরিমাণ বাড়ান' : 'Increase quantity'}
                     >
                       +
@@ -305,7 +305,7 @@ function ProductContent({
                     fillHeight="3px"
                     delay="0.3s"
                     tapScale={0.97}
-                    className="h-12 px-8 rounded-warm-control border border-warm-border text-sm font-bold text-warm-fg [--liquid-button-background-color:var(--color-surface)] [--liquid-button-color:var(--color-accent)] hover:text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                    className="h-12 px-8 rounded-warm-control border border-warm-border text-sm font-bold text-warm-fg [--liquid-button-background-color:var(--color-surface)] [--liquid-button-color:var(--color-accent)] hover:text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
                   >
                     <span className="relative z-10">{dict.productPage.addToCart}</span>
                   </LiquidButton>
@@ -402,7 +402,7 @@ function ProductContent({
                           {isBrandRow ? (
                             <Link
                               href={getBrandHref(spec.value, locale)}
-                              className="font-semibold text-warm-fg underline decoration-warm-border underline-offset-2 transition-colors hover:text-warm-accent hover:decoration-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent rounded-sm"
+                              className="font-semibold text-warm-fg underline decoration-warm-border underline-offset-2 transition-colors hover:text-warm-accent-ink hover:decoration-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring rounded-sm"
                             >
                               {spec.value}
                             </Link>
@@ -526,7 +526,7 @@ function ProductContent({
                     <li key={variant.id}>
                       <Link
                         href={withLocale(`/product/${toProductSlug(variant.name, variant.id)}`, locale)}
-                        className="inline-flex rounded-full border border-warm-border px-3 py-2 text-sm text-warm-fg underline underline-offset-2 hover:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                        className="inline-flex rounded-full border border-warm-border px-3 py-2 text-sm text-warm-fg underline underline-offset-2 hover:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
                       >
                         {locale === 'bn' ? variant.bengaliName || variant.name : variant.name}
                       </Link>
@@ -553,7 +553,7 @@ function ProductContent({
             <div className="flex items-center gap-3">
               <button
                 onClick={() => handleUpdateQty(-1)}
-                className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-warm-control border-2 border-warm-accent bg-warm-image-well text-warm-fg flex items-center justify-center font-bold text-base active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-warm-control border-2 border-warm-accent bg-warm-image-well text-warm-fg flex items-center justify-center font-bold text-base active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
                 aria-label={isBn ? 'পরিমাণ কমান' : 'Decrease quantity'}
               >
                 −
@@ -566,7 +566,7 @@ function ProductContent({
               <button
                 onClick={() => handleUpdateQty(1)}
                 disabled={qtyInCart >= product.stock}
-                className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-warm-control border-2 border-warm-accent bg-warm-image-well text-warm-fg flex items-center justify-center font-bold text-base active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent disabled:opacity-50"
+                className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-warm-control border-2 border-warm-accent bg-warm-image-well text-warm-fg flex items-center justify-center font-bold text-base active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring disabled:opacity-50"
                 aria-label={isBn ? 'পরিমাণ বাড়ান' : 'Increase quantity'}
               >
                 +
@@ -576,7 +576,7 @@ function ProductContent({
             <button
               onClick={handleAdd}
               disabled={product.stock <= 0 || product.availabilityUnknown === true}
-              className="px-5 py-2.5 h-11 min-h-[44px] rounded-warm-control bg-warm-accent text-warm-accent-text font-extrabold text-xs shadow-warm-card-hover hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent disabled:opacity-50"
+              className="px-5 py-2.5 h-11 min-h-[44px] rounded-warm-control bg-warm-accent text-warm-accent-text font-extrabold text-xs shadow-warm-card-hover hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring disabled:opacity-50"
             >
               {product.availabilityUnknown ? (isBn ? 'দাম পুরোনো হতে পারে · অর্ডার বন্ধ' : 'Snapshot: price may be outdated · ordering unavailable') : product.stock <= 0 ? dict.productPage.outOfStock : dict.productPage.addToCart}
             </button>

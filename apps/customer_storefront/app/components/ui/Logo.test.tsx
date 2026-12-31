@@ -37,13 +37,16 @@ describe('Logo', () => {
     const { unmount } = render(<Logo />);
     const light = screen.getByRole('img', { name: 'Lucky Store 1947' });
     expect(light.getAttribute('src')).toBe(
-      '/cdn-cgi/image/width=420,quality=75,format=auto,fit=scale-down/logo-main.png',
+      '/cdn-cgi/image/width=560,quality=75,format=auto,fit=scale-down/logo-main.png',
     );
     expect(light.getAttribute('srcset')).toContain(
       '/cdn-cgi/image/width=210,quality=75,format=auto,fit=scale-down/logo-main.png 210w',
     );
     expect(light.getAttribute('srcset')).toContain(
       '/cdn-cgi/image/width=420,quality=75,format=auto,fit=scale-down/logo-main.png 420w',
+    );
+    expect(light.getAttribute('srcset')).toContain(
+      '/cdn-cgi/image/width=560,quality=75,format=auto,fit=scale-down/logo-main.png 560w',
     );
     expect(light).toHaveAttribute('width', '210');
     expect(light).toHaveAttribute('height', '48');

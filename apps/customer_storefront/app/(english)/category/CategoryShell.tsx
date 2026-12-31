@@ -238,7 +238,7 @@ export function CategoryShell({
                       </h2>
                       <Link
                         href="/fortune-cookies-near-me"
-                        className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-warm-border bg-warm-bg px-3 text-xs font-black text-warm-fg transition-colors hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent sm:px-4 sm:text-sm"
+                        className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-warm-border bg-warm-bg px-3 text-xs font-black text-warm-fg transition-colors hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring sm:px-4 sm:text-sm"
                       >
                         {isBn ? 'পেজটি দেখুন' : 'Check Fortune Cookies'}
                       </Link>
@@ -271,7 +271,7 @@ export function CategoryShell({
               <nav aria-label={isBn ? 'পণ্যের পৃষ্ঠা' : 'Product pages'} className="mx-auto grid w-full max-w-lg grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 py-4 sm:gap-4 sm:px-0">
                 {pagination.page > 1 ? (
                   <Link
-                    className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-warm-border/80 bg-warm-surface px-3 py-2 text-center text-sm font-semibold text-warm-fg shadow-[0_1px_1px_rgba(0,0,0,0.04),0_3px_8px_rgba(0,0,0,0.09),0_0_0_1px_rgba(0,0,0,0.025)] transition-[background-color,border-color,box-shadow,transform] duration-150 hover:border-warm-accent hover:bg-warm-accent/15 hover:shadow-[0_2px_3px_rgba(0,0,0,0.06),0_6px_14px_rgba(0,0,0,0.12),0_0_0_1px_rgba(240,196,68,0.2)] motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 sm:px-5"
+                    className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-warm-border/80 bg-warm-surface px-3 py-2 text-center text-sm font-semibold text-warm-fg shadow-[0_1px_1px_rgba(0,0,0,0.04),0_3px_8px_rgba(0,0,0,0.09),0_0_0_1px_rgba(0,0,0,0.025)] transition-[background-color,border-color,box-shadow,transform] duration-150 hover:border-warm-accent hover:bg-warm-accent/15 hover:shadow-[0_2px_3px_rgba(0,0,0,0.06),0_6px_14px_rgba(0,0,0,0.12),0_0_0_1px_rgba(240,196,68,0.2)] motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring focus-visible:ring-offset-2 sm:px-5"
                     href={iceCreamPageHref(withLocale('/category/ice-cream', locale), pagination.page - 1)}
                     rel="prev"
                     aria-label={isBn ? 'আগের পৃষ্ঠা' : 'Previous page'}
@@ -284,7 +284,7 @@ export function CategoryShell({
                 </span>
                 {pagination.hasMore ? (
                   <Link
-                    className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-warm-border/80 bg-warm-surface px-3 py-2 text-center text-sm font-semibold text-warm-fg shadow-[0_1px_1px_rgba(0,0,0,0.04),0_3px_8px_rgba(0,0,0,0.09),0_0_0_1px_rgba(0,0,0,0.025)] transition-[background-color,border-color,box-shadow,transform] duration-150 hover:border-warm-accent hover:bg-warm-accent/15 hover:shadow-[0_2px_3px_rgba(0,0,0,0.06),0_6px_14px_rgba(0,0,0,0.12),0_0_0_1px_rgba(240,196,68,0.2)] motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 sm:px-5"
+                    className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-warm-border/80 bg-warm-surface px-3 py-2 text-center text-sm font-semibold text-warm-fg shadow-[0_1px_1px_rgba(0,0,0,0.04),0_3px_8px_rgba(0,0,0,0.09),0_0_0_1px_rgba(0,0,0,0.025)] transition-[background-color,border-color,box-shadow,transform] duration-150 hover:border-warm-accent hover:bg-warm-accent/15 hover:shadow-[0_2px_3px_rgba(0,0,0,0.06),0_6px_14px_rgba(0,0,0,0.12),0_0_0_1px_rgba(240,196,68,0.2)] motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring focus-visible:ring-offset-2 sm:px-5"
                     href={iceCreamPageHref(withLocale('/category/ice-cream', locale), pagination.page + 1)}
                     rel="next"
                     aria-label={isBn ? 'পরের পৃষ্ঠা' : 'Next page'}
@@ -299,7 +299,7 @@ export function CategoryShell({
         <div className="mx-auto mt-8 w-full max-w-7xl px-4 pb-4">
           <Link
             href={withLocale('/delivery', locale)}
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-warm-fg underline decoration-warm-accent underline-offset-4 hover:text-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-warm-fg underline decoration-warm-accent underline-offset-4 hover:text-warm-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
           >
             {isBn ? 'চট্টগ্রামে ডেলিভারি এলাকা, সময় ও চার্জ জানুন' : 'See delivery coverage, hours, and fees in Chattogram'}
           </Link>

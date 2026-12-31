@@ -11,7 +11,7 @@ import { withLocale } from '../../lib/i18n/config';
 import { getDictionary } from '../../lib/i18n/dictionaries';
 
 const footerFocus =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-campaign-surface)]';
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-campaign-surface)]';
 
 export function Footer({ locale = 'en' }: { locale?: Locale }) {
   const dict = getDictionary(locale);
@@ -39,7 +39,7 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
   ];
 
   return (
-    <footer className="site-footer mt-6 w-full border-t border-[var(--color-campaign-border)] pb-[calc(5rem+env(safe-area-inset-bottom))] font-body sm:mt-10 md:pb-6">
+    <footer className="site-footer mt-6 w-full border-t border-[var(--color-campaign-border)] pb-[calc(7rem+env(safe-area-inset-bottom))] font-body sm:mt-10 md:pb-6">
       <div className="bg-warm-accent text-[#0B0B0D]">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-5 sm:px-8 sm:py-6 lg:flex-row lg:items-center lg:justify-between lg:px-12">
           <div className="flex items-center gap-4">
@@ -77,11 +77,11 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
         </div>
       </div>
       <div className="mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14 lg:px-12 lg:pt-16">
-        <div className="grid gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 xl:grid-cols-2 xl:gap-20">
+        <div data-footer-grid className="grid gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 xl:grid-cols-2 xl:gap-20">
           <div className="min-w-0">
-            <Logo className="[&_img]:!h-10 sm:[&_img]:!h-14" locale={locale} />
+            <Logo className="[&_img]:!h-10 sm:[&_img]:!h-14" imageSizes="(max-width: 639px) 175px, 245px" locale={locale} />
 
-            <p className="site-footer-muted mt-3 max-w-md text-sm leading-6 sm:mt-4 sm:text-[15px] sm:leading-7">
+            <p className="site-footer-muted mt-3 max-w-md text-sm leading-6 sm:mt-4 sm:text-base sm:leading-7">
               {dict.footer.serviceDetails}
             </p>
 
@@ -95,7 +95,7 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
               </a>
               <a
                 href="mailto:hello@luckystore1947.com"
-                className={`site-footer-link min-w-0 gap-2 break-words text-sm ${footerFocus}`}
+                className={`site-footer-link min-w-0 max-w-full gap-2 text-sm [overflow-wrap:anywhere] ${footerFocus}`}
               >
                 <EnvelopeSimple size={18} aria-hidden="true" className="shrink-0" />
                 hello@luckystore1947.com
@@ -110,7 +110,7 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 border-t border-[var(--color-campaign-border)] pt-6 sm:border-t-0 sm:pt-0 md:gap-x-10">
+          <div data-footer-links className="grid grid-cols-2 gap-x-6 border-t border-[var(--color-campaign-border)] pt-6 sm:border-t-0 sm:pt-0 md:gap-x-10">
             <nav aria-labelledby="footer-shop-heading">
               <h2 id="footer-shop-heading" className="text-base font-extrabold tracking-tight text-warm-fg sm:text-lg">
                 {dict.footer.shopTitle}
@@ -126,14 +126,14 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
               </ul>
             </nav>
 
-            <nav aria-labelledby="footer-help-heading" className="text-right">
+            <nav aria-labelledby="footer-help-heading" data-footer-help className="text-right">
               <h2 id="footer-help-heading" className="text-base font-extrabold tracking-tight text-warm-fg sm:text-lg">
                 {dict.footer.helpTitle}
               </h2>
               <ul className="mt-3 space-y-1 sm:mt-4">
                 {helpLinks.map((link) => (
                   <li key={link.label}>
-                    <Link href={link.href} className={`site-footer-link ml-auto inline-flex min-h-11 w-fit items-center py-2 text-sm font-medium ${footerFocus}`}>
+                    <Link href={link.href} className={`site-footer-link ml-auto inline-flex min-h-11 min-w-11 w-fit items-center justify-center py-2 text-sm font-medium ${footerFocus}`}>
                       {link.label}
                     </Link>
                   </li>
@@ -144,7 +144,7 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
         </div>
 
         <div className="site-footer-bottom mt-10 border-t pt-6 sm:mt-12">
-          <div className="flex flex-col gap-3 text-xs sm:text-[13px]">
+          <div className="flex flex-col gap-3 text-xs sm:text-sm">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 font-medium sm:justify-between sm:gap-4">
               <p>{locale === 'bn' ? '© লাকি স্টোর। স্থাপিত ১৯৪৭।' : '© Lucky Store. Est. 1947.'}</p>
               <span className="hidden text-warm-muted sm:inline" aria-hidden="true">·</span>
@@ -156,7 +156,7 @@ export function Footer({ locale = 'en' }: { locale?: Locale }) {
                 <Link
                   key={link.label}
                   href={link.href}
-                  className={`transition-colors hover:text-warm-accent ${footerFocus}`}
+                  className={`inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-warm-accent-ink ${footerFocus}`}
                 >
                   {link.label}
                 </Link>

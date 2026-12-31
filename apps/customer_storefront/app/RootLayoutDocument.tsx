@@ -226,7 +226,7 @@ export default function RootLayoutDocument({
       <body className="antialiased font-body" suppressHydrationWarning>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-warm-control focus:bg-warm-accent focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-black focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-warm-fg"
+          className="fixed left-3 top-3 z-[100] inline-flex min-h-11 -translate-y-[calc(100%+0.75rem)] items-center rounded-warm-control bg-warm-accent px-4 py-2 text-sm font-bold text-black opacity-0 shadow-lg transition-transform focus:translate-y-0 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-warm-fg motion-reduce:transition-none"
         >
           {lang === 'bn' ? 'মূল বিষয়বস্তুতে যান' : 'Skip to main content'}
         </a>
@@ -316,10 +316,10 @@ export default function RootLayoutDocument({
               : 'With your permission, we use Google Analytics and Meta Pixel to measure site traffic. Ad personalization stays off.'}
           </p>
           <div className="flex gap-4 text-sm font-semibold underline underline-offset-2">
-            <a href="/privacy" className="inline-flex min-h-11 items-center">
+            <a href="/privacy" className="inline-flex min-h-11 min-w-11 items-center justify-center">
               {lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy policy'}
             </a>
-            <a href={lang === 'bn' ? '/bn/terms' : '/terms'} className="inline-flex min-h-11 items-center">
+            <a href={lang === 'bn' ? '/bn/terms' : '/terms'} className="inline-flex min-h-11 min-w-11 items-center justify-center">
               {lang === 'bn' ? 'শর্তাবলি' : 'Terms'}
             </a>
           </div>

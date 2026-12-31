@@ -66,12 +66,15 @@ export function useProductWishlist(productId: string, productName: string) {
       await toggleWishlistItemServer(productId, productName, nextState);
       showToast(nextState ? `Saved ${productName} to wishlist` : `Removed ${productName} from wishlist`);
     } catch (error) {
+      // Local-first: keep the guest/local state even when server sync fails,
+      // and make the toast say exactly what persisted.
       console.error(error);
-      const rollbackState = !nextState;
-      setIsWishlisted(rollbackState);
-      writeWishlist(productId, rollbackState);
-      notifyWishlistChange({ productId, isWishlisted: rollbackState, isPending: false });
-      showToast(`Couldn't sync wishlist - saved locally`);
+      notifyWishlistChange({ productId, isWishlisted: nextState, isPending: false });
+      showToast(
+        nextState
+          ? `Couldn't sync wishlist - saved ${productName} on this device`
+          : `Couldn't sync wishlist - removed ${productName} on this device`,
+      );
     } finally {
       pendingProductIds.delete(productId);
       setIsPending(false);

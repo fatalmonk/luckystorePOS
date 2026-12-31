@@ -22,7 +22,7 @@ function CartBadge({ label }: { label?: string }) {
   return (
     <span
       data-testid="cart-badge"
-      className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warm-accent px-1 text-[10px] font-black leading-none text-warm-accent-text shadow-sm ring-2 ring-warm-surface dark:ring-[#121214]"
+      className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warm-accent px-1 text-xs font-black leading-none text-warm-accent-text shadow-sm ring-2 ring-warm-surface dark:ring-[#121214]"
     >
       {totalItems}
       <span className="sr-only"> {label || 'items in cart'}</span>
@@ -43,7 +43,7 @@ export function ActiveLink({
   const pathname = usePathname();
   const hrefPath = href.split('?')[0];
   const isActive = !external && (pathname === hrefPath || (hrefPath !== '/' && pathname?.startsWith(`${hrefPath}/`)));
-  const className = `relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1 text-center transition-[color,background-color,transform] duration-200 motion-safe:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent ${
+  const className = `relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1 text-center transition-[color,background-color,transform] duration-200 motion-safe:active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring ${
     isActive
       ? emphasized ? 'text-warm-accent-text font-black' : 'text-warm-fg font-extrabold'
       : external
@@ -68,7 +68,7 @@ export function ActiveLink({
       {hideLabel ? (
         <span className="sr-only">{label}</span>
       ) : (
-        <span className="text-[11px] leading-tight font-bold tracking-tight transition-[opacity,transform] duration-200 animate-in fade-in motion-reduce:transition-none">
+        <span data-bottom-nav-label className="text-xs leading-tight font-bold tracking-tight transition-[opacity,transform] duration-200 animate-in fade-in motion-reduce:transition-none">
           {label}
         </span>
       )}

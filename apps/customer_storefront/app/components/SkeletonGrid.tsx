@@ -2,7 +2,7 @@
 
 export function SkeletonCard() {
   return (
-    <div className="bg-warm-bg border border-warm-border rounded-warm-card overflow-hidden">
+    <div className="bg-warm-surface border border-warm-border rounded-warm-card overflow-hidden">
       <div className="h-36 sm:h-40 lg:h-44 bg-warm-image-well animate-pulse" />
       <div className="p-2.5 sm:p-3 space-y-1.5">
         <div className="h-7 bg-warm-image-well rounded animate-pulse w-24" />
@@ -16,7 +16,7 @@ export function SkeletonCard() {
 
 export function SkeletonCardCompact() {
   return (
-    <div className="bg-warm-bg border border-warm-border rounded-warm-card overflow-hidden">
+    <div className="bg-warm-surface border border-warm-border rounded-warm-card overflow-hidden">
       <div className="h-36 sm:h-40 bg-warm-image-well animate-pulse" />
       <div className="p-2.5 sm:p-3 space-y-1.5">
         <div className="h-5 bg-warm-image-well rounded animate-pulse" />

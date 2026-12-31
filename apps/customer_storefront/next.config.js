@@ -12,6 +12,12 @@ const publicImageCacheHeader = {
   key: 'Cache-Control',
   value: PUBLIC_ASSET_CACHE_CONTROL,
 };
+// Turbopack dev chunk URLs stay stable across source edits, so immutable caching
+// would keep browsers running stale modules after a fast refresh or reload.
+const staticCacheHeader = {
+  key: 'Cache-Control',
+  value: isDev ? 'no-store, max-age=0' : HASHED_STATIC_CACHE_CONTROL,
+};
 
 const nextConfig = {
   // Keep generated metadata in <head> for raw HTML crawlers. Next.js otherwise
@@ -147,7 +153,7 @@ const nextConfig = {
       ].map((source) => ({ source, headers: [publicImageCacheHeader] })),
       {
         source: '/_next/static/:path*',
-        headers: [{ key: 'Cache-Control', value: HASHED_STATIC_CACHE_CONTROL }],
+        headers: [staticCacheHeader],
       },
       {
         source: '/:file(.*\\.webmanifest$)',

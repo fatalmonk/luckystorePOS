@@ -136,7 +136,7 @@ export function AppDrawer({ open, onClose, onReady, locale }: AppDrawerProps) {
         inert={!open}
         className={`fixed inset-y-0 left-0 top-0 bottom-0 z-50 h-screen h-[100dvh] w-[var(--app-drawer-width,min(300px,85vw))] sm:w-[300px] max-w-[85vw] sm:max-w-none bg-warm-surface border-r border-warm-border flex flex-col shadow-2xl transition-transform motion-reduce:transition-none motion-reduce:transform-none ${
           open
-            ? 'translate-x-0 duration-[400ms] ease-[cubic-bezier(0.34,1.2,0.64,1)]'
+            ? 'translate-x-0 duration-[400ms] ease-[cubic-bezier(0.215,0.61,0.355,1)]'
             : '-translate-x-full duration-[160ms] ease-[cubic-bezier(0.4,0,1,1)] pointer-events-none'
         }`}
       >
@@ -151,7 +151,7 @@ export function AppDrawer({ open, onClose, onReady, locale }: AppDrawerProps) {
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="flex size-11 items-center justify-center rounded-full text-warm-muted transition-colors hover:bg-warm-border hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+            className="flex size-11 items-center justify-center rounded-full text-warm-muted transition-colors hover:bg-warm-border hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
             aria-label={dict.appDrawer.closeMenu}
           >
             <X weight="bold" size={20} aria-hidden="true" />
@@ -166,7 +166,7 @@ export function AppDrawer({ open, onClose, onReady, locale }: AppDrawerProps) {
                 <Link
                   href={href}
                   onClick={onClose}
-                  className="flex items-center gap-3 min-h-11 px-3 rounded-xl text-sm font-semibold text-warm-fg hover:bg-warm-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                  className="flex items-center gap-3 min-h-11 px-3 rounded-xl text-sm font-semibold text-warm-fg hover:bg-warm-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
                 >
                   <Icon weight="bold" size={20} aria-hidden="true" className="text-warm-accent shrink-0" />
                   {label}
@@ -185,7 +185,7 @@ export function AppDrawer({ open, onClose, onReady, locale }: AppDrawerProps) {
                 <Link
                   href={withLocale(`/category/${group.slug}`, effectiveLocale)}
                   onClick={onClose}
-                  className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-warm-fg transition-colors hover:bg-warm-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                  className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-warm-fg transition-colors hover:bg-warm-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
                 >
                   <span className="shrink-0 text-warm-muted" aria-hidden="true">
                     {getCategoryIcon(group.slug, 18)}
@@ -205,13 +205,13 @@ export function AppDrawer({ open, onClose, onReady, locale }: AppDrawerProps) {
             <Link
               href={withLocale('/delivery', effectiveLocale)}
               onClick={onClose}
-              className="text-xs font-semibold leading-5 text-warm-fg hover:text-warm-accent transition-colors block"
+              className="text-xs font-semibold leading-5 text-warm-fg hover:text-warm-accent-ink transition-colors block"
             >
               {dict.appDrawer.freeDeliveryPromo}
             </Link>
             <a
               href="tel:+8801731944544"
-              className="flex items-center gap-2 text-xs font-semibold text-warm-muted hover:text-warm-accent transition-colors"
+              className="flex items-center gap-2 text-xs font-semibold text-warm-muted hover:text-warm-accent-ink transition-colors"
             >
               <Phone weight="bold" size={14} aria-hidden="true" />
               +880 1731-944544
@@ -219,7 +219,7 @@ export function AppDrawer({ open, onClose, onReady, locale }: AppDrawerProps) {
             <Link
               href={withLocale('/delivery', effectiveLocale)}
               onClick={onClose}
-              className="flex items-center gap-2 text-xs font-semibold text-warm-muted transition-colors hover:text-warm-accent"
+              className="flex items-center gap-2 text-xs font-semibold text-warm-muted transition-colors hover:text-warm-accent-ink"
             >
               <MapPin weight="bold" size={14} aria-hidden="true" />
               {dict.appDrawer.deliveryInfo}
@@ -227,7 +227,7 @@ export function AppDrawer({ open, onClose, onReady, locale }: AppDrawerProps) {
             <Link
               href={withLocale('/#how-it-works', effectiveLocale)}
               onClick={onClose}
-              className="flex items-center gap-2 text-xs font-semibold text-warm-muted transition-colors hover:text-warm-accent"
+              className="flex items-center gap-2 text-xs font-semibold text-warm-muted transition-colors hover:text-warm-accent-ink"
             >
               <Question weight="bold" size={14} aria-hidden="true" />
               {dict.appDrawer.helpCenter}
@@ -238,7 +238,7 @@ export function AppDrawer({ open, onClose, onReady, locale }: AppDrawerProps) {
               <button
                 type="button"
                 onClick={() => handleToggle()}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-warm-border text-xs font-bold text-warm-fg transition-colors hover:bg-warm-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-full border border-warm-border text-xs font-bold text-warm-fg transition-colors hover:bg-warm-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
                 aria-label={resolved === 'dark' ? dict.appDrawer.switchToLight : dict.appDrawer.switchToDark}
               >
                 {resolved === 'dark' ? <Sun weight="bold" size={16} aria-hidden="true" /> : <Moon weight="bold" size={16} aria-hidden="true" />}
@@ -252,7 +252,7 @@ export function AppDrawer({ open, onClose, onReady, locale }: AppDrawerProps) {
               href={withLocale('/wishlist', effectiveLocale)}
               prefetch={false}
               onClick={onClose}
-              className="flex h-11 items-center gap-2 rounded-full border border-warm-border px-4 text-xs font-bold text-warm-fg transition-colors hover:bg-warm-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+              className="flex h-11 items-center gap-2 rounded-full border border-warm-border px-4 text-xs font-bold text-warm-fg transition-colors hover:bg-warm-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
             >
               <Heart weight="bold" size={16} aria-hidden="true" />
               {dict.appDrawer.wishlist}
@@ -260,7 +260,7 @@ export function AppDrawer({ open, onClose, onReady, locale }: AppDrawerProps) {
             <Link
               href={withLocale('/cart', effectiveLocale)}
               onClick={onClose}
-              className="flex h-11 items-center gap-2 rounded-full bg-warm-accent px-4 text-xs font-bold text-warm-accent-text transition-colors hover:bg-warm-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+              className="flex h-11 items-center gap-2 rounded-full bg-warm-accent px-4 text-xs font-bold text-warm-accent-text transition-colors hover:bg-warm-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
             >
               <ShoppingCart weight="bold" size={16} aria-hidden="true" />
               {dict.appDrawer.cart}

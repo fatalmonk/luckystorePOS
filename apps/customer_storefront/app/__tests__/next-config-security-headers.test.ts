@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import nextConfig from '../../next.config';
 import {
   PUBLIC_CATALOG_CACHE_CONTROL,
@@ -73,6 +73,20 @@ describe('next.config.js security headers', () => {
     expect(publicExtensionIndex).toBeGreaterThanOrEqual(0);
     expect(hashedStaticIndex).toBeGreaterThan(publicExtensionIndex);
     expect(headerMap(headers[hashedStaticIndex]).get('Cache-Control')).toBe('public, max-age=31536000, immutable');
+  });
+
+  it('disables immutable caching for dev static chunks so edits are not stale', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.resetModules();
+    try {
+      const devConfig = await import('../../next.config');
+      const devHeaders = await (devConfig.default as { headers: () => Promise<HeaderRule[]> }).headers();
+      const devStatic = devHeaders.find((rule) => rule.source === '/_next/static/:path*');
+      expect(headerMap(devStatic).get('Cache-Control')).toBe('no-store, max-age=0');
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 
   it('writes the same security headers into the LiteSpeed htaccess file', () => {

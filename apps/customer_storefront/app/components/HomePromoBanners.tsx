@@ -52,16 +52,17 @@ export function HomeCategoryBanners({ locale = 'en', visible = false }: { locale
         <Link
           key={collection.id}
           href={withLocale(collection.href, locale)}
-          className="group relative isolate flex min-h-[12rem] overflow-hidden rounded-2xl p-3 text-[#0b2517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2 sm:min-h-48 sm:p-5 lg:min-h-52"
+          className="group relative isolate flex min-h-[12rem] overflow-hidden rounded-2xl p-3 text-[#0b2517] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring focus-visible:ring-offset-2 sm:min-h-48 sm:p-5 lg:min-h-52"
           style={{ backgroundColor: collection.surface }}
         >
             <div className="absolute inset-y-0 right-0 -z-10 w-[58%] sm:w-[55%]">
             <Image
               src={`/images/category-${collection.id}.webp`}
               alt=""
-              fill
+              width={800}
+              height={400}
               sizes="(max-width: 639px) 55vw, 18vw"
-              className="object-cover object-right transition-transform duration-150 motion-safe:group-hover:scale-105"
+              className="absolute inset-0 h-full w-full object-cover object-right transition-transform duration-150 motion-safe:group-hover:scale-105"
             />
           </div>
           <div className="absolute inset-0 -z-10" style={{ background: `linear-gradient(90deg, ${collection.surface} 0%, ${collection.surface} 42%, transparent 72%)` }} aria-hidden="true" />
@@ -69,7 +70,7 @@ export function HomeCategoryBanners({ locale = 'en', visible = false }: { locale
             <h2 className="text-balance text-base font-black leading-[1.08] tracking-tight sm:text-xl lg:text-2xl">
               {collection.title[lang]}
             </h2>
-            <p className="mt-1 text-[11px] leading-4 sm:mt-2 sm:text-xs sm:leading-5 lg:text-sm">{collection.subtitle[lang]}</p>
+            <p className="mt-1 text-xs leading-4 sm:mt-2 sm:leading-5 lg:text-sm">{collection.subtitle[lang]}</p>
             <span className="mt-2 inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-full bg-[#003d24] px-2.5 text-xs font-bold text-white sm:mt-4 sm:min-h-11 sm:gap-2 sm:px-3 sm:text-sm lg:px-4">
               {lang ? 'বাজার করুন' : 'Shop now'}
               <ArrowRight size={16} aria-hidden="true" />

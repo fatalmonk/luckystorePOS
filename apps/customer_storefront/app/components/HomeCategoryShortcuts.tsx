@@ -39,7 +39,7 @@ export function HomeCategoryShortcuts({ locale = 'en', groups, limit = 8 }: Home
         </h2>
         <Link
           href={withLocale('/category', locale)}
-          className="-my-3 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center px-1 text-xs font-extrabold text-warm-muted transition-colors hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+          className="-my-3 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center px-1 text-xs font-extrabold text-warm-muted transition-colors hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
         >
           {viewAll} →
         </Link>
@@ -50,7 +50,7 @@ export function HomeCategoryShortcuts({ locale = 'en', groups, limit = 8 }: Home
           <li key={item.slug} className="shrink-0">
             <Link
               href={withLocale(`/category/${item.slug}`, locale)}
-              className="group flex h-full w-24 flex-col items-center gap-1.5 rounded-warm-card border border-warm-border bg-warm-surface px-2 py-3 text-center transition-[border-color,background-color,transform] hover:border-warm-accent hover:bg-warm-bg motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+              className="group flex h-full w-24 flex-col items-center gap-1.5 rounded-warm-card border border-warm-border bg-warm-surface px-2 py-3 text-center transition-[border-color,background-color,transform] hover:border-warm-accent hover:bg-warm-bg motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
             >
               <span
                 className="flex h-12 w-12 items-center justify-center rounded-full border border-warm-border bg-warm-image-well text-warm-fg transition-colors group-hover:border-warm-accent group-hover:bg-warm-accent group-hover:text-warm-accent-text"

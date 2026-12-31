@@ -83,7 +83,7 @@ export function SearchSuggestions({
         <div className="p-3 border-b border-warm-border-light">
           <button
             onClick={() => onSelect(query)}
-            className="min-h-11 w-full rounded-warm-control px-3 py-2 text-left text-sm font-medium text-warm-fg hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+            className="min-h-11 w-full rounded-warm-control px-3 py-2 text-left text-sm font-medium text-warm-fg hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
           >
             {locale === 'bn' ? `“${query}” খুঁজুন` : `Search for “${query}”`}
           </button>
@@ -98,7 +98,7 @@ export function SearchSuggestions({
               <button
                 key={index}
                 onClick={() => onSelect(term)}
-                className="flex min-h-11 w-full items-center gap-2 rounded-warm-control px-3 py-2 text-left text-sm text-warm-fg hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="flex min-h-11 w-full items-center gap-2 rounded-warm-control px-3 py-2 text-left text-sm text-warm-fg hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 <Clock weight="bold" size={14} aria-hidden="true" />
                 {term}
@@ -117,7 +117,7 @@ export function SearchSuggestions({
             <button
               key={term}
               onClick={() => onSelect(term)}
-              className="flex min-h-11 w-full items-center gap-2 rounded-warm-control px-3 py-2 text-left text-sm text-warm-fg hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+              className="flex min-h-11 w-full items-center gap-2 rounded-warm-control px-3 py-2 text-left text-sm text-warm-fg hover:bg-warm-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
             >
               <Fire weight="fill" size={14} aria-hidden="true" />
               {term}

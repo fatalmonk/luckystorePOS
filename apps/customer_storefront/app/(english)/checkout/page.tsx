@@ -50,7 +50,7 @@ function QuantityControls({
       <button
         type="button"
         onClick={() => onChange(item.id, -1)}
-        className="flex h-8 w-8 items-center justify-center rounded-full text-warm-fg transition-colors hover:bg-warm-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+        className="flex h-8 w-8 items-center justify-center rounded-full text-warm-fg transition-colors hover:bg-warm-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
         aria-label={item.qty === 1 ? 'Remove item' : 'Decrease quantity'}
       >
         <Minus size={14} weight="bold" aria-hidden="true" />
@@ -60,7 +60,7 @@ function QuantityControls({
         type="button"
         onClick={() => onChange(item.id, 1)}
         disabled={item.qty >= item.stock}
-        className="flex h-8 w-8 items-center justify-center rounded-full text-warm-fg transition-colors hover:bg-warm-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex h-8 w-8 items-center justify-center rounded-full text-warm-fg transition-colors hover:bg-warm-border-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring disabled:cursor-not-allowed disabled:opacity-40"
         aria-label="Increase quantity"
       >
         <Plus size={14} weight="bold" aria-hidden="true" />
@@ -385,7 +385,7 @@ function CheckoutContent() {
                   aria-current={currentStep === step.id ? 'step' : undefined}
                   className={`w-11 h-11 rounded-full grid place-items-center text-sm font-extrabold transition-colors ${
                     currentStep > step.id
-                      ? 'bg-[rgba(45,106,79,0.08)] text-warm-success'
+                      ? 'bg-[rgba(45,106,79,0.08)] text-warm-success-text'
                       : currentStep === step.id
                       ? 'bg-warm-accent text-warm-fg'
                       : 'bg-warm-border-light text-warm-muted'
@@ -415,8 +415,8 @@ function CheckoutContent() {
               <div className="min-w-0">
               <div className="border-b border-warm-border pb-4 mb-6">
                 <p className="text-sm font-bold text-warm-muted mb-1">Store</p>
-                <p className="font-bold text-[15px] mb-0.5">Lucky Store — Emdad Park</p>
-                <p className="text-[13px] text-warm-muted">665 Percival Hill Rd, Chittagong 4203</p>
+                <p className="font-bold text-base mb-0.5">Lucky Store — Emdad Park</p>
+                <p className="text-sm text-warm-muted">665 Percival Hill Rd, Chittagong 4203</p>
               </div>
 
               <Input
@@ -432,7 +432,7 @@ function CheckoutContent() {
                 aria-describedby={errors.name ? 'checkout-name-error' : undefined}
                 data-testid="checkout-name-input"
               />
-              {errors.name && <p id="checkout-name-error" role="alert" className="text-xs text-warm-danger -mt-2 mb-3">{errors.name}</p>}
+              {errors.name && <p id="checkout-name-error" role="alert" className="text-xs text-warm-danger-text -mt-2 mb-3">{errors.name}</p>}
 
               <Input
                 ref={phoneRef}
@@ -454,9 +454,9 @@ function CheckoutContent() {
                 data-testid="checkout-phone-input"
               />
               {errors.phone ? (
-                <p id="checkout-phone-error" role="alert" className="text-xs text-warm-danger -mt-2 mb-3">{errors.phone}</p>
+                <p id="checkout-phone-error" role="alert" className="text-xs text-warm-danger-text -mt-2 mb-3">{errors.phone}</p>
               ) : (
-                <p className="text-[11px] text-warm-muted -mt-2 mb-3">
+                <p className="text-xs text-warm-muted -mt-2 mb-3">
                   {locale === 'bn' ? '01XXXXXXXXX অথবা +8801XXXXXXXXX ব্যবহার করুন' : 'Use 01XXXXXXXXX or +8801XXXXXXXXX'}
                 </p>
               )}
@@ -475,7 +475,7 @@ function CheckoutContent() {
                 aria-describedby={errors.address ? 'checkout-address-error' : undefined}
                 data-testid="checkout-address-input"
               />
-              {errors.address && <p id="checkout-address-error" role="alert" className="text-xs text-warm-danger -mt-2 mb-3">{errors.address}</p>}
+              {errors.address && <p id="checkout-address-error" role="alert" className="text-xs text-warm-danger-text -mt-2 mb-3">{errors.address}</p>}
 
               <Input
                 label={dict.checkout.deliveryNotes}
@@ -486,11 +486,11 @@ function CheckoutContent() {
                 aria-invalid={!!errors.notes}
                 aria-describedby={errors.notes ? 'checkout-notes-error' : undefined}
               />
-              {errors.notes && <p id="checkout-notes-error" role="alert" className="text-xs text-warm-danger -mt-2 mb-3">{errors.notes}</p>}
+              {errors.notes && <p id="checkout-notes-error" role="alert" className="text-xs text-warm-danger-text -mt-2 mb-3">{errors.notes}</p>}
 
               <div className="mb-5">
                 <fieldset>
-                <legend className="block text-[13px] font-bold mb-2 text-warm-fg">Delivery slot</legend>
+                <legend className="block text-sm font-bold mb-2 text-warm-fg">Delivery slot</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {[
                     { id: 'morning', label: 'Morning', time: '9AM–1PM' },
@@ -515,7 +515,7 @@ function CheckoutContent() {
                         />
                         {slot.label}
                       </span>
-                      <span className="block text-[10px] font-medium mt-0.5 opacity-70">{slot.time}</span>
+                      <span className="block text-xs font-medium mt-0.5 opacity-70">{slot.time}</span>
                     </label>
                   ))}
                 </div>
@@ -572,10 +572,10 @@ function CheckoutContent() {
                   {/* Submit error banner */}
                   {submitError && (
                     <div role="alert" className="bg-warm-danger-bg border border-warm-danger rounded-[14px] p-4 mb-4 flex items-start gap-3">
-                      <WarningCircle className="shrink-0 text-warm-danger" size={20} weight="fill" aria-hidden="true" />
+                      <WarningCircle className="shrink-0 text-warm-danger-text" size={20} weight="fill" aria-hidden="true" />
                       <div>
-                        <p className="text-sm font-bold text-warm-danger">Order couldn&apos;t be placed</p>
-                        <p className="text-xs text-warm-danger mt-0.5">{submitError}</p>
+                        <p className="text-sm font-bold text-warm-danger-text">Order couldn&apos;t be placed</p>
+                        <p className="text-xs text-warm-danger-text mt-0.5">{submitError}</p>
                       </div>
                     </div>
                   )}
@@ -600,9 +600,9 @@ function CheckoutContent() {
                           />
                         </div>
                         <div className="flex-1">
-                          <p className="font-semibold text-[13px] text-warm-fg">{item.name}</p>
+                          <p className="font-semibold text-sm text-warm-fg">{item.name}</p>
                           <div className="mt-1 flex flex-wrap items-center gap-2">
-                            <p className="text-[11px] text-warm-muted">{formatBdt(effectivePrice(item))} each{effectivePrice(item) < item.price && <span className="ml-1 line-through">{formatBdt(item.price)}</span>}</p>
+                            <p className="text-xs text-warm-muted">{formatBdt(effectivePrice(item))} each{effectivePrice(item) < item.price && <span className="ml-1 line-through">{formatBdt(item.price)}</span>}</p>
                             <QuantityControls item={item} onChange={updateQty} />
                           </div>
                         </div>
@@ -748,7 +748,7 @@ function CheckoutContent() {
                                 aria-describedby={errors.trxId ? 'checkout-trxid-error' : undefined}
                                 data-testid="checkout-bkash-trxid"
                               />
-                              {errors.trxId && <p id="checkout-trxid-error" role="alert" className="text-xs text-warm-danger -mt-2">{errors.trxId}</p>}
+                              {errors.trxId && <p id="checkout-trxid-error" role="alert" className="text-xs text-warm-danger-text -mt-2">{errors.trxId}</p>}
                             </div>
                           </div>
                         </div>

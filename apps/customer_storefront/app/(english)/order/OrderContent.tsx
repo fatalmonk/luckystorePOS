@@ -237,13 +237,13 @@ export default function OrderContent({ locale = 'en' }: { locale?: Locale }) {
         <div className="mb-8 flex flex-col gap-5 border-b border-warm-border pb-7 sm:flex-row sm:items-center sm:justify-between lg:mb-10 lg:pb-8">
           <div className="flex items-center gap-4">
             <div className="grid h-[72px] w-[72px] shrink-0 place-items-center rounded-full bg-[rgba(45,106,79,0.08)]">
-              <span className="text-[32px] text-warm-success">✓</span>
+              <span className="text-3xl text-warm-success-text">✓</span>
             </div>
             <div>
-              <p className="mb-1 text-sm font-bold text-warm-success">
+              <p className="mb-1 text-sm font-bold text-warm-success-text">
                 {formatCopy(copy.thanks, { name: order.name.split(' ')[0] })}
               </p>
-              <h1 className="text-[22px] font-extrabold tracking-tight" data-testid="order-confirmed-heading">{copy.placed}</h1>
+              <h1 className="text-2xl font-extrabold tracking-tight" data-testid="order-confirmed-heading">{copy.placed}</h1>
           <p className="mt-1 text-sm text-warm-muted" aria-live="polite">
             {order.status === 'cancelled'
               ? copy.cancelledStatus
@@ -271,7 +271,7 @@ export default function OrderContent({ locale = 'en' }: { locale?: Locale }) {
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-warm-muted">{copy.payment}</span>
-            <span className="text-warm-success font-bold">
+            <span className="text-warm-success-text font-bold">
               {order.paymentMethod === 'bkash' ? copy.paymentMethods.bkash : copy.paymentMethods.cod}
             </span>
           </div>
@@ -322,17 +322,17 @@ export default function OrderContent({ locale = 'en' }: { locale?: Locale }) {
                   }`}
                 >
                   {state === 'done' && (
-                    <span className="block text-center text-[10px] text-white leading-[16px]">✓</span>
+                    <span className="block text-center text-xs text-white leading-[16px]">✓</span>
                   )}
                   {state === 'active' && (
-                    <span className="block text-center text-[10px] text-warm-fg leading-[16px]">●</span>
+                    <span className="block text-center text-xs text-warm-fg leading-[16px]">●</span>
                   )}
                 </div>
                 <p className={`font-bold text-sm ${state === 'upcoming' ? 'text-warm-muted' : 'text-warm-fg'}`}>
                   {copy.timeline[step]}
                 </p>
                 {state === 'active' && (
-                  <p className="text-[13px] text-warm-muted">
+                  <p className="text-sm text-warm-muted">
                     {order.status === 'pending' ? copy.pendingUpdate : copy.latestUpdate}
                   </p>
                 )}
