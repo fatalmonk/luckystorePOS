@@ -47,6 +47,46 @@ describe('CatalogLayout complete category brand facets', () => {
     expect(screen.getByRole('button', { name: 'Igloo (2)' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Polar (24)' })).toBeInTheDocument();
   });
+
+  it('puts price and stock before brands and collapses long brand lists with search', () => {
+    const categoryBrandCounts: Record<string, number> = {};
+    for (let i = 1; i <= 12; i += 1) {
+      categoryBrandCounts[`Brand ${String(i).padStart(2, '0')}`] = 13 - i;
+    }
+
+    render(
+      <CatalogLayout
+        products={[{ ...product, brand: 'Brand 01' }]}
+        categorySlug="ice-cream"
+        categories={[{ id: 'ice-cream', slug: 'ice-cream', name: 'Ice-Cream', emoji: '🍨' }]}
+        theme=""
+        sort="best"
+        searchParams={{}}
+        locale="en"
+        serverPaginated
+        categoryBrandCounts={categoryBrandCounts}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Filters/ }));
+
+    const sheet = screen.getByRole('dialog', { name: 'Filter products' });
+    const headings = within(sheet).getAllByRole('heading', { level: 4 }).map((h) => h.textContent?.trim());
+    expect(headings).toEqual(['Price Range', 'Stock Status', 'Brands']);
+
+    expect(within(sheet).getByRole('button', { name: 'Brand 01 (12)' })).toBeInTheDocument();
+    expect(within(sheet).queryByRole('button', { name: 'Brand 12 (1)' })).not.toBeInTheDocument();
+
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Show all brands (12)' }));
+    expect(within(sheet).getByRole('button', { name: 'Brand 12 (1)' })).toBeInTheDocument();
+
+    fireEvent.change(within(sheet).getByRole('searchbox', { name: 'Search brands' }), {
+      target: { value: 'Brand 11' },
+    });
+    expect(within(sheet).getByRole('button', { name: 'Brand 11 (2)' })).toBeInTheDocument();
+    expect(within(sheet).queryByRole('button', { name: 'Brand 12 (1)' })).not.toBeInTheDocument();
+    expect(within(sheet).queryByRole('button', { name: /Show all brands/ })).not.toBeInTheDocument();
+  });
 });
 
 describe('CatalogLayout breadcrumb', () => {

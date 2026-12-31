@@ -195,7 +195,7 @@ describe('WhatsAppFloat', () => {
 
     const englishLink = screen.getByRole('link', { name: /Chat on WhatsApp/i });
     expect(englishLink).toHaveClass(
-      'bottom-[calc(var(--bottom-nav-height)+5.25rem+env(safe-area-inset-bottom,0px))]',
+      'bottom-[calc(var(--bottom-nav-height)+6.125rem+env(safe-area-inset-bottom,0px))]',
       'md:bottom-6',
     );
 
@@ -203,7 +203,7 @@ describe('WhatsAppFloat', () => {
     rerender(<WhatsAppFloat />);
 
     expect(screen.getByRole('link', { name: /হোয়াটসঅ্যাপে যোগাযোগ করুন/i })).toHaveClass(
-      'bottom-[calc(var(--bottom-nav-height)+5.25rem+env(safe-area-inset-bottom,0px))]',
+      'bottom-[calc(var(--bottom-nav-height)+6.125rem+env(safe-area-inset-bottom,0px))]',
     );
   });
 

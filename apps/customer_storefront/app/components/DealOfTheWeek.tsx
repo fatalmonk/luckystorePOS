@@ -311,9 +311,9 @@ export function DealOfTheWeek({ products, discountedProductCount: totalDiscounte
               onScroll={handleScroll}
               className="deal-product-reel scrollbar-hide"
             >
-              {supportingProducts.map((product) => (
+              {supportingProducts.map((product, index) => (
                 <div key={product.id} className="deal-product-slide text-warm-fg">
-                  <GridProductCard product={product} locale={locale} />
+                  <GridProductCard product={product} locale={locale} priority={index < 2} />
                 </div>
               ))}
             </div>
