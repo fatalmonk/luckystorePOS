@@ -1002,7 +1002,7 @@ footer.site-footer {
 
   [data-footer-links] {
     grid-template-columns: minmax(0, 1fr);
-    gap-inline: 0;
+    column-gap: 0;
   }
 
   [data-footer-help] {

@@ -75,18 +75,16 @@ export function WhatsAppFloat() {
   const message = getWhatsAppMessage(locale);
 
   return (
-    <aside aria-label={locale === 'bn' ? 'হোয়াটসঅ্যাপ সহায়তা' : 'WhatsApp support'}>
-      <Link
-        ref={chat}
-        href={`https://wa.me/8801731944544?text=${message}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={locale === 'bn' ? 'হোয়াটসঅ্যাপে যোগাযোগ করুন (নতুন ট্যাবে খুলবে)' : 'Chat on WhatsApp (opens in a new tab)'}
-        className={`fixed z-40 data-[obscures-controls]:hidden ${isAuthPage ? 'hidden md:flex' : 'flex'} h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_4px_12px_rgba(0,0,0,0.16),0_1px_3px_rgba(0,0,0,0.12)] transition-[transform,box-shadow] duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_6px_14px_rgba(0,0,0,0.2),0_2px_4px_rgba(0,0,0,0.12)] active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 md:h-13 md:w-13 ${position}`}
-      >
-        <WhatsAppMark size={26} className="text-white" />
-      </Link>
-    </aside>
+    <Link
+      ref={chat}
+      href={`https://wa.me/8801731944544?text=${message}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={locale === 'bn' ? 'হোয়াটসঅ্যাপে যোগাযোগ করুন (নতুন ট্যাবে খুলবে)' : 'Chat on WhatsApp (opens in a new tab)'}
+      className={`fixed z-40 data-[obscures-controls]:hidden ${isAuthPage ? 'hidden md:flex' : 'flex'} h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_4px_12px_rgba(0,0,0,0.16),0_1px_3px_rgba(0,0,0,0.12)] transition-[transform,box-shadow] duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_6px_14px_rgba(0,0,0,0.2),0_2px_4px_rgba(0,0,0,0.12)] active:scale-[0.97] motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 md:h-13 md:w-13 ${position}`}
+    >
+      <WhatsAppMark size={26} className="text-white" />
+    </Link>
   );
 }
 

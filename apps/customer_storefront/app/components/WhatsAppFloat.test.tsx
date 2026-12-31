@@ -147,6 +147,7 @@ describe('WhatsAppFloat', () => {
     expect(link).toHaveClass('fixed');
     expect(link).toHaveClass('right-4');
     expect(link).toHaveClass('md:right-6');
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
   });
 
   it('renders localized message and aria-label in Bengali', () => {
