@@ -9,7 +9,7 @@ import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
 const baseUrl = process.env.BASELINE_BASE_URL || 'http://127.0.0.1:3000';
-const environment = process.env.BASELINE_ENVIRONMENT || 'local dev server; NEXT_PUBLIC_SUPABASE_URL unwired (catalogue fallback)';
+const environment = process.env.BASELINE_ENVIRONMENT || 'unspecified local capture; set BASELINE_ENVIRONMENT to the actual data source';
 const headSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const shortSha = headSha.slice(0, 8);
 const capturedAt = new Date().toISOString();

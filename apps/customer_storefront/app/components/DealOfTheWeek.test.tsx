@@ -12,7 +12,14 @@ vi.mock('./DealCountdown', () => ({
   DealCountdown: ({ className }: { className?: string }) => <span className={className}>Countdown</span>,
 }));
 vi.mock('../hooks/useProductCart', () => ({
-  useProductCart: () => ({ canAdd: true, add, announcement: '' }),
+  useProductCart: (product: Product) => ({
+    canAdd: true,
+    add,
+    announcement: '',
+    quantity: product.id === 'a' ? 1 : 0,
+    increment: vi.fn(),
+    decrement: vi.fn(),
+  }),
 }));
 vi.mock('./GridProductCard', () => ({
   GridProductCard: ({ product }: { product: Product }) => <article data-testid="deal-product">{product.name}</article>,
@@ -74,18 +81,27 @@ describe('DealOfTheWeek', () => {
     expect(screen.getByRole('link', { name: /10% off — View Deal a/i })).toBeInTheDocument();
     expect(screen.getAllByTestId('deal-product')).toHaveLength(2);
     expect(screen.getByRole('link', { name: 'See all weekly picks' })).toHaveAttribute('href', '/best/dealoftheweek');
-    expect(screen.getByRole('button', { name: 'Add to Cart: Deal a' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove one Deal a' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add another Deal a' })).toBeInTheDocument();
   });
 
   it('keeps the Bengali deal page route and localized cart action', () => {
-    const products = [product('a', 30), product('b', 20)];
+    const products = [product('b', 30), product('c', 20)];
     render(<DealOfTheWeek products={products} locale="bn" />);
 
     expect(screen.getByRole('heading', { name: 'সপ্তাহের সেরা অফার' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'যোগ করুন: Deal a' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'যোগ করুন: Deal b' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /সব অফার/ })).toHaveAttribute(
       'href',
       '/bn/best/dealoftheweek',
     );
+  });
+
+  it('uses dictionary labels for lead quantity stepper controls', () => {
+    const products = [product('a', 30), product('b', 20)];
+    render(<DealOfTheWeek products={products} locale="bn" />);
+
+    expect(screen.getByRole('button', { name: 'একটি সরান Deal a' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'আরও যোগ করুন Deal a' })).toBeInTheDocument();
   });
 });

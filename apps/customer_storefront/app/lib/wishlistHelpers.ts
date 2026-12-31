@@ -12,12 +12,14 @@ export function getLocalWishlist(): string[] {
   }
 }
 
-export function saveLocalWishlist(ids: string[]): void {
-  if (typeof window === 'undefined') return;
+export function saveLocalWishlist(ids: string[]): boolean {
+  if (typeof window === 'undefined') return false;
   try {
     localStorage.setItem(LOCAL_KEY, JSON.stringify(ids));
+    return true;
   } catch (e) {
     console.error('Failed to save local wishlist cache', e);
+    return false;
   }
 }
 

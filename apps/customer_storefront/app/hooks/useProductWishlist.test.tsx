@@ -66,6 +66,24 @@ describe('useProductWishlist', () => {
     });
   });
 
+  it('reports a local storage failure instead of claiming the item was saved on this device', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('quota');
+    });
+    const { result } = renderHook(() => useProductWishlist('p1', 'Test Rice'), { wrapper });
+
+    await act(async () => {
+      await result.current.toggle();
+    });
+
+    expect(toggleWishlistItemServer).not.toHaveBeenCalled();
+    expect(result.current.isWishlisted).toBe(false);
+    expect(result.current.isPending).toBe(false);
+    await waitFor(() => {
+      expect(screen.getByText("Couldn't save wishlist change for Test Rice on this device")).toBeInTheDocument();
+    });
+  });
+
   it('synchronizes duplicate same-page product instances', async () => {
     toggleWishlistItemServer.mockResolvedValue(undefined);
     const first = renderHook(() => useProductWishlist('p1', 'Test Rice'), { wrapper });

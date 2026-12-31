@@ -85,6 +85,12 @@ body:has(.home-consent-slot > #lucky-consent-banner[popover]:not([hidden])) > .h
 :root {
   /* rem-based so the fixed header's reservation grows with 200% text zoom. */
   --store-header-height: calc(6.5rem + 1px);
+  /* Default dock is a single row. The two-row footprint is applied only
+     while the narrow-container dock is expanded. */
+  --mobile-dock-footprint: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+
+html[data-dock-expanded='true'] {
   --mobile-dock-footprint: calc(7rem + env(safe-area-inset-bottom, 0px));
 }
 
@@ -302,7 +308,7 @@ body:has(.delivery-page) #lucky-consent-banner {
 
   .home-primary-action:focus-visible,
   .home-text-link:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-focus-ring);
     outline-offset: 3px;
   }
 
@@ -385,7 +391,7 @@ body:has(.delivery-page) #lucky-consent-banner {
   }
 
   .deal-product-reel:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-focus-ring);
     outline-offset: 4px;
   }
 
@@ -413,7 +419,7 @@ body:has(.delivery-page) #lucky-consent-banner {
   }
 
   .deal-rail-control:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;
   }
 
@@ -623,7 +629,7 @@ html.theme-transitioning .btn {
   scroll-snap-type: inline mandatory;
 }
 .grid-reel:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 4px;
 }
 .grid-slide {

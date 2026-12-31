@@ -41,9 +41,9 @@ function LeadDealCartAction({ product, locale }: { product: Product; locale: Loc
       <CartAnnouncer message={announcement} />
       {quantity > 0 ? (
         <div className="market-stepper flex h-11 flex-1 items-center justify-between rounded-full bg-warm-surface text-warm-fg">
-          <button type="button" className="size-11" onClick={decrement} aria-label={`${locale === 'bn' ? 'একটি সরান' : 'Remove one'} ${product.name}`}>−</button>
+          <button type="button" className="size-11" onClick={decrement} aria-label={`${dict.productCard.removeOne} ${product.name}`}>−</button>
           <span className="font-bold tabular-nums">{quantity.toLocaleString(locale === 'bn' ? 'bn-BD' : 'en')}</span>
-          <button type="button" className="size-11 disabled:opacity-50" onClick={increment} disabled={!canAdd} aria-label={`${locale === 'bn' ? 'আরও যোগ করুন' : 'Add another'} ${product.name}`}>+</button>
+          <button type="button" className="size-11 disabled:opacity-50" onClick={increment} disabled={!canAdd} aria-label={`${dict.productCard.addAnother} ${product.name}`}>+</button>
         </div>
       ) : (
       <button

@@ -414,9 +414,10 @@ body.app-drawer-open [data-bottom-nav-shell] {
   margin-right: 6px;
 }
 
-/* Focus states */
+/* Focus states. Saffron fails 3:1 on paper/surface, so light grounds use
+   --color-focus-ring. Dark and campaign surfaces keep saffron. */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
 
