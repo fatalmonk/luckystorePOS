@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+// Blood Browser 0.1.13: full-page screenshots no longer OOM as they did on 0.1.12 (ADR-001).
+import { expect, test } from 'bloodwright-core/test';
 
 test.describe('Storefront commerce surfaces', () => {
   test('keeps card hierarchy, weekly-deal treatment, and themes consistent', async ({ page, context }, testInfo) => {

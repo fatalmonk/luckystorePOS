@@ -4,6 +4,7 @@ import Script from 'next/script';
 import { Bricolage_Grotesque, Manrope } from 'next/font/google';
 import './globals.css';
 import { PullToRefresh } from './components/PullToRefresh';
+import { SkipToContentLink } from './components/SkipToContentLink';
 import { DeferredClientWidgets } from './components/DeferredClientWidgets';
 import { WebMCPInit } from './components/WebMCPInit';
 import { ShieldCheck } from '@phosphor-icons/react/dist/ssr/ShieldCheck';
@@ -224,12 +225,7 @@ export default function RootLayoutDocument({
         />
       </head>
       <body className="antialiased font-body" suppressHydrationWarning>
-        <a
-          href="#main-content"
-          className="fixed left-3 top-3 z-[100] inline-flex min-h-11 -translate-y-[calc(100%+0.75rem)] items-center rounded-warm-control bg-warm-accent px-4 py-2 text-sm font-bold text-black opacity-0 shadow-lg transition-transform focus:translate-y-0 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-warm-fg motion-reduce:transition-none"
-        >
-          {lang === 'bn' ? 'মূল বিষয়বস্তুতে যান' : 'Skip to main content'}
-        </a>
+        <SkipToContentLink label={lang === 'bn' ? 'মূল বিষয়বস্তুতে যান' : 'Skip to main content'} />
         <Script id="google-consent-default" strategy="beforeInteractive" data-cfasync="false">
           {`
             window.dataLayer = window.dataLayer || [];

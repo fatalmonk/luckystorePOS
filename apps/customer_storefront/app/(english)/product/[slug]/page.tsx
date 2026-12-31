@@ -74,6 +74,7 @@ export async function generateMetadata({
     imageUrl,
     images: galleryImages?.map(({ url, alt }) => ({ url, alt })),
     brand: enrichment?.brand || product.brand,
+    netQuantity: enrichment?.netQuantity,
     category: enrichment?.category || product.category,
     canonicalBnUrl,
     isBengaliIndexable,

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from 'bloodwright-core/test';
 
 const rice = {
   id: '029b62d8-1111-2222-3333-444455556666', name: 'Test Rice', price: 100,

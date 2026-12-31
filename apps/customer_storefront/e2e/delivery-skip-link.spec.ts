@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'bloodwright-core/test';
 
 for (const [path, label, home] of [
   ['/delivery', 'Skip to main content', '/'],

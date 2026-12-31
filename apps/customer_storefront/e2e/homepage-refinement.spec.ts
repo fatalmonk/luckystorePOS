@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'bloodwright-core/test';
 
 function parseRgb(color: string): [number, number, number] {
   const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);

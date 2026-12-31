@@ -8,6 +8,7 @@ import { ProductImage } from '../product/ProductImage';
 import { getCategoryIcon } from '../icons/CategoryIcons';
 import { formatBdt } from '../../lib/formatPrice';
 import { catalogProductSlug } from '../../lib/products/slugify';
+import { buildProductImageAlt } from '../../lib/seo/productImageAlt';
 import type { Product } from '../../lib/types';
 
 import { withLocale, type Locale } from '../../lib/i18n/config';
@@ -240,7 +241,11 @@ export function HeroDiscoveryRail({
                 <span className="relative flex aspect-[3/2] w-full items-center justify-center overflow-hidden border-b border-warm-image-well-border bg-warm-image-well sm:aspect-[4/3]">
                   <ProductImage
                     src={product.image_url}
-                    alt={product.name}
+                    alt={buildProductImageAlt({
+                      name: product.name,
+                      brand: product.brand,
+                      locale,
+                    })}
                     category={product.category}
                     sizes="164px"
                     imageClassName="product-image-on-well object-contain p-2 transition-transform duration-300 group-hover/product:scale-108 motion-reduce:transition-none"

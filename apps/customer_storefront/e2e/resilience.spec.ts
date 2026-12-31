@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from 'bloodwright-core/test';
 
 test('the homepage remains useful while product images are slow', async ({ page }) => {
   await page.route(/\.(avif|webp|png|jpe?g)(\?.*)?$/, async (route) => {

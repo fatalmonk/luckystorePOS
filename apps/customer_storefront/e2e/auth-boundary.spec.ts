@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from 'bloodwright-core/test';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -42,7 +42,7 @@ test('profile waits for auth initialization and retains the orders return destin
     if (runtime.some(name => route.request().url().endsWith(name))) await gate;
     await route.continue();
   });
-  await page.goto('/profile#orders');
+  await page.goto('/profile#orders', { waitUntil: 'domcontentloaded' });
   await expect(page.getByText('Loading profile...')).toBeVisible();
   await expect(page).toHaveURL(/\/profile#orders$/);
   release();

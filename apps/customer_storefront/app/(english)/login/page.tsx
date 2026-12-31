@@ -9,7 +9,6 @@ import { Envelope } from '@phosphor-icons/react/dist/csr/Envelope';
 import { Lock } from '@phosphor-icons/react/dist/csr/Lock';
 import { Storefront } from '@phosphor-icons/react/dist/csr/Storefront';
 import { Truck } from '@phosphor-icons/react/dist/csr/Truck';
-import { createClient } from '../../lib/supabase/client';
 import { useToast } from '../../components/Toast';
 import { WhatsAppSupportLink } from '../../components/WhatsAppFloat';
 import { SocialMediaLinks } from '../../components/SocialMediaLinks';
@@ -122,6 +121,7 @@ function LoginForm() {
 
     setLoading(true);
     try {
+      const { createClient } = await import('../../lib/supabase/client');
       const supabase = createClient();
       if (!supabase) throw new Error(copy.unavailable);
       const { error } = await supabase.auth.signInWithPassword({ email, password });

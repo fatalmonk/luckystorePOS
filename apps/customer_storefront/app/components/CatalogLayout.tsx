@@ -12,15 +12,14 @@ import { Sparkle } from '@phosphor-icons/react/dist/csr/Sparkle';
 import { Tag } from '@phosphor-icons/react/dist/csr/Tag';
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { GridProductCard } from './GridProductCard';
-import { CATEGORY_GROUPS, normalizeCategorySlug, getCanonicalCategorySlug } from '../lib/types';
+import { BENGALI_CATEGORY_NAMES, CATEGORY_GROUPS, normalizeCategorySlug, getCanonicalCategorySlug } from '../lib/types';
 import type { Product, CategoryGroup } from '../lib/types';
 import { getCategoryIcon } from './icons/CategoryIcons';
 import { trackViewItemList } from '../lib/analytics';
 import type { Locale } from '../lib/i18n/config';
 import { withLocale, getLocaleFromPathname } from '../lib/i18n/config';
-import { BENGALI_CATEGORY_NAMES } from '../lib/products/getHomePageData';
 import { getDictionary } from '../lib/i18n/dictionaries';
-import { cleanBrandName, normalizeBrand } from '../lib/categoryBrandFacets';
+import { cleanBrandName, normalizeBrand, resolveBrandName } from '../lib/categoryBrandFacets';
 
 const PRICE_OPTIONS = [
   { value: '0-100', label: 'Under ৳100', bn: '৳১০০-এর কম' },
@@ -127,7 +126,7 @@ export function CatalogLayout({
       : {};
     if (!categoryBrandCounts) {
       products.forEach((p) => {
-        const b = cleanBrandName(p.brand);
+        const b = resolveBrandName(p.brand, p.name);
         if (b !== 'Others') counts[b] = (counts[b] || 0) + 1;
       });
     }
@@ -167,7 +166,7 @@ export function CatalogLayout({
 
     if (activeBrands.length > 0) {
       const normalizedSelected = activeBrands.map(normalizeBrand);
-      result = result.filter((p) => normalizedSelected.includes(normalizeBrand(p.brand)));
+      result = result.filter((p) => normalizedSelected.includes(resolveBrandName(p.brand, p.name).toLowerCase()));
     }
 
     // Sorting

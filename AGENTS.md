@@ -14,6 +14,13 @@
 - Shared root dependency files such as `package.json` and `package-lock.json` can trigger `lucky-store-pos` builds even when no `apps/admin_web` source files changed.
 - Supabase test project ref: `grxxenvdhfwzafzyykgo`. Production ref: `hvmyxyccfnkrbxqbhlnm`. Storefront E2E mutations must stay on the test project; retain the preflight that rejects production.
 
+## Storefront Playwright E2E Browser Policy
+- Customer storefront E2E defaults to Blood Browser through `bloodwright-core/test` and `@context-dot-dev/blood-browser`, configured by `bloodwright.engine` in `apps/customer_storefront/playwright.config.ts`. Set `BLOODWRIGHT_ENGINE=chromium` to roll back the Blood-supported suites to the Chromium engine.
+- New storefront E2E specs import `test`/`expect` from `bloodwright-core/test` by default. All existing storefront E2E suites (including `delivery-skip-link.spec.ts` and `seo-response-contract.spec.ts`) now run on `bloodwright-core/test` (Blood Browser 0.1.13); if a future suite requires stock `@playwright/test` / Chromium, document it in `apps/customer_storefront/README.md`, `apps/customer_storefront/docs/adr/0001-blood-browser-e2e-default.md`, and an inline rationale comment.
+- Blood Browser 0.1.12 is not qualified for auth, credentials, or checkout/Supabase mutation flows; keep those on Chromium. E2E mutations may run only against the approved isolated test project `grxxenvdhfwzafzyykgo` with the preflight guard intact.
+- The storefront workspace resolves its own nested Playwright version required by `bloodwright-core`. Install Chromium from the storefront workspace (`cd apps/customer_storefront && npx playwright install chromium`) before local E2E or rollback runs and in CI; do not rely on the repository-root Playwright version.
+- Decision record: [apps/customer_storefront/docs/adr/0001-blood-browser-e2e-default.md](apps/customer_storefront/docs/adr/0001-blood-browser-e2e-default.md).
+
 ## Workflow
 1. **Research:** Target relevant files and understand the task.
 2. **Implementation:** Apply changes surgically.
@@ -28,6 +35,12 @@
 - Keep working captures and their review viewer available while the PR or release gate is open. After verifying the PR is merged and all applicable acceptance/release checks have succeeded (including required deployment smoke checks, if applicable), archive only the identified completed PR's local visual evidence to `~/.local/share/luckystore/visual-evidence/archive/pr-<number>/<source-head-sha>/`, outside Git repositories and Project-Memory. Retain the approved before/after set, viewer and its dependent files, and a manifest of PR URL, reviewed source/tested/merge SHAs, environment, capture date, file paths, SHA-256 hashes and acceptance outcome. Use existing files where possible; do not duplicate whole workspaces or unrelated sessions.
 - Verify archive inventory/hashes and open the archived viewer before retiring redundant working copies. Preserve existing viewer access with a link/redirect to the archived viewer where applicable. Never overwrite an archive, follow unverified links, remove active/referenced files, or delete the sole recoverable copy. Keep the workspace disk reserve and protected storage policies; if verification, access, ownership or capacity is uncertain, leave originals intact and report BLOCKED. Closed-unmerged, failed, or unresolved PRs are not successful completions.
 - The closing agent records the archive path, verification and remaining exceptions in the project journal. CI artifacts may expire (the existing storefront diagnostic retention is seven days); retain the local evidence independently. No unattended cleanup, cloud sync, or permanent deletion is authorized by this rule.
+
+## Task Closure
+
+At the conclusion of every Lucky Store development task, invoke `luckystore-branch-cleanup` in `TASK_CLOSE` mode. Reconcile the task branch, worktree, PR status, unpublished changes and remaining ownership. `TASK_CLOSE` does not independently authorize destructive operations. Remove worktrees and branches only when the current user authorization and all safety conditions permit; otherwise produce a read-only closure report.
+
+The canonical skill is `~/.agents/skills/luckystore-branch-cleanup/SKILL.md` (source tracked at `system-docs/skills/luckystore/skills/luckystore-branch-cleanup/`). If the skill cannot be loaded, report that blocker and preserve the branch and worktree.
 
 ## Project Context Maintenance
 - **Canonical project memory:** `~/Desktop/Projects/Project-Memory/projects/luckystore/context.md` is the cross-agent project handoff. Its task journal is `~/Desktop/Projects/Project-Memory/projects/luckystore/journal/YYYY-MM.md`. Read `~/Desktop/Projects/Project-Memory/AGENTS.md` and `docs/PROJECT-CONTEXT-AND-JOURNAL-POLICY.md` in that repository before writing memory. Root `context.md` in this repository is a compatibility pointer, **not a competing copy** of project state.

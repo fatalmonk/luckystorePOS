@@ -2,13 +2,15 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { RuleBasedBrandParser } from './products/parsers/BrandParser';
 import { STOREFRONT_STORE_ID } from './products/constants';
 
-const BRAND_ALIASES: Record<string, string> = {
+const BRAND_ALIASES: Record<string, string> = Object.create(null);
+Object.assign(BRAND_ALIASES, {
   cerelace: 'Cerelac',
   cerelac: 'Cerelac',
   aril: 'Aril',
   '鈦aril': 'Aril',
-};
+});
 const NON_BRAND_WORDS = new Set(['chicken', 'chocolate', 'ata', 'basmati', 'others']);
+const brandParser = new RuleBasedBrandParser();
 
 export function cleanBrandName(raw?: string | null): string {
   if (!raw) return 'Others';
@@ -25,6 +27,21 @@ export function normalizeBrand(raw?: string | null): string {
   return cleanBrandName(raw).toLowerCase();
 }
 
+/** Resolve a product's brand the same way the storefront brand-facet RPC does:
+ *  parser.parse(rawBrand) (falling back to rawBrand), else parser.parse(productName),
+ *  then cleanBrandName. This keeps facet counts and client-side filters in sync. */
+export function resolveBrandName(
+  rawBrand?: string | null,
+  productName?: string | null,
+): string {
+  const parsed = rawBrand
+    ? (brandParser.parse(rawBrand) ?? rawBrand)
+    : productName
+      ? brandParser.parse(productName)
+      : undefined;
+  return cleanBrandName(parsed);
+}
+
 /** Public storefront RPC returns only exact-category product names and brands. */
 export async function getCategoryBrandCounts(
   supabase: Pick<SupabaseClient, 'rpc'>,
@@ -38,17 +55,13 @@ export async function getCategoryBrandCounts(
     throw new Error('Category brand facets are unavailable');
   }
   if (data.length > 1000) throw new Error('Category exceeds safe facet limit');
-  const parser = new RuleBasedBrandParser();
   const counts: Record<string, number> = {};
   for (const row of data) {
     if (!row || typeof row.name !== 'string' ||
       (row.brand !== null && row.brand !== undefined && typeof row.brand !== 'string')) {
       throw new Error('Invalid category brand facets');
     }
-    const parsed = row.brand
-      ? (parser.parse(row.brand) ?? row.brand)
-      : parser.parse(row.name);
-    const brand = cleanBrandName(parsed);
+    const brand = resolveBrandName(row.brand, row.name);
     if (brand !== 'Others') counts[brand] = (counts[brand] ?? 0) + 1;
   }
   return counts;

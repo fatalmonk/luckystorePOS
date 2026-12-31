@@ -14,6 +14,7 @@ import type { Product } from '../lib/types';
 import { toBengaliNumerals, withLocale, type Locale } from '../lib/i18n/config';
 import { getDictionary } from '../lib/i18n/dictionaries';
 import { getProductGalleryImages } from '../lib/products/productGalleryRegistry';
+import { buildProductImageAlt } from '../lib/seo/productImageAlt';
 import { useProductCart } from '../hooks/useProductCart';
 import { DealCountdown } from './DealCountdown';
 import { GridProductCard } from './GridProductCard';
@@ -217,7 +218,11 @@ export function DealOfTheWeek({ products, discountedProductCount: totalDiscounte
             <div className="relative h-[190px] w-full sm:h-[250px]">
               <ProductImage
                 src={getProductGalleryImages(leadProduct.id)?.[0]?.url || leadProduct.image_url}
-                alt={getProductGalleryImages(leadProduct.id)?.[0]?.alt || leadProduct.name}
+                alt={getProductGalleryImages(leadProduct.id)?.[0]?.alt || buildProductImageAlt({
+                  name: leadProduct.name,
+                  brand: leadProduct.brand,
+                  locale,
+                })}
                 category={leadProduct.category}
                 sizes="(max-width: 640px) calc(100vw - 72px), (max-width: 1024px) calc(100vw - 112px), 500px"
                 imageClassName="object-contain transition-transform duration-300 ease-out group-hover/deal:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none"

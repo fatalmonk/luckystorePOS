@@ -4,11 +4,10 @@ import { MagnifyingGlass } from '@phosphor-icons/react/dist/ssr/MagnifyingGlass'
 import { Fire } from '@phosphor-icons/react/dist/ssr/Fire';
 import { Star } from '@phosphor-icons/react/dist/ssr/Star';
 import { Package } from '@phosphor-icons/react/dist/ssr/Package';
-import { CATEGORY_GROUPS, type CategoryGroup } from '../lib/types';
+import { BENGALI_CATEGORY_NAMES, CATEGORY_GROUPS, type CategoryGroup } from '../lib/types';
 import { getCategoryIcon } from './icons/CategoryIcons';
 import type { Locale } from '../lib/i18n/config';
 import { withLocale } from '../lib/i18n/config';
-import { BENGALI_CATEGORY_NAMES } from '../lib/products/getHomePageData';
 
 interface CategoryGridProps {
   searchParams?: Record<string, string | string[] | undefined>;

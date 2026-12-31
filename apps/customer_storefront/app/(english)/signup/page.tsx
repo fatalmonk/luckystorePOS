@@ -11,7 +11,6 @@ import { Phone } from '@phosphor-icons/react/dist/csr/Phone';
 import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
 import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck';
 import { Truck } from '@phosphor-icons/react/dist/csr/Truck';
-import { createClient } from '../../lib/supabase/client';
 import { useToast } from '../../components/Toast';
 import { WhatsAppSupportLink } from '../../components/WhatsAppFloat';
 import { SocialMediaLinks } from '../../components/SocialMediaLinks';
@@ -80,6 +79,7 @@ function SignupForm() {
 
     setLoading(true);
     try {
+      const { createClient } = await import('../../lib/supabase/client');
       const supabase = createClient();
       if (!supabase) throw new Error(copy.unavailable);
       const { data, error } = await supabase.auth.signUp({
