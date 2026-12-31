@@ -7,27 +7,28 @@ export function ProductCardSkeleton() {
       aria-label="Loading product..."
     >
       {/* Image Skeleton */}
-      <div className="w-full aspect-[4/3] bg-warm-border/40 shrink-0" />
+      <div className="w-full aspect-square bg-warm-border/40 shrink-0" />
 
       {/* Content Skeleton */}
-      <div className="p-3.5 flex flex-col flex-1 justify-between gap-2">
-        <div className="space-y-2">
-          {/* Price line skeleton */}
-          <div className="h-5 bg-warm-border/50 rounded-md w-1/2" />
-          
-          {/* Unit / Savings line skeleton */}
-          <div className="h-3 bg-warm-border/30 rounded w-1/3" />
-          
-          {/* Product Title skeleton (2 lines) */}
-          <div className="space-y-1 pt-1">
-            <div className="h-3.5 bg-warm-border/40 rounded w-full" />
-            <div className="h-3.5 bg-warm-border/30 rounded w-4/5" />
-          </div>
+      <div className="flex flex-1 flex-col gap-1 p-2.5">
+        {/* Price & savings line skeleton */}
+        <div className="flex min-h-6 items-baseline gap-1.5">
+          <div className="h-5 w-16 rounded-md bg-warm-border/50" />
+          <div className="h-3 w-12 rounded bg-warm-border/30" />
         </div>
 
+        {/* Product Title skeleton (2 lines) */}
+        <div className="space-y-1.5 py-1.5">
+          <div className="h-3.5 w-full rounded bg-warm-border/40" />
+          <div className="h-3.5 w-4/5 rounded bg-warm-border/30" />
+        </div>
+
+        {/* Unit line skeleton */}
+        <div className="h-3 w-1/3 rounded bg-warm-border/30" />
+
         {/* Add to Cart button skeleton */}
-        <div className="pt-2 mt-auto">
-          <div className="h-10 bg-warm-border/50 rounded-full w-full" />
+        <div className="mt-auto pt-2">
+          <div className="h-12 w-full rounded-warm-control bg-warm-border/50" />
         </div>
       </div>
     </div>

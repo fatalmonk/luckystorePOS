@@ -47,14 +47,12 @@ export function HomeTrustStrip({ locale = 'en' }: { locale?: Locale }) {
   return (
     <section
       aria-label={bn ? 'কেন লাকি স্টোরে কেনাকাটা করবেন' : 'Why shop with Lucky Store'}
+      data-whatsapp-avoid
       className="rounded-3xl bg-warm-image-well px-5 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-9"
     >
       <div className="relative grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-10">
         <div className="max-w-2xl">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-[#245c3d] dark:text-[#a8d6b7]">
-            {bn ? `আপনার পাড়ার দোকান · ${DELIVERY_POLICY.establishedYear}` : 'Your Neighborhood Family Grocer'}
-          </p>
-          <h2 className="max-w-xl text-2xl font-extrabold leading-tight tracking-tight text-warm-fg sm:text-3xl lg:text-[2.5rem]">
+          <h2 className="max-w-xl text-balance text-2xl font-extrabold leading-tight tracking-tight text-warm-fg sm:text-3xl lg:text-4xl">
             {bn ? 'প্রতিদিনের প্রয়োজন, যত্ন নিয়ে আপনার দরজায়।' : 'Everyday essentials, delivered with care.'}
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-warm-muted sm:text-base">
@@ -65,7 +63,7 @@ export function HomeTrustStrip({ locale = 'en' }: { locale?: Locale }) {
         </div>
         <Link
           href={withLocale('/delivery', locale)}
-          className="group inline-flex w-fit items-center gap-2 text-sm font-bold text-warm-fg underline decoration-warm-border underline-offset-4 transition-colors hover:text-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+          className="group inline-flex min-h-11 w-fit items-center gap-2 text-sm font-bold text-warm-fg underline decoration-warm-border underline-offset-4 transition-colors hover:text-warm-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
         >
           {bn ? 'ডেলিভারির তথ্য দেখুন' : 'See delivery details'}
           <ArrowRight size={17} weight="bold" aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
@@ -87,7 +85,7 @@ export function HomeTrustStrip({ locale = 'en' }: { locale?: Locale }) {
               </span>
               <Link
                 href={href.startsWith('/contact') ? href : withLocale(href, locale)}
-                className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="inline-flex min-h-11 items-center after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 {title}
               </Link>

@@ -146,7 +146,7 @@ export function LanguageSwitcher({
       href={targetHref}
       onClick={handleClick}
       className={cn(
-        'inline-flex min-h-11 items-center justify-center rounded-full border border-warm-border px-3 text-xs font-bold text-warm-fg transition-colors hover:bg-warm-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent',
+        'inline-flex min-h-11 items-center justify-center rounded-full border border-warm-border px-3 text-xs font-bold text-warm-fg transition-colors hover:bg-warm-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring',
         isPending && 'cursor-wait opacity-80',
         className
       )}

@@ -6,6 +6,8 @@ colors:
   saffron: "#f0c444"
   saffron-hover: "#e0b434"
   saffron-ghost: "rgba(240, 196, 68, 0.08)"
+  saffron-ink: "#6A4E00"
+  focus-ring: "#6A4E00"
   saffron-muted: "#FFF8E1"
   saffron-dark: "#d4a820"
   paper: "#F6F3EC"
@@ -24,12 +26,16 @@ colors:
   image-well-border: "#E8E0D4"
   image-well-border-dark: "rgba(245, 240, 235, 0.10)"
   success: "#16A34A"
+  success-text: "#166534"
   warning: "#b45309"
   danger: "#E34234"
+  danger-text: "#B42318"
   danger-dark: "#f87171"
   campaign-surface: "#0B0B0D"
   campaign-raised: "#171412"
   campaign-on-image: "#FFFFFF"
+  campaign-surface-feature: "#ffedba"
+  campaign-surface-gold: "#ffe18a"
 typography:
   display:
     fontFamily: "Bricolage Grotesque, var(--font-bengali), Trebuchet MS, system-ui, sans-serif"
@@ -108,6 +114,8 @@ The palette is built around two brand-locked colors: Deep Night (`#0B0B0D`) and 
 ### Primary
 - **Deep Night** (`#0B0B0D`): Primary text, headings, and brand-locked dark surfaces such as campaign overlays. It is the visual anchor.
 - **Saffron** (`#f0c444`): The brand accent and primary CTA color. Used sparingly so its presence means action. Appears on primary buttons, active nav states, badges, and highlights.
+- **Saffron Ink** (`#6A4E00` light / `#f0c444` dark): Saffron-family foreground for text and links on light surfaces. Saffron itself fails contrast on paper, so any saffron text or hover highlight on paper/surface must use Saffron Ink (≥4.5:1).
+- **Focus Ring** (`#6A4E00` light / `#f0c444` dark): Dedicated focus-outline color for elements sitting on light or paper surfaces. Focus rings on dark or brand-locked surfaces continue to use saffron.
 
 ### Secondary
 - **Saffron Hover** (`#e0b434`): Hover and pressed state for saffron surfaces.
@@ -126,20 +134,26 @@ The palette is built around two brand-locked colors: Deep Night (`#0B0B0D`) and 
 
 ### Semantic
 - **Success** (`#16A34A`): Positive states, stock available, order confirmed.
+- **Success Text** (`#166534` light / `#22c55e` dark): Success-colored text on paper or surface (≥4.5:1).
 - **Warning** (`#b45309`): Low stock, pending actions, cautionary labels.
 - **Danger** (`#E34234` light / `#f87171` dark): Errors, out-of-stock, destructive actions.
+- **Danger Text** (`#B42318` light / `#FF9B91` dark): Danger-colored text on paper or surface (≥4.5:1).
 
 ### Campaign experience
 - **Campaign Surface** (`#0B0B0D`): Immersive campaign and hero regions; intentionally constant across light and dark themes.
 - **Campaign Raised** (`#171412`): Elevated cards and controls inside campaign surfaces.
 - **On-Image Text** (`#FFFFFF`): Text placed directly over hero/campaign imagery.
+- **Campaign Surface Feature** (`#ffedba`): Warm yellow backdrop for bundle offers and tea-promo banners.
+- **Campaign Surface Gold** (`#ffe18a`): Deeper gold variant for pantry bundle artwork.
 
 ### Named rules
 **The Saffron Rarity Rule.** Saffron occupies ≤10% of any given screen. Its scarcity is the signal.
 
 **The Warm Ground Rule.** Page backgrounds are warm paper (`#F6F3EC`) in light mode and charcoal (`#0F0F0F`) in dark mode; avoid pure `#FFFFFF` page fills or `#1A1A1A` dark fills. Reserve Deep Night (`#0B0B0D`) for brand-locked surfaces and campaign treatments.
 
-**The Image Well Rule.** Product photography and fallback art sit on `--color-image-well` with `--color-image-well-border`, not on ad hoc white wells. Dark mode image wells stay warm and distinct from the page ground.
+**The Image Well Rule.** Product photography and fallback art sit on `--color-image-well` with `--color-image-well-border`, not on ad hoc white wells. Dark mode image wells stay warm and distinct from the page ground. *Product grid cards on the homepage are an approved exception:* their image well is transparent and the card itself is borderless, so the product cut-out floats directly on the warm paper ground (light) or dark page ground (dark) without a nested box.
+
+**The Saffron Ink Rule.** Saffron (`#f0c444`) is a surface color, not a text or focus color on light grounds. Text, link hover states, and focus rings on paper or surface use Saffron Ink / Focus Ring (`#6A4E00` light, `#f0c444` dark). Saffron text remains correct on Deep Night, campaign, and other dark surfaces.
 
 **The Banner Shape Rule.** Hero, promo, and campaign banners are always landscape (16:9 or 21:9). Never place a 1:1 image inside a wide banner container.
 
@@ -153,6 +167,7 @@ The pairing is warm but modern. Bricolage gives display moments a friendly, huma
 
 ### Hierarchy
 - **Hero display** (500, `clamp(1.25rem, 2vw + 0.5rem, 1.875rem)`, line-height 1.1): Homepage hero and major campaign headlines.
+- **Campaign display** (750, `clamp(2.6rem, 5.15vw, 4.65rem)`, line-height 1): Campaign hero headline only; uses `--text-campaign-display`.
 - **Section heading** (600, `clamp(1.125rem, 1.5vw + 0.5rem, 1.5rem)`, line-height 1.2): Homepage rails, panels, modal titles, and campaign headers.
 - **Product title** (600, `clamp(0.9375rem, 0.8vw + 0.5rem, 1.125rem)`, line-height 1.3): Product names and purchasable item headings.
 - **Price** (700, product-card local scale, line-height 1.1): Selling price. It must read stronger than unit, MRP, or metadata.
@@ -238,10 +253,12 @@ The form language is softly rounded and friendly, matching the neighborhood-stor
 - **Search variant:** Pill-shaped (`rounded-full`), 38px height, search icon left-aligned.
 
 ### Product card
-- **Shape:** 18px radius, white background (light) or dark gradient (dark), subtle border, rest shadow.
-- **Hover:** Lift shadow + optional border shift.
-- **Content:** Image top, title + price below, add-to-cart action. Keep vertical rhythm tight for grid scanning.
-- **Dark mode:** Radial saffron tint at top-right plus near-black body, inset top highlight.
+- **Shape:** 18px radius, borderless, no resting shadow; the card reads as an open content tile rather than a boxed panel. The image well is transparent (`bg-transparent`) so product art sits directly on the page ground.
+- **Hover:** Product name shifts to Saffron Ink; no box lift or border swap.
+- **Content:** Square image well top, then price row, then a single row with the product name (2-line clamp) and a circular 44px saffron `+` add action. Quantity steppers replace the `+` inline once the item is in the cart.
+- **Quick view:** Tapping the image or name opens the quick-view modal. Modal stock labels use Success Text / Danger Text tokens for contrast.
+- **Width:** Homepage rails show ~1.5 cards per viewport on mobile, 3 up on `sm`, and 4 up on `lg`, capped at 20rem per card.
+- **Dark mode:** The image well stays transparent; the borderless card sits on a subtle translucent dark tint (`rgba(17, 17, 20, 0.72)`) with a faint inset top highlight instead of a hard border.
 
 ### Navigation
 - **Header:** Logo left, search center/flex, cart and theme toggle right. Sticky, warm-bg with glassmorphism on scroll (`--glass-bg`).

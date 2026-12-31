@@ -24,7 +24,7 @@ export function Button({
     font-semibold rounded-[14px]
     transition-[background-color,border-color,color,opacity,transform] duration-150 ease-out
     disabled:opacity-50 disabled:cursor-not-allowed
-    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent focus-visible:ring-offset-2
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring focus-visible:ring-offset-2
     ${isStatic ? '' : 'active:scale-[0.96]'}
   `;
 

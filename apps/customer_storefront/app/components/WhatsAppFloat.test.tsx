@@ -22,6 +22,7 @@ describe('WhatsAppFloat', () => {
     });
     const home = (locale: string) => (
       <>
+        <section data-whatsapp-avoid>Hero and trust</section>
         <section key={locale} aria-labelledby="home-faq">{locale}</section>
         <div id="lucky-consent-banner" />
         <WhatsAppFloat />
@@ -29,6 +30,7 @@ describe('WhatsAppFloat', () => {
     );
     try {
       const { rerender } = render(home('en'));
+      expect(observe).toHaveBeenCalledWith(screen.getByText('Hero and trust'));
       expect(observe).toHaveBeenCalledWith(screen.getByText('en'));
       expect(observe).toHaveBeenCalledWith(document.getElementById('lucky-consent-banner'));
       currentPath = '/bn';
@@ -106,6 +108,37 @@ describe('WhatsAppFloat', () => {
     }
   });
 
+  it('hides the chat while marked hero or trust content is in view', () => {
+    type VisibilityEntry = Pick<IntersectionObserverEntry, 'target' | 'isIntersecting'>;
+    let emit = (_entries: VisibilityEntry[]) => {
+      throw new Error('IntersectionObserver was not initialized');
+    };
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(callback: typeof emit) {
+        emit = callback;
+      }
+      observe() {}
+      disconnect() {}
+    });
+    try {
+      render(
+        <>
+          <section data-whatsapp-avoid>Hero and trust</section>
+          <WhatsAppFloat />
+        </>,
+      );
+      const link = screen.getByRole('link', { name: /Chat on WhatsApp/i });
+      const avoid = screen.getByText('Hero and trust');
+
+      emit([{ target: avoid, isIntersecting: true }]);
+      expect(link).toHaveAttribute('data-obscures-controls');
+      emit([{ target: avoid, isIntersecting: false }]);
+      expect(link).not.toHaveAttribute('data-obscures-controls');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('renders floating WhatsApp button in bottom-right corner', () => {
     render(<WhatsAppFloat />);
 
@@ -114,6 +147,7 @@ describe('WhatsAppFloat', () => {
     expect(link).toHaveClass('fixed');
     expect(link).toHaveClass('right-4');
     expect(link).toHaveClass('md:right-6');
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
   });
 
   it('renders localized message and aria-label in Bengali', () => {

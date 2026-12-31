@@ -25,7 +25,7 @@ export function WhatsAppFloat() {
     const link = chat.current;
     if (!link || !pathname || stripLocalePrefix(pathname) !== '/' || typeof IntersectionObserver === 'undefined') return;
 
-    // Reserve every FAQ chevron and both inline privacy buttons for their own actions.
+    // Reserve hero/trust content, every FAQ chevron and both inline privacy buttons for their own actions.
     const visible = new Set<Element>();
     const observed = new Set<Element>();
     const updateVisibility = () => link.toggleAttribute('data-obscures-controls', visible.size > 0);
@@ -39,7 +39,7 @@ export function WhatsAppFloat() {
     });
 
     const syncTargets = () => {
-      const targets = new Set(document.querySelectorAll('section[aria-labelledby="home-faq"], #lucky-consent-banner, .bundle-grid'));
+      const targets = new Set(document.querySelectorAll('section[aria-labelledby="home-faq"], [data-whatsapp-avoid], #lucky-consent-banner, .bundle-grid'));
       for (const target of observed) {
         if (targets.has(target)) continue;
         observer.unobserve(target);

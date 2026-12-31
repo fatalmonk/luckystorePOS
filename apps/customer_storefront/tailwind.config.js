@@ -22,13 +22,17 @@ module.exports = {
           'accent-hover': 'var(--color-accent-hover)',
           'accent-ghost': 'var(--color-accent-ghost)',
           'accent-text': 'var(--color-accent-text)',
+          'accent-ink': 'var(--color-accent-ink)',
+          'focus-ring': 'var(--color-focus-ring)',
           'accent-muted': 'var(--color-accent-muted)',
           'accent-dark': 'var(--color-accent-dark)',
           success: 'var(--color-success)',
+          'success-text': 'var(--color-success-text)',
           'success-bg': 'var(--color-success-bg)',
           warning: 'var(--color-warning)',
           'warning-bg': 'var(--color-warning-bg)',
           danger: 'var(--color-danger)',
+          'danger-text': 'var(--color-danger-text)',
           'danger-bg': 'var(--color-danger-bg)',
         },
       },
@@ -66,14 +70,14 @@ module.exports = {
     function ({ addUtilities }) {
       const newUtilities = {
         '.text-label-md': {
-          fontSize: '13px',
+          fontSize: '0.875rem',
           fontWeight: 'bold',
         },
         '.text-body-sm': {
-          fontSize: '13px',
+          fontSize: '0.875rem',
         },
         '.text-label-sm': {
-          fontSize: '10px',
+          fontSize: 'var(--text-xs)',
         },
       }
       addUtilities(newUtilities, ['responsive', 'hover'])

@@ -61,7 +61,7 @@ export function CampaignGrid({ locale = 'en' }: CampaignGridProps) {
   ];
 
   return (
-    <MarketPanel aria-labelledby="campaign-hero-title" tone="paper" className="campaign-hero relative w-full border-0 bg-transparent shadow-none">
+    <MarketPanel aria-labelledby="campaign-hero-title" data-whatsapp-avoid tone="paper" className="campaign-hero relative w-full border-0 bg-transparent shadow-none">
       <div>
         <div className="relative mb-3 w-full md:hidden"
           onBlur={event => {
@@ -91,7 +91,7 @@ export function CampaignGrid({ locale = 'en' }: CampaignGridProps) {
               onChange={event => { setSearchQuery(event.target.value); setSearchOpen(true); }}
               aria-label={dict.campaign.searchPlaceholder}
               placeholder={dict.campaign.searchPlaceholder}
-              className="h-12 w-full rounded-full border border-warm-border bg-warm-surface pl-12 pr-12 text-base font-semibold sm:text-sm text-warm-fg shadow-warm-card placeholder:text-warm-muted transition-colors hover:border-warm-accent/70 focus-visible:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent/40"
+              className="h-12 w-full rounded-full border border-warm-border bg-warm-surface pl-12 pr-12 text-base font-semibold sm:text-sm text-warm-fg shadow-warm-card placeholder:text-warm-muted transition-colors hover:border-warm-accent/70 focus-visible:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring/40"
             />
             <button type="submit" aria-label={dict.campaign.searchLabel} className="absolute right-0.5 top-0.5 grid size-11 place-items-center rounded-full bg-warm-accent text-warm-accent-text">
               <ArrowRight size={18} weight="bold" aria-hidden="true" />
@@ -122,11 +122,6 @@ export function CampaignGrid({ locale = 'en' }: CampaignGridProps) {
             />
           </div>
           <div className="grocer-copy">
-            <p className="grocer-origin">
-              <span>{bn ? 'আপনার পাড়ার দোকান' : 'Your Neighborhood Family Grocer'}</span>
-              <span aria-hidden="true"> · </span>
-              <span>{bn ? '১৯৪৭ সাল থেকে' : 'Est. 1947'}</span>
-            </p>
             <h1 id="campaign-hero-title" className="grocer-headline font-display">
               {bn ? dict.campaign.headline : <>A well-stocked <br />home <em>starts here.
                 <svg aria-hidden="true" viewBox="0 0 260 14" preserveAspectRatio="none">

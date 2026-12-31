@@ -46,7 +46,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
               ${variantStyles[variant]} text-warm-fg text-sm font-semibold
               outline-none cursor-pointer
               transition-all duration-[180ms] ease-[cubic-bezier(0.4,0,0.2,1)]
-              focus-visible:border-warm-accent focus-visible:ring-2 focus-visible:ring-warm-accent/25
+              focus-visible:border-warm-accent focus-visible:ring-2 focus-visible:ring-warm-focus-ring/25
               disabled:opacity-50 disabled:cursor-not-allowed
               ${className}
             `.trim()}

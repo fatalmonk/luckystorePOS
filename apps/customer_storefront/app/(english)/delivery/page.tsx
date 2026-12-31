@@ -69,7 +69,7 @@ export default function DeliveryHubPage() {
               <Link
                 key={slug}
                 href={`/category/${slug}`}
-                className="inline-flex min-h-10 items-center rounded-full border border-warm-border bg-warm-surface px-4 text-sm font-bold text-warm-fg transition-colors hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="inline-flex min-h-10 items-center rounded-full border border-warm-border bg-warm-surface px-4 text-sm font-bold text-warm-fg transition-colors hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 {label}
               </Link>
@@ -337,7 +337,7 @@ export default function DeliveryHubPage() {
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
               <Link
                 href="/category"
-                className="w-full sm:w-auto inline-flex min-h-12 items-center justify-center rounded-full bg-warm-accent px-6 py-3 text-sm font-extrabold text-warm-accent-text transition-colors hover:bg-warm-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="w-full sm:w-auto inline-flex min-h-12 items-center justify-center rounded-full bg-warm-accent px-6 py-3 text-sm font-extrabold text-warm-accent-text transition-colors hover:bg-warm-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 Browse Grocery Catalog
               </Link>
@@ -345,7 +345,7 @@ export default function DeliveryHubPage() {
                 href={DELIVERY_POLICY.supportWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex min-h-12 items-center justify-center rounded-full border border-warm-border bg-warm-surface px-6 py-3 text-sm font-extrabold text-warm-fg transition-colors hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="w-full sm:w-auto inline-flex min-h-12 items-center justify-center rounded-full border border-warm-border bg-warm-surface px-6 py-3 text-sm font-extrabold text-warm-fg transition-colors hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 Chat on WhatsApp
               </a>

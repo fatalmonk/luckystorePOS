@@ -20,13 +20,13 @@ export default function CategoryError({
         <button
           type="button"
           onClick={reset}
-          className="home-primary-action min-h-11 rounded-full px-5 py-2.5 text-sm font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+          className="home-primary-action min-h-11 rounded-full px-5 py-2.5 text-sm font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
         >
           Try again
         </button>
         <Link
           href="/category"
-          className="inline-flex min-h-11 items-center rounded-full border border-warm-border bg-warm-surface px-5 py-2.5 text-sm font-bold text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+          className="inline-flex min-h-11 items-center rounded-full border border-warm-border bg-warm-surface px-5 py-2.5 text-sm font-bold text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
         >
           Browse all products
         </Link>

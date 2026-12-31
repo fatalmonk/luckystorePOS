@@ -15,18 +15,29 @@ export function QuickBundles({ bundles, locale }: { bundles: Bundle[]; locale: L
   const [notice, setNotice] = useState('');
   const bn = locale === 'bn';
   if (!bundles.length) return null;
+  const bundleImageDimensions = {
+    'tea-time': { width: 1600, height: 538 },
+    'category-pantry': { width: 800, height: 400 },
+  } as const;
   return <section aria-labelledby="bundle-title">
-    <h2 id="bundle-title" className="mb-3 font-display text-[1.4rem] font-bold leading-tight tracking-tight sm:text-[1.7rem]">{bn ? 'এক ট্যাপে চকবাজারের বান্ডেল' : 'Chawkbazar bundles'}</h2>
+    <h2 id="bundle-title" className="mb-3 text-balance font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{bn ? 'এক ট্যাপে চকবাজারের বান্ডেল' : 'Chawkbazar bundles'}</h2>
     <div className="bundle-grid grid grid-cols-2 gap-2 sm:gap-3 lg:gap-5">
       {bundles.map(bundle => {
         const total = bundle.items.reduce((sum, product) =>
           sum + effectivePrice(cart.find(item => item.id === product.id) ?? { ...product, qty: 1 }) * (bundle.quantities?.[product.id] ?? 1), 0);
         return <article key={bundle.en} className="bundle-offer relative isolate flex min-w-0 flex-col items-start justify-between gap-2 overflow-hidden rounded-xl p-2.5 text-[#153d29] sm:gap-3 sm:rounded-2xl sm:p-4 lg:p-6" data-image={bundle.image}>
-          <Image src={`/images/${bundle.image}.webp`} fill sizes="(min-width:1024px) 40vw, 45vw" alt="" className="-z-10 object-cover object-right" />
+          <Image
+            src={`/images/${bundle.image}.webp`}
+            width={bundleImageDimensions[bundle.image].width}
+            height={bundleImageDimensions[bundle.image].height}
+            sizes="(min-width:1024px) 40vw, 45vw"
+            alt=""
+            className="absolute inset-0 -z-10 h-full w-full object-cover object-right"
+          />
           <div className="min-w-0 w-full sm:w-[75%] lg:w-[65%]">
-            <h3 className="font-display text-sm font-bold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-lg lg:text-[1.45rem]">{bundle[locale]}</h3>
+            <h3 className="font-display text-sm font-bold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-lg lg:text-2xl">{bundle[locale]}</h3>
             <details className="mt-1.5 text-xs sm:hidden">
-              <summary className="cursor-pointer py-1 font-semibold">{bundle.items.length} {bn ? 'টি পণ্য' : 'items'}</summary>
+              <summary className="cursor-pointer py-3.5 font-semibold">{bundle.items.length} {bn ? 'টি পণ্য' : 'items'}</summary>
               <ul className="leading-relaxed [overflow-wrap:anywhere]">
                 {bundle.items.map(item => <li key={item.id}>{bundle.quantities?.[item.id] === 5 ? (bn ? "৫ কেজি × " : "5 kg × ") : ""}{item.originalName ?? item.name}</li>)}
               </ul>

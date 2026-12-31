@@ -11,6 +11,7 @@ const BASE_URL = `http://localhost:${PORT}`;
 const require = createRequire(new URL('../package.json', import.meta.url));
 const STOREFRONT_DIR = fileURLToPath(new URL('../', import.meta.url));
 const NEXT_BIN = require.resolve('next/dist/bin/next');
+const FIXTURE_SUPABASE = fileURLToPath(new URL('../fixture-supabase.cjs', import.meta.url));
 const PRODUCT_PATH = '/product/aarong-standardized-milk-500-ml--3d7c76cf';
 const PRODUCT_CANONICAL = `https://www.luckystore1947.com${PRODUCT_PATH}`;
 const PRODUCT_HTML_BUDGET = 300_000;
@@ -281,9 +282,14 @@ before(async () => {
     existsSync(`${STOREFRONT_DIR}.next/BUILD_ID`),
     'Missing production build: run npm run build in apps/customer_storefront first',
   );
-  server = spawn(process.execPath, [NEXT_BIN, 'start', '-p', String(PORT)], {
+  server = spawn(process.execPath, ['--require', FIXTURE_SUPABASE, NEXT_BIN, 'start', '-p', String(PORT)], {
     cwd: STOREFRONT_DIR,
-    env: { ...process.env, NODE_ENV: 'production' },
+    env: {
+      ...process.env,
+      NODE_ENV: 'production',
+      NOTFAIR_SEO_API_KEY: 'fixture-only-key',
+      NOTFAIR_SEO_API_URL: 'https://notfair-fixture.invalid/api/seo/content',
+    },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   server.stdout.on('data', (chunk) => { serverOutput += chunk.toString(); });

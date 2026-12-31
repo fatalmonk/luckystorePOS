@@ -47,12 +47,12 @@ export function ProductGridSection({
             {title}
           </h2>
           {subtitle && (
-            <p className="mt-0.5 text-xs text-warm-muted sm:text-sm line-clamp-2 sm:line-clamp-1">{subtitle}</p>
+            <p className="mt-0.5 text-pretty text-xs text-warm-muted sm:text-sm line-clamp-2 sm:line-clamp-1">{subtitle}</p>
           )}
         </div>
         <Link
           href={ctaHref}
-          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-warm-border bg-warm-surface text-warm-muted transition-colors hover:bg-warm-bg hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-warm-border bg-warm-surface text-warm-muted transition-colors hover:bg-warm-bg hover:text-warm-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
           aria-label={`${resolvedCtaLabel} — ${title}`}
         >
           <CaretRight size={18} weight="bold" aria-hidden="true" />

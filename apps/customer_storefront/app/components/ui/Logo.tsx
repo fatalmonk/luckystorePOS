@@ -7,8 +7,8 @@ import { usePathname } from 'next/navigation';
 import { cloudflareImageSources } from '../../lib/image-loader';
 import { getLocaleFromPathname, type Locale } from '../../lib/i18n/config';
 
-const LOGO_WIDTHS = [210, 420] as const;
-const LOGO_SIZES = '(max-width: 639px) 175px, 210px';
+const LOGO_WIDTHS = [210, 420, 560] as const;
+const DEFAULT_LOGO_SIZES = '(max-width: 639px) 175px, 210px';
 
 interface LogoProps {
   className?: string;
@@ -16,9 +16,10 @@ interface LogoProps {
   variant?: 'default' | 'white';
   onClick?: MouseEventHandler<HTMLAnchorElement>;
   locale?: Locale;
+  imageSizes?: string;
 }
 
-export function Logo({ className = '', href, variant = 'default', onClick, locale }: LogoProps) {
+export function Logo({ className = '', href, variant = 'default', onClick, locale, imageSizes = DEFAULT_LOGO_SIZES }: LogoProps) {
   const pathname = usePathname();
   const currentLocale = locale || getLocaleFromPathname(pathname);
   const isBn = currentLocale === 'bn';
@@ -39,6 +40,7 @@ export function Logo({ className = '', href, variant = 'default', onClick, local
         width={isBn ? 155 : 210}
         height={48}
         loading="eager"
+        sizes={imageSizes}
         className={`max-h-10 sm:max-h-12 w-auto object-contain transition-transform duration-300 motion-safe:group-hover:scale-105 ${
           isWhite ? 'hidden' : 'block dark:hidden'
         }`}
@@ -49,6 +51,7 @@ export function Logo({ className = '', href, variant = 'default', onClick, local
         width={isBn ? 155 : 211}
         height={48}
         loading="lazy"
+        sizes={imageSizes}
         className={`max-h-10 sm:max-h-12 w-auto object-contain transition-transform duration-300 motion-safe:group-hover:scale-105 ${
           isWhite ? 'block' : 'hidden dark:block'
         }`}
@@ -61,7 +64,7 @@ export function Logo({ className = '', href, variant = 'default', onClick, local
       <Link
         href={targetHref}
         onClick={onClick}
-        className="flex min-h-14 flex-shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+        className="flex min-h-14 flex-shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
         aria-label={altText}
       >
         {content}
@@ -78,6 +81,7 @@ function LogoImage({
   width,
   height,
   loading,
+  sizes,
   className,
 }: {
   src: string;
@@ -85,6 +89,7 @@ function LogoImage({
   width: number;
   height: number;
   loading: 'eager' | 'lazy';
+  sizes: string;
   className: string;
 }) {
   const image = cloudflareImageSources(src, LOGO_WIDTHS, 75);
@@ -95,7 +100,7 @@ function LogoImage({
     <img
       src={image.src}
       srcSet={image.srcSet}
-      sizes={image.srcSet ? LOGO_SIZES : undefined}
+      sizes={image.srcSet ? sizes : undefined}
       alt={alt}
       width={width}
       height={height}

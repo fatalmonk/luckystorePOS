@@ -31,9 +31,9 @@ test.describe('Storefront commerce surfaces', () => {
     ]);
 
     expect(imageBox).not.toBeNull();
-    expect(nameBox!.y).toBeGreaterThan(imageBox!.y + imageBox!.height);
+    expect(priceBox!.y).toBeGreaterThan(imageBox!.y + imageBox!.height);
+    expect(nameBox!.y).toBeGreaterThan(priceBox!.y);
     expect(unitBox!.y).toBeGreaterThan(nameBox!.y);
-    expect(priceBox!.y).toBeGreaterThan(unitBox!.y);
     expect(addBox!.y).toBeGreaterThan(priceBox!.y);
     expect(addBox!.height).toBeGreaterThanOrEqual(44);
 

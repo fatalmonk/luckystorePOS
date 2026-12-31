@@ -157,7 +157,7 @@ export default function ProfilePage() {
               <div className="flex items-center gap-3 text-sm text-warm-fg">
                 <Phone size={18} className="text-warm-muted" />
                 <div>
-                  <p className="text-[10px] text-warm-muted font-bold uppercase tracking-wider">WhatsApp Phone</p>
+                  <p className="text-xs text-warm-muted font-bold uppercase tracking-wider">WhatsApp Phone</p>
                   <p className="font-semibold">{user.user_metadata?.phone || 'Not provided'}</p>
                 </div>
               </div>
@@ -165,7 +165,7 @@ export default function ProfilePage() {
               <div className="flex items-center gap-3 text-sm text-warm-fg">
                 <Calendar size={18} className="text-warm-muted" />
                 <div>
-                  <p className="text-[10px] text-warm-muted font-bold uppercase tracking-wider">Member Since</p>
+                  <p className="text-xs text-warm-muted font-bold uppercase tracking-wider">Member Since</p>
                   <p className="font-semibold">
                     {new Date(user.created_at).toLocaleDateString('en-GB', {
                       year: 'numeric',
@@ -185,7 +185,7 @@ export default function ProfilePage() {
                   </div>
                   <div>
                     <p className="text-xs font-bold text-warm-fg">My Saved Wishlist</p>
-                    <p className="text-[11px] text-warm-muted">{wishlistCount} {wishlistCount === 1 ? 'item' : 'items'} saved</p>
+                    <p className="text-xs text-warm-muted">{wishlistCount} {wishlistCount === 1 ? 'item' : 'items'} saved</p>
                   </div>
                 </div>
                 <span className="text-xs font-bold text-warm-fg group-hover:translate-x-0.5 transition-transform">→</span>
@@ -231,7 +231,7 @@ export default function ProfilePage() {
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-warm-border pb-3 mb-3">
                       <div>
                         <p className="text-sm font-bold text-warm-fg">{order.order_number}</p>
-                        <p className="text-[11px] text-warm-muted">
+                        <p className="text-xs text-warm-muted">
                           {new Date(order.created_at).toLocaleDateString('en-GB', {
                             day: 'numeric',
                             month: 'short',
@@ -248,7 +248,7 @@ export default function ProfilePage() {
 
                     <div className="space-y-2">
                       <div className="text-xs text-warm-fg">
-                        <p className="font-bold text-warm-muted mb-1 uppercase tracking-wider text-[9px]">Items</p>
+                        <p className="font-bold text-warm-muted mb-1 uppercase tracking-wider text-xs">Items</p>
                         <div className="space-y-1">
                           {order.items.map((item, idx) => (
                             <div key={idx} className="flex justify-between">
@@ -271,7 +271,7 @@ export default function ProfilePage() {
                         <span className="text-base font-bold text-warm-fg">{formatBdt(order.total)}</span>
                       </div>
                       <div className="flex flex-wrap items-center gap-3 pt-2">
-                        <Link href={`/order?num=${encodeURIComponent(order.order_number)}`} className="inline-flex min-h-11 items-center text-xs font-bold text-warm-success hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-success">
+                        <Link href={`/order?num=${encodeURIComponent(order.order_number)}`} className="inline-flex min-h-11 items-center text-xs font-bold text-warm-success-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-success">
                           View live order status
                         </Link>
                         <button type="button" disabled={buyAgainOrderId === order.id} onClick={async () => {

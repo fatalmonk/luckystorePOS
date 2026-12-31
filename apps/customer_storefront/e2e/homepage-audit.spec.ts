@@ -141,11 +141,12 @@ test.describe('Storefront homepage shell audit', () => {
 
     const primaryNavigation = page.getByRole('navigation', { name: 'Primary navigation' });
     await expect(primaryNavigation).toBeVisible();
-    await expect(primaryNavigation.getByRole('link')).toHaveCount(4);
-    await expect(primaryNavigation.getByRole('link', { name: /WhatsApp/ })).toHaveAttribute(
-      'href',
-      /wa\.me\/8801731944544/,
-    );
+    await expect(primaryNavigation.getByRole('link')).toHaveCount(5);
+    await expect(primaryNavigation.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
+    await expect(primaryNavigation.getByRole('link', { name: 'Shop' })).toHaveAttribute('href', '/category');
+    await expect(primaryNavigation.getByRole('link', { name: 'Find' })).toHaveAttribute('href', '/search');
+    await expect(primaryNavigation.getByRole('link', { name: 'Cart' })).toHaveAttribute('href', '/cart');
+    await expect(primaryNavigation.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile');
     await expect(primaryNavigation.getByText('Orders')).toHaveCount(0);
     await expect(page.getByRole('contentinfo')).toBeVisible();
 

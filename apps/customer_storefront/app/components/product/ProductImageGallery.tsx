@@ -112,7 +112,7 @@ export function ProductImageGallery({ images, productName, category, sizes, loca
               aria-current={current === index ? 'true' : undefined}
               onClick={() => api?.scrollTo(index)}
               className={[
-                'h-2.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent',
+                'h-2.5 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring',
                 current === index ? 'w-6 bg-warm-accent' : 'w-2.5 bg-warm-border hover:bg-warm-muted',
               ].join(' ')}
             />

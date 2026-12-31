@@ -112,7 +112,7 @@ export function CartSheet({ open, onClose }: CartSheetProps) {
           </h2>
           <button
             onClick={onClose}
-            className="size-11 rounded-full bg-warm-border-light grid place-items-center text-warm-muted hover:bg-warm-border-light transition-colors text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+            className="size-11 rounded-full bg-warm-border-light grid place-items-center text-warm-muted hover:bg-warm-border-light transition-colors text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
             aria-label={dict.cartSheet.close}
           >
             <X weight="bold" size={18} aria-hidden="true" />
@@ -153,14 +153,14 @@ export function CartSheet({ open, onClose }: CartSheetProps) {
                     />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-[13px] truncate text-warm-fg">{item.name}</p>
+                    <p className="font-semibold text-sm truncate text-warm-fg">{item.name}</p>
                     <p className="text-xs text-warm-muted">
                       {formatBdt(price)} / {getDisplayProductUnit(item.originalName ?? item.name, item.unit)}
                       {price < item.price && <span className="ml-1 line-through">{formatBdt(item.price)}</span>}
                     </p>
                     <button
                       onClick={() => handleRemove(item.id, item.name)}
-                      className="mt-0.5 inline-flex min-h-11 items-center gap-1 px-0.5 text-xs text-warm-danger transition-colors hover:text-warm-danger-dark"
+                      className="mt-0.5 inline-flex min-h-11 items-center gap-1 px-0.5 text-xs text-warm-danger-text transition-colors hover:text-warm-danger-dark"
                       aria-label={`${dict.cartSheet.remove} ${item.name}`}
                     >
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

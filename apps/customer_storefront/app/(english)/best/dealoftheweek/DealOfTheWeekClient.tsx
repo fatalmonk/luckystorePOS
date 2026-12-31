@@ -126,7 +126,7 @@ export function DealOfTheWeekClient({
       {/* Error state banner if catalog lookup degraded */}
       {error && (
         <div className="mb-6 rounded-2xl border border-warm-border bg-warm-surface p-4 text-sm text-warm-fg">
-          <p className="font-semibold text-warm-danger">{isBn ? 'বিজ্ঞপ্তি:' : 'Notice:'}</p>
+          <p className="font-semibold text-warm-danger-text">{isBn ? 'বিজ্ঞপ্তি:' : 'Notice:'}</p>
           <p className="mt-1 text-xs text-warm-muted">
             {isBn ? 'ক্যাটালগ আপডেটের কারণে কিছু তথ্য আসতে দেরি হতে পারে। কার্টে বর্তমান মূল্য ও স্টক নিশ্চিত করুন।' : 'Some product updates may be delayed while our catalogue synchronizes. Current prices and stock are confirmed in your cart.'}
           </p>
@@ -185,7 +185,7 @@ export function DealOfTheWeekClient({
               />
               {/* Optional Promotional Checkout Indicator */}
               {activeEdition && product.promotionalPrice !== undefined && product.promotionalPrice < product.price && (
-                <div className="mt-1.5 flex items-center justify-between rounded-lg bg-[#FFF7D8] px-2.5 py-1 text-[11px] font-bold text-[#4F3B00]">
+                <div className="mt-1.5 flex items-center justify-between rounded-lg bg-[#FFF7D8] px-2.5 py-1 text-xs font-bold text-[#4F3B00]">
                   <span>{isBn ? 'অনলাইন চেকআউট:' : 'Online checkout:'}</span>
                   <span className="font-mono text-xs">৳{number(product.promotionalPrice)}</span>
                 </div>

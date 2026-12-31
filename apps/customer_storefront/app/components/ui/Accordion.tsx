@@ -145,7 +145,7 @@ export function AccordionTrigger({
           accordion.toggle(item.value);
           onClick?.(e);
         }}
-        className={`flex w-full items-center justify-between gap-4 p-5 text-left font-bold text-warm-fg transition-colors hover:bg-warm-image-well/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent ${className}`.trim()}
+        className={`flex w-full items-center justify-between gap-4 p-5 text-left font-bold text-warm-fg transition-colors hover:bg-warm-image-well/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring ${className}`.trim()}
         {...props}
       >
         <span className="text-base sm:text-lg">{children}</span>

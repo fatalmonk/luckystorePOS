@@ -312,10 +312,10 @@ export default function RootLayoutDocument({
               : 'With your permission, we use Google Analytics and Meta Pixel to measure site traffic. Ad personalization stays off.'}
           </p>
           <div className="flex gap-4 text-sm font-semibold underline underline-offset-2">
-            <a href="/privacy" className="inline-flex min-h-11 items-center">
+            <a href="/privacy" className="inline-flex min-h-11 min-w-11 items-center justify-center">
               {lang === 'bn' ? 'গোপনীয়তা নীতি' : 'Privacy policy'}
             </a>
-            <a href={lang === 'bn' ? '/bn/terms' : '/terms'} className="inline-flex min-h-11 items-center">
+            <a href={lang === 'bn' ? '/bn/terms' : '/terms'} className="inline-flex min-h-11 min-w-11 items-center justify-center">
               {lang === 'bn' ? 'শর্তাবলি' : 'Terms'}
             </a>
           </div>

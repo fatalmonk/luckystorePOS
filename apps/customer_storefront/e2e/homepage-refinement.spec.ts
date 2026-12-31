@@ -69,7 +69,10 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
         }
       }, theme);
 
-      const shortcutLink = page.locator('.hero-discovery .group').first();
+      const shortcutLink = page
+        .getByRole('region', { name: 'Shop by Category' })
+        .locator('a.group')
+        .first();
       await expect(shortcutLink).toBeVisible();
 
       const iconWell = shortcutLink.locator('span.rounded-full').first();
@@ -126,6 +129,19 @@ test.describe('Homepage refinement regressions (Task 1)', () => {
     expect(deliveryBox!.width).toBeGreaterThanOrEqual(44);
     expect(deliveryBox!.height).toBeGreaterThanOrEqual(44);
 
+    const viewAll = page.getByRole('link', { name: /View All/i });
+    const viewAllBox = await viewAll.boundingBox();
+    expect(viewAllBox!.width).toBeGreaterThanOrEqual(44);
+    expect(viewAllBox!.height).toBeGreaterThanOrEqual(44);
+
+    const factTextSizes = await page
+      .locator('.grocer-facts li strong, .grocer-facts li div span')
+      .evaluateAll((elements) =>
+        elements.map((element) => Number.parseFloat(getComputedStyle(element).fontSize)),
+      );
+    expect(factTextSizes.length).toBeGreaterThan(0);
+    expect(factTextSizes.every((size) => size >= 11)).toBe(true);
+
     // Verify normal text contrast >= 4.5:1
     const deliveryColors = await deliveryCta.evaluate((el) => {
       const style = window.getComputedStyle(el);
@@ -144,10 +160,17 @@ for (const path of ['/', '/bn']) {
       const banner = page.locator('.home-consent-slot #lucky-consent-banner');
       const toggle = page.locator('.home-privacy-toggle');
       const search = width < 768 ? page.locator('.campaign-hero form input[name="q"]') : page.locator('header input[type="search"]:visible');
-      const shortcuts = page.getByRole('group', {
+      const suggestedGroup = page.getByRole('group', {
         name: path === '/' ? 'Suggested grocery searches' : 'কেনাকাটার জন্য জনপ্রিয় অনুসন্ধান',
-      }).getByRole('link');
+      });
+      const categoryShortcuts = page
+        .getByRole('region', { name: path === '/' ? 'Shop by Category' : 'ক্যাটাগরিতে বাজার' })
+        .getByRole('link');
+      const shortcuts = width >= 768 ? suggestedGroup.getByRole('link') : categoryShortcuts;
       await expect(shortcuts.first()).toBeVisible();
+      if (width < 768) {
+        await expect(suggestedGroup).toBeHidden();
+      }
       await expect(toggle).toHaveCount(1);
       await expect(page.locator('#lucky-consent-banner')).toHaveCount(1);
       const desktop = width >= 768 && height >= 700;
@@ -174,9 +197,6 @@ for (const path of ['/', '/bn']) {
         await expect(toggle).toBeHidden();
       }
       await expect(banner).toBeVisible();
-      const origin = page.locator('.grocer-origin');
-      await expect(origin).toBeVisible();
-      expect(await origin.evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12);
       const notice = await banner.boundingBox();
       const field = await search.boundingBox();
       expect(field!.y + field!.height).toBeLessThanOrEqual(notice!.y);
@@ -257,12 +277,15 @@ for (const path of ['/', '/bn']) {
       await page.mouse.click(x, y);
       await expect(fourth).toHaveAttribute('aria-expanded', 'true');
       await page.evaluate(() => window.scrollTo(0, 0));
-      const bundles = page.locator('.bundle-grid');
-      const bundleInViewport = await bundles.count() > 0 && await bundles.evaluate(el => {
-        const rect = el.getBoundingClientRect();
-        return rect.top < window.innerHeight && rect.bottom > 0;
-      });
-      if (bundleInViewport) await expect(chat).toBeHidden();
+      const avoidInViewport = await page
+        .locator('section[aria-labelledby="home-faq"], [data-whatsapp-avoid], .bundle-grid')
+        .evaluateAll((elements) =>
+          elements.some((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0;
+          }),
+        );
+      if (avoidInViewport) await expect(chat).toBeHidden();
       else await expect(chat).toBeVisible();
     });
   }

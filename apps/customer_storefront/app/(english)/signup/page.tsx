@@ -192,7 +192,7 @@ function SignupForm() {
         {copy.existing}{' '}
         <Link
           href={`${withLocale('/login', locale)}?next=${encodeURIComponent(next)}`}
-          className="font-bold text-warm-fg underline decoration-warm-accent underline-offset-4 transition-colors duration-200 hover:text-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+          className="font-bold text-warm-fg underline decoration-warm-accent underline-offset-4 transition-colors duration-200 hover:text-warm-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
         >
           {copy.signIn}
         </Link>

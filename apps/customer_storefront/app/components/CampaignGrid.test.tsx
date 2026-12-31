@@ -28,8 +28,8 @@ describe('CampaignGrid', () => {
     const hero = title.closest('section');
     expect(hero).not.toBeNull();
 
-    expect(within(hero!).getByText('Your Neighborhood Family Grocer')).toBeInTheDocument();
-    expect(within(hero!).getByText('Est. 1947')).toBeInTheDocument();
+    expect(within(hero!).queryByText('Your Neighborhood Family Grocer')).not.toBeInTheDocument();
+    expect(hero!.querySelector('.grocer-origin')).toBeNull();
     const heroSearch = within(hero!).getByRole('search', { name: 'Search groceries' });
     expect(heroSearch).toHaveAttribute('action', '/category');
     expect(within(heroSearch).getByRole('searchbox')).toHaveAttribute('name', 'q');
@@ -80,6 +80,7 @@ describe('CampaignGrid', () => {
       .closest('section')!;
 
     expect(hero).toHaveClass('campaign-hero');
+    expect(hero).toHaveAttribute('data-whatsapp-avoid');
     expect(hero.querySelectorAll('.hero-discovery')).toHaveLength(0);
   });
 

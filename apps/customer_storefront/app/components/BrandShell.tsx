@@ -177,9 +177,10 @@ export function BrandShell({
                     <Image
                       src={brand.logoUrl}
                       alt={`${displayName} logo`}
-                      fill
+                      width={brand.logoWidth ?? 160}
+                      height={brand.logoHeight ?? 56}
                       sizes="(max-width: 640px) 144px, 176px"
-                      className="object-contain p-2"
+                      className="h-full w-full object-contain p-2"
                       priority
                     />
                   </div>

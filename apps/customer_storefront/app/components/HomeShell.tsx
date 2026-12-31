@@ -15,6 +15,7 @@ import type { Product, Category } from '../lib/types';
 import { withLocale, type Locale } from '../lib/i18n/config';
 import { getDictionary } from '../lib/i18n/dictionaries';
 import { DeferredHomeShelves, type DeferredHomeShelvesProps } from './DeferredHomeShelves';
+import { HomeCategoryShortcuts } from './HomeCategoryShortcuts';
 import { InstallPromptBootstrap } from './InstallPromptBootstrap';
 import { getDealOfTheWeekProducts, getDiscountBadgePercentage, WEEKLY_DEALS_LIMIT } from '../lib/deals';
 
@@ -68,7 +69,7 @@ export function HomeShell({
             <p className="mt-2 text-sm text-warm-muted">{dict.emptyState.message}</p>
             <Link
               href={withLocale('/category', locale)}
-              className="mt-6 inline-flex min-h-11 items-center rounded-full bg-warm-accent px-5 py-2 text-sm font-extrabold text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+              className="mt-6 inline-flex min-h-11 items-center rounded-full bg-warm-accent px-5 py-2 text-sm font-extrabold text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
             >
               {dict.emptyState.browse}
             </Link>
@@ -114,35 +115,36 @@ export function HomeShell({
 
 
             {bundles.length > 0 ? <QuickBundles bundles={bundles} locale={locale} /> : <HomeTeaBanner locale={locale} />}
+            <HomeCategoryShortcuts locale={locale} />
             <nav aria-label={dict.popularBazaar.label} className="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold text-warm-muted scrollbar-hide">
               <span className="shrink-0 font-bold text-warm-fg">{dict.popularBazaar.label}</span>
               <Link
                 href={withLocale('/category/rice-and-grain', locale)}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-warm-border bg-warm-surface px-4 py-2 text-warm-fg transition-[background-color,border-color,color,transform] hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-warm-border bg-warm-surface px-4 py-2 text-warm-fg transition-[background-color,border-color,color,transform] hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 {dict.popularBazaar.rice}
               </Link>
               <Link
                 href={withLocale('/category/oil-and-ghee', locale)}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-warm-border bg-warm-surface px-4 py-2 text-warm-fg transition-[background-color,border-color,color,transform] hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-warm-border bg-warm-surface px-4 py-2 text-warm-fg transition-[background-color,border-color,color,transform] hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 {dict.popularBazaar.oil}
               </Link>
               <Link
                 href={withLocale('/category/cooking-essentials', locale)}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-warm-border bg-warm-surface px-4 py-2 text-warm-fg transition-[background-color,border-color,color,transform] hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-warm-border bg-warm-surface px-4 py-2 text-warm-fg transition-[background-color,border-color,color,transform] hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 {dict.popularBazaar.cooking}
               </Link>
               <Link
                 href={withLocale('/category/tea-and-coffee', locale)}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-warm-border bg-warm-surface px-4 py-2 text-warm-fg transition-[background-color,border-color,color,transform] hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-warm-border bg-warm-surface px-4 py-2 text-warm-fg transition-[background-color,border-color,color,transform] hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 {dict.popularBazaar.tea}
               </Link>
               <Link
                 href={withLocale('/fortune-cookies-near-me', locale)}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-warm-border bg-warm-surface px-4 py-2 text-warm-fg transition-[background-color,border-color,color,transform] hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-warm-border bg-warm-surface px-4 py-2 text-warm-fg transition-[background-color,border-color,color,transform] hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text motion-safe:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 {dict.popularBazaar.fortuneCookies}
               </Link>

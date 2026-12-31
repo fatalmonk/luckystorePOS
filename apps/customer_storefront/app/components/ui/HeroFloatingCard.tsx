@@ -160,7 +160,7 @@ export function HeroDiscoveryRail({
         placeholder={dict.campaign.searchPlaceholder}
         className={`${
           isFixedPortal ? 'h-12 text-sm sm:h-14 sm:text-base' : 'h-14 text-base'
-        } w-full rounded-warm-panel border border-warm-image-well-border bg-warm-bg pl-12 pr-4 font-semibold text-warm-fg shadow-warm-card transition-colors placeholder:text-warm-muted hover:border-warm-accent/60 focus-visible:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent/40`}
+        } w-full rounded-warm-panel border border-warm-image-well-border bg-warm-bg pl-12 pr-4 font-semibold text-warm-fg shadow-warm-card transition-colors placeholder:text-warm-muted hover:border-warm-accent/60 focus-visible:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring/40`}
       />
     </form>
   );
@@ -200,12 +200,12 @@ export function HeroDiscoveryRail({
         )}
       </div>
 
-      <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide sm:gap-4" role="group" aria-label={dict.campaign.suggestedSearches}>
+      <div className="hidden gap-3 overflow-x-auto pb-1 scrollbar-hide md:flex md:gap-4" role="group" aria-label={dict.campaign.suggestedSearches}>
         {chips.map(({ label, href }) => (
           <Link
             key={label}
             href={href}
-            className="group inline-flex min-w-[3.75rem] shrink-0 flex-col items-center gap-1 rounded-full px-1 py-1 text-xs font-semibold text-warm-fg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent sm:min-h-11 sm:min-w-0 sm:flex-row sm:gap-2 sm:rounded-warm-control sm:border sm:border-warm-image-well-border sm:bg-warm-image-well sm:px-4 sm:py-0 sm:text-sm sm:font-extrabold sm:hover:border-warm-accent sm:hover:bg-warm-bg"
+            className="group inline-flex min-w-[3.75rem] shrink-0 flex-col items-center gap-1 rounded-full px-1 py-1 text-xs font-semibold text-warm-fg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring sm:min-h-11 sm:min-w-0 sm:flex-row sm:gap-2 sm:rounded-warm-control sm:border sm:border-warm-image-well-border sm:bg-warm-image-well sm:px-4 sm:py-0 sm:text-sm sm:font-extrabold sm:hover:border-warm-accent sm:hover:bg-warm-bg"
           >
             <span className="flex h-14 w-14 items-center justify-center rounded-full border border-warm-border bg-warm-image-well text-warm-fg group-hover:bg-warm-accent group-hover:text-warm-accent-text sm:hidden">
               {getCategoryIcon(label, 24)}
@@ -221,14 +221,14 @@ export function HeroDiscoveryRail({
       {picks.length > 0 ? (
         <section aria-labelledby="hero-discovery-title" className="min-w-0">
           <div className="mb-2">
-            <h2 id="hero-discovery-title" className="text-lg font-black tracking-tight text-warm-fg sm:text-xl">
+            <h2 id="hero-discovery-title" className="text-balance text-lg font-black tracking-tight text-warm-fg sm:text-xl">
               {discoveryTitle}
             </h2>
           </div>
 
           <div className="relative min-w-0">
             <div
-              className="hero-product-strip -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2 pr-8 scroll-px-1 scrollbar-hide"
+              className="hero-product-strip -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-3 pb-2 pr-8 scroll-px-3 scrollbar-hide"
               role="group"
               aria-label={locale === 'bn' ? discoveryTitle : `${discoveryTitle} products`}
             >
@@ -236,7 +236,7 @@ export function HeroDiscoveryRail({
               <Link
                 key={product.id}
                 href={withLocale(`/product/${catalogProductSlug(product)}`, locale)}
-                className="group/product flex min-h-[12rem] w-[10.25rem] shrink-0 snap-start flex-col overflow-hidden rounded-warm-card border border-warm-image-well-border bg-warm-bg shadow-warm-card transition-[transform,box-shadow] duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-warm-card-hover motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="group/product flex min-h-[12rem] w-[10.25rem] shrink-0 snap-start flex-col overflow-hidden rounded-warm-card border border-warm-image-well-border bg-warm-surface shadow-warm-card transition-[transform,box-shadow] duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-0.5 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-warm-card-hover motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >
                 <span className="relative flex aspect-[3/2] w-full items-center justify-center overflow-hidden border-b border-warm-image-well-border bg-warm-image-well sm:aspect-[4/3]">
                   <ProductImage

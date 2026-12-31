@@ -179,14 +179,20 @@ export function ProductImage({
 }: ProductImageProps) {
   const [imageError, setImageError] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [resizeFailed, setResizeFailed] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
   const rawSrc = src?.trim() || null;
   const secureSrc = rawSrc?.startsWith('http://') ? 'https://' + rawSrc.slice('http://'.length) : rawSrc;
   const usableSrc = secureSrc === '/images/products/default.svg' ? null : secureSrc;
-  const resizeProductPhoto = Boolean(usableSrc && process.env.NEXT_PUBLIC_IMAGE_RESIZE === '1'
+  // Cloudflare resizing stays opt-in so previews and local builds never
+  // depend on the production zone's Image Resizing configuration.
+  const resizeProductPhoto = Boolean(usableSrc
+    && process.env.NEXT_PUBLIC_IMAGE_RESIZE === '1'
+    && !resizeFailed
     && /^https:\/\/images\.luckystore1947\.com\//i.test(usableSrc));
 
   useEffect(() => {
+    setResizeFailed(false);
     const image = imageRef.current;
     if (!image) return;
 
@@ -240,6 +246,8 @@ export function ProductImage({
           srcSet={[160, 320, 480, 640, 960].map((width) =>
             `${buildOptimizedImageUrl(usableSrc, width, 75, { resize: true })} ${width}w`).join(', ')}
           alt={alt}
+          width={640}
+          height={640}
           sizes={sizes}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
@@ -247,8 +255,10 @@ export function ProductImage({
           className={`absolute inset-0 h-full w-full ${imageClassName}`}
           onLoad={() => setImageLoaded(true)}
           onError={() => {
-            setImageLoaded(true);
-            setImageError(true);
+            // If the resizer or a variant is unavailable, retry the original
+            // image once before falling back to the unavailable glyph.
+            setResizeFailed(true);
+            setImageLoaded(false);
           }}
         />
       ) : showImage && usableSrc ? (

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { Heart } from '@phosphor-icons/react/dist/csr/Heart';
+import { Plus } from '@phosphor-icons/react/dist/csr/Plus';
 import { formatBdt } from '../lib/formatPrice';
 import { getDisplayProductUnit } from '../lib/products/displayProductUnit';
 import { localizeDisplayUnit } from '../lib/products/displayLabels';
@@ -22,7 +23,6 @@ import { CartAnnouncer } from './ui/CartAnnouncer';
 import { MarketCard } from './ui/MarketSurface';
 import { Badge } from './ui/Badge';
 import { trackSelectItem } from '../lib/analytics';
-import { LiquidButton } from './animate-ui/buttons/liquid';
 
 export interface GridProductCardProps {
   product: Product;
@@ -119,7 +119,7 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
     <MarketCard
       interactive
       stockState={availabilityUnknown ? 'unavailable' : outOfStock ? 'unavailable' : stockLow ? 'limited' : 'available'}
-      className="group relative flex h-full w-full flex-col"
+      className="group relative flex h-full w-full flex-col border-0"
       data-testid="grid-product-card"
     >
       <CartAnnouncer message={announcement} />
@@ -146,18 +146,18 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
           disabled={isPending}
           aria-pressed={isWishlisted}
           aria-label={locale === 'bn' ? (isWishlisted ? `${product.name} পছন্দের তালিকা থেকে সরান` : `${product.name} পছন্দের তালিকায় রাখুন`) : (isWishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`)}
-          className="pointer-events-auto flex size-11 shrink-0 items-center justify-center rounded-warm-control border border-warm-image-well-border bg-warm-image-well/90 text-lg shadow-warm-card-hover backdrop-blur-sm transition-colors hover:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent disabled:opacity-70"
+          className="pointer-events-auto flex size-11 shrink-0 items-center justify-center rounded-warm-control border border-warm-image-well-border bg-warm-image-well/95 text-lg shadow-warm-card-hover transition-colors hover:border-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring disabled:opacity-70"
         >
           <Heart
             size={18}
             weight={isWishlisted ? 'fill' : 'bold'}
-            className={isWishlisted ? 'text-warm-danger' : 'text-warm-muted transition-colors'}
+            className={isWishlisted ? 'text-warm-danger-text' : 'text-warm-muted transition-colors'}
             aria-hidden="true"
           />
         </button>
       </div>
 
-      <div className="product-card-image-well relative aspect-[4/3] w-full shrink-0 overflow-hidden border-b border-warm-image-well-border bg-warm-image-well">
+      <div className="product-card-image-well relative aspect-square w-full shrink-0 overflow-hidden bg-transparent">
         <Link
           href={productHref}
           onClick={(event) => {
@@ -172,22 +172,34 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
           }}
           ref={previewTriggerRef as React.Ref<HTMLAnchorElement>}
           aria-label={`${dict.productCard.quickView}: ${product.name}`}
-          className="absolute inset-0 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-warm-accent"
+          className="absolute inset-0 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-warm-focus-ring"
         >
           <ProductImage
             src={productImageSrc}
             alt={productImageAlt}
             category={product.category}
-            sizes="(max-width: 640px) calc(50vw - 24px), (max-width: 1024px) calc(33vw - 24px), (max-width: 1280px) calc(25vw - 24px), 301px"
-            imageClassName="product-image-on-well object-contain p-1"
+            sizes="(max-width: 640px) 60vw, (max-width: 1024px) 28vw, 20rem"
+            imageClassName="product-image-on-well object-contain p-0"
             priority={priority}
             showLoadingState
           />
         </Link>
       </div>
 
-      <div className="flex flex-1 flex-col justify-between gap-2 p-3">
-        <div className="flex flex-col gap-1">
+      <div className="flex flex-1 flex-col gap-1 p-2.5">
+        <div className="flex min-h-6 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+          <span className="font-mono text-lg font-bold tabular-nums text-warm-fg">{formatLocalizedBdt(product.price, locale)}</span>
+          {onSale && (
+            <span className="font-mono text-xs tabular-nums text-warm-muted line-through">{formatLocalizedBdt(product.originalPrice, locale)}</span>
+          )}
+          {onSale && product.originalPrice != null && (
+            <span className="text-xs font-bold text-warm-muted">
+              {dict.productCard.save} {formatLocalizedBdt(product.originalPrice - product.price, locale)}
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
           <Link
             href={productHref}
             onClick={(event) => {
@@ -200,29 +212,33 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
               previewTriggerRef.current = event.currentTarget;
               setIsPreviewOpen(true);
             }}
-            className="-mx-1 -my-1 inline-flex min-h-11 items-center rounded-sm px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+            className="-mx-1 -my-1 inline-flex min-h-11 min-w-0 flex-1 items-center rounded-sm px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
           >
-            <h3 className="line-clamp-3 break-words font-body text-sm font-semibold leading-5 text-warm-fg">
+            <h3 className="line-clamp-2 break-words font-body text-sm font-semibold leading-5 text-warm-fg transition-colors group-hover:text-warm-accent-ink">
               {product.name}
             </h3>
           </Link>
 
-          <p className="text-xs leading-none text-warm-dim">{localizeDisplayUnit(getDisplayProductUnit(product.originalName ?? product.name, product.unit), locale)}</p>
-
-          <div className="mt-1 flex min-h-6 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-            <span className="font-mono text-lg font-bold tabular-nums text-warm-fg">{formatLocalizedBdt(product.price, locale)}</span>
-            {onSale && (
-              <span className="font-mono text-xs tabular-nums text-warm-muted line-through">{formatLocalizedBdt(product.originalPrice, locale)}</span>
-            )}
-            {onSale && product.originalPrice != null && (
-              <span className="text-[11px] font-bold text-warm-muted">
-                {dict.productCard.save} {formatLocalizedBdt(product.originalPrice - product.price, locale)}
-              </span>
-            )}
-          </div>
+          {quantity === 0 && !availabilityUnknown && !outOfStock && (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                add(event.currentTarget);
+              }}
+              aria-label={`${dict.productCard.addToCart}: ${product.name}`}
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-warm-accent text-warm-accent-text shadow-sm transition-colors hover:bg-warm-accent-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring disabled:cursor-not-allowed"
+            >
+              <Plus size={18} weight="bold" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        <div className="pt-1">
+        <p className="text-xs leading-none text-warm-muted">{localizeDisplayUnit(getDisplayProductUnit(product.originalName ?? product.name, product.unit), locale)}</p>
+
+        {(quantity > 0 || availabilityUnknown || outOfStock) && (
+        <div className="mt-auto pt-2">
           {quantity > 0 ? (
             <div className="market-stepper flex h-12 w-full items-center justify-between gap-1.5 rounded-warm-control bg-warm-image-well">
               <button
@@ -232,8 +248,8 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
                   event.stopPropagation();
                   decrement();
                 }}
-                className="flex h-12 w-12 items-center justify-center rounded-warm-control border border-warm-muted bg-warm-surface text-base font-bold text-warm-fg transition-colors hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
-                aria-label={`Remove one ${product.name}`}
+                className="flex h-12 w-12 items-center justify-center rounded-warm-control border border-warm-muted bg-warm-surface text-base font-bold text-warm-fg transition-colors hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
+                aria-label={`${dict.productCard.removeOne} ${product.name}`}
               >
                 −
               </button>
@@ -246,8 +262,8 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
                   increment();
                 }}
                 disabled={!canAdd}
-                className="flex h-12 w-12 items-center justify-center rounded-warm-control border border-warm-muted bg-warm-surface text-base font-bold text-warm-fg transition-colors hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent disabled:cursor-not-allowed disabled:opacity-50"
-                aria-label={`Add another ${product.name}`}
+                className="flex h-12 w-12 items-center justify-center rounded-warm-control border border-warm-muted bg-warm-surface text-base font-bold text-warm-fg transition-colors hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
+                aria-label={`${dict.productCard.addAnother} ${product.name}`}
               >
                 +
               </button>
@@ -257,37 +273,22 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
               type="button"
               disabled
               className="h-12 w-full cursor-not-allowed rounded-warm-control border border-warm-border bg-warm-bg px-3 text-xs font-bold text-warm-muted"
-              aria-label={`${product.name} availability is unverified`}
+              aria-label={dict.productCard.availabilityUnverifiedAria.replace('{name}', product.name)}
             >
-              {locale === 'bn' ? 'স্টক যাচাই করা যায়নি' : 'Availability unverified'}
+              {dict.productCard.availabilityUnverified}
             </button>
           ) : outOfStock ? (
             <button
               type="button"
               disabled
               className="h-12 w-full cursor-not-allowed rounded-warm-control border border-warm-border bg-warm-bg px-3 text-xs font-bold text-warm-muted"
-              aria-label={`${product.name} is out of stock`}
+              aria-label={dict.productCard.outOfStockAria.replace('{name}', product.name)}
             >
               {dict.productCard.outOfStock}
             </button>
-          ) : (
-            <LiquidButton
-              type="button"
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                add(event.currentTarget);
-              }}
-              fillHeight="3px"
-              delay="0.3s"
-              tapScale={0.97}
-              className="h-12 w-full rounded-warm-control border border-warm-muted px-2 text-xs font-black text-warm-fg [--liquid-button-background-color:var(--color-surface)] [--liquid-button-color:var(--color-accent)] hover:text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent disabled:cursor-not-allowed sm:px-3"
-              aria-label={`${dict.productCard.addToCart}: ${product.name}`}
-            >
-              <span className="relative z-10">{locale === 'bn' ? 'যোগ' : 'Add'}</span>
-            </LiquidButton>
-          )}
+          ) : null}
         </div>
+        )}
 
       </div>
       {isPreviewOpen && typeof document !== 'undefined' && createPortal(
@@ -311,7 +312,7 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
                 data-preview-close
                 onClick={() => setIsPreviewOpen(false)}
                 aria-label={dict.productCard.closeQuickView}
-                className="grid size-11 shrink-0 place-items-center rounded-full text-xl text-warm-muted hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent"
+                className="grid size-11 shrink-0 place-items-center rounded-full text-xl text-warm-muted hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring"
               >×</button>
             </div>
             <div className="overflow-y-auto overscroll-contain p-4">
@@ -335,9 +336,9 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
                   <span className="text-warm-muted">{dict.productCard.packSize}</span>
                   <span className="text-right font-semibold text-warm-fg">{localizeDisplayUnit(getDisplayProductUnit(product.originalName ?? product.name, product.unit), locale)}</span>
                 </div>
-                <p className={`text-xs font-semibold ${availabilityUnknown || outOfStock ? 'text-warm-muted' : stockLow ? 'text-warm-danger' : 'text-warm-success'}`}>
+                <p className={`text-xs font-semibold ${availabilityUnknown || outOfStock ? 'text-warm-muted' : stockLow ? 'text-warm-danger-text' : 'text-warm-success-text'}`}>
                   {availabilityUnknown
-                    ? (locale === 'bn' ? 'স্টক যাচাই করা যায়নি' : 'Availability unverified')
+                    ? dict.productCard.availabilityUnverified
                     : outOfStock
                       ? dict.productCard.outOfStock
                       : stockLow
@@ -346,16 +347,16 @@ export function GridProductCard({ product, locale = 'en', linkName, priority = f
                 </p>
                 {quantity > 0 ? (
                   <div className="flex min-h-12 items-center justify-between rounded-warm-control border border-warm-border bg-warm-surface p-1">
-                    <button type="button" onClick={decrement} className="grid size-11 place-items-center rounded-full text-lg font-bold text-warm-fg hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent" aria-label={`${locale === 'bn' ? 'একটি সরান' : 'Remove one'} ${product.name}`}>−</button>
+                    <button type="button" onClick={decrement} className="grid size-11 place-items-center rounded-full text-lg font-bold text-warm-fg hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring" aria-label={`${dict.productCard.removeOne} ${product.name}`}>−</button>
                     <QtyNumber qty={quantity} className="min-w-8 text-center font-mono font-black text-warm-fg" />
-                    <button type="button" onClick={increment} disabled={!canAdd} className="grid size-11 place-items-center rounded-full text-lg font-bold text-warm-fg hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent disabled:cursor-not-allowed disabled:opacity-40" aria-label={`${locale === 'bn' ? 'আরও যোগ করুন' : 'Add another'} ${product.name}`}>+</button>
+                    <button type="button" onClick={increment} disabled={!canAdd} className="grid size-11 place-items-center rounded-full text-lg font-bold text-warm-fg hover:bg-warm-image-well focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring disabled:cursor-not-allowed disabled:opacity-40" aria-label={`${dict.productCard.addAnother} ${product.name}`}>+</button>
                   </div>
                 ) : availabilityUnknown || outOfStock ? (
-                  <button type="button" disabled className="min-h-12 w-full cursor-not-allowed rounded-warm-control border border-warm-border bg-warm-surface text-sm font-bold text-warm-muted">{availabilityUnknown ? (locale === 'bn' ? 'স্টক যাচাই করা যায়নি' : 'Availability unverified') : dict.productCard.outOfStock}</button>
+                  <button type="button" disabled className="min-h-12 w-full cursor-not-allowed rounded-warm-control border border-warm-border bg-warm-surface text-sm font-bold text-warm-muted">{availabilityUnknown ? dict.productCard.availabilityUnverified : dict.productCard.outOfStock}</button>
                 ) : (
-                  <button type="button" onClick={(event) => add(event.currentTarget)} className="min-h-12 w-full rounded-warm-control bg-warm-accent px-4 text-sm font-black text-warm-accent-text transition-colors hover:bg-warm-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent">{dict.productCard.addToCart}</button>
+                  <button type="button" onClick={(event) => add(event.currentTarget)} className="min-h-12 w-full rounded-warm-control bg-warm-accent px-4 text-sm font-black text-warm-accent-text transition-colors hover:bg-warm-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring">{dict.productCard.addToCart}</button>
                 )}
-                <Link href={productHref} onClick={() => trackSelectItem(product, { listId, listName, index })} className="flex min-h-11 items-center justify-center rounded-warm-control text-sm font-bold text-warm-fg underline decoration-warm-border underline-offset-4 hover:text-warm-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent">
+                <Link href={productHref} onClick={() => trackSelectItem(product, { listId, listName, index })} className="flex min-h-11 items-center justify-center rounded-warm-control text-sm font-bold text-warm-fg underline decoration-warm-border underline-offset-4 hover:text-warm-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring">
                   {dict.productCard.viewDetails}
                 </Link>
               </div>

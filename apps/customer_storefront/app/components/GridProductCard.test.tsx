@@ -102,6 +102,25 @@ describe('GridProductCard', () => {
     expect(productLinks.length).toBeGreaterThan(0);
   });
 
+  it('leads with a large square product image, then price, savings, title, and unit', () => {
+    const { container } = renderCard();
+    const card = container.querySelector('[data-testid="grid-product-card"]');
+    const imageWell = card?.querySelector('.product-card-image-well');
+    const details = imageWell?.nextElementSibling;
+    const text = details?.textContent ?? '';
+
+    expect(card).toHaveClass('h-full', 'flex-col', 'border-0');
+    expect(imageWell).toHaveClass('aspect-square', 'bg-transparent');
+    expect(imageWell).not.toHaveClass('bg-warm-image-well', 'border-b');
+    expect(text).toContain('৳90');
+    expect(text).toContain('৳100');
+    expect(text).toContain('Save ৳10');
+    expect(text).not.toMatch(/All Bangladesh/i);
+    expect(text.indexOf('৳90')).toBeLessThan(text.indexOf('Save ৳10'));
+    expect(text.indexOf('Save ৳10')).toBeLessThan(text.indexOf('Test Rice'));
+    expect(text.indexOf('Test Rice')).toBeLessThan(text.indexOf('1 kg'));
+  });
+
   it('uses image and title links for navigation', () => {
     renderCard();
 
@@ -137,7 +156,7 @@ describe('GridProductCard', () => {
     const { rerender } = render(<GridProductCard product={product} />);
 
     const addButton = screen.getByRole('button', { name: 'Add to Cart: Test Rice' });
-    expect(addButton.textContent).toBe('Add');
+    expect(addButton.querySelector('svg')).not.toBeNull();
     expect(screen.getAllByText('Test Rice')).toHaveLength(1);
     fireEvent.click(addButton);
     expect(add).toHaveBeenCalledTimes(1);
@@ -157,7 +176,7 @@ describe('GridProductCard', () => {
 
     const wishlist = screen.getByRole('button', { name: 'Remove Test Rice from wishlist' });
     expect(wishlist).toHaveAttribute('aria-pressed', 'true');
-    expect(wishlist).toHaveClass('size-11', 'focus-visible:ring-warm-accent');
+    expect(wishlist).toHaveClass('size-11', 'focus-visible:ring-warm-focus-ring');
   });
 
   it('keeps out-of-stock products disabled without adding fake notifications', () => {

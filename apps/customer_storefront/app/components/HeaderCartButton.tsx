@@ -27,8 +27,9 @@ export function HeaderCartButton({ compact = false, iconSize }: HeaderCartButton
   return (
     <button
       type="button"
+      data-header-cart-action={compact ? 'compact' : 'full'}
       onClick={open}
-      className={`relative flex items-center justify-center rounded-full transition-[background-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent ${hasItems ? 'text-warm-accent-text' : 'text-warm-fg'} ${
+      className={`relative flex items-center justify-center rounded-full transition-[background-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring ${hasItems ? 'text-warm-accent-text' : 'text-warm-fg'} ${
         compact
           ? `min-h-11 min-w-11 before:absolute before:h-10 before:w-10 before:rounded-full before:transition-[background-color,box-shadow] ${hasItems ? 'before:bg-warm-accent hover:before:bg-warm-accent-hover' : 'before:border before:border-warm-border before:bg-warm-surface hover:before:bg-warm-image-well'}`
           : `${
@@ -54,7 +55,7 @@ export function HeaderCartButton({ compact = false, iconSize }: HeaderCartButton
         />
       )}
       {compact && isLoaded && totalItems > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warm-fg px-1 text-[10px] font-bold text-warm-surface">
+        <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-warm-fg px-1 text-xs font-bold text-warm-surface">
           {totalItems}
         </span>
       )}

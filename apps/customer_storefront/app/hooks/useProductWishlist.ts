@@ -21,12 +21,12 @@ function notifyWishlistChange(detail: WishlistChangeDetail) {
   window.dispatchEvent(new CustomEvent<WishlistChangeDetail>(WISHLIST_EVENT, { detail }));
 }
 
-function writeWishlist(productId: string, isWishlisted: boolean): void {
+function writeWishlist(productId: string, isWishlisted: boolean): boolean {
   const list = getLocalWishlist();
   const next = isWishlisted
     ? Array.from(new Set([...list, productId]))
     : list.filter((id) => id !== productId);
-  saveLocalWishlist(next);
+  return saveLocalWishlist(next);
 }
 
 export function useProductWishlist(productId: string, productName: string) {
@@ -58,20 +58,29 @@ export function useProductWishlist(productId: string, productName: string) {
     const nextState = !getLocalWishlist().includes(productId);
     pendingProductIds.add(productId);
     setIsPending(true);
-    setIsWishlisted(nextState);
-    writeWishlist(productId, nextState);
-    notifyWishlistChange({ productId, isWishlisted: nextState, isPending: true });
-
     try {
-      await toggleWishlistItemServer(productId, productName, nextState);
-      showToast(nextState ? `Saved ${productName} to wishlist` : `Removed ${productName} from wishlist`);
-    } catch (error) {
-      console.error(error);
-      const rollbackState = !nextState;
-      setIsWishlisted(rollbackState);
-      writeWishlist(productId, rollbackState);
-      notifyWishlistChange({ productId, isWishlisted: rollbackState, isPending: false });
-      showToast(`Couldn't sync wishlist - saved locally`);
+      const savedLocally = writeWishlist(productId, nextState);
+      const persistedState = savedLocally ? nextState : getLocalWishlist().includes(productId);
+      setIsWishlisted(persistedState);
+      notifyWishlistChange({ productId, isWishlisted: persistedState, isPending: true });
+
+      if (!savedLocally) {
+        showToast(`Couldn't save wishlist change for ${productName} on this device`);
+      } else {
+        try {
+          await toggleWishlistItemServer(productId, productName, nextState);
+          showToast(nextState ? `Saved ${productName} to wishlist` : `Removed ${productName} from wishlist`);
+        } catch (error) {
+          // Local-first: keep the guest/local state even when server sync fails,
+          // and make the toast say exactly what persisted.
+          console.error(error);
+          showToast(
+            nextState
+              ? `Couldn't sync wishlist - saved ${productName} on this device`
+              : `Couldn't sync wishlist - removed ${productName} on this device`,
+          );
+        }
+      }
     } finally {
       pendingProductIds.delete(productId);
       setIsPending(false);

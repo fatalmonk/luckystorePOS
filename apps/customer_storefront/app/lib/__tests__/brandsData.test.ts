@@ -69,6 +69,8 @@ describe('Brand Hub & Link Resolution Contract', () => {
       expect(b.logoUrl!).toMatch(/^\/images\/brands\/[a-z0-9_-]+\.webp$/);
       const logoPath = path.join(publicDir, b.logoUrl!.replace(/^\//, ''));
       expect(fs.existsSync(logoPath)).toBe(true);
+      expect(b.logoWidth).toBeGreaterThan(0);
+      expect(b.logoHeight).toBeGreaterThan(0);
       expect(b.sameAs).toBeDefined();
       expect(b.sameAs!.length).toBeGreaterThanOrEqual(1);
       for (const url of b.sameAs!) {

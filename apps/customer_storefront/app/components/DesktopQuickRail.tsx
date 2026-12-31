@@ -74,6 +74,7 @@ export function DesktopQuickRail({ hidden = false }: DesktopQuickRailProps = {})
 
   return (
     <aside
+      data-quick-rail="true"
       data-hidden={hidden ? 'true' : 'false'}
       className={`fixed bottom-0 left-0 top-14 z-50 hidden w-[72px] border-r border-transparent bg-warm-bg transition-[transform,opacity] duration-300 ease-in-out motion-reduce:transition-none motion-reduce:transform-none dark:border-transparent md:flex ${
         hidden ? '-translate-x-full opacity-0 pointer-events-none' : 'translate-x-0 opacity-100'
@@ -99,8 +100,9 @@ export function DesktopQuickRail({ hidden = false }: DesktopQuickRailProps = {})
             }}
             href={href}
             aria-current={active ? 'page' : undefined}
+            aria-label={label}
             title={label}
-            className={`store-press group flex h-16 w-[64px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl px-1 text-center text-xs font-bold leading-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-warm-accent ${
+            className={`store-press group flex h-16 w-[64px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl px-1 text-center text-xs font-bold leading-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-warm-focus-ring ${
               active
                 ? 'bg-warm-surface text-warm-fg'
                 : 'text-warm-muted hover:bg-warm-surface/70 hover:text-warm-fg'
@@ -112,7 +114,7 @@ export function DesktopQuickRail({ hidden = false }: DesktopQuickRailProps = {})
               weight={active ? 'fill' : 'regular'}
               className={active ? 'text-warm-accent' : 'text-current'}
             />
-            <span className="max-w-full truncate">{label}</span>
+            <span data-rail-label className="max-w-full truncate">{label}</span>
           </Link>
         ))}
       </nav>

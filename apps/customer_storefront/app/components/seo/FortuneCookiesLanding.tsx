@@ -103,7 +103,7 @@ export function FortuneCookiesLanding({ locale }: { locale: Locale }) {
               <div>
                 <h2 className="text-lg font-black text-warm-fg">{text.snacksTitle}</h2>
                 <p className="mt-1 text-sm leading-6 text-warm-muted">{text.snacksBody}</p>
-                <Link href={categoryPath} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-warm-border px-4 text-sm font-black text-warm-fg transition-colors hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-accent">{text.openCategory}</Link>
+                <Link href={categoryPath} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-warm-border px-4 text-sm font-black text-warm-fg transition-colors hover:border-warm-accent hover:bg-warm-accent hover:text-warm-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-focus-ring">{text.openCategory}</Link>
               </div>
             </div>
           </section>
